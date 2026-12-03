@@ -5,21 +5,10 @@
       "schedule": "30 7 * * *"
     }
   ],
-  "redirects": [
-    {
-      "source": "/freight",
-      "destination": "/freight/",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
-      "source": "/freight/",
-      "destination": "https://duties-freight-success-portal.vercel.app/"
-    },
-    {
-      "source": "/freight/:path*",
-      "destination": "https://duties-freight-success-portal.vercel.app/:path*"
+      "source": "/freight/:path+",
+      "destination": "https://duties-freight-success-portal.vercel.app/:path+"
     }
   ]
 }
