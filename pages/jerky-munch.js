@@ -4,6 +4,7 @@ import { jerkySupabase } from '../lib/supabaseJerky'
 import { buildPnl, buildBalanceSheet, buildCashFlow, periodPnl, buildAdSpend } from '../lib/jerkyGL'
 import { loadQboStatements, balanceSheetAsOf, monthLabel } from '../lib/qboStatements'
 import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
+import { buildConsignWhatsAppSummary, buildConsignStoreStatementPrintHtml } from '../lib/consignStatement'
 import { mergeJerkyPreviewConsignOverlays, isJerkyPreviewOverlayLogId } from '../lib/jerkyPreviewConsignOverlay'
 import { jerkyChangeRequestStatusLabel, jerkyChangeRequestStatusPillStyle } from '../lib/jerkyChangeRequests'
 import { jerkyChangeRequestPreviewMockEnabled, JERKY_PREVIEW_CHANGE_REQUEST_SAMPLES } from '../lib/jerkyPreviewChangeRequests'
@@ -423,6 +424,11 @@ export default function JerkyMunch() {
   const [changeMsg, setChangeMsg] = useState('')
   const [changeRequests, setChangeRequests] = useState([])
   const [changeLoadErr, setChangeLoadErr] = useState('')
+  const [consignCopied, setConsignCopied] = useState({})
+  const consignCopiedTimers = useRef({})
+  const [consignBillBusy, setConsignBillBusy] = useState({})
+  const [consignBillResult, setConsignBillResult] = useState({})
+  const [consignBillLock, setConsignBillLock] = useState({})
 
   const acquirePartnerWrite = (id) => {
     if (partnerWriteLock.current[id]) return false
@@ -606,6 +612,134 @@ export default function JerkyMunch() {
       await loadInvoices()
     } catch (e) { setInvResult(r => ({ ...r, [c.id]: { error: String(e.message || e) } })) }
     finally { setInvBusy(b => ({ ...b, [c.id]: false })) }
+  }
+  const copyTextToClipboard = async (text) => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text)
+        return true
+      }
+    } catch (_) { /* iOS / restricted clipboard — fallback below */ }
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    document.body.appendChild(ta)
+    ta.select()
+    try {
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      document.body.removeChild(ta)
+    }
+  }
+  const flashConsignCopied = (partnerId) => {
+    setConsignCopied((p) => ({ ...p, [partnerId]: true }))
+    clearTimeout(consignCopiedTimers.current[partnerId])
+    consignCopiedTimers.current[partnerId] = setTimeout(() => {
+      setConsignCopied((p) => {
+        const n = { ...p }
+        delete n[partnerId]
+        return n
+      })
+    }, 2200)
+  }
+  const copyConsignWhatsApp = async (c, e) => {
+    e?.stopPropagation?.()
+    const text = buildConsignWhatsAppSummary(c)
+    const ok = await copyTextToClipboard(text)
+    if (ok) flashConsignCopied(c.id)
+    else if (typeof window !== 'undefined' && window.prompt) window.prompt('Copy this summary:', text)
+  }
+  const openConsignStatement = (c, e) => {
+    e?.stopPropagation?.()
+    const html = buildConsignStoreStatementPrintHtml(c, todayISO())
+    const w = typeof window !== 'undefined' ? window.open('', '_blank', 'noopener,noreferrer') : null
+    if (!w) {
+      alert('Allow pop-ups to open the store statement.')
+      return
+    }
+    w.document.open()
+    w.document.write(html)
+    w.document.close()
+  }
+  // Creates a QuickBooks invoice only — never writes consignment_partners / consignment_log.
+  const billConsignSoldBalance = async (c, e) => {
+    e?.stopPropagation?.()
+    const metrics = buildConsignMetrics(c)
+    const qty = metrics.soldUnpaid
+    const unitPrice = Number(c.price) || 0
+    if (!(qty > 0) || !(unitPrice > 0)) return
+    const lock = consignBillLock[c.id]
+    if (lock && lock.soldUnpaid === qty && lock.price === unitPrice) return
+    if (consignBillBusy[c.id]) return
+    if (!window.confirm(
+      `Create a QuickBooks invoice for ${c.store}?\n\n${qty} bags × ${money2(unitPrice)} = ${money2(qty * unitPrice)}\n\nThis only creates the invoice. Shelf counts and consignment history stay exactly as they are.`,
+    )) return
+    setConsignBillBusy((b) => ({ ...b, [c.id]: true }))
+    setConsignBillResult((r) => ({ ...r, [c.id]: null }))
+    try {
+      const pricingQ = c.qbCustomerId
+        ? `customer=${encodeURIComponent(c.qbCustomerId)}`
+        : `partner=${encodeURIComponent(c.id)}`
+      const res = await jerkyApi(`/api/jerky/store-pricing?${pricingQ}`)
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setConsignBillResult((r) => ({ ...r, [c.id]: { error: j.error || 'Could not load QuickBooks pricing.' } }))
+        return
+      }
+      if (!j.customer) {
+        setConsignBillResult((r) => ({
+          ...r,
+          [c.id]: { error: 'No QuickBooks customer for this store. Open store settings and link the customer first.' },
+        }))
+        return
+      }
+      const first = (j.last && j.last.lines && j.last.lines[0]) || null
+      const fallbackItem = (j.items || [])[0]
+      const itemId = (first && first.itemId) || (fallbackItem && fallbackItem.id) || ''
+      const itemName = (first && first.item) || (fallbackItem && fallbackItem.name) || 'Jerky bags'
+      if (!itemId) {
+        setConsignBillResult((r) => ({
+          ...r,
+          [c.id]: { error: 'No QuickBooks product on file — add an active item in QuickBooks first.' },
+        }))
+        return
+      }
+      const memo = `Consignment sold not paid — ${qty} bags @ ${money2(unitPrice)} (${todayISO()})`
+      const invRes = await jerkyApi('/api/jerky/create-invoice', {
+        method: 'POST',
+        body: {
+          partnerId: c.id,
+          storeName: c.store,
+          customerId: j.customer.id,
+          txnDate: todayISO(),
+          memo,
+          send: false,
+          lines: [{ itemId, item: itemName, qty, unitPrice, description: `Consignment — ${qty} bags sold, not paid` }],
+        },
+      })
+      const inv = await invRes.json().catch(() => ({}))
+      if (!invRes.ok) {
+        setConsignBillResult((r) => ({ ...r, [c.id]: { error: inv.error || 'Could not create the invoice.' } }))
+        return
+      }
+      setConsignBillLock((l) => ({
+        ...l,
+        [c.id]: { soldUnpaid: qty, price: unitPrice, docNumber: inv.docNumber, qbId: inv.qbId },
+      }))
+      setConsignBillResult((r) => ({
+        ...r,
+        [c.id]: { ok: true, docNumber: inv.docNumber, total: inv.total, qty },
+      }))
+      await loadInvoices()
+    } catch (err) {
+      setConsignBillResult((r) => ({ ...r, [c.id]: { error: String(err.message || err) } }))
+    } finally {
+      setConsignBillBusy((b) => ({ ...b, [c.id]: false }))
+    }
   }
   const openInvoicePdf = async (invId) => {
     const w = window.open('', '_blank')
@@ -1825,6 +1959,14 @@ export default function JerkyMunch() {
 .jm-consign-ledger-running{font-size:11px;font-weight:500;color:${MUTED};line-height:1.4}
 .jm-consign-ledger-actions{display:flex;gap:6px;margin-top:2px}
 .jm-consign-ledger-actions button{min-height:30px;padding:5px 10px!important;font-size:11px!important;font-weight:600!important;border-radius:2px;cursor:pointer;line-height:1.2}
+.jm-consign-visit-field,.jm-consign-visit-field label{width:100%;max-width:100%;min-width:0;overflow:hidden;display:block}
+.jm-consign input[type=date]{width:100%!important;max-width:100%!important;min-width:0!important;display:block;-webkit-min-logical-width:0;min-height:44px}
+.jm-consign input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.jm-consign-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.jm-consign-quick-actions button{flex:1 1 calc(33.33% - 6px);min-width:96px;min-height:44px;padding:10px 10px;border-radius:4px;border:1px solid ${BORDER};background:#fff;color:${INK};font-family:'Inter',sans-serif;font-size:11px;font-weight:700;line-height:1.25;cursor:pointer}
+.jm-consign-quick-actions button[data-variant="primary"]{background:${CHAR};color:${CREAM};border-color:${CHAR}}
+.jm-consign-quick-actions button:disabled{opacity:.45;cursor:not-allowed}
+.jm-consign-quick-note{width:100%;font-size:11.5px;line-height:1.4;margin-top:2px}
 .jm-change textarea{font-family:'Inter',sans-serif;font-size:15px;line-height:1.45;resize:vertical;min-height:140px;width:100%;padding:12px 14px;border:1px solid ${BORDER};border-radius:2px;background:${CREAM};color:${INK};outline:none}
 .jm-change-list{border:1px solid ${BORDER};border-radius:2px;overflow:hidden}
 .jm-change-row{padding:14px 16px;border-top:1px solid ${CREAM};display:flex;flex-direction:column;gap:8px}
@@ -2247,6 +2389,11 @@ export default function JerkyMunch() {
                 const badge = consignBadge(c)
                 const deliveryCopy = consignVerbs(partnerDeliveryMode(c))
                 const saving = !!updBusy[c.id]
+                const quickMetrics = buildConsignMetrics(c)
+                const billLock = consignBillLock[c.id]
+                const billLocked = !!(billLock && billLock.soldUnpaid === quickMetrics.soldUnpaid && billLock.price === Number(c.price))
+                const billRes = consignBillResult[c.id]
+                const canBillConsign = quickMetrics.soldUnpaid > 0 && Number(c.price) > 0
                 return (
                   <Fragment key={c.id}>
                   {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
@@ -2273,6 +2420,29 @@ export default function JerkyMunch() {
                             <span style={{ fontSize: '11px', fontWeight: 600, color: RM[c.restock].color, background: RM[c.restock].color + '1A', padding: '3px 10px', borderRadius: '2px', whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>
                           </div>
                         )}
+                        <div className="jm-consign-quick-actions" data-testid={`consign-quick-${c.id}`} onClick={(e) => e.stopPropagation()}>
+                          <button type="button" data-testid={`consign-statement-${c.id}`} onClick={(e) => openConsignStatement(c, e)}>Store statement</button>
+                          <button type="button" data-testid={`consign-whatsapp-${c.id}`} onClick={(e) => copyConsignWhatsApp(c, e)}>
+                            {consignCopied[c.id] ? 'Copied' : 'Copy WhatsApp'}
+                          </button>
+                          {canBillConsign && (
+                            <button
+                              type="button"
+                              data-testid={`consign-bill-${c.id}`}
+                              data-variant="primary"
+                              disabled={!!consignBillBusy[c.id] || billLocked}
+                              onClick={(e) => billConsignSoldBalance(c, e)}
+                            >
+                              {consignBillBusy[c.id] ? 'Billing…' : billLocked ? `Invoiced #${billLock.docNumber || '…'}` : 'Bill in QBO'}
+                            </button>
+                          )}
+                          {billRes?.error && <div className="jm-consign-quick-note" style={{ color: RED }}>{billRes.error}</div>}
+                          {billRes?.ok && !billRes.error && (
+                            <div className="jm-consign-quick-note" style={{ color: GREEN }}>
+                              QuickBooks invoice{billRes.docNumber ? ` #${billRes.docNumber}` : ''} · {money(billRes.total)} for {billRes.qty} bags
+                            </div>
+                          )}
+                        </div>
                       </div>
                       {c.variance > 0 && c.diagnosis && (
                         <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? '#FBEDE9' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#E7C3B8' : BORDER}`, borderRadius: '2px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -2339,7 +2509,9 @@ export default function JerkyMunch() {
                                 {chip('count', 'Count')}
                               </div>
 
-                              <ConsignLabeledInput label="Visit date" value={dateVal(c.id + '_visitDate')} onChange={e => setDv(c.id + '_visitDate', e.target.value)} type="date" />
+                              <div className="jm-consign-visit-field">
+                                <ConsignLabeledInput label="Visit date" value={dateVal(c.id + '_visitDate')} onChange={e => setDv(c.id + '_visitDate', e.target.value)} type="date" />
+                              </div>
 
                               {updErr[c.id] && <div style={{ color: RED, fontSize: '13px', margin: '10px 0' }}>{updErr[c.id]}</div>}
 
