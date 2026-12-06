@@ -986,7 +986,7 @@ export default function JerkyMunch() {
   const todayStr = isoDateInTimeZone(new Date(), BOOKS_TZ)
 
   const dv = (k) => draft[k] || ''
-  const setDv = (k, v) => setDraft({ ...draft, [k]: v })
+  const setDv = (k, v) => setDraft(prev => ({ ...prev, [k]: v }))
   const dateVal = (k) => {
     const v = draft[k]
     return v !== undefined && v !== '' ? v : todayStr
