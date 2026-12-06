@@ -1258,7 +1258,17 @@ export default function JerkyMunch() {
     if (soldPieces > 0) parts.push(`sold ${soldPieces}`)
     if (cntRaw !== '') parts.push(`counted ${cntRaw} on shelf`)
     if (showFirstVisit && startCntRaw !== '') parts.push(`starting count ${startCntRaw}`)
-    flashStep(`${id}_visit`, `Logged visit (${fmtD(visitDate)}): ${parts.join(' · ')}`)
+    const savedPayment = payResolved?.pieces > 0
+    const savedVisit =
+      dropPieces > 0 ||
+      pickupPieces > 0 ||
+      soldPieces > 0 ||
+      cntRaw !== '' ||
+      (showFirstVisit && startCntRaw !== '')
+    let savedPrefix = 'Logged visit'
+    if (savedPayment && !savedVisit) savedPrefix = 'Logged payment'
+    else if (savedPayment && savedVisit) savedPrefix = 'Logged visit & payment'
+    flashStep(`${id}_visit`, `${savedPrefix} (${fmtD(visitDate)}): ${parts.join(' · ')}`)
   }
 
   const logDropoff = async (id) => {
@@ -2485,6 +2495,20 @@ export default function JerkyMunch() {
                             return `Covers ${frac} pieces at ${ppb}/bag, doesn't divide evenly`
                           })()
                           const visitHasData = (showFirstVisit && startCntVal !== '') || Number(dropVal) > 0 || Number(payAmt) > 0 || Number(pickupVal) > 0 || Number(soldVal) > 0 || cntVal !== ''
+                          const hasPayEntry = Number(payAmt) > 0
+                          const hasVisitEntry =
+                            (showFirstVisit && startCntVal !== '') ||
+                            Number(dropVal) > 0 ||
+                            Number(pickupVal) > 0 ||
+                            Number(soldVal) > 0 ||
+                            cntVal !== ''
+                          const visitDateLabel = hasPayEntry && !hasVisitEntry ? 'Payment date' : 'Visit date'
+                          const logSubmitLabel =
+                            hasPayEntry && !hasVisitEntry
+                              ? 'Log payment'
+                              : hasPayEntry && hasVisitEntry
+                                ? 'Log visit & payment'
+                                : 'Log this visit'
                           const visitBlocked = Number(payAmt) > 0 && payResolved?.needsConfirm
                           const visitCanSave = visitHasData && !saving && !visitBlocked && !(Number(payAmt) > 0 && !priceOk) && !(payOverride && !(Number(payPieces) > 0))
                           const chip = (id, label) => (
@@ -2510,7 +2534,7 @@ export default function JerkyMunch() {
                               </div>
 
                               <div className="jm-consign-visit-field">
-                                <ConsignLabeledInput label="Visit date" value={dateVal(c.id + '_visitDate')} onChange={e => setDv(c.id + '_visitDate', e.target.value)} type="date" />
+                                <ConsignLabeledInput label={visitDateLabel} value={dateVal(c.id + '_visitDate')} onChange={e => setDv(c.id + '_visitDate', e.target.value)} type="date" />
                               </div>
 
                               {updErr[c.id] && <div style={{ color: RED, fontSize: '13px', margin: '10px 0' }}>{updErr[c.id]}</div>}
@@ -2624,7 +2648,7 @@ export default function JerkyMunch() {
                                 onClick={() => logVisit(c.id)}
                                 style={{ ...actionBtn, marginTop: '12px', background: SPICE, color: '#fff', opacity: !visitCanSave ? 0.45 : 1 }}
                               >
-                                {saving ? 'Saving…' : 'Log this visit'}
+                                {saving ? 'Saving…' : logSubmitLabel}
                               </button>
                               {stepMsg[`${c.id}_visit`] && <div style={stepConfirm}>{stepMsg[`${c.id}_visit`]}</div>}
 
