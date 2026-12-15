@@ -49,11 +49,11 @@ const CB = 'https://claude.ai/api/mcp/auth_callback'
 const rpc = (m, p) => ({ jsonrpc: '2.0', id: 1, method: m, params: p })
 
 // discovery
-let r = await call(metadata, { query: { doc: 'resource' } }); assert.equal(r.body.resource, 'https://jknojokes.com/api/jerky/mcp'); assert.deepEqual(r.body.authorization_servers, ['https://jknojokes.com'])
-r = await call(metadata, { query: { doc: 'server' } }); assert.equal(r.body.issuer, 'https://jknojokes.com'); assert.deepEqual(r.body.code_challenge_methods_supported, ['S256']); assert.ok(r.body.registration_endpoint)
+let r = await call(metadata, { query: { doc: 'resource' } }); assert.equal(r.body.resource, 'https://www.jknojokes.com/api/jerky/mcp'); assert.deepEqual(r.body.authorization_servers, ['https://www.jknojokes.com'])
+r = await call(metadata, { query: { doc: 'server' } }); assert.equal(r.body.issuer, 'https://www.jknojokes.com'); assert.ok(r.body.token_endpoint.startsWith('https://www.jknojokes.com/'), 'no address we hand out goes through the apex redirect'); assert.deepEqual(r.body.code_challenge_methods_supported, ['S256']); assert.ok(r.body.registration_endpoint)
 
 // nobody gets in without signing in
-r = await call(mcp, { method: 'POST', body: rpc('tools/list') }); assert.equal(r.status, 401); assert.ok(/resource_metadata="https:\/\/jknojokes\.com\/\.well-known\/oauth-protected-resource"/.test(r.headers['www-authenticate']))
+r = await call(mcp, { method: 'POST', body: rpc('tools/list') }); assert.equal(r.status, 401); assert.ok(/resource_metadata="https:\/\/www\.jknojokes\.com\/\.well-known\/oauth-protected-resource"/.test(r.headers['www-authenticate']))
 process.env.JERKY_MCP_KEY = 'static-key-0123456789abcdef0123456789abcdef'
 r = await call(mcp, { method: 'POST', query: { key: process.env.JERKY_MCP_KEY }, body: rpc('tools/list') }); assert.equal(r.status, 401, 'a key in the URL is never accepted')
 r = await call(mcp, { method: 'GET' }); assert.equal(r.status, 405)
@@ -67,11 +67,12 @@ const client_id = r.body.client_id; assert.equal(r.body.token_endpoint_auth_meth
 
 // the sign-in page
 const verifier = randomBytes(32).toString('base64url'), challenge = createHash('sha256').update(verifier).digest('base64url')
-const q = { response_type: 'code', client_id, redirect_uri: CB, code_challenge: challenge, code_challenge_method: 'S256', state: 'st 123&x=1', resource: 'https://jknojokes.com/api/jerky/mcp' }
+const q = { response_type: 'code', client_id, redirect_uri: CB, code_challenge: challenge, code_challenge_method: 'S256', state: 'st 123&x=1', resource: 'https://www.jknojokes.com/api/jerky/mcp' }
 assert.equal((await call(authorize, { query: { ...q, client_id: 'forged.sig' } })).status, 400)
 assert.equal((await call(authorize, { query: { ...q, redirect_uri: 'https://evil.example/cb' } })).status, 400, 'never redirects a code anywhere but Claude')
 assert.equal((await call(authorize, { query: { ...q, code_challenge_method: 'plain' } })).status, 400)
 assert.equal((await call(authorize, { query: { ...q, resource: 'https://other.example/mcp' } })).status, 400)
+assert.equal((await call(authorize, { query: { ...q, resource: 'https://jknojokes.com/api/jerky/mcp/' } })).status, 200, 'typed without www is still this connector')
 r = await call(authorize, { query: q }); assert.equal(r.status, 200); assert.ok(/type="password"/.test(r.body)); assert.equal(r.headers['x-frame-options'], 'DENY')
 const reqTok = r.body.match(/name="req" value="([^"]+)"/)[1]
 

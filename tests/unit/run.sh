@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 export NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co SUPABASE_SERVICE_ROLE_KEY=test-main JERKY_SUPABASE_SERVICE_ROLE_KEY=test-jerky
-export JERKY_CONNECTOR_SECRET=test-secret-0123456789abcdef0123456789abcdef JERKY_CONNECTOR_BASE=https://jknojokes.com
+export JERKY_CONNECTOR_SECRET=test-secret-0123456789abcdef0123456789abcdef
 OUT=node_modules/.cache/jerky-connector-tests; rm -rf $OUT; mkdir -p $OUT
 for t in jerkyVisit jerkyChecks jerkyInvoices jerkyOAuth; do
   [ -f tests/unit/$t.test.mjs ] || continue
