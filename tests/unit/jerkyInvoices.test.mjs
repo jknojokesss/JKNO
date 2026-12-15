@@ -29,7 +29,8 @@ let db = makeDb(seed()), ops = fakeOps(db)
 
 // listing / finding
 let l = await listInvoices(db, {}); assert.equal(l.count, 3); assert.equal(l.total, 3600)
-assert.equal((await listInvoices(db, { store: 'kosher west' })).count, 2); assert.equal((await listInvoices(db, { status: 'all' })).count, 4)
+assert.equal((await listInvoices(db, { store: 'kosher west' })).count, 2);
+assert.ok(!('emailed' in l.invoices[0]) && l.invoices.filter((i) => 'emailed_from_app_on' in i).length === 1, 'never claims an invoice was not emailed'); assert.equal((await listInvoices(db, { status: 'all' })).count, 4)
 
 // mark paid: by number, read-back first, one payment only
 let p = await markInvoicePaid(db, { invoice: '#1041' }, ops); assert.ok(p.preview && /QuickBooks/.test(p.will_do)); assert.equal(ops.did.payments.length, 0, 'preview posts nothing to QuickBooks')
