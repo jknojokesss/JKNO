@@ -288,6 +288,12 @@ discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
   page and that file together). Invoice work is the app's own route code,
   moved to `lib/jerkyInvoiceOps.js` and shared. Store position comes from
   `recon()` in `lib/consignmentRecon.js`, so chat and the Consignment tab agree.
+- **Invoice emails from chat go through QuickBooks' own send** (`via: 'quickbooks'`
+  in `lib/jerkyInvoiceOps.js`): QuickBooks marks the invoice sent, uses his
+  QuickBooks template, and adds the pay link if he has QuickBooks Payments. Only
+  `EmailStatus: EmailSent` counts as sent. The app's own buttons still send from
+  accounting@jerkymunch.com via `lib/jerkyMailer.js` — two paths on purpose until
+  JK says to unify them.
 - **Everything else can be undone from chat** (`lib/jerkyUndo.js`): store entries
   and payment notices (`remove_entry`), checks / expenses / direct sales / ad
   channels (`remove_record`), a deposit marked by mistake (`mark_check_deposited`

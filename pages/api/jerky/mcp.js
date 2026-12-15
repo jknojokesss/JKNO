@@ -77,7 +77,7 @@ const TOOLS = [
     store: STORE, lines: { type: 'array', minItems: 1, items: { type: 'object', properties: { item: S('Item name; omit to reuse the store\'s usual item'), quantity: N('Units'), unit_price: N('Dollars per unit; omit to reuse the store\'s last price'), description: S('Optional line note') }, required: ['quantity'] } },
     invoice_date: DATE('Default today'), due_date: DATE('Optional'), memo: S('Optional note printed on the invoice'), email_it: B('Email it to the store now'), email_to: S('Override the address on file'), confirm_token: TOKEN,
   }, ['store', 'lines'], rw),
-  tool('send_invoice', 'Email an existing invoice (PDF attached) to the store.' + TWO, { invoice: S('Invoice number or invoice_id'), store: STORE, email_to: S('Override the address on file'), confirm_token: TOKEN }, [], rw),
+  tool('send_invoice', 'Email an existing invoice to the store through QuickBooks (his QuickBooks invoice email; QuickBooks marks it sent). email_to overrides the address on file and becomes the invoice\'s email in QuickBooks.' + TWO, { invoice: S('Invoice number or invoice_id'), store: STORE, email_to: S('Override the address on file'), confirm_token: TOKEN }, [], rw),
 
   // ── direct sales, expenses, ads ──
   tool('add_direct_sale', `Record a sale made directly (not through a store). source is one of: ${DIRECT_SOURCES.join(', ')}.`, { who: S('Buyer or short description'), source: S('Where it sold'), units: I('Units sold'), revenue: N('Dollars'), sale_date: DATE('Default today'), allow_duplicate: B('Only if he confirms it is a second identical sale') }, ['who'], rw),
