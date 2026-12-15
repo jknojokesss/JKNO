@@ -387,7 +387,7 @@ function ComboRevExpProfitChart({ months, onFullPl }) {
           </span>
         ))}
         <button type="button" className="rt-linkbtn" style={{ marginLeft: 'auto' }} onClick={onFullPl}>
-          Full P&L
+          Full profit and loss
         </button>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Revenue, expenses, and profit by month" style={{ display: 'block', maxHeight: 220 }}>

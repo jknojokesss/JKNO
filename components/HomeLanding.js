@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
-import { BOOKING_URL } from '../lib/marketing'
+import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import { HERO_SAMPLE_BARS } from '../lib/samplePortals'
 import { painLineForDemo } from '../lib/homeSamplePains'
 import DemoGalleryCard from './DemoGalleryCard'
@@ -10,6 +10,21 @@ const START_STEPS = [
   'Quick call: how you work today, what software never got right, and the screen you want.',
   'I wire QuickBooks and your tools, then build the portal around that — not a generic login.',
   'You sign in on real data; we tune it until you trust the numbers.',
+]
+
+const ALSO = [
+  {
+    title: 'Your customers and follow-ups',
+    body: 'Who to call back today and where each deal stands, in the same login as your numbers.',
+  },
+  {
+    title: 'Want it different? Ask.',
+    body: 'Portals come with a Request a change button. Tell me what is off or missing and I change it. Nothing is set in stone.',
+  },
+  {
+    title: 'Ask it from your phone',
+    body: 'Ask your portal a question, or tell it what happened, through the AI assistant on your phone. It reads every change back before it saves.',
+  },
 ]
 
 const TRADES = [
@@ -25,7 +40,7 @@ const TRADES = [
 const BOOKS = [
   'QuickBooks Online',
   'QuickBooks Desktop',
-  'Spreadsheet / accountant only',
+  'Spreadsheets, no software',
   'Other software',
 ]
 
@@ -128,6 +143,21 @@ export default function HomeLanding({
           </button>
         </section>
 
+        <section className="m-jk-home__panel m-jk-home__panel--also" id="also">
+          <h2 className="m-jk-story__title">More than the money side</h2>
+          <p className="m-jk-story__body m-jk-story__body--tight">
+            The numbers are where most owners start. The same portal can run the day-to-day too.
+          </p>
+          <ul className="m-jk-also">
+            {ALSO.map((item) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="m-jk-home__panel m-jk-home__panel--offer" id="offer">
           <h2 className="m-jk-story__title">Built for you, not off a shelf</h2>
           <p className="m-jk-story__body">
@@ -157,6 +187,10 @@ export default function HomeLanding({
               a call
             </a>
             .
+          </p>
+          <p className="m-jk-home__direct">
+            Rather just reach me? Call or text <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>, or email{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
           {submitted ? (
             <p className="m-jk-home__lede" style={{ marginBottom: 0 }}>Got it. I&rsquo;ll be in touch.</p>
