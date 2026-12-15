@@ -49,7 +49,7 @@ export default function PrimalKrispMonthEndTab({ card, lbl, onOpenDetail, storeO
       ) : null}
 
       <div style={{ ...card, marginBottom: 16 }}>
-        <div style={sectionLbl}>Where September&apos;s sales came from</div>
+        <div style={sectionLbl}>Where November&apos;s sales came from</div>
         <div style={{ padding: '4px 14px' }}>
           {sources.map((row, i) => (
             <ClickRow
@@ -71,7 +71,7 @@ export default function PrimalKrispMonthEndTab({ card, lbl, onOpenDetail, storeO
       </div>
 
       <div style={{ ...card }}>
-        <div style={sectionLbl}>September in QuickBooks</div>
+        <div style={sectionLbl}>November in QuickBooks</div>
         <div style={{ padding: '4px 14px' }}>
           <ClickRow
             label="Total sales"

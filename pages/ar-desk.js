@@ -3,7 +3,6 @@ import Head from 'next/head'
 import { supabase } from '../lib/supabase'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD } from '../lib/demoFonts'
-import { DEMO_AS_OF as AS_OF } from '../lib/demoAsOf'
 import DemoLobby from '../components/DemoLobby'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -39,6 +38,25 @@ const money2 = (n) => '$' + Math.abs(n).toLocaleString('en-US', { minimumFractio
 const fmtD = (s) => s ? dt(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '—'
 const fmtLong = (s) => dt(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
+// The sample rows in the database are dated around Aug 21, 2026 (see supabase-ardesk.sql).
+// A sample stuck in August looks abandoned, so every date is shown 16 weeks later and
+// "today" moves with it. Whole weeks keep weekdays and every days-past-due exactly as
+// seeded. Nothing is written back; to roll again, change these two lines together.
+const SAMPLE_SHIFT_DAYS = 112
+const AS_OF = new Date('2026-12-11T12:00:00Z')
+const shiftIso = (v) => {
+  const d = new Date(`${v.slice(0, 10)}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + SAMPLE_SHIFT_DAYS)
+  return `${d.toISOString().slice(0, 10)}${v.slice(10)}`
+}
+const shiftRows = (rows) => (rows || []).map((row) => {
+  const out = {}
+  for (const [k, v] of Object.entries(row)) out[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? shiftIso(v) : v
+  return out
+})
+const AS_OF_BANNER = AS_OF.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase()
+const BOUNCE_SINCE = shiftIso('2026-03-01')
+
 const TABLES = ['arp_customers', 'arp_invoices', 'arp_invoice_lines', 'arp_payments', 'arp_send_log']
 
 export default function ArDesk() {
@@ -59,7 +77,7 @@ export default function ArDesk() {
         if (!alive) return
         const bad = results.find((r) => r.error)
         if (bad) { setErr(bad.error.message); return }
-        const [customers, invoices, lines, payments, sendLog] = results.map((r) => r.data)
+        const [customers, invoices, lines, payments, sendLog] = results.map((r) => shiftRows(r.data))
         setRaw({ customers, invoices, lines, payments, sendLog })
       })
       .catch((e) => alive && setErr(String(e)))
@@ -231,7 +249,7 @@ function Frame({ children }) {
       `}</style>
       <div style={{ background: GREEN, color: WHITE, padding: '9px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 600, letterSpacing: '.12em', flexWrap: 'wrap', gap: '4px' }}>
         <span>{BIZ.toUpperCase()}</span>
-        <span style={{ fontWeight: 500, letterSpacing: '.08em' }}>DEMO · SYNTHETIC DATA · AS OF AUG 21, 2026</span>
+        <span style={{ fontWeight: 500, letterSpacing: '.08em' }}>DEMO · SYNTHETIC DATA · AS OF {AS_OF_BANNER}</span>
       </div>
       <div className={DEMO_PORTAL_ROOT_CLASS} style={{ maxWidth: '880px', margin: '0 auto', padding: '30px 18px 40px' }}>{children}</div>
     </>
@@ -257,7 +275,7 @@ function buildModel(raw) {
   const bouncing = {}
   for (const s of raw.sendLog) {
     if (s.kind === 'statement' && (!lastStmt[s.customer_id] || s.sent_at > lastStmt[s.customer_id])) lastStmt[s.customer_id] = s.sent_at
-    if (s.status === 'bounced' && s.sent_at >= '2026-03-01') bouncing[s.customer_id] = true
+    if (s.status === 'bounced' && s.sent_at >= BOUNCE_SINCE) bouncing[s.customer_id] = true
   }
 
   const rows = raw.customers.map((c) => {

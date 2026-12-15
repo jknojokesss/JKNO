@@ -78,7 +78,7 @@ for (const p of payouts) {
   totalOrderRows += t.order_count
 
   for (const d of p.date ? [p.date] : []) {
-    ok(`date in oct ${p.id}`, d >= '2026-10-01' && d <= '2026-10-17')
+    ok(`date in oct ${p.id}`, d >= '2026-12-01' && d <= '2026-12-17')
   }
 }
 
