@@ -329,6 +329,7 @@ const MONO = "'IBM Plex Mono', monospace"
 
 export default function JerkyMunch() {
   const [tab, setTab] = useState('overview')
+  const landingSetRef = useRef(false)  // choose the landing tab once per page load
   const [consign, setConsign] = useState([])
   const [direct, setDirect] = useState([])
   const [ads, setAds] = useState([])
@@ -874,6 +875,11 @@ export default function JerkyMunch() {
     try {
       const email = (await jerkySupabase.auth.getUser()).data.user?.email
       if (!email) { setRole('owner'); return }
+      // Client sign-ins open on Consignment; JK No Jokes sign-ins still open on Overview.
+      if (!landingSetRef.current) {
+        landingSetRef.current = true
+        if (!/@jknojokes\.com$/i.test(email)) setTab((t) => (t === 'overview' ? 'consign' : t))
+      }
       const { data } = await jerkySupabase.from('user_roles').select('role').ilike('email', email).maybeSingle()
       setRole(data?.role === 'counter' ? 'counter' : 'owner')
     } catch (e) { console.error('loadRole failed', e); setRole('owner') }
@@ -1777,8 +1783,11 @@ export default function JerkyMunch() {
   const cmpOn = finCmpOn && finN > 0
   const stmtA = glPnl ? periodPnl(glTx, coaTx, ...finKeys(aFrom, aTo)) : null
   const stmtB = (glPnl && cmpOn) ? periodPnl(glTx, coaTx, ...finKeys(bFrom, bTo)) : null
-  // Overview range — defaults to the latest complete month
-  const ovDefault = lastCompleteIdx
+  // Overview range — defaults to the newest month that has booked entries (including the current, still-filling month)
+  const nowKeyET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7)
+  let latestBookedIdx = Math.max(finN - 1, 0)
+  for (let i = finN - 1; i >= 0; i--) { if (finM[i].key <= nowKeyET) { latestBookedIdx = i; break } }
+  const ovDefault = latestBookedIdx
   const ovF = finClamp(ovFrom == null ? ovDefault : ovFrom)
   const ovT = finClamp(ovTo == null ? ovDefault : ovTo)
   const ovStmt = glPnl ? periodPnl(glTx, coaTx, ...finKeys(ovF, ovT)) : null
