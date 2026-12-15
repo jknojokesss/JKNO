@@ -32,8 +32,8 @@ export default function About() {
             You get me, not a ticket queue. Nothing goes live until it matches QuickBooks.
           </p>
           <p className="m-about-p">
-            Background is shop-floor finance: tire and auto, import, property, consignment, wired to QuickBooks Online for
-            real operating businesses. The samples on this site use fictitious names; live portals run on owner data with
+            My background is finance in healthcare, real estate and e-commerce, wired to QuickBooks Online for real
+            operating businesses. The samples on this site use fictitious names; live portals run on owner data with
             the same patterns.
           </p>
           <p className="m-about-p m-about-p--proof">
