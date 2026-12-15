@@ -23,8 +23,8 @@ function fakeOps(db, { pricing } = {}) {
   return { did, live, forget: () => {},
     markPaidCore: async (d, b, o) => { did.payments.push({ id: b.id, date: o.paidDate, requestId: o.requestId }); const r = db.T.store_invoices.find((x) => x.id === b.id); r.status = 'paid'; r.paid_date = o.paidDate; return { status: 200, body: { ok: true, qb: true, paymentId: 'P1' } } },
     storePricingCore: async (d, q) => ({ status: 200, body: pricing || { store: 'Kosher West', customer: { id: '7', name: 'Kosher West', email: 'ap@kosherwest.example' }, matchError: null, last: { docNumber: '1052', txnDate: '2026-12-01', total: 1650, lines: [{ item: 'Beef Jerky Original 3oz', itemId: 'I1', qty: 300, unitPrice: 5.5 }] }, items } }),
-    createInvoiceCore: async (d, b, o) => { did.invoices.push({ ...b, requestId: o.requestId }); db.T.store_invoices.push({ id: 'new-' + did.invoices.length, partner_id: b.partnerId, amount: 1, status: 'unpaid' }); if (b.send) did.emails.push(b.email); return { status: 200, body: { ok: true, docNumber: '1060', total: b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0), sent: !!b.send, sendError: null, invoiceId: 'new-1', saveError: null } } },
-    sendInvoiceCore: async (d, b, o = {}) => { const to = b.email || 'ap@kosherwest.example'; if (o.dryRun) return { status: 200, body: { ok: true, dryRun: true, to } }; did.emails.push(to); db.T.store_invoices.find((x) => x.id === b.id).sent_at = 'now'; return { status: 200, body: { ok: true, to } } },
+    createInvoiceCore: async (d, b, o) => { did.invoices.push({ ...b, requestId: o.requestId, via: o.via }); db.T.store_invoices.push({ id: 'new-' + did.invoices.length, partner_id: b.partnerId, amount: 1, status: 'unpaid' }); if (b.send) did.emails.push(b.email); return { status: 200, body: { ok: true, docNumber: '1060', total: b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0), sent: !!b.send, sendError: null, invoiceId: 'new-1', saveError: null } } },
+    sendInvoiceCore: async (d, b, o = {}) => { const to = b.email || 'ap@kosherwest.example'; did.via = o.via; if (o.dryRun) return { status: 200, body: { ok: true, dryRun: true, to } }; did.emails.push(to); db.T.store_invoices.find((x) => x.id === b.id).sent_at = 'now'; return { status: 200, body: { ok: true, to } } },
   }
 }
 let db = makeDb(seed()), ops = fakeOps(db)
@@ -32,7 +32,7 @@ let db = makeDb(seed()), ops = fakeOps(db)
 // listing / finding
 let l = await listInvoices(db, {}, ops); assert.equal(l.count, 3); assert.equal(l.total_owed, 3600); assert.equal(l.source, 'QuickBooks, live')
 assert.equal((await listInvoices(db, { store: 'kosher west' }, ops)).count, 2);
-assert.ok(!('emailed' in l.invoices[0]) && l.invoices.filter((i) => 'emailed_from_app_on' in i).length === 1, 'never claims an invoice was not emailed'); assert.equal((await listInvoices(db, { status: 'all' }, ops)).count, 4)
+assert.ok(!('emailed' in l.invoices[0]) && l.invoices.filter((i) => i.emailed === true).length === 1 && !l.invoices.some((i) => i.emailed === false), 'never claims an invoice was not emailed'); assert.equal((await listInvoices(db, { status: 'all' }, ops)).count, 4)
 
 // mark paid: by number, read-back first, one payment only
 let p = await markInvoicePaid(db, { invoice: '#1041' }, ops); assert.ok(p.preview && /QuickBooks/.test(p.will_do)); assert.equal(ops.did.payments.length, 0, 'preview posts nothing to QuickBooks')
@@ -67,8 +67,8 @@ assert.ok((await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 3
 // email is explicit, shown, and cannot be switched on between preview and confirm
 assert.ok((await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 300 }], email_it: true, confirm_token: p.confirm_token }, ops)).error); assert.equal(ops.did.emails.length, 0)
 p = await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 10, item: 'teriyaki', unit_price: 7 }], email_it: true }, ops)
-assert.ok(/WILL BE EMAILED to ap@kosherwest.example/.test(p.email)); assert.equal(p.total, 70); assert.equal(p.lines[0].price_from, 'he gave it')
-r = await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 10, item: 'teriyaki', unit_price: 7 }], email_it: true, confirm_token: p.confirm_token }, ops); assert.equal(r.emailed, 'ap@kosherwest.example')
+assert.ok(/WILL BE EMAILED to ap@kosherwest.example through QuickBooks/.test(p.email)); assert.equal(p.total, 70); assert.equal(p.lines[0].price_from, 'he gave it')
+r = await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 10, item: 'teriyaki', unit_price: 7 }], email_it: true, confirm_token: p.confirm_token }, ops); assert.equal(r.emailed, 'ap@kosherwest.example'); assert.equal(ops.did.invoices.at(-1).via, 'quickbooks')
 assert.ok((await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 5, item: 'beef jerky' }] }, ops)).needs_choice, 'ambiguous item → ask')
 assert.ok((await createInvoice(db, { store: 'Kosher West', lines: [{ quantity: 0 }] }, ops)).error)
 const noCust = fakeOps(db, { pricing: { customer: null, matchError: 'No QuickBooks customer matches.', last: null, items: [] } })
@@ -81,6 +81,8 @@ assert.ok((await invoiceOptions(db, { store: 'Kosher West' }, ops)).last_invoice
 db = makeDb(seed()); ops = fakeOps(db)
 p = await sendInvoice(db, { invoice: '1041' }, ops); assert.ok(p.preview && /ap@kosherwest.example/.test(p.will_do)); assert.equal(ops.did.emails.length, 0)
 r = await sendInvoice(db, { invoice: '1041', confirm_token: p.confirm_token }, ops); assert.equal(r.emailed_to, 'ap@kosherwest.example'); assert.equal(ops.did.emails.length, 1)
+assert.equal(ops.did.via, 'quickbooks'); assert.equal(r.sent_through, 'QuickBooks'); assert.ok(/through QuickBooks/.test(p.will_do))
+const ov = await sendInvoice(db, { invoice: '1052', email_to: 'owner@store.example' }, ops); assert.ok(/owner@store.example also becomes the email on this invoice/.test(ov.will_do), 'the override is spelled out')
 assert.ok((await sendInvoice(db, { invoice: '1041', confirm_token: p.confirm_token }, ops)).error); assert.equal(ops.did.emails.length, 1)
 p = await sendInvoice(db, { invoice: '1053' }, ops)
 assert.ok((await sendInvoice(db, { invoice: '1053', email_to: 'someone@else.example', confirm_token: p.confirm_token }, ops)).error, 'cannot redirect the email after the read-back'); assert.equal(ops.did.emails.length, 1)
