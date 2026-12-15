@@ -288,6 +288,13 @@ discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
   page and that file together). Invoice work is the app's own route code,
   moved to `lib/jerkyInvoiceOps.js` and shared. Store position comes from
   `recon()` in `lib/consignmentRecon.js`, so chat and the Consignment tab agree.
+- **Everything else can be undone from chat** (`lib/jerkyUndo.js`): store entries
+  and payment notices (`remove_entry`), checks / expenses / direct sales / ad
+  channels (`remove_record`), a deposit marked by mistake (`mark_check_deposited`
+  with `undo`), a never-used store (`remove_store`), and `previous` values from
+  `update_store` / `set_store_profile`. Removal is two-step like any other
+  write. This is also what lets the tools be tested on live data: add, check,
+  remove, nothing left behind.
 - **Never in the connector:** voiding an invoice or un-marking a payment
   (deletes from QuickBooks — stays a click in the app); a key in the URL (the
   first version had `?key=`; gone on purpose — see `lib/jerkyConnectorAuth.js`).
