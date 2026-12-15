@@ -1,7 +1,7 @@
 // The 12/15 report, as a test: the app's invoice table had drifted from
 // QuickBooks. Every case below is one of the things that was wrong that day.
 import assert from 'assert'
-import { shape, liveInvoices, forgetLiveInvoices } from '../../lib/jerkyQboInvoices.js'
+import { shape, liveInvoices, forgetLiveInvoices, withRetry } from '../../lib/jerkyQboInvoices.js'
 import { lateStores, payTimeStats, dailyBrief, todayET, addDays } from '../../lib/jerkyChecks.js'
 import { makeDb } from './fakeDb.mjs'
 
@@ -100,5 +100,24 @@ assert.deepEqual([kw.samples, kw.fastest, kw.slowest], [2, 30, 37], 'pay times a
 const brief = await dailyBrief(db, ext); assert.equal(brief.open_invoices.total_owed, openTotal); assert.equal(brief.open_invoices.count, 7)
 // QuickBooks down: invoice answers are withheld, not invented from the stale table
 const blind = await dailyBrief(db, { invoicesError: true }); assert.ok(blind.open_invoices.unavailable && !('total_owed' in blind.open_invoices))
-assert.ok((await lateStores(db, { invoicesError: true })).invoices_unavailable)
+const unk = await lateStores(db, { invoicesError: true })
+assert.equal(unk.invoice_stores.status, 'unavailable'); assert.equal(unk.complete, false)
+assert.ok(!('late' in unk) && !('count' in unk), 'no top-level empty list or zero that could read as "nobody is late"')
+assert.ok(Array.isArray(unk.consignment_stores.late)); assert.equal(blind.late_stores.invoice_stores.status, 'unavailable')
+assert.equal((await lateStores(db, ext)).complete, true)
+
+// throttling: four questions at once (12/15, 11:44) must not turn into "QuickBooks unreachable"
+const noWait = async () => {}
+const throttle = () => Object.assign(new Error('QBO API 429'), { status: 429 })
+let n = 0; assert.equal(await withRetry(async () => { if (++n < 3) throw throttle(); return 'ok' }, { pause: noWait }), 'ok'); assert.equal(n, 3)
+n = 0; await assert.rejects(() => withRetry(async () => { n++; throw Object.assign(new Error('bad query'), { status: 400 }) }, { pause: noWait })); assert.equal(n, 1, 'a rejected query is not retried')
+n = 0; await assert.rejects(() => withRetry(async () => { n++; throw throttle() }, { pause: noWait, tries: 4 })); assert.equal(n, 4)
+forgetLiveInvoices(); db = makeDb({ consignment_partners: partners(), store_invoices: rows() }); calls = 0
+const slow = async () => { calls++; await new Promise((r) => setTimeout(r, 20)); return qb() }
+const four = await Promise.all([1, 2, 3, 4].map(() => liveInvoices(db, { fetcher: slow })))
+assert.equal(calls, 1, 'four simultaneous questions share ONE QuickBooks read'); assert.ok(four.every((x) => x === four[0]))
+forgetLiveInvoices(); calls = 0
+L = await liveInvoices(db, { pause: noWait, fetcher: async () => { if (++calls === 1) throw throttle(); return qb() } }); assert.equal(calls, 2, 'a failed read is tried once more'); assert.ok(L.invoices.length)
+forgetLiveInvoices(); calls = 0
+await assert.rejects(() => liveInvoices(db, { pause: noWait, fetcher: async () => { calls++; throw Object.assign(new Error('dead'), { needsReconnect: true }) } })); assert.equal(calls, 1, 'a dead connection is not hammered')
 console.log('invoices vs QuickBooks: balance, paid dates, new/deleted invoices, linking, repair, outage ok')

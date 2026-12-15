@@ -32,7 +32,9 @@ export default async function handler(req, res) {
     if (prefs.reminder_on === 'off') return res.status(200).json({ ok: true, skipped: true, reason: 'turned off', repaired })
     const to = (prefs.reminder_on === 'on' && prefs.reminder_to) || process.env.JERKY_REMINDER_TO
     if (!to) return res.status(200).json({ ok: true, skipped: true, reason: 'no reminder address set', repaired })
-    const [due, late] = await Promise.all([checksDue(db, { days_ahead: 0 }), lateStores(db, ext)])
+    const [due, lateRaw] = await Promise.all([checksDue(db, { days_ahead: 0 }), lateStores(db, ext)])
+    // QuickBooks unreachable: the email lists consignment stores only and says so
+    const late = lateRaw.complete ? lateRaw : { late: lateRaw.consignment_stores.late, count: lateRaw.consignment_stores.count, invoices_unavailable: true }
     if (due.error || late.error) return res.status(500).json({ error: due.error || late.error })
     if (!due.count && !late.count) return res.status(200).json({ ok: true, skipped: true, reason: 'nothing to report', repaired })
 
