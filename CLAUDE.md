@@ -265,9 +265,46 @@ has an exception so our own books can be a self-test.
 behavior, check whether both paths need it. PR #47 was one attempt to
 converge them.
 
+## Jerky Munch connector (Efraim's own Claude)
+
+Efraim works in Jerky Munch by talking to his own Claude (phone, Pro plan).
+His Claude reaches `POST /api/jerky/mcp` — a small MCP server in this repo.
+He signs in once with his own Jerky login (OAuth: `pages/api/jerky/oauth/*`,
+discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
+
+- **Tools** (`pages/api/jerky/mcp.js`): store visits (drop-off / payment /
+  pickup / sold / count), undo an entry, store setup, post-dated checks,
+  who's late, pay-time history, invoices (list / create / email / mark paid),
+  direct sales, expenses, ad channels, daily brief, reminder email setting.
+- **Read it back, then save** (`lib/jerkyConfirm.js`). Anything that moves a
+  store's numbers, posts to QuickBooks or emails a store is two calls:
+  preview, then confirm with a token bound to the exact inputs and the current
+  state. A replay, a changed input or a store edited in the app is refused.
+  Don't add a tool with those effects that skips this.
+- **One implementation.** Visits mirror `logVisit` in `pages/jerky-munch.js`
+  (`lib/jerkyVisit.js`; pinned by `tests/unit/jerkyVisit.test.mjs` — change the
+  page and that file together). Invoice work is the app's own route code,
+  moved to `lib/jerkyInvoiceOps.js` and shared. Store position comes from
+  `recon()` in `lib/consignmentRecon.js`, so chat and the Consignment tab agree.
+- **Never in the connector:** voiding an invoice or un-marking a payment
+  (deletes from QuickBooks — stays a click in the app); a key in the URL (the
+  first version had `?key=`; gone on purpose — see `lib/jerkyConnectorAuth.js`).
+- **"Late" is not just invoices.** Most stores are consignment and never get
+  an invoice; lateness there is sold-but-unpaid pieces with no payment inside
+  the store's usual pace (`lib/jerkyChecks.js`). A database error must throw,
+  never read as "nobody is late".
+- **Data** (Jerky's own Supabase): `store_profiles`, `store_checks`
+  (`supabase-jerky-checks.sql`); `connector_prefs` and the atomic
+  `jm_apply_entry` function (`supabase-jerky-connector.sql`).
+- **Env:** `JERKY_CONNECTOR_SECRET` (signs every token; rotating it signs
+  everyone out). `JERKY_MCP_KEY` is an optional header-only fallback key;
+  unset it to turn that off. Daily email: `/api/cron/jerky-reminders`.
+- **Tests:** `npm run test:jerky-connector` (no network). Run it before
+  touching anything above.
+
 ## Security — fail closed
 
-Four modules fail closed because of a specific past hole:
+Five modules fail closed because of a specific past hole:
 
 | Module | Guards |
 |---|---|
@@ -275,6 +312,7 @@ Four modules fail closed because of a specific past hole:
 | `lib/requireJerkyUser.js` | Jerky invoice endpoints (create real invoices). |
 | `lib/portalAuth.js` | Forces one `client_slug`; a portal user can't name a client. |
 | `lib/qboTargets.js` | Errors rather than writing an isolated client's books to the shared DB. |
+| `lib/jerkyConnectorAuth.js` | Jerky connector: owner sign-in only, re-checked every call; no secret configured = closed. |
 
 `lib/supabaseAdmin.js` uses the service-role key and **bypasses RLS** — never
 import it into anything that runs in the browser. The Jerky anon key is public

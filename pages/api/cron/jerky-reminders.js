@@ -1,12 +1,14 @@
 // Daily Jerky Munch reminder email to Efraim (vercel.json cron).
 //   1. Post-dated checks whose date has arrived — "deposit these today".
 //   2. Stores past their usual pay time — "ask about these".
-// Sends ONLY when there is something to say (no empty daily mail), and only to
-// JERKY_REMINDER_TO. Unset = skipped, never an error and never a guess.
+// Sends ONLY when there is something to say (no empty daily mail). Where it
+// goes is Efraim's own setting (he tells his Claude "turn on my daily email";
+// stored in connector_prefs), or JERKY_REMINDER_TO if set. Neither = skipped,
+// never an error and never a guess.
 // ?key=CRON_SECRET is the manual escape hatch; add &dry=1 to see the text
 // without sending. Cron routes require CRON_SECRET (fails closed).
 import { targetFor } from '../../../lib/qboTargets'
-import { checksDue, lateStores } from '../../../lib/jerkyChecks'
+import { checksDue, lateStores, getPrefs } from '../../../lib/jerkyChecks'
 import { sendOwnerNotice } from '../../../lib/jerkyMailer'
 
 const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -18,11 +20,12 @@ export default async function handler(req, res) {
   const ok = secret && (auth === `Bearer ${secret}` || req.query.key === secret)
   if (!ok) return res.status(401).json({ error: 'Unauthorized' })
 
-  const to = process.env.JERKY_REMINDER_TO
-  if (!to) return res.status(200).json({ ok: true, skipped: true, reason: 'JERKY_REMINDER_TO not set' })
-
   try {
     const db = targetFor('jerky').db
+    const prefs = await getPrefs(db)
+    if (prefs.reminder_on === 'off') return res.status(200).json({ ok: true, skipped: true, reason: 'turned off' })
+    const to = (prefs.reminder_on === 'on' && prefs.reminder_to) || process.env.JERKY_REMINDER_TO
+    if (!to) return res.status(200).json({ ok: true, skipped: true, reason: 'no reminder address set' })
     const [due, late] = await Promise.all([checksDue(db, { days_ahead: 0 }), lateStores(db)])
     if (due.error || late.error) return res.status(500).json({ error: due.error || late.error })
     if (!due.count && !late.count) return res.status(200).json({ ok: true, skipped: true, reason: 'nothing to report' })
@@ -30,12 +33,12 @@ export default async function handler(req, res) {
     const lines = []
     if (due.count) {
       lines.push(`Deposit today (${due.count}, ${money(due.total)}):`)
-      for (const c of due.checks) lines.push(`  • ${c.store} — ${money(c.amount)}, dated ${short(c.check_date)}${c.overdue_days ? ` (${c.overdue_days} days past)` : ''}`)
+      for (const c of due.checks) lines.push(`  • ${c.store} — ${money(c.amount)}, dated ${short(c.check_date)}${c.days_past_date ? ` (${c.days_past_date} days past)` : ''}`)
       lines.push('')
     }
     if (late.count) {
       lines.push(`Past their usual pay time (${late.count}):`)
-      for (const l of late.late) lines.push(`  • ${l.store} — ${money(l.amount)}, invoiced ${short(l.invoice_date || l.expected_by)}, ${l.days_late} days late`)
+      for (const l of late.late) lines.push(`  • ${l.store} — ${money(l.amount_owed)} owed, ${l.days_late} days past ${l.basis}${l.checks_in_drawer ? ` (check in the drawer dated ${short(l.next_check_date)})` : ''}`)
       lines.push('')
     }
     lines.push('Tell your Claude when a check is deposited or a payment lands.')
