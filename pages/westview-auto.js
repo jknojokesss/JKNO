@@ -15,7 +15,7 @@ const sans = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI'
 // ─────────────────────────────────────────────────────────────────────────
 
 const BIZ = 'Westview Auto Group'
-const AS_OF = '2026-10-10'
+const AS_OF = '2026-12-10'
 
 // Fictitious store — warm neutral desk UI (not a copy of any one dealer site)
 const SIGNAL = '#C4923A'
@@ -59,7 +59,7 @@ const DEALS = [
     customer: 'Weiss family',
     stock: 'STK 8841 · 2026 RAV4 LE',
     type: 'lease',
-    sold: '2026-10-08',
+    sold: '2026-12-08',
     funded: null,
     front: 180,
     back: 420,
@@ -68,14 +68,14 @@ const DEALS = [
     tier: 100,
     stips: ['Proof of insurance — binder not uploaded'],
     stage: 'cit',
-    delivery: '2026-10-11',
+    delivery: '2026-12-11',
   },
   {
     id: 'D-44088',
     customer: 'David Kramer',
     stock: 'STK 9012 · 2025 Camry SE',
     type: 'finance',
-    sold: '2026-10-06',
+    sold: '2026-12-06',
     funded: null,
     front: 1240,
     back: 980,
@@ -84,14 +84,14 @@ const DEALS = [
     tier: 100,
     stips: ['Odometer statement not signed'],
     stage: 'cit',
-    delivery: '2026-10-09',
+    delivery: '2026-12-09',
   },
   {
     id: 'D-44071',
     customer: 'Rachel & Eli Goldberg',
     stock: 'STK 8770 · 2026 CR-V EX',
     type: 'lease',
-    sold: '2026-10-03',
+    sold: '2026-12-03',
     funded: null,
     front: 95,
     back: 310,
@@ -107,7 +107,7 @@ const DEALS = [
     customer: 'Michael Rosen',
     stock: 'STK 8899 · 2024 Tacoma TRD',
     type: 'finance',
-    sold: '2026-09-28',
+    sold: '2026-11-28',
     funded: null,
     front: 1580,
     back: 720,
@@ -123,8 +123,8 @@ const DEALS = [
     customer: 'Sarah Feldman',
     stock: 'STK 9104 · 2026 Civic Sport',
     type: 'lease',
-    sold: '2026-09-25',
-    funded: '2026-10-02',
+    sold: '2026-11-25',
+    funded: '2026-12-02',
     front: 120,
     back: 0,
     mini: true,
@@ -132,15 +132,15 @@ const DEALS = [
     tier: 75,
     stips: [],
     stage: 'funded',
-    delivery: '2026-09-27',
+    delivery: '2026-11-27',
   },
   {
     id: 'D-44022',
     customer: 'Robert Klein',
     stock: 'STK 8655 · 2025 Accord LX',
     type: 'lease',
-    sold: '2026-09-22',
-    funded: '2026-10-01',
+    sold: '2026-11-22',
+    funded: '2026-12-01',
     front: 75,
     back: 180,
     mini: true,
@@ -148,15 +148,15 @@ const DEALS = [
     tier: 75,
     stips: [],
     stage: 'funded',
-    delivery: '2026-09-24',
+    delivery: '2026-11-24',
   },
   {
     id: 'D-44010',
     customer: 'Deborah Levy',
     stock: 'STK 9022 · 2026 Highlander',
     type: 'finance',
-    sold: '2026-09-20',
-    funded: '2026-09-26',
+    sold: '2026-11-20',
+    funded: '2026-11-26',
     front: 1420,
     back: 1100,
     mini: false,
@@ -164,14 +164,14 @@ const DEALS = [
     tier: 100,
     stips: [],
     stage: 'funded',
-    delivery: '2026-09-22',
+    delivery: '2026-11-22',
   },
   {
     id: 'D-43998',
     customer: 'Josh & Shira Friedman',
     stock: 'STK 8811 · 2026 HR-V',
     type: 'lease',
-    sold: '2026-10-09',
+    sold: '2026-12-09',
     funded: null,
     front: 210,
     back: 390,
@@ -187,7 +187,7 @@ const DEALS = [
     customer: 'Aaron Stein',
     stock: 'STK 8701 · 2025 Pilot',
     type: 'finance',
-    sold: '2026-10-07',
+    sold: '2026-12-07',
     funded: null,
     front: 980,
     back: 640,
@@ -203,7 +203,7 @@ const DEALS = [
     customer: 'Walk-in',
     stock: 'STK 9200 · 2026 Corolla',
     type: 'lease',
-    sold: '2026-10-10',
+    sold: '2026-12-10',
     funded: null,
     front: 0,
     back: 0,
@@ -219,8 +219,8 @@ const DEALS = [
     customer: 'Miriam Cohen',
     stock: 'STK 8933 · 2026 Tucson',
     type: 'lease',
-    sold: '2026-10-01',
-    funded: '2026-10-08',
+    sold: '2026-12-01',
+    funded: '2026-12-08',
     front: 140,
     back: 260,
     mini: true,
@@ -228,15 +228,15 @@ const DEALS = [
     tier: 75,
     stips: [],
     stage: 'funded',
-    delivery: '2026-10-04',
+    delivery: '2026-12-04',
   },
   {
     id: 'D-43955',
     customer: 'Jonathan Shapiro',
     stock: 'STK 8880 · 2025 Outback',
     type: 'finance',
-    sold: '2026-09-18',
-    funded: '2026-09-24',
+    sold: '2026-11-18',
+    funded: '2026-11-24',
     front: 1100,
     back: 890,
     mini: false,
@@ -244,7 +244,7 @@ const DEALS = [
     tier: 100,
     stips: [],
     stage: 'funded',
-    delivery: '2026-09-20',
+    delivery: '2026-11-20',
   },
 ]
 
@@ -273,17 +273,17 @@ function buildModel() {
     const now = commissionOnDeal(d)
     return s + (full - now)
   }, 0)
-  const mtd = DEALS.filter((d) => d.stage !== 'quote' && dt(d.sold) >= dt('2026-10-01'))
+  const mtd = DEALS.filter((d) => d.stage !== 'quote' && dt(d.sold) >= dt('2026-12-01'))
   const mtdLeases = mtd.filter((d) => d.type === 'lease')
   const mtdFinance = mtd.filter((d) => d.type === 'finance')
   const unitsMtd = mtd.length
   const frontMtd = mtd.reduce((s, d) => s + d.front, 0)
   const leaseFrontAvg = mtdLeases.length ? mtdLeases.reduce((s, d) => s + d.front, 0) / mtdLeases.length : 0
   const finFrontAvg = mtdFinance.length ? mtdFinance.reduce((s, d) => s + d.front, 0) / mtdFinance.length : 0
-  const fundedOctober = DEALS.filter(
-    (d) => d.stage === 'funded' && d.funded && dt(d.funded) >= dt('2026-10-01'),
+  const fundedThisMonth = DEALS.filter(
+    (d) => d.stage === 'funded' && d.funded && dt(d.funded) >= dt('2026-12-01'),
   )
-  const commissionMtd = fundedOctober.reduce((s, d) => s + commissionOnDeal(d), 0)
+  const commissionMtd = fundedThisMonth.reduce((s, d) => s + commissionOnDeal(d), 0)
   const pendingCommission = openCit.reduce((s, d) => s + commissionOnDeal(d), 0)
 
   return {
@@ -300,7 +300,7 @@ function buildModel() {
     leaseFrontAvg,
     finFrontAvg,
     commissionMtd,
-    fundedOctober,
+    fundedThisMonth,
     asOf,
   }
 }
@@ -464,7 +464,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   {
                     id: 'paid',
                     k: 'Paid this month',
-                    v: M.fundedOctober.length,
+                    v: M.fundedThisMonth.length,
                     sub: money0(M.commissionMtd) + ' in your check',
                     color: GREEN,
                   },
@@ -593,7 +593,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   const label = { quote: 'Working the deal', fi: 'In finance office', cit: 'Sold — waiting on bank', funded: 'Bank paid this month' }[stage]
                   const rows = DEALS.filter((d) => {
                     if (d.stage !== stage) return false
-                    if (stage === 'funded') return d.funded && dt(d.funded) >= dt('2026-10-01')
+                    if (stage === 'funded') return d.funded && dt(d.funded) >= dt('2026-12-01')
                     return true
                   })
                   if (!rows.length) return null
@@ -657,7 +657,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                 </div>
               </div>
               <div className="bl-card-panel" style={card}>
-                <div style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>October deals</div>
+                <div style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>December deals</div>
                 <p style={{ fontSize: '13px', color: MUTED, marginBottom: '12px', lineHeight: 1.45 }}>
                   Commission is paid on desk profit and finance products, after the bank pays.
                 </p>

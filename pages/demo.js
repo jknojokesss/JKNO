@@ -14,8 +14,8 @@ const money = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString(undefined,
 const m0 = (n) => '$' + Math.round(n).toLocaleString()
 const sgn = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString()
 const uid = () => Math.random().toString(36).slice(2, 9)
-// Sample "as of" date — keeps relationship nudges aligned with the fictitious September dataset.
-const DEMO_AS_OF = '2026-09-30'
+// Sample "as of" date — keeps relationship nudges aligned with the fictitious November dataset.
+const DEMO_AS_OF = '2026-11-30'
 const fmtAsOfLong = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 const SAMPLE_HEADER = `Sample — fictitious numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
 const todayStr = DEMO_AS_OF
@@ -35,15 +35,15 @@ const recon = (c) => {
 }
 
 const SEED_CONSIGN = [
-  { id: 'c-midtown', store: 'Midtown Market', price: 8.5, sent: 60, returned: 0, paid: 425, counted: 6, countedDate: '2026-09-15', diagnosis: '', cycle: 1, lastContact: '2026-09-15', restock: 'now', notes: 'Reorders every ~2 weeks. Wants more of the Original.', log: [{ at: 'Sep 15', t: 'Counted 6 on shelf' }, { at: 'Sep 6', t: 'Check received $425' }] },
-  { id: 'c-hillside', store: 'Hillside Grocery', price: 8.5, sent: 48, returned: 0, paid: 340, counted: 6, countedDate: '2026-09-15', diagnosis: '', cycle: 1, lastContact: '2026-09-12', restock: 'now', notes: 'Light on shelf after a strong week — promised a delivery this week.', log: [{ at: 'Sep 15', t: 'Counted 6 on shelf' }, { at: 'Sep 5', t: 'Check received $340' }] },
-  { id: 'c-parkway', store: 'Parkway Foods', price: 9, sent: 54, returned: 0, paid: 360, counted: 14, countedDate: '2026-09-14', diagnosis: '', cycle: 1, lastContact: '2026-09-14', restock: 'good', notes: 'Steady account. Strong seller.', log: [{ at: 'Sep 14', t: 'Counted 14 — reconciles clean' }, { at: 'Sep 4', t: 'Check received $360' }] },
-  { id: 'c-cedar', store: 'Cedar Market', price: 8, sent: 40, returned: 0, paid: 200, counted: 8, countedDate: '2026-09-16', diagnosis: '', cycle: 1, lastContact: '2026-08-30', restock: 'soon', notes: 'About three weeks since you spoke — check in and ask about the missing items.', log: [{ at: 'Sep 16', t: 'Counted 8 on shelf' }, { at: 'Sep 2', t: 'Check received $200' }] },
-  { id: 'c-sunrise', store: 'Sunrise Grocers', price: 8.5, sent: 36, returned: 0, paid: 255, counted: 4, countedDate: '2026-09-13', diagnosis: '', cycle: 1, lastContact: '2026-09-13', restock: 'soon', notes: 'New buyer contact — trial going well so far.', log: [{ at: 'Sep 13', t: 'Counted 4 on shelf' }, { at: 'Sep 3', t: 'Check received $255' }] },
-  { id: 'c-harbor', store: 'Harbor Foods', price: 8.5, sent: 44, returned: 0, paid: 340, counted: 4, countedDate: '2026-09-13', diagnosis: '', cycle: 1, lastContact: '2026-09-13', restock: 'good', notes: 'Clean account, always pays on time.', log: [{ at: 'Sep 13', t: 'Counted 4 — reconciles clean' }, { at: 'Sep 3', t: 'Check received $340' }] },
-  { id: 'c-greenfield', store: 'Greenfield Grocery', price: 8, sent: 30, returned: 0, paid: 160, counted: 9, countedDate: '2026-09-12', diagnosis: '', cycle: 1, lastContact: '2026-09-05', restock: 'soon', notes: 'Slower mover — try a sampler display by the register.', log: [{ at: 'Sep 12', t: 'Counted 9 on shelf' }, { at: 'Sep 1', t: 'Check received $160' }] },
-  { id: 'c-mainst', store: 'Main St. Market', price: 8, sent: 36, returned: 0, paid: 0, counted: 36, countedDate: '2026-09-10', diagnosis: '', cycle: 1, lastContact: '2026-09-10', restock: 'good', notes: 'First delivery just landed — follow up in 2 weeks.', log: [{ at: 'Sep 10', t: 'Shipped 36 units — first delivery' }] },
-  { id: 'c-lakeside', store: 'Lakeside Market', price: 9, sent: 40, returned: 0, paid: 270, counted: 8, countedDate: '2026-09-16', diagnosis: '', cycle: 1, lastContact: '2026-09-16', restock: 'now', notes: 'Reorders fast — strong location, push more here.', log: [{ at: 'Sep 16', t: 'Counted 8 on shelf' }, { at: 'Sep 5', t: 'Check received $270' }] },
+  { id: 'c-midtown', store: 'Midtown Market', price: 8.5, sent: 60, returned: 0, paid: 425, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-15', restock: 'now', notes: 'Reorders every ~2 weeks. Wants more of the Original.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 6', t: 'Check received $425' }] },
+  { id: 'c-hillside', store: 'Hillside Grocery', price: 8.5, sent: 48, returned: 0, paid: 340, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-12', restock: 'now', notes: 'Light on shelf after a strong week — promised a delivery this week.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 5', t: 'Check received $340' }] },
+  { id: 'c-parkway', store: 'Parkway Foods', price: 9, sent: 54, returned: 0, paid: 360, counted: 14, countedDate: '2026-11-14', diagnosis: '', cycle: 1, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Strong seller.', log: [{ at: 'Nov 14', t: 'Counted 14 — reconciles clean' }, { at: 'Nov 4', t: 'Check received $360' }] },
+  { id: 'c-cedar', store: 'Cedar Market', price: 8, sent: 40, returned: 0, paid: 200, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-10-30', restock: 'soon', notes: 'About three weeks since you spoke — check in and ask about the missing items.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 2', t: 'Check received $200' }] },
+  { id: 'c-sunrise', store: 'Sunrise Grocers', price: 8.5, sent: 36, returned: 0, paid: 255, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact — trial going well so far.', log: [{ at: 'Nov 13', t: 'Counted 4 on shelf' }, { at: 'Nov 3', t: 'Check received $255' }] },
+  { id: 'c-harbor', store: 'Harbor Foods', price: 8.5, sent: 44, returned: 0, paid: 340, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'good', notes: 'Clean account, always pays on time.', log: [{ at: 'Nov 13', t: 'Counted 4 — reconciles clean' }, { at: 'Nov 3', t: 'Check received $340' }] },
+  { id: 'c-greenfield', store: 'Greenfield Grocery', price: 8, sent: 30, returned: 0, paid: 160, counted: 9, countedDate: '2026-11-12', diagnosis: '', cycle: 1, lastContact: '2026-11-05', restock: 'soon', notes: 'Slower mover — try a sampler display by the register.', log: [{ at: 'Nov 12', t: 'Counted 9 on shelf' }, { at: 'Nov 1', t: 'Check received $160' }] },
+  { id: 'c-mainst', store: 'Main St. Market', price: 8, sent: 36, returned: 0, paid: 0, counted: 36, countedDate: '2026-11-10', diagnosis: '', cycle: 1, lastContact: '2026-11-10', restock: 'good', notes: 'First delivery just landed — follow up in 2 weeks.', log: [{ at: 'Nov 10', t: 'Shipped 36 units — first delivery' }] },
+  { id: 'c-lakeside', store: 'Lakeside Market', price: 9, sent: 40, returned: 0, paid: 270, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-11-16', restock: 'now', notes: 'Reorders fast — strong location, push more here.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 5', t: 'Check received $270' }] },
 ]
 
 const SEED_DIRECT = [
@@ -83,17 +83,17 @@ const SEED_EXPENSES = [
 
 // 11 prior months (current month is appended live) for the multi-month P&L
 const MONTH_SERIES = [
-  { m: 'Oct', directRev: 1200, consignRev: 900, cogs: 945, adSpend: 700, opexNonAd: 480 },
-  { m: 'Nov', directRev: 1320, consignRev: 980, cogs: 1035, adSpend: 780, opexNonAd: 500 },
-  { m: 'Dec', directRev: 1450, consignRev: 1050, cogs: 1125, adSpend: 850, opexNonAd: 510 },
-  { m: 'Jan', directRev: 1600, consignRev: 1150, cogs: 1240, adSpend: 950, opexNonAd: 520 },
-  { m: 'Feb', directRev: 1800, consignRev: 1300, cogs: 1395, adSpend: 1200, opexNonAd: 560 },
-  { m: 'Mar', directRev: 2200, consignRev: 1600, cogs: 1710, adSpend: 1500, opexNonAd: 620 },
-  { m: 'Apr', directRev: 1500, consignRev: 1100, cogs: 1170, adSpend: 900, opexNonAd: 520 },
-  { m: 'May', directRev: 1650, consignRev: 1200, cogs: 1285, adSpend: 1050, opexNonAd: 540 },
-  { m: 'Jun', directRev: 1820, consignRev: 1380, cogs: 1440, adSpend: 1350, opexNonAd: 600 },
-  { m: 'Jul', directRev: 1900, consignRev: 1450, cogs: 1510, adSpend: 1500, opexNonAd: 620 },
-  { m: 'Aug', directRev: 1980, consignRev: 1510, cogs: 1570, adSpend: 1650, opexNonAd: 640 },
+  { m: 'Dec', directRev: 1200, consignRev: 900, cogs: 945, adSpend: 700, opexNonAd: 480 },
+  { m: 'Jan', directRev: 1320, consignRev: 980, cogs: 1035, adSpend: 780, opexNonAd: 500 },
+  { m: 'Feb', directRev: 1450, consignRev: 1050, cogs: 1125, adSpend: 850, opexNonAd: 510 },
+  { m: 'Mar', directRev: 1600, consignRev: 1150, cogs: 1240, adSpend: 950, opexNonAd: 520 },
+  { m: 'Apr', directRev: 1800, consignRev: 1300, cogs: 1395, adSpend: 1200, opexNonAd: 560 },
+  { m: 'May', directRev: 2200, consignRev: 1600, cogs: 1710, adSpend: 1500, opexNonAd: 620 },
+  { m: 'Jun', directRev: 1500, consignRev: 1100, cogs: 1170, adSpend: 900, opexNonAd: 520 },
+  { m: 'Jul', directRev: 1650, consignRev: 1200, cogs: 1285, adSpend: 1050, opexNonAd: 540 },
+  { m: 'Aug', directRev: 1820, consignRev: 1380, cogs: 1440, adSpend: 1350, opexNonAd: 600 },
+  { m: 'Sep', directRev: 1900, consignRev: 1450, cogs: 1510, adSpend: 1500, opexNonAd: 620 },
+  { m: 'Oct', directRev: 1980, consignRev: 1510, cogs: 1570, adSpend: 1650, opexNonAd: 640 },
 ]
 const mLine = (mo) => {
   const rev = mo.directRev + mo.consignRev, gross = rev - mo.cogs, opex = mo.adSpend + mo.opexNonAd
