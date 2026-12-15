@@ -5,28 +5,28 @@ export const DESK_NAVY = '#1e3a5f'
 export const GOLD_ON_NAVY = '#e8c97a'
 
 const KNOWN_MONTHS = {
-  '2026-10': {
-    key: '2026-10',
-    label: 'October 2026',
-    shortLabel: 'Oct 2026',
+  '2026-12': {
+    key: '2026-12',
+    label: 'December 2026',
+    shortLabel: 'Dec 2026',
     stripe: '#ea580c',
     rowBg: '#fff1e6',
     headerBg: '#ea580c',
     chipBg: '#fff1e6',
   },
-  '2026-11': {
-    key: '2026-11',
-    label: 'November 2026',
-    shortLabel: 'Nov 2026',
+  '2027-01': {
+    key: '2027-01',
+    label: 'January 2027',
+    shortLabel: 'Jan 2027',
     stripe: '#2563eb',
     rowBg: '#d6e8ff',
     headerBg: '#2563eb',
     chipBg: '#d6e8ff',
   },
-  '2026-12': {
-    key: '2026-12',
-    label: 'December 2026',
-    shortLabel: 'Dec 2026',
+  '2027-02': {
+    key: '2027-02',
+    label: 'February 2027',
+    shortLabel: 'Feb 2027',
     stripe: '#047857',
     rowBg: '#ecfdf5',
     headerBg: '#047857',
@@ -62,7 +62,7 @@ export function dueTheme(iso) {
   return { key, label, shortLabel: label, ...fb }
 }
 
-export const SCHEDULE_MONTH_KEYS = ['2026-10', '2026-11', '2026-12']
+export const SCHEDULE_MONTH_KEYS = ['2026-12', '2027-01', '2027-02']
 
 export function formatMoney(n) {
   const v = Number(n) || 0

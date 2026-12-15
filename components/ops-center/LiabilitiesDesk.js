@@ -446,7 +446,7 @@ export default function LiabilitiesDesk({ cashTotal }) {
                   }`}
                 >
                   <span className="size-2 rounded-full" style={{ background: m.theme.stripe }} />
-                  {m.label.replace(' 2026', '')} 2026 {formatMoneyCompact(m.total)}
+                  {m.label} {formatMoneyCompact(m.total)}
                 </button>
               )
             })}
@@ -479,7 +479,7 @@ export default function LiabilitiesDesk({ cashTotal }) {
               style={{ background: NAVY_GRADIENT, borderLeft: `4px solid ${m.theme.stripe}` }}
             >
               <p className="text-[10px] font-semibold uppercase tracking-widest text-white/55">
-                Due {m.label.replace(' 2026', '').toUpperCase()} 2026
+                Due {m.label.toUpperCase()}
               </p>
               <p className="ops-heading mt-1 text-2xl tabular-nums sm:text-3xl" style={{ color: GOLD_ON_NAVY }}>
                 {formatMoney(m.total)}
@@ -550,9 +550,9 @@ export default function LiabilitiesDesk({ cashTotal }) {
         {view === 'calendar' ? (
           <div className="lg:grid lg:grid-cols-[1fr_minmax(18rem,22rem)] lg:gap-4">
             <div>
-              <CalendarMonth year={2026} month={9} payables={allPayables} selectedDay={calDay} onSelectDay={setCalDay} />
-              <CalendarMonth year={2026} month={10} payables={allPayables} selectedDay={calDay} onSelectDay={setCalDay} />
               <CalendarMonth year={2026} month={11} payables={allPayables} selectedDay={calDay} onSelectDay={setCalDay} />
+              <CalendarMonth year={2027} month={0} payables={allPayables} selectedDay={calDay} onSelectDay={setCalDay} />
+              <CalendarMonth year={2027} month={1} payables={allPayables} selectedDay={calDay} onSelectDay={setCalDay} />
             </div>
             <aside className="mt-4 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
               <CalendarDayDetail day={calDay} payables={allPayables} />
