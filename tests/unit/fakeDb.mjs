@@ -30,9 +30,12 @@ export function makeDb(seed = {}, { failAll = false } = {}) {
       else if (q.op === 'delete') { T[t] = T[t].filter((r) => !rows.includes(r)); calls.writes++ }
       else if (q.op === 'upsert') {
         const key = q.conflict || PK[t]
-        let r = T[t].find((x) => x[key] === q.patch[key])
-        if (r) Object.assign(r, q.patch); else { r = { ...q.patch }; T[t].push(r) }
-        rows = [r]; calls.writes++
+        rows = (Array.isArray(q.patch) ? q.patch : [q.patch]).map((p) => {
+          let r = T[t].find((x) => x[key] === p[key])
+          if (r) Object.assign(r, p); else { r = { id: uuid(), ...p }; T[t].push(r) }
+          return r
+        })
+        calls.writes++
       }
       for (const [c, asc] of [...q.ord].reverse()) rows = [...rows].sort((a, b) => String(a[c] ?? '').localeCompare(String(b[c] ?? '')) * (asc ? 1 : -1))
       if (q.range) rows = rows.slice(q.range[0], q.range[1] + 1)

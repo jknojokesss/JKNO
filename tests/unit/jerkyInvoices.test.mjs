@@ -18,7 +18,9 @@ const seed = () => ({
 function fakeOps(db, { pricing } = {}) {
   const did = { payments: [], invoices: [], emails: [] }
   const items = [{ id: 'I1', name: 'Beef Jerky Original 3oz', unitPrice: 6 }, { id: 'I2', name: 'Beef Jerky Teriyaki 3oz', unitPrice: 6 }]
-  return { did,
+  const names = () => new Map(db.T.consignment_partners.map((p) => [p.id, p.store]))
+  const live = async () => ({ unlinked_customers: [], invoices: db.T.store_invoices.map((r) => ({ qb_id: r.qb_invoice_id || r.id, row_id: r.id, number: r.qb_doc_number || null, customer: names().get(r.partner_id), partner_id: r.partner_id, store: names().get(r.partner_id), date: r.inv_date, due: r.due_date || null, total: Number(r.amount), balance: r.status === 'paid' ? 0 : Number(r.balance ?? r.amount), status: r.status, paid_date: r.paid_date || null, emailed_from_app_on: r.sent_at ? String(r.sent_at).slice(0, 10) : null })) })
+  return { did, live, forget: () => {},
     markPaidCore: async (d, b, o) => { did.payments.push({ id: b.id, date: o.paidDate, requestId: o.requestId }); const r = db.T.store_invoices.find((x) => x.id === b.id); r.status = 'paid'; r.paid_date = o.paidDate; return { status: 200, body: { ok: true, qb: true, paymentId: 'P1' } } },
     storePricingCore: async (d, q) => ({ status: 200, body: pricing || { store: 'Kosher West', customer: { id: '7', name: 'Kosher West', email: 'ap@kosherwest.example' }, matchError: null, last: { docNumber: '1052', txnDate: '2026-12-01', total: 1650, lines: [{ item: 'Beef Jerky Original 3oz', itemId: 'I1', qty: 300, unitPrice: 5.5 }] }, items } }),
     createInvoiceCore: async (d, b, o) => { did.invoices.push({ ...b, requestId: o.requestId }); db.T.store_invoices.push({ id: 'new-' + did.invoices.length, partner_id: b.partnerId, amount: 1, status: 'unpaid' }); if (b.send) did.emails.push(b.email); return { status: 200, body: { ok: true, docNumber: '1060', total: b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0), sent: !!b.send, sendError: null, invoiceId: 'new-1', saveError: null } } },
@@ -28,9 +30,9 @@ function fakeOps(db, { pricing } = {}) {
 let db = makeDb(seed()), ops = fakeOps(db)
 
 // listing / finding
-let l = await listInvoices(db, {}); assert.equal(l.count, 3); assert.equal(l.total, 3600)
-assert.equal((await listInvoices(db, { store: 'kosher west' })).count, 2);
-assert.ok(!('emailed' in l.invoices[0]) && l.invoices.filter((i) => 'emailed_from_app_on' in i).length === 1, 'never claims an invoice was not emailed'); assert.equal((await listInvoices(db, { status: 'all' })).count, 4)
+let l = await listInvoices(db, {}, ops); assert.equal(l.count, 3); assert.equal(l.total_owed, 3600); assert.equal(l.source, 'QuickBooks, live')
+assert.equal((await listInvoices(db, { store: 'kosher west' }, ops)).count, 2);
+assert.ok(!('emailed' in l.invoices[0]) && l.invoices.filter((i) => 'emailed_from_app_on' in i).length === 1, 'never claims an invoice was not emailed'); assert.equal((await listInvoices(db, { status: 'all' }, ops)).count, 4)
 
 // mark paid: by number, read-back first, one payment only
 let p = await markInvoicePaid(db, { invoice: '#1041' }, ops); assert.ok(p.preview && /QuickBooks/.test(p.will_do)); assert.equal(ops.did.payments.length, 0, 'preview posts nothing to QuickBooks')
@@ -83,6 +85,19 @@ assert.ok((await sendInvoice(db, { invoice: '1041', confirm_token: p.confirm_tok
 p = await sendInvoice(db, { invoice: '1053' }, ops)
 assert.ok((await sendInvoice(db, { invoice: '1053', email_to: 'someone@else.example', confirm_token: p.confirm_token }, ops)).error, 'cannot redirect the email after the read-back'); assert.equal(ops.did.emails.length, 1)
 // QuickBooks down → clear failure
-const downOps = { ...ops, markPaidCore: async () => ({ status: 409, body: { error: 'Reconnect QuickBooks.' } }) }
+const downOps = { ...ops, live: ops.live, markPaidCore: async () => ({ status: 409, body: { error: 'Reconnect QuickBooks.' } }) }
 p = await markInvoicePaid(db, { invoice: '1053' }, downOps); r = await markInvoicePaid(db, { invoice: '1053', confirm_token: p.confirm_token }, downOps); assert.ok(r.error && r.needs_quickbooks_reconnect)
+// partly paid: the read-back and the payment are for the open balance, not the invoice total
+db = makeDb(seed()); db.T.store_invoices[2].amount = 425.5; db.T.store_invoices[2].balance = 87; ops = fakeOps(db)
+l = await listInvoices(db, { store: 'Zip K' }, ops); assert.equal(l.invoices[0].owed, 87); assert.equal(l.invoices[0].partly_paid, 338.5); assert.equal(l.total_owed, 87)
+p = await markInvoicePaid(db, { invoice: '1053' }, ops); assert.ok(/\$87\.00/.test(p.will_do) && /already paid/.test(p.will_do), p.will_do)
+// QuickBooks unreachable → says so; never an invoice list from stale rows
+const qbDown = { ...ops, live: async () => { throw new Error('token expired') } }
+r = await listInvoices(db, {}, qbDown); assert.ok(r.error && /QuickBooks/.test(r.error) && !r.invoices)
+assert.ok((await markInvoicePaid(db, { invoice: '1053' }, qbDown)).error)
+// a QuickBooks customer with no store in the app is listed, but can't be paid by chat
+const unl = { ...ops, live: async () => ({ unlinked_customers: [{ customer: 'Tessler Catering', owed: 280 }], invoices: [{ qb_id: 'Q9', row_id: null, number: '1386', customer: 'Tessler Catering', partner_id: null, store: null, date: '2026-10-29', due: '2026-11-28', total: 280, balance: 280, status: 'unpaid', paid_date: null }] }) }
+l = await listInvoices(db, {}, unl); assert.equal(l.invoices[0].store, 'Tessler Catering'); assert.ok(l.invoices[0].not_linked_to_a_store); assert.equal(l.not_linked_to_a_store[0].owed, 280)
+assert.equal((await listInvoices(db, { store: 'tessler' }, unl)).count, 1)
+assert.ok(/isn't linked/.test((await markInvoicePaid(db, { invoice: '1386' }, unl)).error))
 console.log('invoices: list, pay, create, email — read-back, replay and tamper checks ok')

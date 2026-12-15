@@ -84,7 +84,7 @@ assert.equal(JSON.stringify(db.T.store_invoices), before, 'a notice never marks 
 assert.equal((await reminderSettings(db, {})).daily_email, 'off')
 assert.equal((await reminderSettings(db, { on: true }, 'efraim@example.com')).sends_to, 'efraim@example.com', 'defaults to the login he connected with')
 assert.ok((await reminderSettings(db, { email: 'nope' })).error); assert.equal((await reminderSettings(db, { on: false })).daily_email, 'off')
-const brief = await dailyBrief(db); assert.equal(brief.open_invoices.count, 2); assert.equal(brief.open_invoices.total, 1600); assert.ok(brief.late_stores.length >= 2); assert.ok(brief.consignment_sold_not_paid.total > 0)
+const brief = await dailyBrief(db); assert.equal(brief.open_invoices.count, 2); assert.equal(brief.open_invoices.total_owed, 1600); assert.ok(brief.late_stores.length >= 2); assert.ok(brief.consignment_sold_not_paid.total > 0)
 
 // ── sales, expenses, ads ──
 assert.ok((await addDirectSale(db, { who: '' })).error); assert.ok((await addDirectSale(db, { who: 'Dovid', units: 0, revenue: 0 })).error)
