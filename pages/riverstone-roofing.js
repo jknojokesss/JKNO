@@ -5,7 +5,6 @@ import { supabase } from '../lib/supabase'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps, isDemoEmbedQuery } from '../lib/demoEmbed'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD } from '../lib/demoFonts'
-import { DEMO_AS_OF as AS_OF } from '../lib/demoAsOf'
 import DemoLobby from '../components/DemoLobby'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -59,6 +58,30 @@ const NAV = [
   { id: 'liab', label: 'Liabilities' },
 ]
 
+// The sample rows in the database are dated around Aug 11, 2026 (see supabase-roofing.sql).
+// A sample stuck in August looks abandoned, so every date is shown four calendar months
+// later and "today" moves with it. Whole months, not days, so monthly totals (trailing 12,
+// the QuickBooks summary) land in the same buckets they were seeded in. Nothing is written
+// back; to roll the sample again, change these two lines together.
+const SAMPLE_SHIFT_MONTHS = 4
+const AS_OF = new Date('2026-12-11T12:00:00Z')
+const shiftIso = (v) => {
+  const [y, m, d] = [Number(v.slice(0, 4)), Number(v.slice(5, 7)), Number(v.slice(8, 10))]
+  const first = new Date(Date.UTC(y, m - 1 + SAMPLE_SHIFT_MONTHS, 1))
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate()
+  const day = String(Math.min(d, lastDay)).padStart(2, '0')
+  return `${first.toISOString().slice(0, 8)}${day}${v.slice(10)}`
+}
+const shiftRows = (rows) => (rows || []).map((row) => {
+  const out = {}
+  for (const [k, v] of Object.entries(row)) out[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? shiftIso(v) : v
+  return out
+})
+// The seeded signing spike is April; it moves with the dates.
+const HAIL_MONTH = new Date(Date.UTC(2026, 3 + SAMPLE_SHIFT_MONTHS, 1)).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })
+const AS_OF_LABEL = AS_OF.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+const T12_THROUGH_LABEL = new Date(Date.UTC(AS_OF.getUTCFullYear(), AS_OF.getUTCMonth() - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
 const TABLES = ['roof_customers', 'roof_jobs', 'roof_worksheets', 'roof_change_orders', 'roof_supplements', 'roof_invoices', 'roof_payments', 'roof_ap_bills', 'roof_gl_summary', 'roof_addbacks']
 
 const NEXT = {
@@ -100,7 +123,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         if (!alive) return
         const bad = results.find((r) => r.error)
         if (bad) { setErr(bad.error.message); return }
-        const [customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks] = results.map((r) => r.data)
+        const [customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks] = results.map((r) => shiftRows(r.data))
         setRaw({ customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks })
       })
       .catch((e) => alive && setErr(String(e)))
@@ -241,7 +264,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         </aside>
 
         <main className="main">
-          <p className="no-print" style={{ fontSize: '11px', color: MUTED, marginBottom: '16px' }}>Sample — fictitious numbers · as of Aug 11, 2026</p>
+          <p className="no-print" style={{ fontSize: '11px', color: MUTED, marginBottom: '16px' }}>Sample — fictitious numbers · as of {AS_OF_LABEL}</p>
           {intro && !embedded && M && <Intro M={M} onClose={closeIntro} />}
           {err && <div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div>}
           {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: '13px' }}>Loading job data…</div>}
@@ -377,7 +400,7 @@ function buildModel(raw) {
   const mkey = (s) => s.slice(0, 7)
   const last12 = []
   for (let k = 11; k >= 0; k--) {
-    const d = new Date(Date.UTC(2026, 7 - k, 1))
+    const d = new Date(Date.UTC(AS_OF.getUTCFullYear(), AS_OF.getUTCMonth() - k, 1))
     last12.push(d.toISOString().slice(0, 7))
   }
   const t12 = last12.map((m) => ({
@@ -953,7 +976,7 @@ function Cash({ M }) {
               </g>
             </svg>
             </div>
-            <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>The gap between the middle and right bars is your float. When signings spike (the April hail event), collections lag by a quarter — that&rsquo;s the working-capital squeeze that growth causes.</div>
+            <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>The gap between the middle and right bars is your float. When signings spike (the {HAIL_MONTH} hail event), collections lag by a quarter — that&rsquo;s the working-capital squeeze that growth causes.</div>
           </div>
         </div>
 
@@ -1114,7 +1137,7 @@ function Buyer({ M }) {
       </div>
       <div className="print-only" style={{ marginBottom: '18px' }}>
         <h1 style={{ fontSize: '24px' }}>{BIZ} — Buyer Package</h1>
-        <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>Prepared from job-level records · trailing twelve months through July 2026 · synthetic demo data</div>
+        <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>Prepared from job-level records · trailing twelve months through {T12_THROUGH_LABEL} · synthetic demo data</div>
       </div>
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
@@ -1260,7 +1283,7 @@ function Buyer({ M }) {
             </tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: '11px', color: MUTED, lineHeight: 1.6 }}>The AR climb since the April hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to working capital. A buyer will model it either way; this shows you saw it first.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: '11px', color: MUTED, lineHeight: 1.6 }}>The AR climb since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to working capital. A buyer will model it either way; this shows you saw it first.</div>
         </div>
       </div>
     </div>
