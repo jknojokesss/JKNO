@@ -76,7 +76,7 @@ export default function PrimalKrispDepositsTab({ KPI, card, lbl, onOpenDetail })
     <>
       <style dangerouslySetInnerHTML={{ __html: DEPOSITS_CSS }} />
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-        <KPI k="Deposited Oct 1-17" v={money(summary.deposited_this_month)} onClick={openDeposited} />
+        <KPI k="Deposited Dec 1-17" v={money(summary.deposited_this_month)} onClick={openDeposited} />
         <KPI k="Fees" v={money(summary.fees)} onClick={() => onOpenDetail({ kind: 'depFees' })} />
         <KPI k="Orders matched" v={fmtInt(summary.orders_matched)} onClick={() => onOpenDetail({ kind: 'depOrdersMatched' })} />
         <KPI
@@ -146,7 +146,7 @@ export default function PrimalKrispDepositsTab({ KPI, card, lbl, onOpenDetail })
               style={{ cursor: 'pointer' }}
             >
               <td className="pk-dep-head" data-label="Date">Total</td>
-              <td data-label="Source">October</td>
+              <td data-label="Source">December</td>
               <td className="pk-num" data-label="Deposit">{money(totals.deposit)}</td>
               <td className="pk-num" data-label="Orders">{fmtInt(totals.order_count)}</td>
               <td className="pk-num" data-label="Gross sales">{money(totals.gross_sales)}</td>

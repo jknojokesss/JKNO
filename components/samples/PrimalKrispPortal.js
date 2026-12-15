@@ -382,7 +382,7 @@ export default function PrimalKrispPortal() {
     setReorderFocus(true)
   }
 
-  const sampleHeader = 'Sample — fictitious numbers · as of Oct 2026'
+  const sampleHeader = 'Sample — fictitious numbers · as of Dec 2026'
 
   const portalStyles = `${SHELL_CSS({ CHAR, CREAM, INK, SPICE })}
 .pk-drawer-backdrop{position:fixed;inset:0;background:rgba(43,32,24,.45);z-index:8000}
@@ -607,7 +607,7 @@ export default function PrimalKrispPortal() {
                   onClick={() => openDetail({ kind: 'subChannel', channel: 'Subscriptions' })}
                 />
                 <KPI k="Active subs" v={DATA.subscriptions.active} onClick={() => openDetail({ kind: 'subs' })} />
-                <KPI k="September churn" v={pct1(DATA.subscriptions.churn_sept_pct)} onClick={() => openDetail({ kind: 'subChurn' })} />
+                <KPI k="November churn" v={pct1(DATA.subscriptions.churn_sept_pct)} onClick={() => openDetail({ kind: 'subChurn' })} />
                 <KPI
                   k="Failed payments"
                   v={DATA.subscriptions.failed_payments_open.count}
@@ -719,7 +719,7 @@ export default function PrimalKrispPortal() {
                   }
                 />
                 <RankedBars
-                  title="Cancel reasons (September)"
+                  title="Cancel reasons (November)"
                   rows={DATA.subscriptions.cancel_reasons.map((r) => ({ label: r.reason, n: r.count }))}
                   valueKey="n"
                   labelKey="label"
@@ -730,7 +730,7 @@ export default function PrimalKrispPortal() {
                     const total = rows.reduce((s, r) => s + r.count, 0)
                     openDetail({
                       kind: 'tableTotal',
-                      tableName: 'Cancel reasons (September)',
+                      tableName: 'Cancel reasons (November)',
                       rows: rows.map((r) => ({ label: r.reason, value: r.count, key: r.reason })),
                       total,
                       format: (v) => fmtInt(v),
@@ -832,7 +832,7 @@ export default function PrimalKrispPortal() {
                           <>
                             Sold
                             <br />
-                            (Sept)
+                            (Nov)
                           </>
                         )}
                       </th>

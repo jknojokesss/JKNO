@@ -28,7 +28,7 @@ export function enrichDueStore(raw, asOf) {
 /** Stores past their usual gap, sorted by days over (desc). */
 export function getDueToReorderStores(data) {
   const block = data.due_to_reorder
-  const asOf = block?.as_of || '2026-10-15'
+  const asOf = block?.as_of || '2026-12-15'
   if (!block?.stores) return []
   return block.stores
     .map((s) => enrichDueStore(s, asOf))
@@ -37,7 +37,7 @@ export function getDueToReorderStores(data) {
 }
 
 export function reorderAsOf(data) {
-  return data.due_to_reorder?.as_of || '2026-10-15'
+  return data.due_to_reorder?.as_of || '2026-12-15'
 }
 
 export function salesSeptForStore(storeName, data) {
@@ -54,7 +54,7 @@ export function topStoreNames(data) {
 }
 
 export function septOrderAmountInHistory(store) {
-  const septRows = (store.order_history || []).filter((o) => o.date.startsWith('2026-09'))
+  const septRows = (store.order_history || []).filter((o) => o.date.startsWith('2026-11'))
   if (!septRows.length) return null
   return round2(septRows.reduce((s, o) => s + o.amount, 0))
 }

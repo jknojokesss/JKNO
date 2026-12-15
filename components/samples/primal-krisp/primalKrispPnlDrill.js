@@ -261,9 +261,9 @@ const OPEX_TASTE = [
   'Partner split',
 ]
 const OPEX_PAY = [
-  'Payroll - Sep 1 run',
-  'Payroll - Sep 15 run',
-  'Payroll - Sep 29 run',
+  'Payroll - Nov 1 run',
+  'Payroll - Nov 15 run',
+  'Payroll - Nov 29 run',
   'Contractor - production',
   'Contractor - sales',
   'Bonus accrual',
@@ -359,10 +359,10 @@ function pickDescriptions(pool, n, seed, monthYm) {
   for (let i = 0; i < n; i++) {
     const idx = (seed + i * 31) % pool.length
     let desc = pool[idx]
-    if (desc.includes('Sep ')) desc = desc.replace(/Sep /g, `${mon} `)
+    if (desc.includes('Nov ')) desc = desc.replace(/Nov /g, `${mon} `)
     if (out.includes(desc) && pool.length > n) {
       desc = pool[(idx + 7) % pool.length]
-      if (desc.includes('Sep ')) desc = desc.replace(/Sep /g, `${mon} `)
+      if (desc.includes('Nov ')) desc = desc.replace(/Nov /g, `${mon} `)
     }
     out.push(desc)
   }
