@@ -50,6 +50,10 @@ st = await storeStatus(db, { store: 'Seasons Lakewood' }); assert.equal(st.recen
 assert.ok((await removeEntry(db, { store: 'Seasons Lakewood', entry_id: 'manual' })).error); db.T.consignment_log.length = 0
 
 // previous values come back so a change can be put back
+// price change with unpaid sold pieces: the read-back spells out what it does to the balance
+{ const d2 = makeDb({ consignment_partners: [{ id: 'q', store: 'Owes', type: 'consignment', price: 10, sent: 20, paid: 0, returned: 0, counted: null, restock: 'good' }], store_profiles: [], consignment_log: [{ id: 'a', partner_id: 'q', at: '2026-12-01', note: 'Dropped off 20 pieces on 2026-12-01 (drop-off)', created_at: '2026-12-01T10:00:00Z' }, { id: 'b', partner_id: 'q', at: '2026-12-05', note: 'Sold 3 pieces on 2026-12-05', created_at: '2026-12-05T10:00:00Z' }] })
+  const pp = await updateStore(d2, { store: 'Owes', price_per_bag: 12 }); assert.ok(/3 pieces/.test(pp.heads_up) && /\$30\.00 to \$36\.00/.test(pp.heads_up), pp.heads_up)
+  assert.equal((await updateStore(d2, { store: 'Owes', restock: 'soon' })).heads_up, undefined) }
 let u = await twoStep(updateStore, { store: 'Seasons Lakewood', price_per_bag: 6, restock: 'now' }); assert.deepEqual(u.r.previous, { price_per_bag: 5, restock: 'good' })
 u = await twoStep(updateStore, { store: 'Seasons Lakewood', ...u.r.previous }); assert.equal(db.T.consignment_partners[0].price, 5); assert.equal(db.T.consignment_partners[0].restock, 'good')
 db.T.consignment_log.length = 0   // the two "Set price" notes are real history in the app; cleared here only to compare lists
