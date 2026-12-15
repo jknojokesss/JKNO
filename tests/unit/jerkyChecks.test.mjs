@@ -84,6 +84,10 @@ assert.equal(JSON.stringify(db.T.store_invoices), before, 'a notice never marks 
 assert.equal((await reminderSettings(db, {})).daily_email, 'off')
 assert.equal((await reminderSettings(db, { on: true }, 'efraim@example.com')).sends_to, 'efraim@example.com', 'defaults to the login he connected with')
 assert.ok((await reminderSettings(db, { email: 'nope' })).error); assert.equal((await reminderSettings(db, { on: false })).daily_email, 'off')
+{ const fresh = makeDb(seed()); let b0 = await dailyBrief(fresh); assert.equal(b0.daily_email.status, 'not set up'); assert.ok(/offer once/.test(b0.daily_email.offer), 'the brief tells his Claude to offer the morning email')
+  await reminderSettings(fresh, { email: 'efraim@example.com' }); b0 = await dailyBrief(fresh); assert.ok(/to efraim@example.com/.test(b0.daily_email.offer))
+  await reminderSettings(fresh, { on: true }); b0 = await dailyBrief(fresh); assert.deepEqual(b0.daily_email, { status: 'on', sends_to: 'efraim@example.com' })
+  await reminderSettings(fresh, { on: false }); b0 = await dailyBrief(fresh); assert.ok(b0.daily_email.he_declined && !b0.daily_email.offer, 'once he says no, it stops offering') }
 const brief = await dailyBrief(db); assert.equal(brief.open_invoices.count, 2); assert.equal(brief.open_invoices.total_owed, 1600); assert.ok(brief.late_stores.length >= 2); assert.ok(brief.consignment_sold_not_paid.total > 0)
 
 // ── sales, expenses, ads ──
