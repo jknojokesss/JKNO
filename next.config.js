@@ -19,7 +19,18 @@ const nextConfig = {
     domains: ['lh3.googleusercontent.com', 'storage.googleapis.com'],
   },
   async rewrites() {
-    return { beforeFiles: [], afterFiles: [], fallback: [] }
+    // Jerky Munch connector sign-in (OAuth discovery). Clients look these up at
+    // fixed well-known paths, with or without the resource path appended.
+    return {
+      beforeFiles: [
+        { source: '/.well-known/oauth-protected-resource', destination: '/api/jerky/oauth/metadata?doc=resource' },
+        { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/jerky/oauth/metadata?doc=resource' },
+        { source: '/.well-known/oauth-authorization-server', destination: '/api/jerky/oauth/metadata?doc=server' },
+        { source: '/.well-known/oauth-authorization-server/:path*', destination: '/api/jerky/oauth/metadata?doc=server' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
   },
   async headers() {
     return [
