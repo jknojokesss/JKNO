@@ -3,7 +3,9 @@ import Head from 'next/head'
 import DemoFontLinks from './DemoFontLinks'
 import DemoLobby from './DemoLobby'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_MONO } from '../lib/demoFonts'
-import { DEMO_AS_OF_ISO } from '../lib/demoAsOf'
+// These samples keep their own as-of date: the shared one in lib/demoAsOf also drives the
+// AR desk sample's aging, which must not move when these roll forward.
+const DEMO_AS_OF_ISO = '2026-11-25'
 
 const fmtAsOfLong = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -16,7 +18,7 @@ const SAMPLE_HEADER = `Sample — fictitious numbers · as of ${fmtAsOfLong(DEMO
 // ─────────────────────────────────────────────────────────────────────────
 
 const BOOK = 'https://calendly.com/jk-jknojokes/30min'
-const MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
+const MONTHS = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
 const usd0 = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US')
 
 const STATUS_SETS = {
