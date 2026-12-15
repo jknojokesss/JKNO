@@ -10,6 +10,7 @@
 import { targetFor } from '../../../lib/qboTargets'
 import { checksDue, lateStores, getPrefs } from '../../../lib/jerkyChecks'
 import { sendOwnerNotice } from '../../../lib/jerkyMailer'
+import { liveInvoices } from '../../../lib/jerkyQboInvoices'
 
 const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const short = (d) => { const [, m, day] = String(d).split('-'); return `${parseInt(m, 10)}/${parseInt(day, 10)}` }
@@ -22,13 +23,18 @@ export default async function handler(req, res) {
 
   try {
     const db = targetFor('jerky').db
+    // Daily: pull invoices from QuickBooks and repair the app's invoice list, whether
+    // or not an email goes out. If QuickBooks is down, the email covers checks and
+    // consignment only and says so.
+    let ext = { invoicesError: true }, repaired = null
+    try { const L = await liveInvoices(db, { force: true }); ext = { invoices: L.invoices }; repaired = L.repaired } catch (e) { console.error('[jerky-reminders] quickbooks', e && e.message) }
     const prefs = await getPrefs(db)
-    if (prefs.reminder_on === 'off') return res.status(200).json({ ok: true, skipped: true, reason: 'turned off' })
+    if (prefs.reminder_on === 'off') return res.status(200).json({ ok: true, skipped: true, reason: 'turned off', repaired })
     const to = (prefs.reminder_on === 'on' && prefs.reminder_to) || process.env.JERKY_REMINDER_TO
-    if (!to) return res.status(200).json({ ok: true, skipped: true, reason: 'no reminder address set' })
-    const [due, late] = await Promise.all([checksDue(db, { days_ahead: 0 }), lateStores(db)])
+    if (!to) return res.status(200).json({ ok: true, skipped: true, reason: 'no reminder address set', repaired })
+    const [due, late] = await Promise.all([checksDue(db, { days_ahead: 0 }), lateStores(db, ext)])
     if (due.error || late.error) return res.status(500).json({ error: due.error || late.error })
-    if (!due.count && !late.count) return res.status(200).json({ ok: true, skipped: true, reason: 'nothing to report' })
+    if (!due.count && !late.count) return res.status(200).json({ ok: true, skipped: true, reason: 'nothing to report', repaired })
 
     const lines = []
     if (due.count) {
@@ -41,6 +47,7 @@ export default async function handler(req, res) {
       for (const l of late.late) lines.push(`  • ${l.store} — ${money(l.amount_owed)} owed, ${l.days_late} days past ${l.basis}${l.checks_in_drawer ? ` (check in the drawer dated ${short(l.next_check_date)})` : ''}`)
       lines.push('')
     }
+    if (late.invoices_unavailable) lines.push('(QuickBooks could not be reached this morning, so overdue invoices are not listed.)', '')
     lines.push('Tell your Claude when a check is deposited or a payment lands.')
     const text = lines.join('\n')
     const subject = due.count ? `Jerky Munch: ${due.count} check${due.count > 1 ? 's' : ''} to deposit today` : `Jerky Munch: ${late.count} store${late.count > 1 ? 's' : ''} past usual pay time`

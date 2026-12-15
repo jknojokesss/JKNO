@@ -23,6 +23,7 @@ import {
 } from '../../../lib/jerkyChecks'
 import { logVisit, storeStatus, removeEntry, updateStore, addStore } from '../../../lib/jerkyVisit'
 import { listInvoices, markInvoicePaid, invoiceOptions, createInvoice, sendInvoice } from '../../../lib/jerkyInvoiceTools'
+import { liveInvoices } from '../../../lib/jerkyQboInvoices'
 import { addDirectSale, listDirectSales, addExpense, listExpenses, listAdChannels, setAdChannel, DIRECT_SOURCES, EXP_CATS } from '../../../lib/jerkyLedgerTools'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -66,8 +67,8 @@ const TOOLS = [
   tool('reminder_settings', 'See or change the daily reminder email (checks to deposit, late stores). With no fields it only reports the current setting.', { on: B('Turn the daily email on or off'), email: S('Where to send it') }, [], rw),
 
   // ── invoices (QuickBooks) ──
-  tool('list_invoices', 'Invoices for invoice stores: unpaid by default. Each has an invoice_id and number.', { store: STORE, status: { type: 'string', enum: ['unpaid', 'paid', 'all'] } }),
-  tool('mark_invoice_paid', 'Mark an invoice paid once the money has actually arrived. Records a real payment in QuickBooks for the invoice\'s open balance.' + TWO, { invoice: S('Invoice number, invoice_id, or the store name if it has one unpaid invoice'), store: STORE, paid_date: DATE('Day the money arrived, default today'), confirm_token: TOKEN }, [], rw),
+  tool('list_invoices', 'Invoices, read live from QuickBooks: unpaid by default. "owed" is the open balance (a partly paid invoice shows what is left). Customers not linked to a store in the app are listed under their QuickBooks name.', { store: STORE, status: { type: 'string', enum: ['unpaid', 'paid', 'all'] } }),
+  tool('mark_invoice_paid', 'Mark an invoice paid once the money has actually arrived. Records a real payment in QuickBooks for the invoice\'s open balance (the preview states the amount).' + TWO, { invoice: S('Invoice number, invoice_id, or the store name if it has one unpaid invoice'), store: STORE, paid_date: DATE('Day the money arrived, default today'), confirm_token: TOKEN }, [], rw),
   tool('invoice_options', 'Before creating an invoice: the store\'s QuickBooks customer, its last invoice (item, quantity, price) and the items available.', { store: STORE }, ['store']),
   tool('create_invoice', 'Create a REAL invoice in QuickBooks for an invoice store, optionally emailing it to the store. Item and price default to the store\'s last invoice.' + TWO + ' The preview states whether and to whom it will be emailed — say that part out loud.', {
     store: STORE, lines: { type: 'array', minItems: 1, items: { type: 'object', properties: { item: S('Item name; omit to reuse the store\'s usual item'), quantity: N('Units'), unit_price: N('Dollars per unit; omit to reuse the store\'s last price'), description: S('Optional line note') }, required: ['quantity'] } },
@@ -84,11 +85,15 @@ const TOOLS = [
   tool('set_ad_channel', 'Add an advertising channel, or set an existing channel\'s total spend / revenue / tracking code. The numbers you send REPLACE the channel\'s totals — to add this week\'s spend, read the current total first and send the new total.', { channel: S('Channel name'), spend: N('Total dollars spent'), revenue: N('Total dollars it brought in'), tracking: S('Promo code or how it is tracked') }, ['channel'], rw),
 ]
 
+// Invoice figures always come live from QuickBooks. If QuickBooks can't be read,
+// the answer says so — it never falls back to the app's (possibly stale) table.
+const withInvoices = async (db) => { try { return { invoices: (await liveInvoices(db)).invoices } } catch (e) { console.error('[jerky-mcp] quickbooks', e && e.message); return { invoicesError: true } } }
+
 const HANDLERS = {
-  daily_brief: (db) => dailyBrief(db), list_stores: (db) => listStores(db), store_status: (db, a) => storeStatus(db, a),
+  daily_brief: async (db) => dailyBrief(db, await withInvoices(db)), list_stores: (db) => listStores(db), store_status: (db, a) => storeStatus(db, a),
   log_visit: (db, a) => logVisit(db, a), remove_entry: (db, a) => removeEntry(db, a), update_store: (db, a) => updateStore(db, a), add_store: (db, a) => addStore(db, a),
   log_check: (db, a) => logCheck(db, a), list_checks_due: (db, a) => checksDue(db, a), mark_check_deposited: (db, a) => markCheckDeposited(db, a),
-  list_late_stores: (db) => lateStores(db), store_pay_times: (db) => payTimeStats(db), set_store_profile: (db, a) => setStoreProfile(db, a),
+  list_late_stores: async (db) => lateStores(db, await withInvoices(db)), store_pay_times: async (db) => payTimeStats(db, await withInvoices(db)), set_store_profile: (db, a) => setStoreProfile(db, a),
   log_payment_notice: (db, a) => logPaymentNotice(db, a), reminder_settings: (db, a, who) => reminderSettings(db, a, who),
   list_invoices: (db, a) => listInvoices(db, a), mark_invoice_paid: (db, a) => markInvoicePaid(db, a), invoice_options: (db, a) => invoiceOptions(db, a),
   create_invoice: (db, a) => createInvoice(db, a), send_invoice: (db, a) => sendInvoice(db, a),

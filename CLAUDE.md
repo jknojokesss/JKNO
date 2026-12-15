@@ -295,6 +295,16 @@ discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
   an invoice; lateness there is sold-but-unpaid pieces with no payment inside
   the store's usual pace (`lib/jerkyChecks.js`). A database error must throw,
   never read as "nobody is late".
+- **Invoices are read live from QuickBooks** (`lib/jerkyQboInvoices.js`), never
+  from `store_invoices`. On the connector's first day that table was five weeks
+  stale: 9 of 17 "unpaid" invoices were paid, newer ones were missing, and paid
+  dates were copies of invoice dates. Owed = QuickBooks `Balance`; paid date =
+  date of the clearing payment. The same pass repairs `store_invoices` (connector
+  calls, the app's sync button, and the daily cron all use it) and refuses to
+  delete on an empty or implausible QuickBooks answer. If QuickBooks can't be
+  read, invoice answers say so — no fallback to the table. Customers are tied to
+  stores only when certain; the rest are listed under their QuickBooks name.
+  A store can be both consignment and invoiced; don't sum the two.
 - **Data** (Jerky's own Supabase): `store_profiles`, `store_checks`
   (`supabase-jerky-checks.sql`); `connector_prefs` and the atomic
   `jm_apply_entry` function (`supabase-jerky-connector.sql`).
