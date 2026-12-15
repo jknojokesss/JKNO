@@ -1,4 +1,4 @@
-/** All-time Sales & Items aggregates (closed months + open October). */
+/** All-time Sales & Items aggregates (closed months + the open month). */
 
 const round2 = (n) => Math.round(n * 100) / 100
 

@@ -42,8 +42,8 @@ const totalsOf = (rows) => ({
 const monthTotals = totalsOf(orders.filter((o) => inPeriod(o, 'month')))
 const weekTotals = totalsOf(orders.filter((o) => inPeriod(o, '7d')))
 
-ok('header Oct 2026', data.meta.sample_header === 'Sample — fictitious numbers · as of Oct 2026')
-ok('as of Oct 17', AS_OF === '2026-10-17')
+ok('header Dec 2026', data.meta.sample_header === 'Sample — fictitious numbers · as of Dec 2026')
+ok('as of Dec 12', AS_OF === '2026-12-12')
 ok('no order after as_of', orders.every((o) => o.date <= AS_OF))
 ok('open month sales 7037', Math.abs(monthTotals.sale - 7037) < 0.01)
 ok('open month tickets 22', monthTotals.tickets === 22)
@@ -51,7 +51,7 @@ ok('last 7d matches month sales', Math.abs(weekTotals.sale - monthTotals.sale) <
 ok('last 7d matches month tickets', weekTotals.tickets === monthTotals.tickets)
 
 const { model, errors } = assertDailyCloseTies(data, orders, monthTotals)
-ok('daily close Oct 12-17', model.days.length === 6 && model.days[0].date === '2026-10-12' && model.days[5].date === '2026-10-17')
+ok('daily close Dec 7-12', model.days.length === 6 && model.days[0].date === '2026-12-07' && model.days[5].date === '2026-12-12')
 ok('daily close assert bundle', errors.length === 0)
 if (errors.length) console.error(errors)
 
@@ -225,6 +225,42 @@ for (const pk of periodKeys) {
   const sumUnits = items.reduce((s, i) => s + i.units, 0)
   ok(`sales items units card ${pk}`, stats.unitsSold === sumUnits, `${stats.unitsSold} vs ${sumUnits}`)
 }
+
+// every closed month ties on every screen that shows a check mark
+for (const m of closedMonths) {
+  const pl = data.pl_by_month[m.month]
+  const sec = (k) => round2(pl[k].reduce((s, l) => s + l.amount, 0))
+  ok(`P&L sections = month card ${m.month}`, sec('income') === m.revenue && sec('cogs') === m.cogs && sec('expense') === m.opex)
+  for (const k of ['income', 'cogs', 'expense']) {
+    for (const l of pl[k]) {
+      if (!l.drill?.length) continue
+      ok(`drill sums to line ${m.month} ${l.label}`, Math.abs(l.drill.reduce((s, d) => s + d.amount, 0) - l.amount) < 1)
+      ok(`drill dated in month ${m.month} ${l.label}`, l.drill.every((d) => d.date.startsWith(m.month)))
+    }
+  }
+  const bs = data.balance_sheet[m.month]
+  const tot = (rows) => round2(rows.reduce((s, r) => s + r.amount, 0))
+  ok(`balance sheet balances ${m.month}`, Math.abs(tot(bs.assets) - tot(bs.liabilities) - tot(bs.equity)) < 0.01)
+  const cf = data.cash_flow[m.month]
+  const cfSum = round2([...cf.operating, ...cf.investing, ...cf.financing].reduce((s, l) => s + l.amount, 0))
+  ok(`cash flow foots ${m.month}`, cfSum === cf.netChange && round2(cf.cashStart + cf.netChange) === cf.cashEnd)
+  ok(`checking = ending cash ${m.month}`, bs.assets.find((a) => a.label === 'Business checking').amount === cf.cashEnd)
+  ok(`inventory = stock value ${m.month}`, bs.assets.find((a) => a.label === 'Inventory').amount === round2(data.stock_by_month[m.month].rows.reduce((s, r) => s + r.value, 0)))
+}
+for (let i = 1; i < closedMonths.length; i++) {
+  ok(`cash carries ${closedMonths[i].month}`, data.cash_flow[closedMonths[i].month].cashStart === data.cash_flow[closedMonths[i - 1].month].cashEnd)
+}
+const lastTag = closedMonths[closedMonths.length - 1].label.toLowerCase()
+const lastM = closedMonths[closedMonths.length - 1]
+ok('last closed month has its mix, sizes and tire totals', !!data[`sales_mix_${lastTag}`] && !!data[`top_tire_sizes_${lastTag}`] && !!data[`${lastTag}_tire_sales`])
+ok('mix = month revenue', round2(data[`sales_mix_${lastTag}`].reduce((s, x) => s + x.revenue, 0)) === lastM.revenue)
+ok('tires sold = tire totals', data[`${lastTag}_tire_sales`].tires_sold_units === lastM.tiresSold)
+ok('top six tie', round2(data[`top_tire_sizes_${lastTag}`].reduce((s, t) => s + t.revenue, 0)) === data[`${lastTag}_tire_sales`].top_six_revenue)
+ok('YTD revenue = months', data.ytd_revenue === closedRev)
+ok('YTD accounts income = YTD revenue', round2(data.accounts_ytd.income.reduce((s, l) => s + l.amount, 0)) === closedRev)
+ok('all-time cash flow net income = profit by month', data.cash_flow.all.operating.find((l) => l.label === 'Net income').amount === profitByMonthTotal)
+ok('all-time cash ends where the last month ends', data.cash_flow.all.cashEnd === data.cash_flow[lastM.month].cashEnd)
+ok('open month follows the last closed month', AS_OF.slice(0, 7) > lastM.month && Number(AS_OF.slice(5, 7)) === Number(lastM.month.slice(5, 7)) + 1)
 
 if (failures.length) {
   console.error('FAILED:', failures)

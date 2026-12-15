@@ -74,7 +74,8 @@ const WEEK_START = DATA.meta.week_start
 
 const CF_PERIOD_KEYS = ['all', ...MONTHS.map((m) => m.month)]
 const ITEM_PERIOD_KEYS = CF_PERIOD_KEYS
-const STOCK_MONTH_IDS = ['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09']
+/** Stock snapshots offered on the Stock tab: the last six closed months. */
+const STOCK_MONTH_IDS = MONTHS.slice(-6).map((m) => m.month)
 const STOCK_AUG_ID = LAST_CLOSED.month
 const STOCK_LIVE_ID = 'live'
 
@@ -949,8 +950,8 @@ function MonthlyTableView({ onPickMonth }) {
     inProgress: false,
   }
   const sepRow = {
-    month: '2026-10',
-    label: 'October',
+    month: AS_OF.slice(0, 7),
+    label: MONTH_NAMES[Number(AS_OF.slice(5, 7)) - 1],
     revenue: null,
     cogs: null,
     gross: null,
@@ -1485,7 +1486,7 @@ function SalesItemsTab({ seed, setMetricDetail }) {
   const [view, setView] = useState('ranked')
   const [periodKey, setPeriodKey] = useState(LAST_CLOSED.month)
   const [compareOn, setCompareOn] = useState(false)
-  const [compareKey, setCompareKey] = useState('2026-07')
+  const [compareKey, setCompareKey] = useState(MONTHS[MONTHS.length - 3].month)
   const [sort, setSort] = useState('revenue')
   const [sortDir, setSortDir] = useState(-1)
   const [q, setQ] = useState('')
@@ -1536,7 +1537,7 @@ function SalesItemsTab({ seed, setMetricDetail }) {
         if (hit) rows.push({ label: monthYear(m), value: `${fmtInt(hit.units)} units · ${fmt0(hit.revenue)}` })
       })
       const oct = itemsFromOctoberOrders(DATA.orders, AS_OF).find((i) => i.item === t.item)
-      if (oct) rows.push({ label: 'October (open)', value: `${fmtInt(oct.units)} units · ${fmt0(oct.revenue)}` })
+      if (oct) rows.push({ label: `${MONTH_NAMES[Number(AS_OF.slice(5, 7)) - 1]} (open)`, value: `${fmtInt(oct.units)} units · ${fmt0(oct.revenue)}` })
     }
     setMetricDetail({ title: t.item, subtitle: `Sales & Items · ${periodLabel}`, rows })
   }
