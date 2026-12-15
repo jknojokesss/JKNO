@@ -90,7 +90,11 @@ const brief = await dailyBrief(db); assert.equal(brief.open_invoices.count, 2); 
 assert.ok((await addDirectSale(db, { who: '' })).error); assert.ok((await addDirectSale(db, { who: 'Dovid', units: 0, revenue: 0 })).error)
 const s1 = await addDirectSale(db, { who: 'Dovid', source: 'farmers', units: 4, revenue: 40 }); assert.ok(s1.ok && s1.saved.source === 'Farmers market')
 assert.ok((await addDirectSale(db, { who: 'dovid', source: 'Farmers market', units: 4, revenue: 40 })).already_recorded)
-assert.equal((await addDirectSale(db, { who: 'Dovid', source: 'zzz', units: 1, revenue: 9 })).saved.source, 'Other')
+const before2 = db.T.direct_sales.length + db.T.expenses.length
+const badSrc = await addDirectSale(db, { who: 'Dovid', source: 'zzz', units: 1, revenue: 9 }); assert.ok(badSrc.needs_choice && badSrc.candidates.includes('Farmers market'))
+const badCat = await addExpense(db, { vendor: 'Corner Shop', amount: 12, category: 'Snacks' }); assert.ok(badCat.needs_choice && badCat.candidates.includes('Ingredients'), 'an unknown category asks; it is not filed as Other')
+assert.equal(db.T.direct_sales.length + db.T.expenses.length, before2, 'and nothing is saved until he picks')
+assert.equal((await addDirectSale(db, { who: 'Walk-in', units: 1, revenue: 9 })).saved.source, 'Other', 'no source given is still fine')
 const e1 = await addExpense(db, { vendor: 'Restaurant Depot', amount: 86.5, category: 'ingredients' }); assert.ok(e1.ok && e1.saved.category === 'Ingredients' && e1.saved.paid_with === 'personal')
 assert.ok((await addExpense(db, { vendor: 'restaurant depot', amount: 86.5 })).already_recorded); assert.ok((await addExpense(db, { vendor: 'X', amount: 0 })).error)
 assert.equal((await listExpenses(db, {})).total, 86.5)
