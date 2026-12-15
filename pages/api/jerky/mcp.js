@@ -25,6 +25,7 @@ import { logVisit, storeStatus, removeEntry, updateStore, addStore, removeStore 
 import { removeRecord, REMOVABLE_KINDS } from '../../../lib/jerkyUndo'
 import { listInvoices, markInvoicePaid, invoiceOptions, createInvoice, sendInvoice } from '../../../lib/jerkyInvoiceTools'
 import { liveInvoices } from '../../../lib/jerkyQboInvoices'
+import { sendReminderNow } from '../../../lib/jerkyReminder'
 import { addDirectSale, listDirectSales, addExpense, listExpenses, listAdChannels, setAdChannel, DIRECT_SOURCES, EXP_CATS } from '../../../lib/jerkyLedgerTools'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -67,7 +68,7 @@ const TOOLS = [
   tool('store_pay_times', 'How long each store really takes to pay, from its history (median, fastest, slowest). Use it to suggest usual_days; he confirms.'),
   tool('set_store_profile', 'Save how a store pays: the name(s) the money shows up under, the method, and its usual days to pay (drives "late"). Send only the fields he gave. The answer includes `previous`; send those values back to undo.', { store: STORE, payer_names: { type: 'array', items: { type: 'string' }, description: 'Names on the check or bank line' }, pay_method: S('check, ACH, card, cash...'), usual_days: { type: 'integer', minimum: 0, maximum: 365 }, notes: S('Anything else worth remembering') }, ['store'], rw),
   tool('log_payment_notice', 'Note on a store that a payment notice came ("$3,300 on its way"). A note only — it does NOT record a payment.', { store: STORE, amount: N('Dollars'), note: S('Optional detail') }, ['store'], rw),
-  tool('reminder_settings', 'See or change the daily reminder email (checks to deposit, late stores). With no fields it only reports the current setting.', { on: B('Turn the daily email on or off'), email: S('Where to send it') }, [], rw),
+  tool('reminder_settings', 'See or change the daily reminder email (checks to deposit, late stores). With no fields it only reports the current setting. send_now=true emails today\'s reminder right away to his saved address (or his login) — use when he asks to see it or to test it.', { on: B('Turn the daily email on or off'), email: S('Where to send it'), send_now: B('Email today\'s reminder now') }, [], rw),
 
   // ── invoices (QuickBooks) ──
   tool('list_invoices', 'Invoices, read live from QuickBooks: unpaid by default. "owed" is the open balance (a partly paid invoice shows what is left). Customers not linked to a store in the app are listed under their QuickBooks name.', { store: STORE, status: { type: 'string', enum: ['unpaid', 'paid', 'all'] } }),
@@ -97,7 +98,7 @@ const HANDLERS = {
   log_visit: (db, a) => logVisit(db, a), remove_entry: (db, a) => removeEntry(db, a), update_store: (db, a) => updateStore(db, a), add_store: (db, a) => addStore(db, a), remove_store: (db, a) => removeStore(db, a), remove_record: (db, a) => removeRecord(db, a),
   log_check: (db, a) => logCheck(db, a), list_checks_due: (db, a) => checksDue(db, a), mark_check_deposited: (db, a) => markCheckDeposited(db, a),
   list_late_stores: async (db) => lateStores(db, await withInvoices(db)), store_pay_times: async (db) => payTimeStats(db, await withInvoices(db)), set_store_profile: (db, a) => setStoreProfile(db, a),
-  log_payment_notice: (db, a) => logPaymentNotice(db, a), reminder_settings: (db, a, who) => reminderSettings(db, a, who),
+  log_payment_notice: (db, a) => logPaymentNotice(db, a), reminder_settings: async (db, a, who) => { const set = await reminderSettings(db, a, who); if (set.error || !a.send_now) return set; const sent = await sendReminderNow(db, await withInvoices(db), who); return sent.error ? { ...set, send_now: sent } : { ...set, sent_now: sent } },
   list_invoices: (db, a) => listInvoices(db, a), mark_invoice_paid: (db, a) => markInvoicePaid(db, a), invoice_options: (db, a) => invoiceOptions(db, a),
   create_invoice: (db, a) => createInvoice(db, a), send_invoice: (db, a) => sendInvoice(db, a),
   add_direct_sale: (db, a) => addDirectSale(db, a), list_direct_sales: (db, a) => listDirectSales(db, a), add_expense: (db, a) => addExpense(db, a),
