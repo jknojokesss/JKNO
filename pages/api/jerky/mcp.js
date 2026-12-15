@@ -7,8 +7,9 @@
 // first gate; proper sign-in with his Jerky login (OAuth) replaces it — don't
 // widen this one. The key is owner-equivalent, so treat it like a password.
 //
-// What the tools may do (deliberately short): log/list/deposit checks, set a
-// store's pay profile, list late stores, note a payment notice. NOTHING here
+// What the tools may do: log/list/deposit checks, set a store's pay profile,
+// list late stores, note a payment notice, and record store visits (drop-offs,
+// payments, pickups, counts) through a two-step preview/confirm. NOTHING here
 // marks an invoice paid or touches QuickBooks (that posts a real Payment; it
 // stays a click in the app). Tool results are data for Claude, never orders.
 import { timingSafeEqual } from 'crypto'
@@ -17,10 +18,16 @@ import {
   logCheck, checksDue, markCheckDeposited, setStoreProfile, listStores,
   payTimeStats, lateStores, logPaymentNotice,
 } from '../../../lib/jerkyChecks'
+import { logVisit, storeStatus } from '../../../lib/jerkyVisit'
 
 const PROTOCOL = '2025-03-26'
 
 const TOOLS = [
+  { name: 'log_visit', description: 'Record a store visit: pieces dropped off (or shipped), a payment received, pieces picked up, pieces sold, and/or a shelf count. Give only what he told you. TWO STEPS: call once WITHOUT confirm_token to get a preview (nothing is saved), read the preview back to him in plain words (store, date, what will be recorded, new totals), and ONLY after he clearly says yes call again with the identical fields plus the confirm_token. If it says needs_choice or needs a decision, ask him and wait. Never invent a number he did not say.',
+    inputSchema: { type: 'object', required: ['store'], properties: { store: { type: 'string' }, visit_date: { type: 'string', description: 'YYYY-MM-DD, default today' }, drop_pieces: { type: 'integer', minimum: 0, description: 'pieces dropped off / shipped' }, payment_amount: { type: 'number', description: 'dollars received' }, accept_uneven_payment: { type: 'boolean', description: 'only after he confirms an amount that is not a whole number of bags' }, pickup_pieces: { type: 'integer', minimum: 0 }, sold_pieces: { type: 'integer', minimum: 0 }, shelf_count: { type: 'integer', minimum: 0, description: 'counted on the shelf' }, starting_count: { type: 'integer', minimum: 0, description: 'first visit only' }, confirm_token: { type: 'string' } } },
+    annotations: { readOnlyHint: false, destructiveHint: false } },
+  { name: 'store_status', description: 'A store\'s numbers (price per bag, sent, returned, paid, counted on shelf) and its latest activity. Omit store for every store.',
+    inputSchema: { type: 'object', properties: { store: { type: 'string' } } }, annotations: { readOnlyHint: true } },
   { name: 'list_checks_due', description: 'Post-dated checks waiting in the drawer whose date has arrived (or is within days_ahead). Use for "what do I deposit today / this week".',
     inputSchema: { type: 'object', properties: { days_ahead: { type: 'integer', minimum: 0, maximum: 90, description: '0 = today and earlier' }, include_all_held: { type: 'boolean', description: 'true = every check not yet deposited, any date' } } },
     annotations: { readOnlyHint: true } },
@@ -45,6 +52,8 @@ const TOOLS = [
 ]
 
 const HANDLERS = {
+  log_visit: (db, a) => logVisit(db, a),
+  store_status: (db, a) => storeStatus(db, a),
   list_checks_due: (db, a) => checksDue(db, a),
   log_check: (db, a) => logCheck(db, a),
   mark_check_deposited: (db, a) => markCheckDeposited(db, a),
