@@ -62,6 +62,9 @@ pr = await setStoreProfile(db, { store: 'Seasons Lakewood', usual_days: 45 }); a
 
 // test store: add → remove; a used store is refused
 x = await twoStep(addStore, { store: 'ZZ Test Store', price_per_bag: 5 }); assert.ok(x.r.ok); assert.equal(db.T.consignment_partners.length, 2)
+// exactly what the live test left: a price change note and a pay profile on an otherwise unused store
+await twoStep(updateStore, { store: 'ZZ Test Store', price_per_bag: 12 }); await setStoreProfile(db, { store: 'ZZ Test Store', payer_names: ['ZZ Test Payer LLC'], pay_method: 'check', usual_days: 7 })
+assert.ok(db.T.consignment_log.some((l) => l.note === 'Set price to $12.00/bag'))
 x = await twoStep(removeStore, { store: 'ZZ Test Store' }); assert.ok(x.r.ok, JSON.stringify(x.r)); assert.equal(db.T.consignment_partners.length, 1)
 await twoStep(addStore, { store: 'ZZ Used Store', price_per_bag: 5 }); await twoStep(logVisit, { store: 'ZZ Used Store', visit_date: T, drop_pieces: 3 })
 const no = await removeStore(db, { store: 'ZZ Used Store' }); assert.ok(no.error && /recorded entr/.test(no.error) && !no.confirm_token, 'a store with activity is never removable')
