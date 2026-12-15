@@ -23,7 +23,7 @@ function fakeOps(db, { pricing } = {}) {
   return { did, live, forget: () => {},
     markPaidCore: async (d, b, o) => { did.payments.push({ id: b.id, date: o.paidDate, requestId: o.requestId }); const r = db.T.store_invoices.find((x) => x.id === b.id); r.status = 'paid'; r.paid_date = o.paidDate; return { status: 200, body: { ok: true, qb: true, paymentId: 'P1' } } },
     storePricingCore: async (d, q) => ({ status: 200, body: pricing || { store: 'Kosher West', customer: { id: '7', name: 'Kosher West', email: 'ap@kosherwest.example' }, matchError: null, last: { docNumber: '1052', txnDate: '2026-12-01', total: 1650, lines: [{ item: 'Beef Jerky Original 3oz', itemId: 'I1', qty: 300, unitPrice: 5.5 }] }, items } }),
-    createInvoiceCore: async (d, b, o) => { did.invoices.push({ ...b, requestId: o.requestId, via: o.via }); db.T.store_invoices.push({ id: 'new-' + did.invoices.length, partner_id: b.partnerId, amount: 1, status: 'unpaid' }); if (b.send) did.emails.push(b.email); return { status: 200, body: { ok: true, docNumber: '1060', total: b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0), sent: !!b.send, sendError: null, invoiceId: 'new-1', saveError: null } } },
+    createInvoiceCore: async (d, b, o) => { did.invoices.push({ ...b, requestId: o.requestId, via: o.via }); if (!did.ghost) db.T.store_invoices.push({ id: 'new-' + did.invoices.length, partner_id: b.partnerId, amount: 1, status: 'unpaid', qb_invoice_id: 'QN' + did.invoices.length, qb_doc_number: '1060' }); if (b.send) did.emails.push(b.email); return { status: 200, body: { ok: true, docNumber: '1060', qbId: 'QN' + did.invoices.length, total: b.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0), sent: !!b.send, sendError: null, invoiceId: 'new-1', saveError: null } } },
     sendInvoiceCore: async (d, b, o = {}) => { const to = b.email || 'ap@kosherwest.example'; did.via = o.via; if (o.dryRun) return { status: 200, body: { ok: true, dryRun: true, to } }; did.emails.push(to); db.T.store_invoices.find((x) => x.id === b.id).sent_at = 'now'; return { status: 200, body: { ok: true, to } } },
   }
 }
@@ -51,6 +51,21 @@ assert.ok((await markInvoicePaid(db, { invoice: 'kosher west' }, ops)).needs_cho
 // stable QuickBooks request id for the same confirmed action (Intuit dedupes on it)
 p = await markInvoicePaid(db, { invoice: '1041' }, ops); await markInvoicePaid(db, { invoice: '1041', confirm_token: p.confirm_token }, ops)
 assert.ok(/^jm-c-[0-9a-f]{32}$/.test(ops.did.payments[0].requestId))
+// 12/15 regression: the SAME invoice asked for again (same store, qty, date, memo, same
+// number of invoices on file) must be a NEW QuickBooks request, never a replay of the old one
+{ const d2 = makeDb(seed()), o2 = fakeOps(d2), args = { store: 'Kosher West', lines: [{ quantity: 1 }], memo: 'CONNECTOR TEST - delete' }
+  const p1 = await createInvoice(d2, args, o2); const r1 = await createInvoice(d2, { ...args, confirm_token: p1.confirm_token }, o2); assert.ok(r1.created && r1.confirmed_in_quickbooks, JSON.stringify(r1))
+  d2.T.store_invoices.pop()                                   // the test invoice is deleted again → identical state
+  const p2 = await createInvoice(d2, args, o2); const r2 = await createInvoice(d2, { ...args, confirm_token: p2.confirm_token }, o2); assert.ok(r2.created)
+  assert.notEqual(o2.did.invoices[0].requestId, o2.did.invoices[1].requestId, 'a fresh preview is a fresh QuickBooks request')
+  // QuickBooks says yes but the invoice is not there when read back → NOT reported as created
+  d2.T.store_invoices.pop(); o2.did.ghost = true
+  const p3 = await createInvoice(d2, args, o2); const r3 = await createInvoice(d2, { ...args, confirm_token: p3.confirm_token }, o2)
+  assert.ok(r3.error && r3.unconfirmed && !r3.created, 'no "created" without a read-back: ' + JSON.stringify(r3)) }
+// paid is only reported once QuickBooks shows it paid
+{ const d3 = makeDb(seed()), o3 = fakeOps(d3); o3.markPaidCore = async () => ({ status: 200, body: { ok: true, qb: true, paymentId: 'stale' } })   // says ok, changes nothing
+  const pp = await markInvoicePaid(d3, { invoice: '1041' }, o3); const rr = await markInvoicePaid(d3, { invoice: '1041', confirm_token: pp.confirm_token }, o3)
+  assert.ok(rr.error && rr.unconfirmed && !rr.paid) }
 
 // create invoice: defaults from the store's last invoice, read-back, single creation
 db = makeDb(seed()); ops = fakeOps(db)
