@@ -75,7 +75,7 @@ const t = Object.fromEntries(db.T.store_invoices.map((r) => [r.qb_doc_number || 
 assert.equal(t['1362'].status, 'paid'); assert.equal(t['1362'].paid_date, d(-48)); assert.ok(t['1396'] && t['1411']); assert.ok(!t['1415']); assert.ok(t['r0'] && t['rx'])
 assert.ok(L.invoices.find((l) => l.number === '1396').row_id, 'a newly added invoice can be paid or emailed straight away')
 assert.equal(t['1204'].sent_at, '2026-03-06T10:00:00Z', 'repair keeps what the app knew (when it emailed)')
-await liveInvoices(db, { fetcher }); assert.equal(calls, 1, 'answers within a few seconds share one QuickBooks read')
+await liveInvoices(db, { fetcher }); assert.equal(calls, 1, 'answers within a few seconds share one QuickBooks read'); assert.ok(L.read_at, 'every answer says when QuickBooks was read')
 L = await liveInvoices(db, { fetcher, force: true }); assert.deepEqual([L.repaired.updated, L.repaired.removed], [0, 0], 'a second pass finds nothing left to fix')
 // QuickBooks answers with nothing (outage, wrong company): the table is NOT wiped
 db = makeDb({ consignment_partners: partners(), store_invoices: rows() })
