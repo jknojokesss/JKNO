@@ -3,7 +3,7 @@
 // here; they go straight to Jerky's Supabase auth and are never stored, logged
 // or shown to Claude. Only an owner login gets through (count-only users are
 // refused, same as the invoice routes). FAILS CLOSED.
-import { sign, verify, sha256b64u, ownerStillValid, ALLOWED_REDIRECTS, RESOURCE } from '../../../../lib/jerkyConnectorAuth'
+import { sign, verify, sha256b64u, ownerStillValid, ALLOWED_REDIRECTS, sameResource } from '../../../../lib/jerkyConnectorAuth'
 import { JERKY_URL, JERKY_ANON_KEY } from '../../../../lib/supabaseJerky'
 import { targetFor } from '../../../../lib/qboTargets'
 
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
       const ru = String(q.redirect_uri || '')
       if (!client || !ALLOWED_REDIRECTS.includes(ru) || !(client.r || []).includes(ru)) return page(res, 400, { fatal: 'This sign-in link is not valid.' })
       if (q.response_type !== 'code' || q.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(String(q.code_challenge || ''))) return page(res, 400, { fatal: 'This sign-in link is missing something it needs.' })
-      if (q.resource && String(q.resource).replace(/\/+$/, '') !== RESOURCE) return page(res, 400, { fatal: 'This sign-in link is for a different service.' })
+      if (q.resource && !sameResource(q.resource)) return page(res, 400, { fatal: 'This sign-in link is for a different service.' })
       const reqTok = sign({ t: 'authreq', cid: sha256b64u(String(q.client_id)), ru, cc: String(q.code_challenge), st: q.state == null ? null : String(q.state).slice(0, 2000) }, 15 * 60)
       return page(res, 200, { req: reqTok })
     }

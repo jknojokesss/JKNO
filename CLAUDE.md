@@ -268,7 +268,9 @@ converge them.
 ## Jerky Munch connector (Efraim's own Claude)
 
 Efraim works in Jerky Munch by talking to his own Claude (phone, Pro plan).
-His Claude reaches `POST /api/jerky/mcp` — a small MCP server in this repo.
+His Claude reaches `POST https://www.jknojokes.com/api/jerky/mcp` — a small MCP
+server in this repo. **www matters:** the bare domain redirects, and sign-in
+breaks on a redirected POST, so every connector address is www.
 He signs in once with his own Jerky login (OAuth: `pages/api/jerky/oauth/*`,
 discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
 
