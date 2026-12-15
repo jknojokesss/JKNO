@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { markFlightPageFlyIns, useScrollFlyIn } from '../lib/useScrollFlyIn'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
-import { BOOKING_URL, MARKETING_FONTS, NAV_LINKS } from '../lib/marketing'
+import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, MARKETING_FONTS, NAV_LINKS } from '../lib/marketing'
 import MarketingFlightChrome from './MarketingFlightChrome'
 import MarketingJKChrome from './MarketingJKChrome'
 
@@ -111,6 +111,12 @@ export default function MarketingShell({
         {title && <meta property="og:title" content={title} />}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://jknojokes.com" />
+        <meta property="og:site_name" content="JK No Jokes Financials" />
+        <meta property="og:image" content="https://www.jknojokes.com/marketing/share-card.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://www.jknojokes.com/marketing/share-card.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link href={MARKETING_FONTS} rel="stylesheet" />
@@ -210,6 +216,11 @@ export default function MarketingShell({
               }}
             >
               Tailor-made owner portals: built around how you work, not generic SaaS. Integrations, screens, books optional.
+            </p>
+            <p className={`m-footer-contact${chromeFlight || useJK ? ' m-footer-flight__blurb' : ''}`} style={{ marginTop: '10px', fontSize: '14px', lineHeight: 1.65 }}>
+              <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
+              <br />
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </p>
           </div>
           <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap' }}>

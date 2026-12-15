@@ -419,7 +419,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
         <main className="bl-main">
           <div className="bl-page-meta-mobile">
-            <p style={{ fontSize: '12px', color: FAINT, marginBottom: '8px' }}>Sample — fictitious numbers · as of {fmtD(AS_OF)}</p>
+            <p style={{ fontSize: '12px', color: FAINT, marginBottom: '8px' }}>Sample — fictitious numbers</p>
             <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.5, margin: 0 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
           </div>
           <div className="bl-mtabs" role="tablist">
@@ -431,7 +431,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
           </div>
           <header style={{ marginBottom: '24px' }}>
             <div className="bl-page-meta-desktop">
-              <p style={{ fontSize: '12px', color: FAINT, marginBottom: '10px' }}>Sample — fictitious numbers · as of {fmtD(AS_OF)}</p>
+              <p style={{ fontSize: '12px', color: FAINT, marginBottom: '10px' }}>Sample — fictitious numbers</p>
               <p style={{ fontSize: '13px', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 700, color: INK, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
