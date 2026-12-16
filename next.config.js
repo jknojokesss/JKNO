@@ -23,6 +23,8 @@ const nextConfig = {
     // fixed well-known paths, with or without the resource path appended.
     return {
       beforeFiles: [
+        // LINC Summit booth demo: one self-contained page in public/.
+        { source: '/booth', destination: '/booth.html' },
         { source: '/.well-known/oauth-protected-resource', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-authorization-server', destination: '/api/jerky/oauth/metadata?doc=server' },
@@ -34,6 +36,14 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/booth',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/booth.html',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
       {
         source: '/amazon-demo',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
