@@ -1237,6 +1237,23 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
 @media (max-width:1100px){#monNudge{width:min(420px,60vw)}}
 
 #s-welcome{isolation:isolate}#s-welcome .wcorner{position:absolute;top:0;right:0;width:min(46vw,820px);height:min(56vh,600px);pointer-events:none;z-index:-1}
+
+.xmca{display:grid;grid-template-columns:minmax(220px,32%) 1fr;gap:1.6vw;align-items:start}
+.xmca h4{margin:0 0 1vh;font:650 clamp(15px,2.1vh,18px) var(--disp,inherit);color:var(--char,#1b1b1b)}
+.xm-d{display:grid;grid-template-columns:1fr auto;gap:.2vh .6vw;width:100%;text-align:left;background:transparent;border:1px solid var(--rule,#ddd);border-radius:8px;padding:1.1vh .9vw;margin-bottom:.8vh;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.xm-d b{font-size:clamp(14px,1.95vh,16px)}.xm-d span{grid-column:1;font-size:clamp(12.5px,1.7vh,14px);opacity:.7}.xm-d em{grid-row:1;grid-column:2;font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.xm-d .xm-ko{grid-column:2;grid-row:2;font-style:normal;font-size:12px;font-weight:650;color:#b3261e}
+.xm-d.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.xm-h{display:flex;align-items:center;gap:.8vw;margin-bottom:1.2vh}.xm-h b{font-size:clamp(17px,2.4vh,21px)}
+.xm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vh .8vw}
+.xm-g div{border:1px solid var(--rule,#ddd);border-radius:8px;padding:.9vh .8vw}.xm-g span{display:block;font-size:clamp(12px,1.6vh,13.5px);opacity:.7}.xm-g b{font-size:clamp(15px,2.1vh,18px);font-variant-numeric:tabular-nums}
+.xm-n{margin:1.4vh 0 0;font-size:clamp(14px,1.9vh,16px);color:#b3261e}
+.xm-o{margin-top:1.6vh;border-top:1px solid var(--rule,#ddd);padding-top:1.4vh}.xm-o h5{margin:0 0 .8vh;font-size:clamp(14px,1.95vh,16px)}
+.xm-o label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4vh .8vw;margin-bottom:1vh;font-size:clamp(13.5px,1.85vh,15.5px)}
+.xm-o label b{font-variant-numeric:tabular-nums}.xm-o input{grid-column:1 / 3;width:100%;height:30px;accent-color:var(--accent)}
+.xm-out{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vw;margin-top:.6vh}.xm-out div{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:8px;padding:1vh .9vw}
+.xm-out span{display:block;font-size:clamp(12px,1.6vh,13.5px);opacity:.75}.xm-out b{font-size:clamp(18px,2.6vh,23px);color:var(--accent);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.xmca{grid-template-columns:1fr}.xm-g{grid-template-columns:repeat(2,1fr)}}
 </style>
 <div id="monNudge" role="dialog" aria-label="Run your portal from your phone"><button class="mnx" id="mnx" aria-label="Close">✕</button><div class="mnt"><span class="mnk">New</span><b>Run your portal from your phone.</b><span>Use the AI assistant you already have on your phone. Ask a question or tell it what happened, in plain words.</span></div><div class="mnsec"><span class="mnh">Ask it things like</span><div class="mnq" id="mnq"></div></div><div class="mnsec"><span class="mnh">Or tell it what happened</span><div class="mnc" id="mnc"></div></div><ul class="mnl"><li>Reads every change back and waits for your yes before it saves</li><li>A mistake can be undone</li><li>Signs in with your own login and sees only your business</li></ul><button class="mngo" id="mngo">Talk to JK about setting it up</button></div>
 <div id="saver" aria-hidden="true">
@@ -2450,7 +2467,7 @@ V2("mca",function(sp,d){
   return {d:{t:o.n,rows:[["Funded",usd(o.f)],["Total to pay back",usd(o.tot)],["Paid back",usd(o.pd)],["Daily payment",usd(o.dl)],["Broker",o.br]],note:o.b?"Bounced payments show here the same day. A note to the merchant is drafted for your OK.":"Payments are coming in every business day."},
   c:['<b>'+esc(o.n)+'</b><div class="note2">'+esc(o.br)+'</div>',usd(o.f),Math.round(o.pd/o.tot*100)+'%'+mb(o.pd/o.tot*100,o.b?"var(--red)":"var(--accent)"),usd(o.dl),bd(st[0],st[1])]}});
  return mk(sp,"Deals and daily payments","Every funded deal, how much is paid back, and who is behind.",[["Deals open",String(ri(60,110))],["Behind on payments",usd(beh)],["Funded this month",d.kpis[0][1]],["Paid back this month",d.kpis[2][1]]],
-  W(q2("Which merchants are behind on payments?","Tap a deal.")+T2(["Merchant","#Funded","Paid back","#Daily","Status"],rows,"")+'<div class="row2 trk" style="margin-top:1.4vh">'+panel("Brokers","This month",lst(d.table.rows.slice(0,4).map(function(r){return {a:r[0],b:r[1]+" deals funded",c:r[2]}})))+panel("Coming up","This week",lst([{a:"Payoff letters",b:"Requested by merchants",c:String(ri(2,5))},{a:"Renewals",b:"Paid back 60% or more",c:String(ri(4,9))},{a:"In underwriting",b:"Statements in",c:String(ri(3,8))}]))+'</div>'),
+  W(q2("Which merchants are behind on payments?","Tap a deal.")+T2(["Merchant","#Funded","Paid back","#Daily","Status"],rows,"")+mcaTri()),
   ["Which merchants are behind on payments?","<b>"+usd(beh)+"</b> in daily payments is behind across "+D.filter(function(o){return o.b}).length+" merchants. Everyone else is on schedule."]);
  });
 
@@ -2667,6 +2684,26 @@ var ASKQ={
  nonprofit:["Who hasn't paid their pledge?","How is the building fund doing?","Which thank-you letters are due?"],
  agency:["Whose authorization ends this month?","Which visits aren't billed yet?","Which aides have open hours?"],mca:["Who bounced a payment this week?","What's paid back on November deals?","Which broker sends the best deals?"],therapy:["Who's close to their visit limit?","Who hasn't paid their copay?","Which therapist had the most no-shows?"],aba:["Whose authorization ends this month?","Which sessions have unsigned notes?","Which claims were denied?"],
  other:["Who still owes me?","What's on for tomorrow?","How did this week do?"]};
+
+/* MCA: new deals to review + live offer builder (sliders, finger friendly) */
+var MDL=[["BrightBite Catering",["Merchant First","Food service"],40000,58000,6400,0,1,91,""],["Ace Auto Detail",["QuickFund","Auto services"],25000,31000,2900,1,0,88,""],["Lakeside Dental Lab",["FundFlow","Medical"],70000,124000,18200,0,1,95,""],["Neon Vape Shop",["Apex","Retail"],150000,46000,1100,6,4,61,"6 bounced payments in 30 days, 4 open advances"]];
+function mcaTri(){var L=MDL.map(function(x,i){return '<button class="xm-d'+(i?'':' on')+'" data-md="'+i+'"><b>'+esc(x[0])+'</b><span>'+esc(x[1][0])+' · '+esc(x[1][1])+'</span><em>'+cmp(x[2])+'</em>'+(x[8]?'<i class="xm-ko">Knockout</i>':'')+'</button>'}).join("");
+ return '<div class="cardw pn xmca" style="margin-top:1.4vh"><div class="xm-l"><h4>New deals from brokers</h4>'+L+'</div><div class="xm-r" id="mtr">'+mcaDeal(0)+'</div></div>'}
+function mcaDeal(i){var x=MDL[i],st=[["Monthly deposits",usd(x[3])],["Avg daily balance",usd(x[4])],["Bounced (30 days)",String(x[5])],["Open advances",String(x[6])],["Asking for",usd(x[2])],["Books match bank",x[7]+"%"]];
+ var g=st.map(function(t){return '<div><span>'+t[0]+'</span><b>'+t[1]+'</b></div>'}).join("");
+ if(x[8])return '<div class="xm-h"><b>'+esc(x[0])+'</b>'+bd("Knockout","r")+'</div><div class="xm-g">'+g+'</div><p class="xm-n">Stopped by your rules: '+esc(x[8])+'. Nobody spends time on it.</p>';
+ var adv=Math.min(x[2],Math.round(x[3]*.9/5000)*5000)||x[2];
+ return '<div class="xm-h"><b>'+esc(x[0])+'</b>'+bd("Passes your rules","g")+'</div><div class="xm-g">'+g+'</div><div class="xm-o" data-md="'+i+'"><h5>Build the offer</h5>'+
+  '<label>Advance <b class="xm-v" data-f="a">'+usd(adv)+'</b><input type="range" class="xm-s" data-f="a" min="10000" max="150000" step="5000" value="'+adv+'"></label>'+
+  '<label>Factor <b class="xm-v" data-f="f">1.28</b><input type="range" class="xm-s" data-f="f" min="1.15" max="1.49" step="0.01" value="1.28"></label>'+
+  '<label>Term <b class="xm-v" data-f="t">7 months</b><input type="range" class="xm-s" data-f="t" min="3" max="12" step="1" value="7"></label>'+
+  '<div class="xm-out"><div><span>Daily payment</span><b class="xm-daily"></b></div><div><span>Total payback</span><b class="xm-tot"></b></div><div><span>You make</span><b class="xm-mk"></b></div></div></div>'}
+function mcaCalc(o){var v=function(f){return +o.querySelector('.xm-s[data-f="'+f+'"]').value},a=v("a"),f=v("f"),t=v("t"),tot=a*f;
+ o.querySelector('.xm-v[data-f="a"]').textContent=usd(a);o.querySelector('.xm-v[data-f="f"]').textContent=f.toFixed(2);o.querySelector('.xm-v[data-f="t"]').textContent=t+" months";
+ o.querySelector('.xm-daily').textContent=usd(tot/(t*22));o.querySelector('.xm-tot').textContent=usd(tot);o.querySelector('.xm-mk').textContent=usd(tot-a)}
+document.addEventListener("input",function(e){var o=e.target.closest&&e.target.closest(".xm-o");if(o)mcaCalc(o)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".xm-d");if(!b)return;var w=b.closest(".xmca");[].forEach.call(w.querySelectorAll(".xm-d"),function(x){x.classList.toggle("on",x===b)});var r=w.querySelector(".xm-r");r.innerHTML=mcaDeal(+b.getAttribute("data-md"));var o=r.querySelector(".xm-o");if(o)mcaCalc(o)});
+new MutationObserver(function(){var o=document.querySelector(".xmca .xm-o");if(o&&!o.getAttribute("data-c")){o.setAttribute("data-c","1");mcaCalc(o)}}).observe(document.body,{childList:true,subtree:true});
 function nudgeFill(){var x=ASKX[state.ind]||ASKX.other,q=ASKQ[state.ind]||ASKQ.other,B=function(k,t){return '<div class="akb '+k+'">'+esc(t)+'</div>'};
  $("mnq").innerHTML=q.map(function(t){return '<span>'+esc(t)+'</span>'}).join("");
  $("mnc").innerHTML=B("me",x[0])+B("it",x[1])+B("me","Yes")+B("it",x[2])}
