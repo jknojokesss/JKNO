@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
 import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
-import { HERO_SAMPLE_BARS } from '../lib/samplePortals'
-import { painLineForDemo } from '../lib/homeSamplePains'
-import DemoGalleryCard from './DemoGalleryCard'
+import IndustryPicker from './IndustryPicker'
 
 const START_STEPS = [
   'Quick call: how you work today, what software never got right, and the screen you want.',
@@ -91,7 +89,7 @@ export default function HomeLanding({
             className="m-jk-home__btn m-jk-home__btn--primary"
             onClick={() => scrollTo('samples')}
           >
-            Open sample portals
+            Try it: pick your industry
           </button>
         </div>
         <p className="m-jk-home__hero-secondary">
@@ -106,21 +104,11 @@ export default function HomeLanding({
 
       <div className="m-jk-home__flow">
         <section className="m-jk-home__panel m-jk-home__panel--samples" id="samples">
-          <h2 className="m-jk-story__title">Sample portals</h2>
+          <h2 className="m-jk-story__title">Pick your industry</h2>
           <p className="m-jk-story__body m-jk-story__body--tight">
-            Fictitious company names. No password: click one and look around.
+            Tap yours to open a sample portal built for that kind of business. Made-up names, no sign-in.
           </p>
-          <div className="m-jk-home__demos m-jk-home__demos--lead m-jk-stagger-cards">
-            {HERO_SAMPLE_BARS.map((p) => (
-              <DemoGalleryCard
-                key={p.href}
-                href={p.href}
-                biz={p.name}
-                pain={painLineForDemo(p.href)}
-                compact
-              />
-            ))}
-          </div>
+          <IndustryPicker />
 
           <div className="m-jk-home__multi">
             <div className="m-jk-home__multi-inner">
