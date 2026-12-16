@@ -27,7 +27,7 @@ export default function Expo() {
       if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error((j.error || 'Something went wrong') + (j.detail ? ` [${j.detail}]` : '')) }
       setStatus('done')
     } catch (err) {
-      setErrMsg(err.message + ' — their info is saved on this device, you can re-send later.')
+      setErrMsg(err.message + '. Their info is saved on this device, you can re-send later.')
       setStatus('error')
     }
   }
@@ -42,7 +42,7 @@ export default function Expo() {
   return (
     <>
       <Head>
-        <title>JK No Jokes Financials — Your entire business, one custom portal</title>
+        <title>JK No Jokes Financials | Your entire business, one custom portal</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />

@@ -10,7 +10,7 @@ export default function WhatWeDo() {
     <MarketingShell title="What You Get | JK No Jokes Financials">
       <PageHero
         kicker="What we build"
-        title="Tailor-made — built around how you actually sell."
+        title="Tailor-made, built around how you actually sell."
         lead="Not off-the-shelf software and not a template. You say what belongs on screen; I wire QuickBooks, your register, and vendors into it."
         align="center"
       />

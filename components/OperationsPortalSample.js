@@ -406,7 +406,7 @@ export default function OperationsPortalSample() {
             <div className="op-hub__intro">
               <h1>Portal desks</h1>
               <p>
-                Fictitious owner portfolio — open a sample trade portal or the consolidated Operations Center workbook
+                Fictitious owner portfolio. Open a sample trade portal or the consolidated Operations Center workbook
                 (banks, payables, loans, coverage).
               </p>
             </div>
