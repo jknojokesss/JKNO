@@ -12,7 +12,6 @@ export default function IndustryPicker({ compact = false }) {
             key={it.slug}
             href={`/try/${it.slug}`}
             className={`jk-pick__tile${it.slug === 'other' ? ' jk-pick__tile--other' : ''}`}
-            style={{ '--a': it.color }}
           >
             <span className="jk-pick__ic" dangerouslySetInnerHTML={{ __html: it.icon }} />
             <span className="jk-pick__txt">
@@ -24,9 +23,6 @@ export default function IndustryPicker({ compact = false }) {
       </div>
       <style jsx>{`
         .jk-pick {
-          background: #10151c;
-          border-radius: 14px;
-          padding: clamp(12px, 2vw, 22px);
           margin: 1rem 0 1.25rem;
         }
         .jk-pick__grid {
@@ -38,20 +34,22 @@ export default function IndustryPicker({ compact = false }) {
           display: flex;
           align-items: center;
           gap: 12px;
-          padding: 14px 14px;
-          background: #181e27;
-          border: 1px solid #252d38;
-          border-left: 3px solid var(--a);
-          border-radius: 10px;
-          color: #f2efe8;
+          padding: 14px;
+          background: #fff;
+          border: 1px solid var(--m-line, #e5e0d6);
+          border-left: 3px solid var(--jk-gold, #c9a84c);
+          border-radius: 6px;
+          color: var(--jk-ink, #1a1a1a);
           text-decoration: none;
           min-height: 68px;
-          transition: background 0.15s, border-color 0.15s;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+          transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
         }
         .jk-pick__tile:hover,
         .jk-pick__tile:focus-visible {
-          background: #1f2732;
-          border-color: var(--a);
+          border-color: var(--jk-gold, #c9a84c);
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+          transform: translateY(-1px);
           outline: none;
         }
         .jk-pick__tile--other {
@@ -61,10 +59,9 @@ export default function IndustryPicker({ compact = false }) {
         }
         .jk-pick__ic {
           flex: none;
-          width: 30px;
-          height: 30px;
-          color: var(--a);
-          filter: brightness(1.35);
+          width: 28px;
+          height: 28px;
+          color: var(--jk-sky-top, #2a4478);
         }
         .jk-pick__ic :global(svg) {
           width: 100%;
@@ -83,7 +80,7 @@ export default function IndustryPicker({ compact = false }) {
         }
         .jk-pick__hook {
           font-size: 13px;
-          color: #9aa4b2;
+          color: #5b6472;
           line-height: 1.25;
         }
         @media (max-width: 560px) {
