@@ -22,6 +22,14 @@ const ALSO = [
     body: 'Portals come with a Request a change button. Tell me what is off or missing and I change it. Nothing is set in stone.',
   },
   {
+    title: 'Checked before you see it',
+    body: 'I check the books before the numbers reach your screen. If something is off, I catch it first.',
+  },
+  {
+    title: 'The answer, every Monday',
+    body: 'A short text every Monday morning: cash in the bank, what is coming in, and what needs you this week.',
+  },
+  {
     title: 'Ask it from your phone',
     body: 'Ask your portal a question, or tell it what happened, through the AI assistant on your phone. It reads every change back before it saves.',
   },
@@ -34,6 +42,8 @@ const TRADES = [
   'Import / wholesale',
   'Retail / custom orders',
   'Property / professional services',
+  'Health care / therapy',
+  'Funding / lending',
   'Other',
 ]
 
@@ -72,7 +82,7 @@ export default function HomeLanding({
           Tailor-made owner portals — built around how you work.
         </h1>
         <p className="m-jk-home__lead">
-          Not plain SaaS. You tell me what you want on screen; I wire QuickBooks and your real tools to match how you sell.
+          Your money, your work and your customers in one place. You tell me what you want on screen, I build it, and I change it whenever you ask.
           Keep your bookkeeper, or have me handle the books.
         </p>
         <div className="m-jk-home__hero-actions">

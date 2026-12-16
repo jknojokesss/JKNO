@@ -25,7 +25,7 @@ export default function About() {
             </div>
           </div>
           <p className="m-about-p">
-            I write the integrations and build the screens you asked for — not a shared SaaS dashboard with your logo pasted on.
+            I build the connections and the screens you asked for — not a shared dashboard with your logo pasted on.
             Nightly sync, one login, your company only on the server.
           </p>
           <p className="m-about-p">
@@ -37,7 +37,7 @@ export default function About() {
             the same patterns.
           </p>
           <p className="m-about-p m-about-p--proof">
-            <strong>References:</strong> Ask on a call. I can point you at owners already on this stack. Public demos are
+            <strong>References:</strong> Ask on a call. I can point you at owners already set up this way. Public demos are
             fictitious; I don&rsquo;t post quotes here without permission.
           </p>
           <p className="m-about-p">

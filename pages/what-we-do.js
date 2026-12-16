@@ -11,7 +11,7 @@ export default function WhatWeDo() {
       <PageHero
         kicker="What we build"
         title="Tailor-made — built around how you actually sell."
-        lead="Not generic SaaS and not a template off the shelf. You say what belongs on screen; I wire QuickBooks, your register, and vendors into it."
+        lead="Not off-the-shelf software and not a template. You say what belongs on screen; I wire QuickBooks, your register, and vendors into it."
         align="center"
       />
 
@@ -19,7 +19,7 @@ export default function WhatWeDo() {
         <div className="m-wrap">
           <h2 className="m-h2" style={{ marginBottom: '12px' }}>Common builds</h2>
           <p className="m-lead" style={{ maxWidth: '58ch', marginBottom: '24px' }}>
-            Multi-entity owners start with the portfolio hub; everyone else picks a trade shape. Each portal is built around one owner&apos;s workflow — the pipe is the same: QuickBooks in the middle, sync at night, your login on top.
+            Own several businesses? Start with the multi-business hub. Everyone else starts from their trade. Every portal is built around one owner&apos;s way of working, with QuickBooks underneath and your own login on top.
           </p>
           <div className="m-demo-grid m-demo-grid--starters">
             {SERVICE_PACKAGES.map((p) => (
@@ -27,7 +27,7 @@ export default function WhatWeDo() {
                 key={p.title}
                 href={p.href}
                 biz={p.title}
-                industry={p.blurb}
+                pain={p.blurb}
                 featured={p.href === '/operations-portal'}
                 featuredLabel="Multi-business"
               />

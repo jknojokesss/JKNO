@@ -42,7 +42,7 @@ export default function Expo() {
   return (
     <>
       <Head>
-        <title>JK No Jokes — Get Your Demo</title>
+        <title>JK No Jokes Financials — Your entire business, one custom portal</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -65,9 +65,9 @@ export default function Expo() {
               <div style={{ fontSize: '52px', marginBottom: '8px' }}>🎁</div>
               <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '34px', fontWeight: 600, color: INK }}>You're in!</h1>
               <p style={{ fontSize: '17px', color: '#5A6070', lineHeight: 1.6, margin: '12px auto 0', maxWidth: '380px' }}>
-                Check your email — the live demo and your <strong>$25 gift card</strong> consultation link are on the way. I'll be in touch within a day.
+                Check your email. Sample portals and your <strong>$25 gift card</strong> link are on the way. I'll be in touch within a day.
               </p>
-              <a href="/demo" style={{ display: 'inline-block', marginTop: '26px', background: GOLD, color: INK, textDecoration: 'none', padding: '14px 28px', borderRadius: '8px', fontFamily: "'DM Mono', monospace", fontSize: '13px', letterSpacing: '1.5px' }}>SEE THE LIVE DEMO →</a>
+              <a href="/demos" style={{ display: 'inline-block', marginTop: '26px', background: GOLD, color: INK, textDecoration: 'none', padding: '14px 28px', borderRadius: '8px', fontFamily: "'DM Mono', monospace", fontSize: '13px', letterSpacing: '1.5px' }}>SEE SAMPLE PORTALS →</a>
               <div style={{ marginTop: '20px' }}>
                 <button onClick={reset} style={{ background: 'none', border: 'none', color: '#8A8275', fontFamily: "'DM Mono', monospace", fontSize: '13px', letterSpacing: '1px', cursor: 'pointer', padding: '10px' }}>
                   ↻ NEXT PERSON
@@ -78,13 +78,13 @@ export default function Expo() {
             <>
               <div style={{ textAlign: 'center', marginTop: '20px', marginBottom: '22px' }}>
                 <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(28px,6vw,40px)', fontWeight: 600, color: INK, lineHeight: 1.1 }}>
-                  Know your <span style={{ color: GOLD }}>real</span> numbers.
+                  Your entire business.<br /><span style={{ color: GOLD }}>One custom portal.</span>
                 </h1>
                 <p style={{ fontSize: '16px', color: '#5A6070', lineHeight: 1.6, margin: '12px auto 0', maxWidth: '440px' }}>
-                  Clean books + a live dashboard showing your true profit and margins. Drop your info and I'll send the demo and a <strong>free $25 gift card</strong> for a quick consult.
+                  Your money, your work and your customers in one place, built around how you run your business. I check the books and change it whenever you ask. Leave your info and I'll send you sample portals and a <strong>free $25 gift card</strong> for a quick call.
                 </p>
-                <a href="/demo" style={{ display: 'inline-block', marginTop: '16px', color: '#B8943C', textDecoration: 'none', fontFamily: "'DM Mono', monospace", fontSize: '13px', letterSpacing: '1px', borderBottom: `1px solid ${GOLD}`, paddingBottom: '2px' }}>
-                  See the live demo first →
+                <a href="/demos" style={{ display: 'inline-block', marginTop: '16px', color: '#B8943C', textDecoration: 'none', fontFamily: "'DM Mono', monospace", fontSize: '13px', letterSpacing: '1px', borderBottom: `1px solid ${GOLD}`, paddingBottom: '2px' }}>
+                  See sample portals first →
                 </a>
               </div>
 
@@ -101,10 +101,10 @@ export default function Expo() {
                   width: '100%', padding: '20px', background: status === 'sending' ? '#D8C68A' : GOLD, color: INK, border: 'none',
                   borderRadius: '10px', fontFamily: "'DM Mono', monospace", fontSize: '15px', letterSpacing: '1.5px', cursor: 'pointer',
                 }}>
-                  {status === 'sending' ? 'SENDING…' : 'GET MY DEMO + $25 GIFT CARD →'}
+                  {status === 'sending' ? 'SENDING…' : 'SEND MY SAMPLES + $25 GIFT CARD →'}
                 </button>
                 <p style={{ textAlign: 'center', fontSize: '12px', color: '#A8A095', marginTop: '12px', fontFamily: "'DM Mono', monospace", letterSpacing: '0.5px' }}>
-                  Must run a small business · no spam, just the demo + offer
+                  Must run a small business. No spam, just the samples and the offer.
                 </p>
               </form>
             </>

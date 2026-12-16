@@ -54,7 +54,7 @@ export default function Landing() {
     <>
       <MarketingShell
         title="JK No Jokes Financials | Tailor-made owner portals"
-        description="Tailor-made owner portals built around how you work — not generic SaaS. Your QuickBooks and tools, your login. Open a sample, no password."
+        description="Tailor-made owner portals built around how you work — not off-the-shelf software. Your QuickBooks and tools, your login. Open a sample, no password."
         marketingHome
         padTop={false}
       >
