@@ -923,7 +923,7 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
   <p class="priv" style="margin:-.4vh 0 .6vh">Only JK sees this. No mailing list, never shared or sold.</p>
   <div class="bk wb"><span>Who does your books?</span><div class="bkopts" id="wbk"><button data-v="Me">Me</button><button data-v="A bookkeeper">A bookkeeper</button><button data-v="Nobody yet">Nobody yet</button></div></div>
   <button class="btn" id="build" disabled>Show my sample</button>
-  <button class="skipn" id="skipn" type="button">Skip, use a sample name</button>
+  <button class="skipn" id="skipn" type="button">Skip, just show me a sample</button>
 </section>
 
 <section class="screen" id="s-dash">
@@ -1273,7 +1273,7 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
 #saver::before{display:none}
 
 #s-company #cfirst,#s-company #cemail,#s-company .priv,#s-company .wb{display:none!important}
-#s-company .skipn{margin-top:1.6vh;background:none;border:0;color:#a8b0bd;font:500 clamp(14px,1.9vh,16px) "DMS",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:1vh 1vw;min-height:44px}
+#s-company .skipn{margin-top:1.8vh;background:transparent;border:1.5px solid #4a5363;border-radius:12px;color:#e6e9ee;font:600 clamp(16px,2.3vh,20px) "DMS",sans-serif;cursor:pointer;padding:1.5vh 2.4vw;min-height:56px}#s-company .skipn:active{background:#1c232d}
 </style>
 <div id="monNudge" role="dialog" aria-label="Run your portal from your phone"><button class="mnx" id="mnx" aria-label="Close">✕</button><div class="mnt"><span class="mnk">New</span><b>Run your portal from your phone.</b><span>Use the AI assistant you already have on your phone. Ask a question or tell it what happened, in plain words.</span></div><div class="mnsec"><span class="mnh">Ask it things like</span><div class="mnq" id="mnq"></div></div><div class="mnsec"><span class="mnh">Or tell it what happened</span><div class="mnc" id="mnc"></div></div><ul class="mnl"><li>Reads every change back and waits for your yes before it saves</li><li>A mistake can be undone</li><li>Signs in with your own login and sees only your business</li></ul><button class="mngo" id="mngo">Talk to JK about setting it up</button></div>
 <div id="saver" aria-hidden="true"><div class="svbg" aria-hidden="true"><svg class="svlines" viewBox="0 0 1600 1000" preserveAspectRatio="none"><defs><linearGradient id="svl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9bc69" stop-opacity="0"/><stop offset=".5" stop-color="#d9bc69" stop-opacity=".55"/><stop offset="1" stop-color="#d9bc69" stop-opacity="0"/></linearGradient></defs><path d="M700 -50 1650 900" stroke="url(#svl)" stroke-width="1.4"/><path d="M980 -50 1650 620" stroke="url(#svl)" stroke-width="1"/><path d="M420 -50 1650 1180" stroke="url(#svl)" stroke-width=".8"/><path d="M-100 620 380 1100" stroke="url(#svl)" stroke-width=".8"/></svg><svg class="svcorner" viewBox="0 0 600 420" preserveAspectRatio="xMaxYMin slice"><defs><linearGradient id="svc" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a84c" stop-opacity=".3"/><stop offset=".6" stop-color="#c9a84c" stop-opacity=".05"/><stop offset="1" stop-color="#c9a84c" stop-opacity="0"/></linearGradient></defs><path d="M600 0H330L600 270z" fill="url(#svc)"/><path d="M470 0 600 0 600 130z" fill="#c9a84c" opacity=".16"/></svg></div>
@@ -1557,7 +1557,7 @@ function pkMode(){[].forEach.call(document.querySelectorAll("#pkm button"),funct
 document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-pm]");if(!x)return;state.mode=x.getAttribute("data-pm");pkMode();bump()});
 (function(){var _g=go;go=function(n){var r=_g(n);if(n==="industry"){try{pkMode()}catch(er){}}try{svArm()}catch(er){}if(n==="lead"){try{var bkr=document.querySelector("#s-lead .bk");if(bkr)bkr.style.display=state.books?"none":"";if(state.books&&!state.bk)state.bk=state.books}catch(er){}}return r}})();
 
-var EMRE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;function chk(){state.company=$("company").value.trim();var em=$("cemail").value.trim();$("build").disabled=!(state.company.length>=2&&(em===""||EMRE.test(em)));bump()}
+var EMRE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;function chk(){state.company=$("company").value.trim();var em=$("cemail").value.trim();$("build").disabled=!(state.company.length>=1&&(em===""||EMRE.test(em)));bump()}
 $("company").addEventListener("input",chk);$("cemail").addEventListener("input",chk);$("cfirst").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("build").disabled)startBuild()});$("cemail").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("build").disabled)startBuild()});
 $("company").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("build").disabled)startBuild()});
 $("build").onclick=startBuild;
