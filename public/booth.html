@@ -1425,7 +1425,7 @@ G.food=function(){
 };
 
 G.prof=function(){
-  var names=pick(["Hartman & Co.","Delta Partners","Brightline Group","Keystone Holdings","Northgate LLC","Redwood Advisors","Atlas Group"],6),L=[],H=0,B=0,P=0;
+  var names=pick(["Hartman & Co.","Sorrell Partners","Ambervale Group","Aldmoor Holdings","Ashworth LLC","Halverton Advisors","Quorvane Group"],6),L=[],H=0,B=0,P=0;
   names.forEach(function(n){var h=ri(10,48);L.push({n:n,h:h,b:h*ri(160,280),s:"Paid"})});
   L.sort(function(a,b){return b.b-a.b});
   var small=L.slice().sort(function(a,b){return a.b-b.b});
@@ -1450,7 +1450,7 @@ G.retail=function(){
 };
 
 G.whole=function(){
-  var S=rr(rf(180000,420000),100),names=["Northside Supply Co.","Meridian Distributors","Harbor Trading","Pinecrest Stores","Valley Wholesale Group","All other customers"],parts=split(S,[.22,.17,.13,.10,.08,.30]),rows=[],O=0;
+  var S=rr(rf(180000,420000),100),names=["Northside Supply Co.","Varrow Distributors","Halvane Trading","Willowmere Stores","Corbridge Wholesale Group","All other customers"],parts=split(S,[.22,.17,.13,.10,.08,.30]),rows=[],O=0;
   parts.forEach(function(p,i){var o=i===5?ri(40,120):ri(6,40);O+=o;rows.push(row(names[i],o,usd(p),pick([30,38,45,60,30,32],1)[0]+" days"))});
   return {kpis:[["Sales ("+MON+")",usd(S)],["Gross margin",pc(ri(17,29))],["Open orders",usd(rr(S*rf(.10,.22),100))],["Receivables",usd(rr(S*rf(.28,.42),100))]],
     chart:{label:"Sales",last:S},table:{title:"Top customers",cols:["Customer","Orders","Sales","Pays in"],rows:rows,total:row("Total",O,usd(S),"")}};
@@ -1464,7 +1464,7 @@ G.truck=function(){
 };
 
 G.mfg=function(){
-  var dl=[["Route 9 Honda",[550,900]],["Freehold Toyota",[550,950]],["Howell Chrysler",[450,800]],["Lakewood Hyundai",[450,750]],["Brick Kia",[450,700]]],N=0,Rv=0,Ow=0,rows=[];
+  var dl=[["Route 9 Honda",[550,900]],["Freehold Toyota",[550,950]],["Ellery Chrysler",[450,800]],["Danforth Hyundai",[450,750]],["Ostrander Kia",[450,700]]],N=0,Rv=0,Ow=0,rows=[];
   dl.forEach(function(x){var n=ri(9,22),c=n*ri(x[1][0],x[1][1]),o=rr(c*rf(.15,.45),10);N+=n;Rv+=c;Ow+=o;rows.push(row(x[0],num(n),usd(c),usd(o)))});
   return {kpis:[["Commissions ("+MON+")",usd(Rv)],["Deals signed",num(N)],["Commissions owed",usd(Ow)],["Leases ending in 90 days",num(ri(18,40))]],
     chart:{label:"Commissions",last:Rv},table:{title:"By dealer",cols:["Dealer","Deals","Commission","Still owed"],rows:rows,total:row("Total",num(N),usd(Rv),usd(Ow))}};
@@ -1492,14 +1492,14 @@ G.nonprofit=function(){
 };
 
 G.agency=function(){
-  var py=[["Horizon NJ Health",.34],["Fidelis Care",.22],["WellCare",.14],["Private pay",.18],["Long-term care insurance",.12]],H=ri(5200,8400),rows=[],Rv=0,U=0;
+  var py=[["Crestline Health",.34],["Meridale Care",.22],["WellCare",.14],["Private pay",.18],["Long-term care insurance",.12]],H=ri(5200,8400),rows=[],Rv=0,U=0;
   py.forEach(function(x){var h=Math.round(H*x[1]),r=x[0]==="Private pay"?ri(32,38):ri(24,29),u=Math.round(h*rf(.01,.05));Rv+=h*r;U+=u;rows.push(row(x[0],num(h),usd(h*r),num(u)))});
   return {kpis:[["Billed ("+MON+")",usd(Rv)],["Visit hours",num(H)],["Clients in care",num(ri(48,96))],["Hours not billed",num(U)]],
     chart:{label:"Billed",last:Rv},table:{title:"By payer",cols:["Payer","Hours","Billed","Not billed"],rows:rows,total:row("Total",num(H),usd(Rv),num(U))}};
 };
 
 G.aba=function(){
-  var py=[["Horizon NJ Health",.3],["Aetna",.2],["UnitedHealthcare",.18],["Medicaid plans",.2],["Private pay",.12]],H=ri(2600,4200),rows=[],Rv=0,U=0;
+  var py=[["Crestline Health",.3],["Oakpoint Health",.2],["Northbay Health",.18],["Medicaid plans",.2],["Private pay",.12]],H=ri(2600,4200),rows=[],Rv=0,U=0;
   py.forEach(function(x){var h=Math.round(H*x[1]),r=x[0]==="Medicaid plans"?ri(48,58):ri(62,78),u=Math.round(h*rf(.02,.06));Rv+=h*r;U+=u;rows.push(row(x[0],num(h),usd(h*r),num(u)))});
   return {kpis:[["Billed ("+MON+")",usd(Rv)],["Therapy hours",num(H)],["Clients in therapy",num(ri(38,72))],["Hours not billed",num(U)]],
     chart:{label:"Billed",last:Rv},table:{title:"By insurance",cols:["Insurance","Hours","Billed","Not billed"],rows:rows,total:row("Total",num(H),usd(Rv),num(U))}};
@@ -2126,7 +2126,7 @@ wrapSpec("retail",function(sp,d){
 
 /* WHOLESALE */
 wrapSpec("whole",function(sp,d){
-  var cs=["Order placed","Picking","Shipped","Delivered"],cust=pick(["Harbor Foods","Lakeside Market","Greenfield Grocers","Metro Supply","Valley Hardware","Northgate Stores","Corner Pantry"],6),cards=[];
+  var cs=["Order placed","Picking","Shipped","Delivered"],cust=pick(["Selwyn Foods","Holloway Fen Market","Harrowgate Grocers","Kelburn Supply","Glenmore Hardware","Ashworth Stores","Wicklow Pantry"],6),cards=[];
   cust.forEach(function(c,i){var ci=i<2?0:i<3?1:i<5?2:3,v=rr(rf(1800,9400),50);cards.push({c:ci,h:c,s:"PO "+ri(4100,4899)+" · "+ri(6,40)+" cases",m:usd(v),v:v,tags:ci===1?[["Short 2 cases","bad"]]:ci===2?[["Truck "+["Tue","Wed"][i%2],""]]:ci===0?[["Net 30",""]]:[["Signed POD",""]],t:c,rows:[["Order",usd(v)],["Stage",cs[ci]],["Terms","Net 30"],["Ship to","Dock "+ri(1,6)]],note:"Order, pick list and proof of delivery stay together."})});
   var conc=split(d.fin.rev,[.28,.19,.14,.11,.28]);
   return mk(sp,"Orders","Every customer order from placed to delivered, and who you depend on.",[["Open orders",String(cards.filter(function(x){return x.c<3}).length)],["Shipping this week",usd(rr(cards.filter(function(x){return x.c===2}).reduce(function(a,x){return a+x.v},0),10))],["Short shipments",String(cards.filter(function(x){return x.c===1}).length)],["Top customer share","28%"]],
@@ -2338,7 +2338,7 @@ V2("food",function(sp,d){
 /* PROFESSIONAL SERVICES: client what customers owe you heat grid */
 V2("prof",function(sp,d){
  var S=d.fin.rev,C=[],buck=[0,0,0,0];
- pick(["Birch Dental","Lang Holdings","Okafor and Sons","Cedar Capital","Weiss Family Trust","Hart Logistics","Moreno Group","Adler Co."],7).forEach(function(n){var b=[rr(S*rf(0,.05),50),rr(S*rf(0,.03),50),R()<.4?rr(S*rf(0,.03),50):0,R()<.25?rr(S*rf(0,.03),50):0],wip=rr(S*rf(.005,.04),50),fee=rr(S*rf(.02,.07),50);b.forEach(function(x,i){buck[i]+=x});C.push({n:n,b:b,wip:wip,fee:fee,tot:b.reduce(function(a,x){return a+x},0)})});
+ pick(["Fennick Dental","Orrin Holdings","Okafor and Sons","Dunmere Capital","Weiss Family Trust","Corvel Logistics","Castellane Group","Adler Co."],7).forEach(function(n){var b=[rr(S*rf(0,.05),50),rr(S*rf(0,.03),50),R()<.4?rr(S*rf(0,.03),50):0,R()<.25?rr(S*rf(0,.03),50):0],wip=rr(S*rf(.005,.04),50),fee=rr(S*rf(.02,.07),50);b.forEach(function(x,i){buck[i]+=x});C.push({n:n,b:b,wip:wip,fee:fee,tot:b.reduce(function(a,x){return a+x},0)})});
  C.sort(function(a,b){return (b.b[2]+b.b[3])-(a.b[2]+a.b[3])});
  var heat=function(v,i){var cls=!v?"":i<1?"h0":i<2?"h1":i<3?"h2":"h3";return '<td class="hm '+cls+'">'+(v?usd(v):"–")+'</td>'};
  var table='<div class="cardw t2"><table><thead><tr><th>Client</th><th class="r">0 to 30</th><th class="r">31 to 60</th><th class="r">61 to 90</th><th class="r">Over 90</th><th class="r">Unbilled work</th></tr></thead><tbody>'+C.map(function(c){var dr={t:c.n,rows:[["Monthly fee",usd(c.fee)],["Owes you",usd(c.tot)],["Over 60 days",usd(c.b[2]+c.b[3])],["Unbilled work",usd(c.wip)]],note:c.b[2]+c.b[3]?"A statement and a reminder are ready on the Messages page.":"Current."};
@@ -2351,7 +2351,7 @@ V2("prof",function(sp,d){
 
 /* MEDICAL / DENTAL: claims by payer and denial reasons */
 V2("med",function(sp,d){
- var S=d.fin.rev,pay=["Aetna","Blue Cross","UnitedHealthcare","Medicare","Self-pay"],P=[],den=0,bil=0;
+ var S=d.fin.rev,pay=["Oakpoint Health","Silverleaf Health","Northbay Health","Medicare","Self-pay"],P=[],den=0,bil=0;
  pay.forEach(function(p,i){var b=rr(S*rf(.1,.3),100),dn=i===4?0:rf(.03,.16),days=ri(18,52);bil+=b;den+=b*dn;P.push({p:p,b:b,dn:dn*100,days:days})});
  var rows=P.map(function(x){var dr={t:x.p,rows:[["Billed this month",usd(x.b)],["Denied",x.dn.toFixed(1)+"%"],["Days to get paid",String(x.days)]],note:x.dn>10?"Denial rate is high. See the reasons below.":"Within normal range."};
   return {d:dr,c:['<b>'+esc(x.p)+'</b>',usd(x.b),'<div class="cbx">'+mb(x.dn*5,x.dn>10?"var(--red)":"var(--accent)")+'<span>'+x.dn.toFixed(1)+'%</span></div>',x.days+" days"]}});
@@ -2377,7 +2377,7 @@ V2("retail",function(sp,d){
 /* WHOLESALE: who owes you (Summit Snacks style) */
 V2("whole",function(sp,d){
  var S=d.fin.rev,A=[],owe=0;
- pick(["Corner Deli","Lakeview Market","Union Grocery","Park Provisions","Maple Foods","Harbor Mart","Ridge Convenience","Fresh Basket"],8).forEach(function(n,i){var o=rr(S*rf(.01,.07),50),days=[4,9,12,22,31,38,45,61][i];owe+=o;A.push({n:n,o:o,days:days,paid:rr(S*rf(.02,.08),50)})});
+ pick(["Pendry Deli","Brookhallow Market","Dallow Grocery","Grayling Provisions","Corrigan Foods","Morrow Mart","Coldridge Convenience","Quenby Basket"],8).forEach(function(n,i){var o=rr(S*rf(.01,.07),50),days=[4,9,12,22,31,38,45,61][i];owe+=o;A.push({n:n,o:o,days:days,paid:rr(S*rf(.02,.08),50)})});
  A.sort(function(a,b){return b.days-a.days});var late=A.filter(function(a){return a.days>30});XP.whole={A:A};
  var owes=A.map(function(a){return '<div class="ow"'+cdA({t:a.n,rows:[["Owes you",usd(a.o)],["Oldest invoice",a.days+" days"],["Paid this quarter",usd(a.paid)]],note:"A statement for this account is ready to send in one tap."})+'><div class="owh"><b>'+esc(a.n)+'</b><span>'+usd(a.o)+' · '+a.days+' days</span></div>'+mb(a.days/65*100,a.days>30?"var(--red)":"#d9a520")+'</div>'}).join("");
  var paid=A.slice().sort(function(a,b){return b.paid-a.paid}).slice(0,5).map(function(a){return '<div class="ow"'+cdA({t:a.n,rows:[["Paid this quarter",usd(a.paid)]],note:"Pays on time."})+'><div class="owh"><b>'+esc(a.n)+'</b><span>'+usd(a.paid)+'</span></div>'+mb(a.paid/Math.max.apply(null,A.map(function(x){return x.paid}))*100,"#2f7d4f")+'</div>'}).join("");
@@ -2403,7 +2403,7 @@ V2("truck",function(sp,d){
 
 /* MANUFACTURING: orders on a timeline */
 V2("mfg",function(sp,d){
- var deals=[["Weiss","2027 Honda Odyssey EX-L","Route 9 Honda",750,"Delivered, commission owed","r"],["Klein","2027 Toyota Sienna XLE","Freehold Toyota",800,"Paid","g"],["Fischer","2027 Chrysler Pacifica","Howell Chrysler",600,"Delivering Thursday","b"],["Glick","2027 Hyundai Palisade","Lakewood Hyundai",650,"Credit approved","a"],["Landau","2027 Kia Carnival","Brick Kia",550,"Delivered, commission owed","r"],["Mintz","2027 Honda Pilot","Route 9 Honda",700,"Paid","g"],["Adler","2027 Toyota Highlander","Freehold Toyota",750,"Lease signed","b"],["Zucker","2027 Honda Accord","Route 9 Honda",500,"Paid","g"]],ow=0;
+ var deals=[["Weiss","2027 Honda Odyssey EX-L","Route 9 Honda",750,"Delivered, commission owed","r"],["Klein","2027 Toyota Sienna XLE","Freehold Toyota",800,"Paid","g"],["Fischer","2027 Chrysler Pacifica","Ellery Chrysler",600,"Delivering Thursday","b"],["Glick","2027 Hyundai Palisade","Danforth Hyundai",650,"Credit approved","a"],["Landau","2027 Kia Carnival","Ostrander Kia",550,"Delivered, commission owed","r"],["Mintz","2027 Honda Pilot","Route 9 Honda",700,"Paid","g"],["Adler","2027 Toyota Highlander","Freehold Toyota",750,"Lease signed","b"],["Zucker","2027 Honda Accord","Route 9 Honda",500,"Paid","g"]],ow=0;
  var cards=deals.map(function(x){if(x[5]==="r")ow+=x[3];var mo=rr(rf(389,589),1),dr={t:x[0]+" · "+x[1],rows:[["Dealer",x[2]],["Monthly",usd(mo)],["Due at signing",usd(rr(rf(1500,3500),5))],["Commission",usd(x[3])],["Status",x[4]]],note:x[5]==="r"?"Shows on what this dealer owes you until their check comes in.":"Saved with the lease, the delivery date and the customer's paperwork."};
   return '<div class="jc '+(x[5]==="g"?"dn":"")+'"'+cdA(dr)+'><div class="jt"><div><b>'+esc(x[0])+' · '+esc(x[1].replace("2027 ",""))+'</b><div class="note2">'+esc(x[2])+' · '+usd(mo)+' a month</div></div><span class="mono">'+usd(x[3])+'</span></div><div class="jn"><span>Commission</span>'+bd(x[4],x[5])+'</div></div>'}).join("");
  var le=[["Klein family","2024 Toyota Sienna","Ends Feb 14"],["Berkowitz family","2024 Honda Odyssey","Ends Mar 2"],["Halberstam family","2024 Kia Carnival","Ends Mar 19"]];
@@ -2450,7 +2450,7 @@ V2("nonprofit",function(sp,d){
 /* AGENCY: hours burn against budget and team heat grid */
 V2("agency",function(sp,d){
  var Cl=[],ppl=["Rivka","Ana","Maria","Joy","Grace"],U=0,end=0;
- pick(["Adler","Brennan","Castillo","Dorfman","Ellis","Hirsch","Kaplan"],6).forEach(function(n,i){var au=[20,25,30,40,44,56][i],w=Math.round(au*rf(.78,1.02)),b=w-(i%3===1?ri(2,6):0),dl=[38,12,61,90,27,45][i];U+=w-b;if(dl<30)end++;Cl.push({n:"Mr. or Mrs. "+n,f:n,au:au,w:w,b:b,dl:dl,p:["Horizon NJ Health","Fidelis Care","Private pay","WellCare","Horizon NJ Health","Long-term care insurance"][i]})});
+ pick(["Adler","Brennan","Castillo","Dorfman","Ellis","Hirsch","Kaplan"],6).forEach(function(n,i){var au=[20,25,30,40,44,56][i],w=Math.round(au*rf(.78,1.02)),b=w-(i%3===1?ri(2,6):0),dl=[38,12,61,90,27,45][i];U+=w-b;if(dl<30)end++;Cl.push({n:"Mr. or Mrs. "+n,f:n,au:au,w:w,b:b,dl:dl,p:["Crestline Health","Meridale Care","Private pay","WellCare","Crestline Health","Long-term care insurance"][i]})});
  Cl.forEach(function(c,i){c.n=(i%2?"Mrs. ":"Mr. ")+c.f});
  var rows=Cl.map(function(c){var dr={t:c.n,rows:[["Payer",c.p],["Approved",c.au+" hrs a week"],["Worked this week",c.w+" hrs"],["Billed",c.b+" hrs"],["Authorization ends",c.dl+" days"]],note:c.w>c.b?(c.w-c.b)+" hours worked are not billed yet. Usually a missing clock-out.":"Every hour worked is billed."};
   return '<div class="bn"'+cdA(dr)+'><div class="bnh"><b>'+esc(c.n)+'</b><span>'+c.w+' of '+c.au+' hrs · '+esc(c.p)+'</span>'+(c.w>c.b?bd(_pl(c.w-c.b,"hr")+" not billed","r"):c.dl<30?bd("Renew in "+c.dl+" days","a"):bd("All billed","g"))+'</div><div class="bnb"><i style="width:'+Math.min(100,c.w/c.au*100)+'%"></i><s style="left:100%"></s></div></div>'}).join("");
@@ -2461,10 +2461,10 @@ V2("agency",function(sp,d){
  });
 V2("aba",function(sp,d){
  var C=[],U=0,end=0,un=0;
- [["Dovid K.",20,"Horizon NJ Health",34],["Shira L.",20,"Aetna",10],["Mendy R.",25,"UnitedHealthcare",52],["Chani B.",15,"Medicaid plan",27],["Yossi F.",30,"Horizon NJ Health",71],["Ruchy G.",10,"Private pay",90]].forEach(function(x,i){var dl=x[1]*4,w=Math.round(dl*rf(.8,1.02)),ns=i%3===0?ri(2,4):0,b=w-ns*3;U+=w-b;un+=ns;if(x[3]<30)end++;C.push({n:x[0],au:dl,w:w,b:b,ns:ns,p:x[2],dl:x[3]})});
+ [["Dovid K.",20,"Crestline Health",34],["Shira L.",20,"Oakpoint Health",10],["Mendy R.",25,"Northbay Health",52],["Chani B.",15,"Medicaid plan",27],["Yossi F.",30,"Crestline Health",71],["Ruchy G.",10,"Private pay",90]].forEach(function(x,i){var dl=x[1]*4,w=Math.round(dl*rf(.8,1.02)),ns=i%3===0?ri(2,4):0,b=w-ns*3;U+=w-b;un+=ns;if(x[3]<30)end++;C.push({n:x[0],au:dl,w:w,b:b,ns:ns,p:x[2],dl:x[3]})});
  var rows=C.map(function(c){var dr={t:c.n,rows:[["Insurance",c.p],["Authorized this month",c.au+" hrs"],["Delivered",c.w+" hrs"],["Billed",c.b+" hrs"],["Unsigned notes",String(c.ns)],["Authorization ends",c.dl+" days"]],note:c.ns?c.ns+" session notes are waiting for the BCBA. Signed notes get billed the same day.":c.dl<30?"The renewal request is drafted with progress notes attached.":"Every hour delivered is billed."};
   return '<div class="bn"'+cdA(dr)+'><div class="bnh"><b>'+esc(c.n)+'</b><span>'+c.w+' of '+c.au+' hrs this month · '+esc(c.p)+'</span>'+(c.ns?bd(_pl(c.ns,"note")+" unsigned","r"):c.dl<30?bd("Renew in "+c.dl+" days","a"):bd("All billed","g"))+'</div><div class="bnb"><i style="width:'+Math.min(100,c.w/c.au*100)+'%"></i><s style="left:100%"></s></div></div>'}).join("");
- var den=[["Horizon NJ Health","4 claims","Missing authorization number"],["Aetna","2 claims","Wrong date of service"],["UnitedHealthcare","1 claim","Needs the BCBA's signature"]];
+ var den=[["Crestline Health","4 claims","Missing authorization number"],["Oakpoint Health","2 claims","Wrong date of service"],["Northbay Health","1 claim","Needs the BCBA's signature"]];
  return mk(sp,"Hours and authorizations","Hours each client is authorized for, hours delivered, and what is not billed yet.",[["Clients in therapy",d.kpis[2][1]],["Hours not billed",String(U)],["Authorizations ending soon",String(end)],["Unsigned session notes",String(un)]],
   W(q2("Is every authorized hour getting billed?","Tap a client.")+'<div class="cardw pn">'+rows+'</div><div class="row2 trk" style="margin-top:1.4vh">'+panel("Denied claims","To fix",lst(den.map(function(x){return {a:x[0],b:x[2],c:x[1],d:{t:x[0]+" · "+x[1],rows:[["Reason",x[2]]],note:"Fixed and sent back out the same day."}}})))+panel("Therapists this week","Open hours",lst([{a:"Leah · RBT",b:"28 of 35 hrs booked",c:"7 open"},{a:"Chaya · RBT",b:"30 of 30 hrs booked",c:"Full"},{a:"Rivka · BCBA",b:"9 notes to sign",c:"Thursday"}]))+'</div>'),
   ["Is every authorized hour getting billed?","<b>"+U+"</b> therapy hours were delivered and not billed yet, all waiting on signed notes. <b>"+end+"</b> "+(end===1?"authorization ends":"authorizations end")+" within 30 days."]);
@@ -2482,7 +2482,7 @@ V2("therapy",function(sp,d){
  });
 V2("mca",function(sp,d){
  var D=[],beh=0;
- [["Shore Pizza",25000,1.35,1,"Avi R."],["Lakeside Auto Body",40000,1.38,0,"Shloimy G."],["Main Street Bakery",15000,1.3,1,"Direct"],["Coastal Flooring",75000,1.32,1,"Moshe T."],["Pine Deli",18000,1.35,1,"Avi R."],["Route 9 Tire",30000,1.4,0,"Shloimy G."],["Ocean Nails",12000,1.33,1,"Repeat"]].forEach(function(x,i){var tot=x[1]*x[2],pd=rr(tot*[.66,.41,.18,.08,.6,.52,.85][i],10),daily=rr(tot/ri(120,160),5),b=x[3]?0:daily*ri(2,6);beh+=b;D.push({n:x[0],f:x[1],tot:tot,pd:pd,dl:daily,b:b,br:x[4]})});
+ [["Brindle Pizza",25000,1.35,1,"Avi R."],["Quarrington Auto Body",40000,1.38,0,"Shloimy G."],["Pippin Lane Bakery",15000,1.3,1,"Direct"],["Tervane Flooring",75000,1.32,1,"Moshe T."],["Marston Deli",18000,1.35,1,"Avi R."],["Route 9 Tire",30000,1.4,0,"Shloimy G."],["Lumelle Nails",12000,1.33,1,"Repeat"]].forEach(function(x,i){var tot=x[1]*x[2],pd=rr(tot*[.66,.41,.18,.08,.6,.52,.85][i],10),daily=rr(tot/ri(120,160),5),b=x[3]?0:daily*ri(2,6);beh+=b;D.push({n:x[0],f:x[1],tot:tot,pd:pd,dl:daily,b:b,br:x[4]})});
  var rows=D.map(function(o){var st=o.b?["Behind "+usd(o.b),"r"]:o.pd/o.tot>.8?["Almost paid off","g"]:["On schedule","g"];
   return {d:{t:o.n,rows:[["Funded",usd(o.f)],["Total to pay back",usd(o.tot)],["Paid back",usd(o.pd)],["Daily payment",usd(o.dl)],["Broker",o.br]],note:o.b?"Bounced payments show here the same day. A note to the merchant is drafted for your OK.":"Payments are coming in every business day."},
   c:['<b>'+esc(o.n)+'</b><div class="note2">'+esc(o.br)+'</div>',usd(o.f),Math.round(o.pd/o.tot*100)+'%'+mb(o.pd/o.tot*100,o.b?"var(--red)":"var(--accent)"),usd(o.dl),bd(st[0],st[1])]}});
@@ -2677,13 +2677,13 @@ var ASKX={
  prof:["Log 3 hours on the Feldman audit.","3 hours on the Feldman audit, today. Save it?","Saved. Ready to bill."],
  med:["Delta paid the Rivera claim, $640.","$640 from Delta on the Rivera claim. Save it?","Saved. The claim is closed."],
  retail:["Mark the wool beanies down to $18.","Wool beanies go from $24 to $18. Save it?","Saved, in store and online."],
- whole:["Fresh Basket sent a check for $4,200.","$4,200 from Fresh Basket on their oldest invoice. Save it?","Saved. That invoice is cleared."],
+ whole:["Quenby Basket sent a check for $4,200.","$4,200 from Quenby Basket on their oldest invoice. Save it?","Saved. That invoice is cleared."],
  truck:["The Weiss family paid $1,200 by check.","$1,200 check from the Weiss family, December tuition. Save it?","Saved. They're caught up."],
  mfg:["Weiss signed for the Odyssey, $750 commission.","Weiss, Odyssey, $750 commission. Save it?","Saved. Added to what Route 9 Honda owes."],
  salon:["Move Dana's color to Thursday at 2.","Dana's color moves to Thursday at 2:00. Save it?","Moved. She gets a text."],
  auto:["The Camry brake job is done, $480.","Close the Camry brake job at $480. Save it?","Saved. The ticket is ready to pay."],
  nonprofit:["The Goldbergs pledged $1,800, building fund.","$1,800 pledge from the Goldbergs, building fund. Save it?","Saved. A thank-you letter is ready."],
- agency:["Maria worked 6 hours with Mr. Adler today.","6 hours for Maria with Mr. Adler, today. Save it?","Saved. Ready to bill."],mca:["Shore Pizza paid off, $8,400.","$8,400 from Shore Pizza. Close it out?","Saved. Deal closed."],therapy:["Esti saw the Katz twins for speech today, copay paid.","2 speech visits with the Katz twins today, copay paid. Save it?","Saved. The claims are ready to send."],aba:["Leah did 3 hours with Dovid today.","3 hours for Leah with Dovid, today. Save it?","Saved. Ready to bill once the note is signed."],
+ agency:["Maria worked 6 hours with Mr. Adler today.","6 hours for Maria with Mr. Adler, today. Save it?","Saved. Ready to bill."],mca:["Brindle Pizza paid off, $8,400.","$8,400 from Brindle Pizza. Close it out?","Saved. Deal closed."],therapy:["Esti saw the Katz twins for speech today, copay paid.","2 speech visits with the Katz twins today, copay paid. Save it?","Saved. The claims are ready to send."],aba:["Leah did 3 hours with Dovid today.","3 hours for Leah with Dovid, today. Save it?","Saved. Ready to bill once the note is signed."],
  other:["I finished the Miller job, $950.","Mark the Miller job done at $950. Save it?","Saved. Ready to bill."]};
 var ASKQ={
  ecom:["What sold best this week?","Which items are running low?","What did Amazon pay out?"],
@@ -2706,7 +2706,7 @@ var ASKQ={
  other:["Who still owes me?","What's on for tomorrow?","How did this week do?"]};
 
 /* MCA: new deals to review + live offer builder (sliders, finger friendly) */
-var MDL=[["BrightBite Catering",["Merchant First","Food service"],40000,58000,6400,0,1,91,""],["Ace Auto Detail",["QuickFund","Auto services"],25000,31000,2900,1,0,88,""],["Lakeside Dental Lab",["FundFlow","Medical"],70000,124000,18200,0,1,95,""],["Neon Vape Shop",["Apex","Retail"],150000,46000,1100,6,4,61,"6 bounced payments in 30 days, 4 open advances"]];
+var MDL=[["Quillbite Catering",["Calloway Merchant","Food service"],40000,58000,6400,0,1,91,""],["Vellmar Auto Detail",["QuickFund","Auto services"],25000,31000,2900,1,0,88,""],["Fennick Dental Lab",["FundFlow","Medical"],70000,124000,18200,0,1,95,""],["Glimmer Vape Shop",["Apex","Retail"],150000,46000,1100,6,4,61,"6 bounced payments in 30 days, 4 open advances"]];
 function mcaTri(){var L=MDL.map(function(x,i){return '<button class="xm-d'+(i?'':' on')+'" data-md="'+i+'"><b>'+esc(x[0])+'</b><span>'+esc(x[1][0])+' · '+esc(x[1][1])+'</span><em>'+cmp(x[2])+'</em>'+(x[8]?'<i class="xm-ko">Knockout</i>':'')+'</button>'}).join("");
  return '<div class="cardw pn xmca" style="margin-top:1.4vh"><div class="xm-l"><h4>New deals from brokers</h4>'+L+'</div><div class="xm-r" id="mtr">'+mcaDeal(0)+'</div></div>'}
 function mcaDeal(i){var x=MDL[i],st=[["Monthly deposits","Money into their bank",usd(x[3])],["Average daily balance","Usually in their account",usd(x[4])],["Bounced payments","Came back unpaid, 30 days",String(x[5])],["Open advances","Other funders they pay",String(x[6])],["Asking for","What the broker requested",usd(x[2])],["Books match bank","Books vs. real deposits",x[7]+"%"]];
@@ -2773,11 +2773,11 @@ gc:{t:"Today's work",s:"Draws to send, change orders to sign, and subs to pay.",
 land:{t:"Today's route",s:"Renewals to lock in, route gaps to fill, and overdue accounts.",wL:"Waiting on you",fL:"Route days with room",mL:"Ready to send",
  w:[["Ashford property","Contract ends Jan 1",a(40,70),"Jobber",[["Service","Weekly mow and edge"],["New price","Up 4%"]],"Renewal sets next season's recurring invoices."],
   ["Bellamy property","Contract ends Jan 15",a(120,160),"Jobber",[["Service","Mowing and fertilizing"]],"Renewal sets next season's recurring invoices."],
-  ["Ridgeview HOA","Snow invoice 45 days late",a(30,60),"QuickBooks",[["Last paid","October"]],"Payment clears what customers owe you."],
+  ["Larchmont Vale HOA","Snow invoice 45 days late",a(30,60),"QuickBooks",[["Last paid","October"]],"Payment clears what customers owe you."],
   ["New lead · Delgado","Wants weekly service",a(20,40),"Your forms",[["Near","Thursday route"]],"Adds a stop without adding drive time."]],
  f:[["Thursday route","2 open stops","Fits Delgado"],["Tuesday route","1 open stop","Near Ashford"],["Snow list","Full","No room"]],
  m:[["Ashford","Your contract renews Jan 1 at the price attached. Reply yes and we will keep you on the same day.",0,"Gmail"],
-  ["Ridgeview HOA","A friendly reminder that the attached snow invoice is past due. Happy to answer any questions.",1,"QuickBooks"],
+  ["Larchmont Vale HOA","A friendly reminder that the attached snow invoice is past due. Happy to answer any questions.",1,"QuickBooks"],
   ["Delgado","We can add you to our Thursday route starting next week. Quote attached.",0,"Texts"]]},
 ecom:{t:"Today's orders",s:"Fees to claim back, slow stock to clear, and payouts to match.",wL:"Waiting on you",fL:"Where to move it",mL:"Ready to send",
  w:[["Lost FBA units","14 units not reimbursed",a(8,20),"Amazon",[["Shipment","Received short"],["Window to claim","Closes in 18 days"]],"Reimbursement posts as other income, matched to the payout."],
@@ -2807,22 +2807,22 @@ food:{t:"Today's kitchen",s:"Price changes to catch, dishes to reprice, and even
   ["Beef supplier","Your last invoice shows an 11% jump. Can you hold the old price through January?",0,"Gmail"],
   ["Kitchen manager","Move the lobster roll off the specials and raise the short rib $1 starting Monday.",0,"Texts"]]},
 prof:{t:"Today's billing",s:"Time to bill, balances to collect, and retainers to renew.",wL:"Waiting on you",fL:"Ready to bill",mL:"Ready to send",
- w:[["Ardent Partners","45 days late",a(26,26),"QuickBooks",[["Retainer","$3,000/mo"]],"Payment clears the oldest invoice first."],
-  ["Fulton Freight","38 days late",a(20,20),"QuickBooks",[["Last paid","August"]],"Payment clears what customers owe you."],
-  ["Larkspur Dental","Work done, not billed",a(20,30),"Harvest",[["Hours","14.5"]],"Invoice moves unbilled time to what customers owe you."],
-  ["Whitford Capital","Retainer ends this month",a(60,70),"QuickBooks",[["Used","92% of hours"]],"Renewal sets next year's recurring invoices."]],
- f:[["Larkspur Dental","14.5 hours","Bill today"],["Ostrowski Family Trust","6 hours","Bill today"],["Whitford Capital","Renewal","Send proposal"]],
- m:[["Ardent Partners","Hi, a reminder that the attached invoices are past due. Pay online here. Happy to set up a schedule if that helps.",1,"Stripe"],
-  ["Larkspur Dental","Your invoice for November work is attached.",1,"QuickBooks"],
-  ["Whitford Capital","Your retainer is up this month. Renewal options are attached.",0,"Gmail"]]},
+ w:[["Orlanne Partners","45 days late",a(26,26),"QuickBooks",[["Retainer","$3,000/mo"]],"Payment clears the oldest invoice first."],
+  ["Calder Freight","38 days late",a(20,20),"QuickBooks",[["Last paid","August"]],"Payment clears what customers owe you."],
+  ["Merriwold Dental","Work done, not billed",a(20,30),"Harvest",[["Hours","14.5"]],"Invoice moves unbilled time to what customers owe you."],
+  ["Ellsworth Capital","Retainer ends this month",a(60,70),"QuickBooks",[["Used","92% of hours"]],"Renewal sets next year's recurring invoices."]],
+ f:[["Merriwold Dental","14.5 hours","Bill today"],["Ostrowski Family Trust","6 hours","Bill today"],["Ellsworth Capital","Renewal","Send proposal"]],
+ m:[["Orlanne Partners","Hi, a reminder that the attached invoices are past due. Pay online here. Happy to set up a schedule if that helps.",1,"Stripe"],
+  ["Merriwold Dental","Your invoice for November work is attached.",1,"QuickBooks"],
+  ["Ellsworth Capital","Your retainer is up this month. Renewal options are attached.",0,"Gmail"]]},
 med:{t:"Today's claims",s:"Denials to appeal, authorizations to chase, and payers to call.",wL:"Waiting on you",fL:"What fixes it",mL:"Ready to send",
- w:[["Claim · Aetna","Denied: missing authorization",a(8,20),"Clearinghouse",[["Visit","Nov 14"],["Appeal window","28 days left"]],"Paid appeal posts to the patient's account and clears what customers owe you."],
-  ["3 patients next week","Prior authorization not back",a(30,60),"EHR",[["Payer","Blue Cross"],["Requested","6 days ago"]],"Visit without it risks a denial."],
-  ["Claim · Blue Cross","Denied: wrong code",a(4,12),"Clearinghouse",[["Fix","Modifier 25"]],"Corrected claim goes back out the same day."],
+ w:[["Claim · Oakpoint Health","Denied: missing authorization",a(8,20),"Clearinghouse",[["Visit","Nov 14"],["Appeal window","28 days left"]],"Paid appeal posts to the patient's account and clears what customers owe you."],
+  ["3 patients next week","Prior authorization not back",a(30,60),"EHR",[["Payer","Silverleaf Health"],["Requested","6 days ago"]],"Visit without it risks a denial."],
+  ["Claim · Silverleaf Health","Denied: wrong code",a(4,12),"Clearinghouse",[["Fix","Modifier 25"]],"Corrected claim goes back out the same day."],
   ["Patient balances","12 over 60 days",a(30,60),"QuickBooks",[["Statements","Not sent this month"]],"Payments post to patient what customers owe you."]],
  f:[["Missing authorization","Appeal letter ready","4 claims"],["Wrong code","Resubmit with modifier","2 claims"],["Prior auth","Call payer today","3 patients"]],
- m:[["Aetna appeals","Appeal for the Nov 14 claim with the authorization number and visit notes attached.",1,"Clearinghouse"],
-  ["Blue Cross","Following up on prior authorization for three patients requested 6 days ago.",0,"Gmail"],
+ m:[["Oakpoint Health appeals","Appeal for the Nov 14 claim with the authorization number and visit notes attached.",1,"Clearinghouse"],
+  ["Silverleaf Health","Following up on prior authorization for three patients requested 6 days ago.",0,"Gmail"],
   ["Patients over 60 days","Your statement is attached. Pay online here, or call us to set up a plan.",1,"Texts"]]},
 retail:{t:"Today's floor",s:"Best sellers to reorder, stuck stock to move, and vendor credits.",wL:"Waiting on you",fL:"Where to move it",mL:"Ready to send",
  w:[["Graphic tees","12 left · sells 150 a week",a(40,80),"Shopify POS",[["Reorder time","10 days"]],"Purchase order posts to the bills you owe when it arrives."],
@@ -2834,14 +2834,14 @@ retail:{t:"Today's floor",s:"Best sellers to reorder, stuck stock to move, and v
   ["Vendor","We still have no credit for the damaged case returned 5 weeks ago. Can you confirm?",1,"Gmail"],
   ["Your email list","Weekend clearance: totes and vests 30% off, in store and online.",0,"Gmail"]]},
 whole:{t:"Today's accounts",s:"Stores to collect from, orders to hold, and reorders ready.",wL:"Waiting on you",fL:"Ready to ship",mL:"Ready to send",
- w:[["Hillside Grocer","61 days late",a(200,260),"QuickBooks",[["Credit limit","Over by 8%"],["New order","Waiting"]],"Payment clears what customers owe you and frees the hold."],
-  ["Bay Street Market","45 days late",a(60,80),"QuickBooks",[["Terms","Net 30"]],"Payment clears what customers owe you."],
-  ["Northgate Foods","Short-paid last invoice",a(4,12),"QuickBooks",[["Reason","Says one case damaged"]],"Credit memo or collect the balance."],
-  ["Elm Pantry","Reorder by email",a(80,140),"Order email",[["Items","12 lines"]],"Invoice posts when it ships."]],
- f:[["Elm Pantry","In stock","Ship today"],["Seaside Deli","Pays on time","Ship today"],["Hillside Grocer","Over limit","Hold until paid"]],
- m:[["Hillside Grocer","Your account is 61 days past due. We will ship your new order once the attached balance is paid.",1,"QuickBooks"],
-  ["Bay Street Market","A reminder that the attached invoice is past due. Pay by ACH here.",1,"QuickBooks"],
-  ["Elm Pantry","Got your order. It ships today and the invoice is attached.",0,"Gmail"]]},
+ w:[["Tarrant Grocer","61 days late",a(200,260),"QuickBooks",[["Credit limit","Over by 8%"],["New order","Waiting"]],"Payment clears what customers owe you and frees the hold."],
+  ["Pellridge Market","45 days late",a(60,80),"QuickBooks",[["Terms","Net 30"]],"Payment clears what customers owe you."],
+  ["Ashworth Foods","Short-paid last invoice",a(4,12),"QuickBooks",[["Reason","Says one case damaged"]],"Credit memo or collect the balance."],
+  ["Ashcombe Pantry","Reorder by email",a(80,140),"Order email",[["Items","12 lines"]],"Invoice posts when it ships."]],
+ f:[["Ashcombe Pantry","In stock","Ship today"],["Larkhaven Deli","Pays on time","Ship today"],["Tarrant Grocer","Over limit","Hold until paid"]],
+ m:[["Tarrant Grocer","Your account is 61 days past due. We will ship your new order once the attached balance is paid.",1,"QuickBooks"],
+  ["Pellridge Market","A reminder that the attached invoice is past due. Pay by ACH here.",1,"QuickBooks"],
+  ["Ashcombe Pantry","Got your order. It ships today and the invoice is attached.",0,"Gmail"]]},
 truck:{t:"Today's office",s:"Families to remind, tours to book, and tuition to post.",wL:"Waiting on you",fL:"Open spots",mL:"Ready to send",
  w:[["Weiss family","Two months behind on tuition",a(40,60),"QuickBooks",[["Children","3"],["Plan","Monthly"]],"Payment clears what families owe you."],
   ["Gold family","Scholarship approved, not posted",a(20,40),"FACTS",[["Credit","Half tuition"]],"Posting it fixes the family's balance."],
@@ -2891,7 +2891,7 @@ agency:{t:"Today's visits",s:"Shifts to cover, hours to bill, and care plans to 
  w:[["Adler · morning shift","Aide called out, not covered",a(3,4),"HHAeXchange",[["Shift","8am to 2pm"],["Hours","6"]],"Covering the shift keeps the visit billable."],
   ["Castillo · personal care","Visit missing a clock-out",a(2,4),"HHAeXchange",[["Aide","Maria"],["Clock-in","9:02am"]],"A visit can't be billed without a clock-out."],
   ["Hirsch · live-in","Authorization ends in 12 days",a(60,90),"Medicaid plan",[["Approved","40 hrs a week"]],"Renewal keeps next month's hours billable."],
-  ["Horizon NJ Health","Claims paid short",a(18,30),"QuickBooks",[["Claims","6"]],"Short payments are matched to each claim."]],
+  ["Crestline Health","Claims paid short",a(18,30),"QuickBooks",[["Claims","6"]],"Short payments are matched to each claim."]],
  f:[["Rivka · aide","Free 8am to 2pm","Fits Mr. Adler"],["Ana · aide","Free afternoons","Fits Mrs. Castillo"],["Joy · nurse","Open Thursday","Hirsch reassessment"]],
  m:[["Rivka","Hi Rivka, can you cover Mr. Adler today, 8 to 2? Same address as last week.",0,"Texts"],
   ["Maria","Hi Maria, please add your clock-out for Mrs. Castillo this morning so the visit can be billed.",0,"Texts"],
@@ -2900,22 +2900,22 @@ agency:{t:"Today's visits",s:"Shifts to cover, hours to bill, and care plans to 
   ["Weiss · Odyssey","Deposit taken, car not delivered",a(20,20),"QuickBooks",[["Deposit","$1,000"]],"Held as the customer's deposit until delivery."],
   ["Klein · Sienna","Lease ends in 60 days",a(4,8),"Texts",[["Ends","Feb 14"]],"A new lease lined up before the old one ends."],
   ["Registration fees","2 not paid back yet",a(6,10),"QuickBooks",[["Deals","2"]],"Charged to the deal they belong to."]],
- f:[["2027 Odyssey EX-L","Route 9 Honda","$489 a month"],["2027 Sienna XLE","Freehold Toyota","$529 a month"],["2027 Pacifica","Howell Chrysler","$419 a month"]],
+ f:[["2027 Odyssey EX-L","Route 9 Honda","$489 a month"],["2027 Sienna XLE","Freehold Toyota","$529 a month"],["2027 Pacifica","Ellery Chrysler","$419 a month"]],
  m:[["Route 9 Honda","Hi, attached are the 3 deals from November with the commission on each.",1,"Gmail"],
   ["Klein family","Hi, your Sienna lease ends Feb 14. Want us to line up the new one?",0,"Texts"],
   ["Weiss family","Your Odyssey is ready. Can we deliver Thursday evening?",0,"Texts"]]},mca:{t:"Today's deals",s:"Payments to chase, payoffs to close, and brokers to pay.",wL:"Waiting on you",fL:"Deals to fund",mL:"Ready to send",
- w:[["Shore Pizza · payoff","Payoff letter requested",a(150,190),"Orgmeter",[["Funded","$25,000"],["Left to pay","$8,400"]],"Closes the deal and clears the balance."],
-  ["Lakeside Auto Body","2 bounced payments",a(8,14),"Bank deposits",[["Daily payment","$410"]],"Shows as behind until they catch up."],
+ w:[["Brindle Pizza · payoff","Payoff letter requested",a(150,190),"Orgmeter",[["Funded","$25,000"],["Left to pay","$8,400"]],"Closes the deal and clears the balance."],
+  ["Quarrington Auto Body","2 bounced payments",a(8,14),"Bank deposits",[["Daily payment","$410"]],"Shows as behind until they catch up."],
   ["Broker commissions","7 deals funded this week",a(80,140),"QuickBooks",[["Brokers","4"]],"Each broker is paid on the deals that funded."],
   ["Deposit not matched","Came in, no deal attached",a(20,40),"Bank deposits",[["Date","Dec 14"]],"Matched to the right merchant's balance."]],
- f:[["Main Street Bakery","$40,000 approved","Waiting on the signed contract"],["Coastal Flooring","$75,000 in underwriting","Bank statements in"],["Pine Deli","$15,000 renewal","60% paid back"]],
- m:[["Lakeside Auto Body","Hi, two payments this week didn't go through. Can we set a time to talk?",0,"Gmail"],
-  ["Shore Pizza","Your payoff letter is attached. Thanks for working with us!",1,"Gmail"],
+ f:[["Pippin Lane Bakery","$40,000 approved","Waiting on the signed contract"],["Tervane Flooring","$75,000 in underwriting","Bank statements in"],["Marston Deli","$15,000 renewal","60% paid back"]],
+ m:[["Quarrington Auto Body","Hi, two payments this week didn't go through. Can we set a time to talk?",0,"Gmail"],
+  ["Brindle Pizza","Your payoff letter is attached. Thanks for working with us!",1,"Gmail"],
   ["Avi (broker)","Your commission for this week's 3 funded deals is attached.",1,"Gmail"]]},therapy:{t:"Today's schedule",s:"Visits to bill, copays to collect, and plans of care to renew.",wL:"Waiting on you",fL:"Therapists with openings",mL:"Ready to send",
  w:[["Katz · speech","2 visits, copay not collected",a(1,2),"WebPT",[["Copay","$30 each"]],"Copays are tracked by family, not lost in a drawer."],
   ["Friedman · OT","Visit note not signed",a(3,5),"WebPT",[["Therapist","Malka"]],"A signed note lets the visit be billed."],
   ["Weiss · PT","Plan of care ends after 3 visits",a(4,6),"WebPT",[["Visits left","3 of 24"]],"A new plan of care keeps the visits covered."],
-  ["Aetna · 5 claims","Paid short",a(6,10),"QuickBooks",[["Claims","5"]],"Short payments are matched to each visit."]],
+  ["Oakpoint Health · 5 claims","Paid short",a(6,10),"QuickBooks",[["Claims","5"]],"Short payments are matched to each visit."]],
  f:[["Esti · speech","Opening at 4pm","Fits the Gold evaluation"],["Malka · OT","Free Thursday morning","Two makeup visits"],["Yaakov · PT","Opening tomorrow","Fits Mr. Weiss"]],
  m:[["Katz family","Hi, a friendly note that $60 in copays from today is still open. Card or Zelle both work.",1,"Texts"],
   ["Malka","Hi Malka, please sign the note for the Friedman visit so it can be billed.",0,"Texts"],
@@ -3275,12 +3275,12 @@ QRG.other=[["Book a call","Does Thursday work for a quick call?"],["Send the pri
 
 /* ---------- customer side, written per industry ---------- */
 var CRMB={
- whole:["Corner Deli","Lakeview Market","Union Grocery","Park Provisions","Maple Foods","Harbor Mart","Ridge Convenience","Fresh Basket","Elm Street Market","Bayside Cafe","Northside Grocery","Depot Diner","Garden Bistro","Pine Hill Co-op","Riverside Deli","Summit Pantry"],
- ecom:["Willow & Pine Gifts","Harbor Home Goods","The Paper Lantern","Juniper Boutique","Field & Flora","Oak Street Mercantile","Blue Door Gifts","Copper Kettle Co.","Bright Side Market","Marigold Home","Cedar & Sage","Little Finch Shop","Tide & Timber","Second Story Gifts","Linden Lane","Northwind Goods"],
+ whole:["Pendry Deli","Brookhallow Market","Dallow Grocery","Grayling Provisions","Corrigan Foods","Morrow Mart","Coldridge Convenience","Quenby Basket","Kettering Row Market","Wendmoor Cafe","Pembury Grocery","Grisholm Diner","Lindgrove Bistro","Pine Hill Co-op","Fenton Brook Deli","Cresthollow Pantry"],
+ ecom:["Willow & Pine Gifts","Tidewell Home Goods","The Quill & Lantern","Saffrey Boutique","Field & Flora","Quillon Mercantile","Plumtree Hollow Gifts","Copper Kettle Co.","Larrow Market","Thistlewood Home","Cedar & Sage","Wrenwick Shop","Tide & Timber","Mapleward Gifts","Linden Lane","Fernwick Goods"],
  mfg:["Adler family","Berkowitz family","Cohen family","Dreyfuss family","Eisenberg family","Fischer family","Glick family","Halberstam family","Isaacs family","Klein family","Landau family","Mintz family","Neuberger family","Ostrov family","Weiss family","Zucker family"],
  truck:["Adler family","Berger family","Cohen family","Dancyger family","Eisen family","Friedman family","Gold family","Halpern family","Katz family","Levi family","Mandel family","Neuman family","Rubin family","Schwartz family","Weiss family","Zelig family"],
- agency:["Adler family","Brennan family","Castillo family","Dorfman family","Ellis family","Feldman family","Garcia family","Hirsch family","Kaplan family","Lopez family","Moskowitz family","Nolan family","Ortiz family","Perlman family","Rosen family","Shapiro family"],mca:["Shore Pizza","Lakeside Auto Body","Main Street Bakery","Coastal Flooring","Pine Deli","Route 9 Tire","Ocean Nails","Clifton Dry Cleaners","Brick Plumbing","Howell Hardware","Jackson Pharmacy","Bay Head Bistro","County Line Car Wash","Toms River Florist","Forest Fitness","Cedar Grove Market"],therapy:["Abramson family","Bloch family","Dachs family","Ehrlich family","Feld family","Gelb family","Horowitz family","Jaffe family","Katz family","Lieber family","Mayer family","Nadel family","Ostreicher family","Perl family","Roth family","Stein family"],aba:["Brodsky family","Cohen family","Dancziger family","Eisner family","Fink family","Gross family","Hertz family","Indig family","Jacobs family","Klein family","Lowy family","Marcus family","Nussbaum family","Orlian family","Pollak family","Reich family"],
- prof:["Birch Dental","Lang Holdings","Okafor and Sons","Cedar Capital","Weiss Family Trust","Hart Logistics","Moreno Group","Adler Co.","Sterling Builders","Novak Pharmacy","Park Avenue Deli","Ellis & Reed","Tamarack Farms","Vega Auto Group","Quinn Realty","Bloom Pediatrics"]
+ agency:["Adler family","Brennan family","Castillo family","Dorfman family","Ellis family","Feldman family","Garcia family","Hirsch family","Kaplan family","Lopez family","Moskowitz family","Nolan family","Ortiz family","Perlman family","Rosen family","Shapiro family"],mca:["Brindle Pizza","Quarrington Auto Body","Pippin Lane Bakery","Tervane Flooring","Marston Deli","Route 9 Tire","Lumelle Nails","Brisvale Dry Cleaners","Hadley Brook Plumbing","Penwick Hardware","Brimley Pharmacy","Talloway Bistro","Marrowfield Car Wash","Rosemoor Florist","Brambleton Fitness","Fallowmere Market"],therapy:["Abramson family","Bloch family","Dachs family","Ehrlich family","Feld family","Gelb family","Horowitz family","Jaffe family","Katz family","Lieber family","Mayer family","Nadel family","Ostreicher family","Perl family","Roth family","Stein family"],aba:["Brodsky family","Cohen family","Dancziger family","Eisner family","Fink family","Gross family","Hertz family","Indig family","Jacobs family","Klein family","Lowy family","Marcus family","Nussbaum family","Orlian family","Pollak family","Reich family"],
+ prof:["Fennick Dental","Orrin Holdings","Okafor and Sons","Dunmere Capital","Weiss Family Trust","Corvel Logistics","Castellane Group","Adler Co.","Brannock Builders","Halstrom Pharmacy","Abbington Deli","Ellis & Reed","Wexley Farms","Ravello Auto Group","Thornbury Realty","Corliss Pediatrics"]
 };
 var CRML={
  trade:{sv:"Job"},fence:{sv:"Service"},
@@ -3345,8 +3345,8 @@ function crmL(){var k=CRMK[state.ind]||state.ind,a=CRML[k]||{};return {sv:a.sv||
   na:["Ask what they need","Send options","Run credit","Send the lease","Schedule delivery"],
   ci:["","The Odyssey looks good. What's the monthly?","Credit application sent.","Lease signed!","Thursday evening works."],
   co:["Sending three options now.","$489 a month, $1,995 due at signing.","Approved. Sending the lease.","Mazel tov! Can we deliver Thursday?","See you Thursday at 7."]});
- set("aba",{op:["Hi, our son was just diagnosed with autism. Do you have openings?","Hi, the school said our daughter needs ABA. Do you take Horizon?","Hi, we're on a waiting list somewhere else. How long is yours?","Hi, do you do in-home sessions in Lakewood?"]});
- set("therapy",{op:["Hi, can you evaluate my son for speech? He's 2 and not talking much.","Hi, the school recommended OT for my daughter. Do you have openings?","Hi, I need PT after knee surgery. Do you take Aetna?","Hi, does your office do feeding therapy?"]});
+ set("aba",{op:["Hi, our son was just diagnosed with autism. Do you have openings?","Hi, the school said our daughter needs ABA. Do you take Crestline?","Hi, we're on a waiting list somewhere else. How long is yours?","Hi, do you do in-home sessions in Lakewood?"]});
+ set("therapy",{op:["Hi, can you evaluate my son for speech? He's 2 and not talking much.","Hi, the school recommended OT for my daughter. Do you have openings?","Hi, I need PT after knee surgery. Do you take Oakpoint Health?","Hi, does your office do feeding therapy?"]});
  set("mca",{op:["Hi, I need $40,000 for inventory before the season. How fast can you fund?","Hi, my broker sent you my file. Any update?","Hi, I'm 60% paid back. Can I renew?","Hi, can you consolidate my two advances into one?"]});
  set("salon",{sv:["Color","Cut and style","Bridal package","Facial"],
   op:["Hi, any openings for color this week?","Hi, can I get a cut and style on Saturday?","Hi, do you still do the bridal package? The wedding is in May.","Hi, any openings for a facial this week?"],
