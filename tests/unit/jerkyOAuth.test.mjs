@@ -98,7 +98,7 @@ assert.equal((await tk({ grant_type: 'password', username: 'a', password: 'b' })
 const auth = (t) => ({ authorization: 'Bearer ' + t })
 r = await call(mcp, { method: 'POST', headers: auth(access_token), body: rpc('initialize', { protocolVersion: '2025-06-18' }) }); assert.equal(r.status, 200); assert.equal(r.body.result.protocolVersion, '2025-06-18'); assert.ok(r.body.result.instructions.length > 200)
 r = await call(mcp, { method: 'POST', headers: auth(access_token), body: rpc('tools/list') })
-const tools = r.body.result.tools; assert.equal(tools.length, 28); assert.equal(new Set(tools.map((t) => t.name)).size, 28)
+const tools = r.body.result.tools; assert.equal(tools.length, 29); assert.equal(new Set(tools.map((t) => t.name)).size, 29)
 for (const t of tools) { assert.ok(t.description.length > 20 && t.inputSchema.type === 'object', t.name); for (const req of t.inputSchema.required) assert.ok(req in t.inputSchema.properties, t.name + ' requires unknown ' + req) }
 assert.ok(!tools.some((t) => /void|invoice.*(delete|remove)|(delete|remove).*invoice|unpay|unmark/.test(t.name)), 'nothing deletes from QuickBooks')
 for (const t of tools.filter((x) => /TWO STEPS/.test(x.description))) assert.ok('confirm_token' in t.inputSchema.properties, t.name)
