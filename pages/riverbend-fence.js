@@ -574,7 +574,7 @@ function jeEntity(gid, pull, jobName, jid) {
           {
             DetailType: 'JournalEntryLineDetail', Amount: total, Description: 'Materials used on ' + jobName,
             JournalEntryLineDetail: {
-              PostingType: 'Debit', AccountRef: { name: 'Job Materials (COGS)' },
+              PostingType: 'Debit', AccountRef: { name: 'Job Materials (cost)' },
               Entity: { Type: 'Customer', EntityRef: { value: jid, name: jobName } },
             },
           },
@@ -641,7 +641,7 @@ function wholesaleInvoiceEntity(iid, iv, sale, sid) {
         Id: iid, SyncToken: '0', TxnDate: iv.date,
         CustomerRef: { value: sid, name: sale.name },
         TotalAmt: iv.amount, Balance: iv.amount,
-        PrivateNote: 'Material sold over the counter — inventory items relieve COGS automatically',
+        PrivateNote: 'Material sold over the counter: stock and cost update on their own',
         Line: sale.saleLines.map((l) => ({
           DetailType: 'SalesItemLineDetail', Amount: l.qty * l.price, Description: l.name,
           SalesItemLineDetail: {
@@ -685,7 +685,7 @@ const QB_NAV = [
     { id: 'TimeActivity', label: 'Time', title: 'Time activities' },
   ] },
   { group: 'Accounting', items: [
-    { id: 'JournalEntry', label: 'Journal entries', title: 'Journal entries' },
+    { id: 'JournalEntry', label: 'Book entries', title: 'Book entries' },
   ] },
   { group: 'Reports', items: [
     { id: 'report', label: 'Reports', title: 'Job profitability by customer' },

@@ -17,7 +17,7 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 // Sample "as of" date — keeps relationship nudges aligned with the fictitious November dataset.
 const DEMO_AS_OF = '2026-11-30'
 const fmtAsOfLong = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const SAMPLE_HEADER = `Sample, fictitious numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
+const SAMPLE_HEADER = `Sample, made-up numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
 const todayStr = DEMO_AS_OF
 const DEMO_MONTH_SHORT = new Date(`${DEMO_AS_OF}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })
 const demoLogStamp = () => fmtD(DEMO_AS_OF)
@@ -37,10 +37,10 @@ const recon = (c) => {
 const SEED_CONSIGN = [
   { id: 'c-midtown', store: 'Midtown Market', price: 8.5, sent: 60, returned: 0, paid: 425, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-15', restock: 'now', notes: 'Reorders every ~2 weeks. Wants more of the Original.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 6', t: 'Check received $425' }] },
   { id: 'c-hillside', store: 'Hillside Grocery', price: 8.5, sent: 48, returned: 0, paid: 340, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-12', restock: 'now', notes: 'Light on shelf after a strong week — promised a delivery this week.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 5', t: 'Check received $340' }] },
-  { id: 'c-parkway', store: 'Parkway Foods', price: 9, sent: 54, returned: 0, paid: 360, counted: 14, countedDate: '2026-11-14', diagnosis: '', cycle: 1, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Strong seller.', log: [{ at: 'Nov 14', t: 'Counted 14 — reconciles clean' }, { at: 'Nov 4', t: 'Check received $360' }] },
+  { id: 'c-parkway', store: 'Parkway Foods', price: 9, sent: 54, returned: 0, paid: 360, counted: 14, countedDate: '2026-11-14', diagnosis: '', cycle: 1, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Strong seller.', log: [{ at: 'Nov 14', t: 'Counted 14, matches' }, { at: 'Nov 4', t: 'Check received $360' }] },
   { id: 'c-cedar', store: 'Cedar Market', price: 8, sent: 40, returned: 0, paid: 200, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-10-30', restock: 'soon', notes: 'About three weeks since you spoke — check in and ask about the missing items.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 2', t: 'Check received $200' }] },
   { id: 'c-sunrise', store: 'Sunrise Grocers', price: 8.5, sent: 36, returned: 0, paid: 255, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact — trial going well so far.', log: [{ at: 'Nov 13', t: 'Counted 4 on shelf' }, { at: 'Nov 3', t: 'Check received $255' }] },
-  { id: 'c-harbor', store: 'Harbor Foods', price: 8.5, sent: 44, returned: 0, paid: 340, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'good', notes: 'Clean account, always pays on time.', log: [{ at: 'Nov 13', t: 'Counted 4 — reconciles clean' }, { at: 'Nov 3', t: 'Check received $340' }] },
+  { id: 'c-harbor', store: 'Harbor Foods', price: 8.5, sent: 44, returned: 0, paid: 340, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'good', notes: 'Clean account, always pays on time.', log: [{ at: 'Nov 13', t: 'Counted 4, matches' }, { at: 'Nov 3', t: 'Check received $340' }] },
   { id: 'c-greenfield', store: 'Greenfield Grocery', price: 8, sent: 30, returned: 0, paid: 160, counted: 9, countedDate: '2026-11-12', diagnosis: '', cycle: 1, lastContact: '2026-11-05', restock: 'soon', notes: 'Slower mover — try a sampler display by the register.', log: [{ at: 'Nov 12', t: 'Counted 9 on shelf' }, { at: 'Nov 1', t: 'Check received $160' }] },
   { id: 'c-mainst', store: 'Main St. Market', price: 8, sent: 36, returned: 0, paid: 0, counted: 36, countedDate: '2026-11-10', diagnosis: '', cycle: 1, lastContact: '2026-11-10', restock: 'good', notes: 'First delivery just landed — follow up in 2 weeks.', log: [{ at: 'Nov 10', t: 'Shipped 36 units — first delivery' }] },
   { id: 'c-lakeside', store: 'Lakeside Market', price: 9, sent: 40, returned: 0, paid: 270, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-11-16', restock: 'now', notes: 'Reorders fast — strong location, push more here.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 5', t: 'Check received $270' }] },
@@ -300,7 +300,7 @@ export default function Demo({ demoEmbed = false }) {
     if (variance > 0) note = c.diagnosis === 'Sold but not reported (store owes me)'
       ? `Closed cycle — invoiced ${money(varVal)} for ${variance} sold-not-reported items. New cycle opens at ${shelf} on the shelf.`
       : `Closed cycle — wrote off ${variance} items (${money(varVal)})${c.diagnosis ? ` as ${c.diagnosis.toLowerCase()}` : ''}. New cycle opens at ${shelf} on the shelf.`
-    else note = `Closed cycle — reconciled clean. New cycle opens at ${shelf} on the shelf.`
+    else note = `Closed cycle, all counts match. New cycle opens at ${shelf} on the shelf.`
     upd(id, { sent: shelf, paid: 0, returned: 0, counted: shelf, diagnosis: '', cycle: (c.cycle || 1) + 1 }, note)
     setExpanded(null)
   }
@@ -542,12 +542,12 @@ export default function Demo({ demoEmbed = false }) {
         <title>{`${BIZ} — Packaged snacks & consignment demo`}</title>
         <meta name="description" content="Sample portal for a snack brand: consignment stores, direct channels, and month-end close tied to QuickBooks." />
         <meta property="og:title" content="Summit Snacks Co. — packaged snacks & consignment demo" />
-        <meta property="og:description" content="Store partners, shelf counts, collections, and channel P&L — reconciled to QuickBooks at month-end." />
+        <meta property="og:description" content="Store partners, shelf counts, collections, and profit by channel, checked against the books every month." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.jknojokes.com/demo" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Summit Snacks Co. — packaged snacks & consignment demo" />
-        <meta name="twitter:description" content="Store partners, shelf counts, collections, and channel P&L — reconciled to QuickBooks at month-end." />
+        <meta name="twitter:description" content="Store partners, shelf counts, collections, and profit by channel, checked against the books every month." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1E2A3A" />
         <DemoFontLinks />
@@ -887,7 +887,7 @@ export default function Demo({ demoEmbed = false }) {
                 const badge = newPartner
                   ? { c: AMBER, t: 'New — not due yet' }
                   : c.status === 'reconciled'
-                    ? { c: GREEN, t: 'Reconciled' }
+                    ? { c: GREEN, t: 'Matches' }
                     : c.status === 'short'
                       ? { c: RED, t: `${c.variance} missing` }
                       : c.status === 'over'
@@ -922,7 +922,7 @@ export default function Demo({ demoEmbed = false }) {
 
                     {open && (
                       <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}` }}>
-                        <div style={{ ...lbl, margin: '14px 0 6px' }}>The reconciliation</div>
+                        <div style={{ ...lbl, margin: '14px 0 6px' }}>How the count matches up</div>
                         <div style={{ background: CREAM, borderRadius: '10px', padding: '14px 16px' }}>
                           <Row l="Units sent out" v={c.sent} />
                           <Row l={`− Paid by checks (${money(c.paid)} ÷ ${money(c.price)})`} v={`−${c.paidUnits}`} />
@@ -979,11 +979,11 @@ export default function Demo({ demoEmbed = false }) {
                         <textarea value={c.notes || ''} onChange={e => upd(c.id, { notes: e.target.value })} rows={2} placeholder="Notes — who you talk to, what they like, what they said…" style={{ ...inp, width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
 
                         <div style={{ ...lbl, margin: '18px 0 6px' }}>End of cycle</div>
-                        <button onClick={() => { if (window.confirm(`Close out cycle ${c.cycle || 1} for ${c.store}? This settles the ${c.variance > 0 ? c.variance + ' missing items' : 'reconciliation'} and starts a fresh cycle from the ${c.counted == null ? 0 : c.counted} items on the shelf now.`)) closeOut(c.id) }} style={{ width: '100%', background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '10px', padding: '12px', ...btn }}>Close out this cycle →</button>
+                        <button onClick={() => { if (window.confirm(`Close out cycle ${c.cycle || 1} for ${c.store}? This settles the ${c.variance > 0 ? c.variance + ' missing items' : 'count'} and starts a fresh cycle from the ${c.counted == null ? 0 : c.counted} items on the shelf now.`)) closeOut(c.id) }} style={{ width: '100%', background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '10px', padding: '12px', ...btn }}>Close out this cycle →</button>
                         <p style={{ fontSize: '12px', color: MUTED, marginTop: '7px', lineHeight: 1.5 }}>
                           {c.variance > 0
                             ? <>Settles the <b>{c.variance} missing</b> {c.diagnosis === 'Sold but not reported (store owes me)' ? <>by <b style={{ color: RED }}>invoicing the store {money(c.varVal)}</b></> : <>as a <b>write-off</b> (you stop chasing those units as product loss)</>}, then starts cycle {(c.cycle || 1) + 1} from what&rsquo;s on the shelf now.</>
-                            : <>Reconciles clean and starts cycle {(c.cycle || 1) + 1} from what&rsquo;s on the shelf now — old gaps don&rsquo;t carry forward.</>}
+                            : <>Matches and starts cycle {(c.cycle || 1) + 1} from what&rsquo;s on the shelf now — old gaps don&rsquo;t carry forward.</>}
                         </p>
 
                         {(c.log || []).length > 0 && (
@@ -1128,8 +1128,8 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Income to post" v={m0(closeIncome)} sub="consignment + offline direct" accent={GREEN}
                   onClick={() => openDrill({ title: 'Income to post', period: demoMonthLabel, rows: drillCloseIncomeRows(), totalN: closeIncome, totalV: m0(closeIncome) })} />
-                <KPI k="COGS to post" v={m0(closeCogs)} sub={`${closeUnits} items × ${money(costPerBag)}`} accent={KRAFT}
-                  onClick={() => openDrill({ title: 'COGS to post', period: demoMonthLabel, rows: drillCloseCogsRows(), totalN: closeCogs, totalV: m0(closeCogs) })} />
+                <KPI k="Cost of goods to book" v={m0(closeCogs)} sub={`${closeUnits} items × ${money(costPerBag)}`} accent={KRAFT}
+                  onClick={() => openDrill({ title: 'Cost of goods to book', period: demoMonthLabel, rows: drillCloseCogsRows(), totalN: closeCogs, totalV: m0(closeCogs) })} />
                 <KPI k="AR to invoice" v={m0(closeAR)} sub="stores that owe you" accent={closeAR ? RED : MUTED}
                   onClick={closeAR > 0 ? () => openDrill({ title: 'AR to invoice', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) }) : undefined} />
               </div>
@@ -1159,7 +1159,7 @@ export default function Demo({ demoEmbed = false }) {
                     onDrill={() => openDrill({ title: 'Shopify online sales', period: demoMonthLabel, rows: drillShopifyRows(), totalN: shopifyRev, totalV: m0(shopifyRev) })} />
                 </div>
 
-                <div style={{ ...lbl, color: KRAFT, margin: '16px 0 6px' }}>Journal entry preview</div>
+                <div style={{ ...lbl, color: KRAFT, margin: '16px 0 6px' }}>What gets booked</div>
                 {[
                   { memo: 'Consignment + offline direct income', debit: 'Bank / clearing', credit: 'Sales income', amount: closeIncome },
                   { memo: 'Cost of goods sold', debit: 'COGS', credit: 'Inventory', amount: closeCogs },

@@ -249,7 +249,7 @@ function Frame({ children }) {
       `}</style>
       <div style={{ background: GREEN, color: WHITE, padding: '9px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 600, letterSpacing: '.12em', flexWrap: 'wrap', gap: '4px' }}>
         <span>{BIZ.toUpperCase()}</span>
-        <span style={{ fontWeight: 500, letterSpacing: '.08em' }}>DEMO · SYNTHETIC DATA · AS OF {AS_OF_BANNER}</span>
+        <span style={{ fontWeight: 500, letterSpacing: '.08em' }}>SAMPLE · MADE-UP NAMES · AS OF {AS_OF_BANNER}</span>
       </div>
       <div className={DEMO_PORTAL_ROOT_CLASS} style={{ maxWidth: '880px', margin: '0 auto', padding: '30px 18px 40px' }}>{children}</div>
     </>
@@ -428,7 +428,7 @@ function InvoiceModal({ M, inv, onClose, sentInvoices, setSentInvoices }) {
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <button className="ghost" onClick={onClose}>CLOSE</button>
           <button className="primary" disabled={sent} onClick={() => setSentInvoices((s) => ({ ...s, [inv.id]: true }))}>
-            {sent ? 'SENT (DEMO)' : 'SEND IT'}
+            {sent ? 'SENT' : 'SEND IT'}
           </button>
         </div>
       </div>

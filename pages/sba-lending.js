@@ -24,7 +24,7 @@ const SEED_LEADS = [
   { id: 1, name: 'Maria Gonzalez', business: 'Gonzalez Auto Body', contact: '(732) 555-0142', stage: 'followup', last: '3 days ago', note: 'Wants $350k for a 2nd location — sending docs' },
   { id: 2, name: 'Dave Kim', business: "Kim's Hardware", contact: 'dave@kimhardware.com', stage: 'followup', last: '1 week ago', note: 'Refi existing debt, ~$180k' },
   { id: 3, name: 'Priya Patel', business: 'Sunrise Daycare', contact: '(908) 555-0193', stage: 'followup', last: '2 days ago', note: 'Equipment + buildout, $220k' },
-  { id: 4, name: 'Tom Russo', business: 'Russo Landscaping', contact: '(201) 555-0177', stage: 'tocall', note: 'Referral from his accountant — expanding fleet' },
+  { id: 4, name: 'Tom Russo', business: 'Russo Landscaping', contact: '(201) 555-0177', stage: 'tocall', note: 'Referral from his bookkeeper, expanding fleet' },
   { id: 5, name: 'Aisha Bell', business: 'Bell Boutique', contact: 'aisha@bellboutique.com', stage: 'tocall', note: 'Website inquiry — startup loan' },
   { id: 6, name: 'Hector Ruiz', business: 'Ruiz Trucking', contact: '(973) 555-0120', stage: 'tocall', note: 'Working-capital line, ~$120k' },
 ]
@@ -314,7 +314,7 @@ export default function SbaLending() {
               intro="Fees sync to QuickBooks nightly."
               rows={[
                 { label: 'Fees logged (portal)', portal: usd0(feesYtd), qbo: usd0(feesYtd) },
-                { label: 'YTD brokerage income (P&L)', portal: usd0(feesYtd), qbo: usd0(feesYtd) },
+                { label: 'Fees earned this year', portal: usd0(feesYtd), qbo: usd0(feesYtd) },
                 { label: 'Open pipeline (not in GL)', portal: usd0(0), qbo: '—' },
               ]}
               footnote=""
