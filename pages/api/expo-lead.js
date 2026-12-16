@@ -5,7 +5,7 @@
 //    RESEND_FROM is set to an address on it (e.g. "JK No Jokes <hello@jknojokes.com>").
 //    Until then the prospect auto-reply is skipped/soft-fails and you follow up by hand.
 
-const DEMO_URL = 'https://www.jknojokes.com/demo'
+const DEMO_URL = 'https://www.jknojokes.com/demos'
 const BOOK_URL = 'https://calendly.com/jk-jknojokes/30min'
 // Where leads get emailed. With the onboarding@resend.dev test sender, this MUST
 // be the email your Resend account is registered under, or the send bounces.
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     await sendEmail({
       to: email,
       reply_to: OWNER,
-      subject: 'Great meeting you — your dashboard demo + a $25 gift card',
+      subject: 'Great meeting you — your sample portals + a $25 gift card',
       html: `
         <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:36px 22px;color:#1A1A2E;">
           <h1 style="font-size:22px;margin:0 0 4px;">JK<span style="color:#C9A84C;">.</span> <span style="font-size:13px;color:#7A8090;">No Jokes Financials</span></h1>

@@ -530,8 +530,8 @@ export default function Demo({ demoEmbed = false }) {
     ['consign', 'Consignment'],
     ['direct', 'Direct Sales'],
     ['ads', 'Ads'],
-    ['pnl', 'P&L'],
-    ['close', 'Monthly close'],
+    ['pnl', 'Profit & loss'],
+    ['close', 'Month-end'],
     ['askai', 'Answers'],
   ]
   const currentLabel = (TABS.find(t => t[0] === tab) || ['', ''])[1]
