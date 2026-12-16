@@ -360,6 +360,9 @@ svg.ch text{font-family:var(--mono);font-size:10px;fill:#8e8a7e}
 #s-dash[data-shell=top] .sidefoot{margin:0;border:0;padding:0;flex-direction:row;align-items:center;width:auto}#s-dash[data-shell=top] .sidefoot .btn,#s-dash[data-shell=top] .rq.side{width:auto;padding:1.1vh 1.2vw}
 #s-dash[data-shell=top] .sidefoot .who,#s-dash[data-shell=top] .sync{display:none}
 #page:has(.v2w) .ptr{display:none}
+.mcasw{display:flex;align-items:center;gap:6px;margin:0 0 1.4vh;flex-wrap:wrap}#s-dash .mcasw button{font:inherit;font-weight:600;font-size:clamp(13px,1.9vh,16px);padding:.9vh 1.2vw;border:1px solid var(--rule)!important;background:#fff!important;color:#1b1f24!important;border-radius:8px;cursor:pointer}#s-dash .mcasw button.on{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}.mcah{margin:1.6vh 0 .8vh;color:var(--mut);font-size:clamp(13px,1.8vh,15px)}#mcaM .ptr{margin-bottom:1.4vh}.mcasw span{margin-left:8px;color:var(--mut);font-size:clamp(12px,1.7vh,14px)}
+#industries .tile .mcasplit{display:flex;gap:6px;flex-wrap:wrap;margin-top:.4vh}#industries .tile .mcasplit span{border:1px solid #3a4250;border-radius:999px;padding:.5vh .7vw;color:#e8e2d6;font-weight:600;font-size:clamp(12px,1.55vh,14px);background:#1d232b}#industries .tile .mcasplit span:hover{border-color:var(--a);color:#fff}
+.mday{display:flex;height:3.4vh;min-height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:.4vh 0 1.2vh}.mdayk{display:flex;flex-wrap:wrap;gap:.8vh 1.6vw;font-size:clamp(13px,1.8vh,15px);color:var(--ink)}.mdayk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 </style>
 
 <style id="v3css">
@@ -1622,13 +1625,14 @@ INDUSTRIES.forEach(function(it){
   var n=document.createElement("span");n.className="tn";n.textContent=it.n;
   var h=document.createElement("span");h.className="th";h.textContent=HOOK[it.k]||"";
   b.appendChild(i);b.appendChild(n);b.appendChild(h);
-  b.onclick=function(){if(b.classList.contains("pk"))return;state.ind=it.k;b.classList.add("pk");setTimeout(function(){b.classList.remove("pk");go("company")},260)};
+  if(it.k==="mca"){h.textContent="";h.className="th mcasplit";h.innerHTML='<span data-mm="0">I fund deals</span><span data-mm="1">I\'m a broker</span>'}
+  b.onclick=function(ev){if(b.classList.contains("pk"))return;var mmT=ev&&ev.target&&ev.target.closest?ev.target.closest("[data-mm]"):null;state.mm=(it.k==="mca"&&mmT&&mmT.getAttribute("data-mm")==="1")?1:0;state.ind=it.k;b.classList.add("pk");setTimeout(function(){b.classList.remove("pk");go("company")},260)};
   g.appendChild(b);
 });
 ["Trades","Selling","Service businesses","Health and care","Offices and community"].forEach(function(t,i){var h=document.createElement("div");h.className="pgh";h.textContent=t;h.style.gridColumn=String(i+1);g.appendChild(h)});
 var CHOOK={ecom:"Wholesale leads and reorders",re:"Prospects matched to units",roof:"Leads, estimates, follow-ups",fence:"Calls booked, quotes followed up",gc:"Bids and walkthroughs tracked",land:"Quotes and renewals",food:"Catering and event leads",prof:"Proposals and renewals",med:"New patients and recalls",retail:"Special orders and pickups",whole:"Accounts and reorders",truck:"Inquiries, tours and applications",mfg:"Leads to signed leases",salon:"Rebooks and open chairs",auto:"Estimates and pickups",nonprofit:"Donors and pledges",agency:"Referrals to new clients",mca:"Applications to funded deals",therapy:"Evaluations to weekly visits",aba:"Referrals to first session",other:"Built around you"};
 function pkMode(){[].forEach.call(document.querySelectorAll("#pkm button"),function(b){b.classList.toggle("on",b.getAttribute("data-pm")===state.mode)});
- [].forEach.call(g.children,function(b){var k=b.getAttribute("data-k"),h=b.querySelector(".th");if(h)h.textContent=state.mode==="crm"?CHOOK[k]:HOOK[k]})}
+ [].forEach.call(g.children,function(b){var k=b.getAttribute("data-k"),h=b.querySelector(".th");if(h&&k!=="mca")h.textContent=state.mode==="crm"?CHOOK[k]:HOOK[k]})}
 document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-pm]");if(!x)return;state.mode=x.getAttribute("data-pm");pkMode();bump()});
 (function(){var _g=go;go=function(n){var r=_g(n);if(n==="industry"){try{pkMode()}catch(er){}}try{svArm()}catch(er){}if(n==="lead"){try{var bkr=document.querySelector("#s-lead .bk");if(bkr)bkr.style.display=state.books?"none":"";if(state.books&&!state.bk)state.bk=state.books}catch(er){}}return r}})();
 
@@ -2562,10 +2566,30 @@ V2("mca",function(sp,d){
  var rows=D.map(function(o){var st=o.b?["Behind "+usd(o.b),"r"]:o.pd/o.tot>.8?["Almost paid off","g"]:["On schedule","g"];
   return {d:{t:o.n,rows:[["Funded",usd(o.f)],["Total to pay back",usd(o.tot)],["Paid back",usd(o.pd)],["Daily payment",usd(o.dl)],["Broker",o.br]],note:o.b?"Bounced payments show here the same day. A note to the merchant is drafted for your OK.":"Payments are coming in every business day."},
   c:['<b>'+esc(o.n)+'</b><div class="note2">'+esc(o.br)+'</div>',usd(o.f),Math.round(o.pd/o.tot*100)+'%'+mb(o.pd/o.tot*100,o.b?"var(--red)":"var(--accent)"),usd(o.dl),bd(st[0],st[1])]}});
- return mk(sp,"Deals and daily payments","Every funded deal, how much is paid back, and who is behind.",[["Deals open",String(ri(60,110))],["Behind on payments",usd(beh)],["Funded this month",d.kpis[0][1]],["Paid back this month",d.kpis[2][1]]],
+ var r=mk(sp,"Deals and daily payments","Every funded deal, how much is paid back, and who is behind.",[["Deals open",String(ri(60,110))],["Behind on payments",usd(beh)],["Funded this month",d.kpis[0][1]],["Paid back this month",d.kpis[2][1]]],
   W(q2("Which merchants are behind on payments?","Tap a deal.")+T2(["Merchant","#Funded","Paid back","#Daily","Status"],rows,"")+mcaTri()),
   ["Which merchants are behind on payments?","<b>"+usd(beh)+"</b> in daily payments is behind across "+D.filter(function(o){return o.b}).length+" merchants. Everyone else is on schedule."]);
+ /* BROKER VIEW: the shop that finds merchants and places them with funders */
+ var BD=[["Brindle Pizza",30000,"3 funders","$28,000 from Calloway","Offer out, waiting on merchant","b",2240,[["Calloway Funding","$28,000 offered"],["Ardleigh Funding","$22,000 offered"],["Tessaly Capital","Turned down"]]],
+  ["Quarrington Auto Body",50000,"4 funders","$45,000 from Ardleigh","Contract signed, funds tomorrow","g",3600,[["Ardleigh Funding","$45,000 offered"],["Calloway Funding","$40,000 offered"],["Tessaly Capital","$38,000 offered"],["Fendale Partners","Turned down"]]],
+  ["Tervane Flooring",80000,"3 funders","$75,000 from Calloway","Funded Dec 10","g",6000,[["Calloway Funding","$75,000 funded"],["Ardleigh Funding","$60,000 offered"],["Tessaly Capital","No answer"]]],
+  ["Pippin Lane Bakery",15000,"2 funders","No offer yet","With funders 2 days","",0,[["Calloway Funding","Looking at it"],["Ardleigh Funding","Looking at it"]]],
+  ["Lumelle Nails",12000,"2 funders","Turned down by both","Try 2 more funders","r",0,[["Calloway Funding","Turned down"],["Ardleigh Funding","Turned down"]]],
+  ["Kestrel Tire",35000,"Not sent yet","","Waiting on bank statements","",0,[["Bank statements","2 of 4 months in"]]]];
+ var brow=BD.map(function(x){return {d:{t:x[0],rows:[["Asked for",usd(x[1])]].concat(x[7]).concat(x[6]?[["Your commission",usd(x[6])]]:[]),note:"Every funder's answer is kept with the deal, so nothing gets lost in email."},
+  c:['<b>'+esc(x[0])+'</b>',usd(x[1]),esc(x[2]),esc(x[3]||"\u2014"),bd(x[4],x[5]),x[6]?usd(x[6]):"\u2014"]}});
+ var mh='<div class="ptr" style="display:flex"><div><h2 class="pt">Your deals</h2><div class="psub">'+esc(state.mm?state.company:"A sample broker shop")+': every deal, where it stands, and what you are owed.</div></div></div>'+kp([["Commission owed to you","$18,400","3 funders"],["Deals in play","14"],["Offers waiting on the merchant","5"],["Funded this month","$412,000"]])+
+  W('<p class="mcah">Tap a deal to see what each funder said.</p>'+
+  T2(["Merchant","#Asked for","Sent to","Best offer","Stage","#Your commission"],brow,"")+
+  '<div class="row2" style="margin-top:1.4vh">'+
+  panel("Commissions owed to you","$18,400",lst([{a:"Calloway Funding",b:"3 deals, due Friday",c:"$9,600"},{a:"Ardleigh Funding",b:"2 deals, 12 days late",c:"$6,300"},{a:"Tessaly Capital",b:"1 deal, due next week",c:"$2,500"}]))+
+  panel("Ready to renew","More than half paid back",lst([{a:"Brisvale Dry Cleaners",b:"71% paid back",c:"Call this week"},{a:"Marston Deli",b:"62% paid back",c:"Call this week"},{a:"Glenmore Hardware",b:"55% paid back",c:"Next week"}]))+
+  '</div>'+
+  panel("What we caught","Flagged for you",lst([{a:"Commission short by $750 on Tervane Flooring",b:"Paid 7 points, your agreement says 8",c:"Asked the funder"},{a:"Fennick Dental Lab missed payments in its first month",b:"Calloway can take back your $1,250 commission",c:"Heads up"},{a:"Kestrel Tire: 2 bank statements still missing",b:"Asked 3 days ago",c:"Reminder ready"}]),"margin-top:1.4vh"));
+ r.html=(state.mm?'<div id="mcaM">'+mh+'</div>':'<div class="mcasw"><button type="button" class="on" onclick="mcaView(0,this)">Funder view</button><button type="button" onclick="mcaView(1,this)">Broker view</button><span>A broker? Tap Broker view.</span></div><div id="mcaF">'+r.html+'</div><div id="mcaM" style="display:none">'+mh+'</div>');
+ return r;
  });
+window.mcaView=function(m,b){var f=document.getElementById("mcaF"),x=document.getElementById("mcaM");if(!f||!x)return;f.style.display=m?"none":"";x.style.display=m?"":"none";[].forEach.call(b.parentNode.querySelectorAll("button"),function(y){y.classList.toggle("on",y===b);y.style.setProperty("color",y===b?"#fff":"#1b1f24","important")})};
 
 /* SOMETHING ELSE: matchboard (people waiting, what is open, who fits, messages ready) */
 V2("other",function(sp,d){
@@ -3677,6 +3701,8 @@ function build(){
   state.seen[md]=1;updateSwitch();
   applyTheme(state.ind);go("dash");[].forEach.call(document.querySelectorAll("#vsw [data-sw2]"),function(b){b.classList.toggle("on",b.getAttribute("data-sw2")===state.mode)});setTimeout(function(){if(!state.monShown&&$("s-dash").classList.contains("on")&&!$("drawer").classList.contains("on")){state.monShown=1;nudgeFill();$("monNudge").classList.add("on");state.mnT=setTimeout(function(){$("monNudge").classList.remove("on")},30000)}},9000);
   showPage(MODEORD[md][0]);
+  try{var MM=state.ind==="mca"&&state.mm;$("vsw").style.display=MM?"none":"";$("rq4").style.display=MM?"none":"";$("rq3").style.display=MM?"none":"";
+   if(MM){state.monShown=1;$("sind").textContent="MCA broker";var tgt=null;[].forEach.call(nav.querySelectorAll("button"),function(x){if(/Deals and daily/.test(x.textContent)){tgt=x;x.textContent="Your deals"}else x.style.display="none"});if(tgt)tgt.click()}}catch(er){}
 }
 
 /* ---------- leads (stored only on this device) ---------- */
@@ -3733,6 +3759,9 @@ function bump(){clearTimeout(idle);return;idle=setTimeout(function(){go("welcome
 
 })();
 </script>
+<a class="trysite" href="/">&larr; Back to jknojokes.com</a>
+<style>.trysite{position:fixed;top:12px;right:14px;z-index:60;font:600 14px/1 "DMS",sans-serif;color:#e8d5a3;background:rgba(16,21,28,.85);border:1px solid #3a4250;border-radius:999px;padding:9px 14px;text-decoration:none}.trysite:hover{border-color:#c9a84c;color:#fff}body:has(#s-dash.on) .trysite{display:none}#s-dash .topbar a.rq{text-decoration:none}</style>
+<script>(function(){function add(){var sp=document.querySelector('#s-dash .topbar>span:last-child');if(!sp||sp.querySelector('.tryback'))return;var a=document.createElement('a');a.className='rq tryback';a.href='/';a.textContent='\u2190 Back to site';sp.insertBefore(a,sp.firstChild)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add()})();</script>
 <script>
 (function(){
   var MAP={"ecommerce":["ecom","Tidewell Home Goods"],"real-estate":["re","Corvane Properties"],"roofing":["roof","Ashgrove Roofing"],
@@ -3741,7 +3770,7 @@ function bump(){clearTimeout(idle);return;idle=setTimeout(function(){go("welcome
    "retail":["retail","Wrenfield Goods"],"wholesale":["whole","Stillbrook Distribution"],"school-daycare":["truck","Maplewren Academy"],
    "car-leasing":["mfg","Ostrow Lane Leasing"],"salon":["salon","Ivelle Salon & Spa"],"auto-repair":["auto","Dunmore Ridge Auto"],
    "nonprofit":["nonprofit","Kindlewood Foundation"],"home-care":["agency","Hollisford Home Care"],"aba-therapy":["aba","Tallowbrook ABA"],
-   "speech-ot-pt":["therapy","Pebblefield Therapy"],"mca-funding":["mca","Calloway Funding"],"other":["other","Your Business"]};
+   "speech-ot-pt":["therapy","Pebblefield Therapy"],"mca-funding":["mca","Calloway Funding"],"mca-broker":["mca","Sorrell Brokerage",1],"other":["other","Your Business"]};
   window.JK_TRY_MAP=MAP;
   var parts=location.pathname.replace(/\/+$/,"").split("/"),slug=parts[parts.length-1],q=new URLSearchParams(location.search);
   var hit=MAP[slug];if(!hit)return;
@@ -3751,7 +3780,7 @@ function bump(){clearTimeout(idle);return;idle=setTimeout(function(){go("welcome
       if(view==="crm"||view==="all"){var pm=document.querySelector('[data-pm="'+view+'"]');if(pm)pm.click()}
       var tile=document.querySelector('#industries .tile[data-k="'+hit[0]+'"]');if(!tile)return;
       document.getElementById("s-welcome").classList.remove("on");
-      tile.click();
+      var mmEl=hit[2]?tile.querySelector('[data-mm="1"]'):null;(mmEl||tile).click();
       setTimeout(function(){var c=document.getElementById("company");c.value=hit[1];c.dispatchEvent(new Event("input",{bubbles:true}));
         window.__JKDL=1;document.getElementById("build").click();setTimeout(function(){window.__JKDL=0},500)},320);
     }catch(e){}
