@@ -137,8 +137,8 @@ export default function HarborfieldProperties() {
           {tab === 'portfolio' && (
             <>
               <div className="kpi-row">
-                <Kpi k="Rent roll" v={money(totalRoll)} sub="November 2026" />
-                <Kpi k="Collected MTD" v={fmtPct(collectedPct)} sub="of rent roll" color={GREEN} />
+                <Kpi k="Rent due" v={money(totalRoll)} sub="November 2026" />
+                <Kpi k="Collected MTD" v={fmtPct(collectedPct)} sub="of rent due" color={GREEN} />
                 <Kpi k="Delinquent" v={money(totalDelinquent)} sub="6 tenants" color={RED} />
                 <Kpi k="Vacancy" v={fmtPct((totalVacant / totalDoors) * 100)} sub={`${totalVacant} of ${totalDoors} doors`} />
               </div>
@@ -148,7 +148,7 @@ export default function HarborfieldProperties() {
                   <thead><tr>
                     <th style={hcell}>Property</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Units</th>
-                    <th style={{ ...hcell, textAlign: 'right' }}>Rent roll</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>Rent due</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Delinquent</th>
                     <th style={hcell}>Owner</th>
                   </tr></thead>
@@ -230,7 +230,7 @@ export default function HarborfieldProperties() {
               <div className="kpi-row">
                 <Kpi k="Revenue MTD" v={money(BOOKS_REV)} sub="management + leasing" />
                 <Kpi k="Expenses" v={money(BOOKS_EXP)} sub="payroll + maintenance" />
-                <Kpi k="Net income" v={money(BOOKS_NET)} sub={`${Math.round(BOOKS_NET / BOOKS_REV * 100)}% margin`} color={GREEN} />
+                <Kpi k="Profit" v={money(BOOKS_NET)} sub={`${Math.round(BOOKS_NET / BOOKS_REV * 100)}% margin`} color={GREEN} />
               </div>
               <DemoBooksPanel
                 headFont={DEMO_HEAD}
@@ -245,7 +245,7 @@ export default function HarborfieldProperties() {
                   { label: 'Rental income (collected)', portal: money(BOOKS_RENTAL_COLLECTED), qbo: money(BOOKS_RENTAL_COLLECTED) },
                   { label: 'Management & leasing revenue', portal: money(BOOKS_REV), qbo: money(BOOKS_REV) },
                   { label: 'Operating expenses', portal: money(BOOKS_EXP), qbo: money(BOOKS_EXP) },
-                  { label: 'Net income', portal: money(BOOKS_NET), qbo: money(BOOKS_NET) },
+                  { label: 'Profit', portal: money(BOOKS_NET), qbo: money(BOOKS_NET) },
                 ]}
                 footnote=""
               />

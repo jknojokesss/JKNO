@@ -290,7 +290,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '20px 22px', maxWidth: '640px' }}>
               <div style={{ fontFamily: DEMO_HEAD, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '8px' }}>QuickBooks at month-end</div>
               <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.6, margin: '0 0 16px' }}>
-                Landed cost goes to inventory. Sales use those unit costs for COGS.
+                Shipping and duties are added into each item's cost, so every sale shows its true profit.
               </p>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>

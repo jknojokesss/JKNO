@@ -128,7 +128,7 @@ function HubArt({ type }) {
         <path d="M48 68 100 36l52 32v36H48z" fill={ART_GREY} opacity="0.35" />
         <rect x="72" y="72" width="56" height="28" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
         <path d="M88 72V60h24v12" fill="none" stroke={ART_GREY} strokeWidth="2" />
-        <HubBadge x={152} y={42} text="WIP" />
+        <HubBadge x={152} y={42} text="JOBS" />
       </svg>
     )
   }
@@ -168,7 +168,7 @@ const PORTAL_DESKS = [
   },
   {
     id: 'harborfield',
-    kicker: 'Sample · rent roll',
+    kicker: 'Sample · rent by unit',
     title: 'Harborfield Residential',
     art: 'house',
     href: '/harborfield-properties',
@@ -242,7 +242,7 @@ export default function OperationsPortalSample() {
     <div className={`op-sample-root${!hubOpen ? ' op-desk-open' : ''}${embedded ? ' op-embed' : ''}`}>
       <Head>
         <title>{BIZ} — owner hub (sample)</title>
-        <meta name="description" content="Sample multi-business hub — Operations Center plus Riverside Tires, Harborfield, Riverstone demos. Fictitious owner." />
+        <meta name="description" content="Sample multi-business hub — Operations Center plus Riverside Tires, Harborfield, Riverstone demos. Made-up owner." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={ADAR_FONT_LINK} rel="stylesheet" />
@@ -401,12 +401,12 @@ export default function OperationsPortalSample() {
                 <HubLogo />
                 <span className="op-hub__brand-name">{BIZ}</span>
               </div>
-              <span className="op-hub__sample">Public sample · fictitious data</span>
+              <span className="op-hub__sample">Sample · made-up names</span>
             </header>
             <div className="op-hub__intro">
               <h1>Portal desks</h1>
               <p>
-                Fictitious owner portfolio. Open a sample trade portal or the consolidated Operations Center workbook
+                One owner, several businesses. Open one business, or the Operations Center that shows all of them together
                 (banks, payables, loans, coverage).
               </p>
             </div>

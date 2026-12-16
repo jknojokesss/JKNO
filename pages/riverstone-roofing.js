@@ -53,9 +53,9 @@ const CLASS_LABEL = { contract: 'Contract / planned', insurance: 'Storm & insura
 
 const NAV = [
   { id: 'jobs', label: 'Job Margin' },
-  { id: 'wip', label: 'WIP Schedule' },
+  { id: 'wip', label: 'Jobs in progress' },
   { id: 'cash', label: 'Cash Flow' },
-  { id: 'liab', label: 'Liabilities' },
+  { id: 'liab', label: 'What you owe' },
 ]
 
 // The sample rows in the database are dated around Aug 11, 2026 (see supabase-roofing.sql).
@@ -264,7 +264,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         </aside>
 
         <main className="main">
-          <p className="no-print" style={{ fontSize: '11px', color: MUTED, marginBottom: '16px' }}>Sample — fictitious numbers · as of {AS_OF_LABEL}</p>
+          <p className="no-print" style={{ fontSize: '11px', color: MUTED, marginBottom: '16px' }}>Sample, made-up numbers · as of {AS_OF_LABEL}</p>
           {intro && !embedded && M && <Intro M={M} onClose={closeIntro} />}
           {err && <div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div>}
           {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: '13px' }}>Loading job data…</div>}
@@ -512,7 +512,7 @@ function Intro({ M, onClose }) {
     { id: 'jobs', q: 'Which jobs are losing money?', hook: `${flagged.length} open jobs are pacing below estimate right now.` },
     { id: 'wip', q: "What have we earned that we haven't billed?", hook: `${money0(M.wipTotals.under)} of finished work has never been invoiced.` },
     { id: 'cash', q: 'When does the money actually land?', hook: `${moneyK(M.arTotal)} is owed to you. A 13-week view of when it arrives.` },
-    { id: 'liab', q: "What's held, committed, or owed off the books?", hook: `${moneyK(liabTotal)} sits in retainage, committed AP, deposits, and approved-but-unbilled supplements.` },
+    { id: 'liab', q: "What's held, committed, or owed off the books?", hook: `${moneyK(liabTotal)} is held back by customers, owed to suppliers, taken as deposits, or approved but not yet billed.` },
   ]
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(26,30,36,.55)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px', overflowY: 'auto' }}>
@@ -772,12 +772,12 @@ function Wip({ M }) {
         <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: `3px solid ${SIGNAL}` }}>
           <div style={{ fontSize: '9.5px', letterSpacing: '.1em', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>UNDER-BILLED — EARNED, NOT INVOICED</div>
           <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.under)}</div>
-          <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>an asset your P&L already counts — and your bank account doesn&rsquo;t have</div>
+          <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>counted as earned on paper, but not in your bank yet</div>
         </div>
         <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: `3px solid ${SIGNAL}` }}>
           <div style={{ fontSize: '9.5px', letterSpacing: '.1em', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>OVER-BILLED — BILLED AHEAD OF WORK</div>
           <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.over)}</div>
-          <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>a liability — cash collected for work still to be done</div>
+          <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>cash collected for work still to be done</div>
         </div>
         <Kpi k="OPEN CONTRACT VALUE" v={moneyK(t.cwc)} sub={`${M.wip.length} jobs in progress`} />
         <Kpi k="EST. COST TO COMPLETE" v={moneyK(t.etc)} sub="at current run rates" />
@@ -801,12 +801,12 @@ function Wip({ M }) {
       )}
 
       <div className="card" style={{ overflowX: 'auto' }}>
-        <SectionTitle t={`WIP schedule — ${M.wip.length} open jobs`} right={
+        <SectionTitle t={`Jobs in progress: ${M.wip.length} open jobs`} right={
           <button className="ghost no-print" onClick={() => setShowSchedule(!showSchedule)}>{showSchedule ? 'COLLAPSE' : 'SHOW THE FULL SCHEDULE'}</button>
         } />
         {!showSchedule && (
           <div style={{ padding: '0 16px 14px', fontSize: '12px', color: MUTED }}>
-            The full percentage-of-completion schedule — contract, cost, earned, billed, over/under per job — is one click away. The accountant version, when you want it.
+            The full job-by-job breakdown (contract, cost, earned, billed, ahead or behind) is one click away.
           </div>
         )}
         {showSchedule && <table>
@@ -874,7 +874,7 @@ function Cash({ M }) {
     <div>
       <Header q="When does the money actually land?"
         lead={`${moneyK(M.arTotal)} is owed to you${M.claimsInReview ? ` — ${moneyK(M.claimsInReview)} in adjuster review` : ''}.`}
-        sub="Commercial progress billing plus insurance claims means the P&L and the bank account tell different stories. This is the bank-account story, thirteen weeks out." />
+        sub="Commercial progress billing plus insurance claims means the books and the bank account tell different stories. This is the bank-account story, thirteen weeks out." />
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
         <Kpi k="OPEN RECEIVABLES" v={moneyK(M.arTotal)} sub={`${M.openInvoices.length} open invoices`} />
         <Kpi k="OF WHICH INSURANCE CLAIMS" v={moneyK(M.claimsTotal)} sub={`${moneyK(M.claimsInReview)} still in adjuster review`} />
@@ -911,7 +911,7 @@ function Cash({ M }) {
           </svg>
           </div>
           <div style={{ fontSize: '11px', color: MUTED, marginTop: '4px' }}>
-            Dark bars: expected collections (AR aging + claim timing). Stone bars: committed AP + payroll. Net printed under each week; line is the running balance. <b style={{ color: SLATE }}>Click a week to see what lands in it.</b> Insurance claims in adjuster review are modeled at due + 45 days.{M.excludedAR > 0 && <> {moneyK(M.excludedAR)} of deep past-due balances is excluded from the forecast.</>}
+            Dark bars: money expected in (unpaid invoices plus claim timing). Stone bars: bills owed plus payroll. Net printed under each week; line is the running balance. <b style={{ color: SLATE }}>Click a week to see what lands in it.</b> Insurance claims in adjuster review are modeled at due + 45 days.{M.excludedAR > 0 && <> {moneyK(M.excludedAR)} of very late balances is left out from the forecast.</>}
           </div>
           {wk != null && (() => {
             const w = M.weeks[wk]
@@ -981,7 +981,7 @@ function Cash({ M }) {
         </div>
 
         <div className="card roof-cash-aging">
-          <SectionTitle t="AR aging — claims aged separately" />
+          <SectionTitle t="Who owes you, by how late (insurance claims shown separately)" />
           <div className="roof-hscroll">
           <table>
             <thead><tr><th className="th"></th>{buckets.map((b) => <th key={b} className="th r">{b}</th>)}<th className="th r">Total</th></tr></thead>
@@ -1006,7 +1006,7 @@ function Cash({ M }) {
           </table>
           </div>
           <div style={{ padding: '10px 16px 14px', fontSize: '11px', color: MUTED, lineHeight: 1.6 }}>
-            A claim in adjuster review isn&rsquo;t &ldquo;past due&rdquo; the way an unpaid GC invoice is — chasing it like one wastes calls, and aging it like one overstates your problem. {moneyK(M.claimsInReview)} of the claim balance is in review right now.
+            A claim in adjuster review isn&rsquo;t &ldquo;past due&rdquo; the way an unpaid GC invoice is — chasing it like one wastes calls, and counting it as late overstates your problem. {moneyK(M.claimsInReview)} of the claim balance is in review right now.
           </div>
           <div style={{ borderTop: `1px solid ${RULE}` }}>
             {sel && <div style={{ padding: '8px 16px 0', fontSize: '10.5px', color: SLATE, fontWeight: 600 }}>
@@ -1018,7 +1018,7 @@ function Cash({ M }) {
                 <span style={{ color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{money0(Number(i.amount))} · {i.pastDue > 0 ? `${i.pastDue}d past` : 'current'}</span>
               </div>
             ))}
-            <div style={{ padding: '8px 16px', fontSize: '10.5px', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'Oldest trade balances — worth a phone call this week. Click any aging bucket above to drill in.'}</div>
+            <div style={{ padding: '8px 16px', fontSize: '10.5px', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'Oldest trade balances — worth a phone call this week. Click any column above to see who.'}</div>
           </div>
         </div>
       </div>
@@ -1033,10 +1033,10 @@ function Liabilities({ M }) {
   return (
     <div>
       <Header q="What's committed, held, or owed that no report shows?"
-        lead={`${moneyK(M.retainageTotal + M.apTotal + M.depositTotal + M.suppTotal)} is sitting in four places a P&L never mentions.`}
+        lead={`${moneyK(M.retainageTotal + M.apTotal + M.depositTotal + M.suppTotal)} is sitting in four places a profit report never mentions.`}
         sub="Every one of these four numbers is a diligence question. A buyer's quality-of-earnings team will find them — better that you see them first." />
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
-        <Kpi k="RETAINAGE HELD BY CUSTOMERS" v={moneyK(M.retainageTotal)} sub="your money, on their schedule" />
+        <Kpi k="HELD BACK BY CUSTOMERS" v={moneyK(M.retainageTotal)} sub="your money, on their schedule" />
         <Kpi k="AP COMMITTED TO OPEN JOBS" v={moneyK(M.apTotal)} sub="material + subs, unpaid" />
         <Kpi k="DEPOSITS NOT YET EARNED" v={moneyK(M.depositTotal)} sub="unearned revenue on unstarted jobs" />
         <Kpi k="APPROVED SUPPLEMENTS UNBILLED" v={moneyK(M.suppTotal)} sub="approved by the carrier — never invoiced" />
@@ -1044,7 +1044,7 @@ function Liabilities({ M }) {
 
       <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap' }}>
         <div className="card liab-card">
-          <SectionTitle t="Retainage held, by customer" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.retainageTotal)}</b>} />
+          <SectionTitle t="Held back, by customer" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.retainageTotal)}</b>} />
           <table>
             <thead><tr><th className="th">Customer / job</th><th className="th r">%</th><th className="th r">Held</th><th className="th">Expected release</th></tr></thead>
             <tbody>{M.retainage.slice(0, 9).map((r) => (
@@ -1131,8 +1131,8 @@ function Buyer({ M }) {
     <div>
       <div className="no-print roof-buyer-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
         <Header q="What does the buyer's first meeting look like?"
-          lead={`${moneyK(M.adjEbitda)} adjusted EBITDA on ${moneyK(M.revT12)} of revenue — documented line by line, ready to hand over.`}
-          sub="The package a deal team actually reads: normalized earnings with every add-back justified, revenue quality, concentration, footprint, backlog, and working capital. Exportable — a package that only lives in a browser never reaches the deal team." />
+          lead={`${moneyK(M.adjEbitda)} adjusted yearly profit on ${moneyK(M.revT12)} of sales — documented line by line, ready to hand over.`}
+          sub="The package a deal team actually reads: profit with every adjustment explained, where sales come from, biggest customers, backlog, and cash tied up in jobs. Prints to PDF for the buyer." />
         <button className="ghost" style={{ background: INK, color: WHITE, border: 'none', padding: '9px 18px', fontSize: '11px' }} onClick={() => window.print()}>EXPORT PDF</button>
       </div>
       <div className="print-only" style={{ marginBottom: '18px' }}>
@@ -1142,20 +1142,20 @@ function Buyer({ M }) {
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
         <Kpi big k="TRAILING-12 REVENUE" v={moneyK(M.revT12)} />
-        <Kpi big k="ADJUSTED EBITDA (TTM)" v={moneyK(M.adjEbitda)} sub={pct1(M.adjEbitda / M.revT12) + ' of revenue'} />
+        <Kpi big k="ADJUSTED PROFIT, LAST 12 MONTHS" v={moneyK(M.adjEbitda)} sub={pct1(M.adjEbitda / M.revT12) + ' of revenue'} />
         <Kpi big k="SIGNED BACKLOG" v={moneyK(backlogTotal)} sub={pct1(backlogMargin / Math.max(1, backlogTotal)) + ' expected margin'} />
         <Kpi big k="RECURRING REVENUE" v={pct1((M.revByClass.maintenance || 0) / Math.max(1, classTotal))} sub="maintenance contracts, TTM" />
       </div>
 
       <div className="card" style={{ marginBottom: '18px', maxWidth: '100%' }}>
-        <SectionTitle t="Normalized EBITDA — every add-back with its justification" />
+        <SectionTitle t="Profit a buyer would see, every adjustment explained" />
         <div className="roof-hscroll">
         <table className="buyer-ebitda-table">
           <tbody>
             <tr><td className="td">Net income, trailing 12 months (per QuickBooks)</td><td className="td r ink" style={{ fontWeight: 600 }}>{money0(M.netIncome)}</td></tr>
             <tr><td className="td">+ Interest — line of credit &amp; equipment notes</td><td className="td r">{money0(M.interest)}</td></tr>
             <tr><td className="td">+ Depreciation &amp; amortization</td><td className="td r">{money0(M.depreciation)}</td></tr>
-            <tr style={{ background: '#F3F1EB' }}><td className="td ink" style={{ fontWeight: 700 }}>EBITDA, as reported</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.ebitda)}</td></tr>
+            <tr style={{ background: '#F3F1EB' }}><td className="td ink" style={{ fontWeight: 700 }}>Profit before loans, taxes and wear, as reported</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.ebitda)}</td></tr>
             {M.raw.addbacks.map((a) => (
               <tr key={a.id}>
                 <td className="td">+ {a.name}<div className="buyer-addback-note" style={{ fontSize: '11px', color: MUTED, whiteSpace: 'normal', marginTop: '2px' }}>{a.justification}</div></td>
@@ -1163,7 +1163,7 @@ function Buyer({ M }) {
               </tr>
             ))}
             <tr style={{ background: '#EFECE4' }}>
-              <td className="td ink" style={{ fontWeight: 700, fontSize: '14px' }}>Adjusted EBITDA</td>
+              <td className="td ink" style={{ fontWeight: 700, fontSize: '14px' }}>Adjusted profit</td>
               <td className="td r ink" style={{ fontWeight: 700, fontSize: '14px' }}>{money0(M.adjEbitda)}</td>
             </tr>
           </tbody>
@@ -1260,7 +1260,7 @@ function Buyer({ M }) {
         </div>
 
         <div className="card">
-          <SectionTitle t="Working capital tied up in receivables" right={<span style={{ fontSize: '11px', color: MUTED }}>month-end AR</span>} />
+          <SectionTitle t="Cash tied up in unpaid invoices" right={<span style={{ fontSize: '11px', color: MUTED }}>unpaid at month end</span>} />
           <div style={{ padding: '4px 16px 8px' }}>
             <svg viewBox="0 0 400 120" style={{ width: '100%', display: 'block' }}>
               {M.wcTrend.map((w, i) => (
@@ -1275,15 +1275,15 @@ function Buyer({ M }) {
           <table className="buyer-wc-tbl">
             <tbody>
               <tr><td className="td">Open receivables</td><td className="td r">{money0(M.arTotal)}</td></tr>
-              <tr><td className="td">+ Under-billed WIP (earned, uninvoiced)</td><td className="td r">{money0(M.wipTotals.under)}</td></tr>
+              <tr><td className="td">+ Work done, not yet billed</td><td className="td r">{money0(M.wipTotals.under)}</td></tr>
               <tr><td className="td">− Committed AP on open jobs</td><td className="td r">({money0(M.apTotal)})</td></tr>
               <tr><td className="td">− Customer deposits not yet earned</td><td className="td r">({money0(M.depositTotal)})</td></tr>
-              <tr><td className="td">− Over-billed WIP</td><td className="td r">({money0(M.wipTotals.over)})</td></tr>
-              <tr style={{ background: '#EFECE4' }}><td className="td ink" style={{ fontWeight: 700 }}>Net working capital in the jobs</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.arTotal + M.wipTotals.under - M.apTotal - M.depositTotal - M.wipTotals.over)}</td></tr>
+              <tr><td className="td">− Billed ahead of the work</td><td className="td r">({money0(M.wipTotals.over)})</td></tr>
+              <tr style={{ background: '#EFECE4' }}><td className="td ink" style={{ fontWeight: 700 }}>Cash tied up in the jobs</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.arTotal + M.wipTotals.under - M.apTotal - M.depositTotal - M.wipTotals.over)}</td></tr>
             </tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: '11px', color: MUTED, lineHeight: 1.6 }}>The AR climb since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to working capital. A buyer will model it either way; this shows you saw it first.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: '11px', color: MUTED, lineHeight: 1.6 }}>The rise in unpaid invoices since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to cash. A buyer will model it either way; this shows you saw it first.</div>
         </div>
       </div>
     </div>

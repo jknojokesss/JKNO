@@ -301,9 +301,9 @@ export default function RiverfallGowns() {
               green={GREEN}
               border={BORDER}
               title="Deposits, revenue, and QuickBooks"
-              intro="The table above is how the floor runs open orders. QuickBooks stays the book of record — deposits sit in liability until pickup; revenue and sales tax post on the rules your bookkeeper already uses."
+              intro="The table above is how the floor runs open orders. QuickBooks stays the official books. A deposit counts as owed to the customer until pickup, then becomes a sale."
               rows={[
-                { label: 'Customer deposits (liability)', portal: money0(totalCollected), qbo: money0(totalCollected) },
+                { label: 'Customer deposits (owed until pickup)', portal: money0(totalCollected), qbo: money0(totalCollected) },
                 { label: 'Revenue recognized (picked up)', portal: money0(totalRevenue - totalOutstanding), qbo: money0(totalRevenue - totalOutstanding) },
                 { label: 'Sales tax payable', portal: money(ORDERS.reduce((s, o) => s + calcTax(o.items), 0)), qbo: money(ORDERS.reduce((s, o) => s + calcTax(o.items), 0)) },
                 { label: 'Outstanding balances', portal: money0(totalOutstanding), qbo: money0(totalOutstanding) },

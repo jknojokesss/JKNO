@@ -368,9 +368,9 @@ export default function ApplianceRepair() {
                 </div>
                 {[
                   ['Revenue', billed, billed],
-                  ['Parts + labor (COGS)', parts + labor, parts + labor],
+                  ['Parts + labor', parts + labor, parts + labor],
                   ['Overhead', totalExp, totalExp],
-                  ['Net income', net, net],
+                  ['Profit', net, net],
                 ].map(([label, portal, qbo], i) => (
                   <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: i < 3 ? '1px solid #EEF1F5' : 'none', fontWeight: i === 3 ? 600 : 400 }}>
                     <span style={{ fontSize: '13px', color: INK }}>{label}</span>

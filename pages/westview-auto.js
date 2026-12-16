@@ -419,7 +419,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
         <main className="bl-main">
           <div className="bl-page-meta-mobile">
-            <p style={{ fontSize: '12px', color: FAINT, marginBottom: '8px' }}>Sample — fictitious numbers</p>
+            <p style={{ fontSize: '12px', color: FAINT, marginBottom: '8px' }}>Sample, made-up numbers</p>
             <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.5, margin: 0 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
           </div>
           <div className="bl-mtabs" role="tablist">
@@ -431,7 +431,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
           </div>
           <header style={{ marginBottom: '24px' }}>
             <div className="bl-page-meta-desktop">
-              <p style={{ fontSize: '12px', color: FAINT, marginBottom: '10px' }}>Sample — fictitious numbers</p>
+              <p style={{ fontSize: '12px', color: FAINT, marginBottom: '10px' }}>Sample, made-up numbers</p>
               <p style={{ fontSize: '13px', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 700, color: INK, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
@@ -699,7 +699,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                 {[
                   { k: 'Sold · bank not paid', v: money0(GL_SNAPSHOT.citBalance), sub: `${money0(GL_SNAPSHOT.citOver10)} over 10 days` },
                   { k: 'Inventory loan balance', v: money0(GL_SNAPSHOT.floorPlan), sub: 'What you owe on cars on the lot' },
-                  { k: 'Sales profit (month)', v: money0(GL_SNAPSHOT.mtdVehicleGross), sub: 'From the P&L' },
+                  { k: 'Sales profit (month)', v: money0(GL_SNAPSHOT.mtdVehicleGross), sub: 'From the books' },
                   { k: 'Finance product income', v: money0(GL_SNAPSHOT.mtdFiIncome), sub: 'Warranties, gap, etc.' },
                 ].map((x) => (
                   <div key={x.k} style={{ ...card, flex: '1 1 160px' }}>
@@ -722,7 +722,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   { label: 'Still waiting on bank', portal: money0(M.openCit.reduce((s, d) => s + d.front + d.back, 0)), qbo: money0(GL_SNAPSHOT.citBalance) },
                   { label: 'Commission owed to sales', portal: money0(M.commissionMtd + M.pendingCommission), qbo: money0(GL_SNAPSHOT.commissionAccrued) },
                   { label: 'Commission paid this month', portal: money0(M.commissionMtd), qbo: money0(GL_SNAPSHOT.commissionPaid) },
-                  { label: 'Total sales profit (P&L)', portal: money0(M.frontMtd + M.mtd.reduce((s, d) => s + d.back, 0)), qbo: money0(GL_SNAPSHOT.mtdVehicleGross + GL_SNAPSHOT.mtdFiIncome) },
+                  { label: 'Total sales profit (books)', portal: money0(M.frontMtd + M.mtd.reduce((s, d) => s + d.back, 0)), qbo: money0(GL_SNAPSHOT.mtdVehicleGross + GL_SNAPSHOT.mtdFiIncome) },
                 ]}
                 footnote="Small gaps are normal until the bank pays. Large gaps mean a car was delivered but never booked, or a deal was unwound."
                 bullets={[
