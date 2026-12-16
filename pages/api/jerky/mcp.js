@@ -21,7 +21,7 @@ import {
   logCheck, checksDue, markCheckDeposited, setStoreProfile, listStores,
   payTimeStats, lateStores, logPaymentNotice, reminderSettings, dailyBrief,
 } from '../../../lib/jerkyChecks'
-import { logVisit, storeStatus, removeEntry, updateStore, addStore, removeStore } from '../../../lib/jerkyVisit'
+import { logVisit, storeStatus, removeEntry, updateStore, addStore, removeStore, setPaymentMonth } from '../../../lib/jerkyVisit'
 import { removeRecord, REMOVABLE_KINDS } from '../../../lib/jerkyUndo'
 import { listInvoices, markInvoicePaid, invoiceOptions, createInvoice, sendInvoice } from '../../../lib/jerkyInvoiceTools'
 import { liveInvoices } from '../../../lib/jerkyQboInvoices'
@@ -50,10 +50,13 @@ const TOOLS = [
   // ── consignment visits ──
   tool('log_visit', 'Record a consignment store visit: pieces dropped off (or shipped), a payment received, pieces picked up, pieces sold, a shelf count. Send only what he told you; never invent a number.' + TWO, {
     store: STORE, visit_date: DATE('Day of the visit, default today'), drop_pieces: I('Pieces dropped off or shipped'),
-    payment_amount: N('Dollars the store paid'), accept_uneven_payment: B('Only after he confirms an amount that is not a whole number of bags'),
+    payment_amount: N('Dollars the store paid'),
+    payment_for_month: S('Month this payment covers, YYYY-MM (e.g. 2026-11 for a December payment of November sales). Stores usually pay for last month; if he did not say, ask which month before saving'),
+    accept_uneven_payment: B('Only after he confirms an amount that is not a whole number of bags'),
     pickup_pieces: I('Pieces taken back'), sold_pieces: I('Pieces the store reports sold'), shelf_count: I('Pieces counted on the shelf'),
     starting_count: I('Very first visit only: pieces already on the shelf'), confirm_token: TOKEN,
   }, ['store'], rw),
+  tool('set_payment_month', 'Set or change which month an already-recorded payment covers (e.g. paid Dec 11, for November). Only the label changes; no totals move. Send for_month empty to clear it. Get entry_id from store_status.', { store: STORE, entry_id: S('entry_id of the payment, from store_status'), for_month: S('YYYY-MM, or empty to clear') }, ['store', 'entry_id'], rw),
   tool('remove_entry', 'Undo one recorded entry on a store (a wrong drop-off, payment, pickup, count, or a payment notice). Totals roll back exactly as the app\'s trash icon does. Get entry_id from store_status.' + TWO, { store: STORE, entry_id: S('entry_id from store_status'), confirm_token: TOKEN }, ['store', 'entry_id'], { readOnlyHint: false, destructiveHint: true }),
   tool('update_store', 'Change a store\'s price per bag, its restock flag (good / soon / now), or drop-off vs ship. The answer includes `previous`; send those values back to undo.' + TWO, { store: STORE, price_per_bag: N('Dollars per bag'), restock: { type: 'string', enum: ['good', 'soon', 'now'] }, delivery: { type: 'string', enum: ['drop_off', 'ship'] }, confirm_token: TOKEN }, ['store'], rw),
   tool('add_store', 'Add a new consignment store.' + TWO, { store: S('Store name'), price_per_bag: N('Dollars per bag'), confirm_token: TOKEN }, ['store', 'price_per_bag'], rw),
@@ -95,7 +98,7 @@ const withInvoices = async (db) => { try { return { invoices: (await liveInvoice
 
 const HANDLERS = {
   daily_brief: async (db) => dailyBrief(db, await withInvoices(db)), list_stores: (db) => listStores(db), store_status: (db, a) => storeStatus(db, a),
-  log_visit: (db, a) => logVisit(db, a), remove_entry: (db, a) => removeEntry(db, a), update_store: (db, a) => updateStore(db, a), add_store: (db, a) => addStore(db, a), remove_store: (db, a) => removeStore(db, a), remove_record: (db, a) => removeRecord(db, a),
+  log_visit: (db, a) => logVisit(db, a), set_payment_month: (db, a) => setPaymentMonth(db, a), remove_entry: (db, a) => removeEntry(db, a), update_store: (db, a) => updateStore(db, a), add_store: (db, a) => addStore(db, a), remove_store: (db, a) => removeStore(db, a), remove_record: (db, a) => removeRecord(db, a),
   log_check: (db, a) => logCheck(db, a), list_checks_due: (db, a) => checksDue(db, a), mark_check_deposited: (db, a) => markCheckDeposited(db, a),
   list_late_stores: async (db) => lateStores(db, await withInvoices(db)), store_pay_times: async (db) => payTimeStats(db, await withInvoices(db)), set_store_profile: (db, a) => setStoreProfile(db, a),
   log_payment_notice: (db, a) => logPaymentNotice(db, a), reminder_settings: async (db, a, who) => { const set = await reminderSettings(db, a, who); if (set.error || !a.send_now) return set; const sent = await sendReminderNow(db, await withInvoices(db), who); return sent.error ? { ...set, send_now: sent } : { ...set, sent_now: sent } },

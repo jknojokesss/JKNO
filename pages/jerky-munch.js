@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { jerkySupabase } from '../lib/supabaseJerky'
 import { buildPnl, buildBalanceSheet, buildCashFlow, periodPnl, buildAdSpend } from '../lib/jerkyGL'
 import { loadQboStatements, balanceSheetAsOf, monthLabel } from '../lib/qboStatements'
-import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
+import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPayLogNote, defaultPayMonth, payMonthLabel, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
 import { buildConsignWhatsAppSummary, buildConsignStoreStatementPrintHtml } from '../lib/consignStatement'
 import { mergeJerkyPreviewConsignOverlays, isJerkyPreviewOverlayLogId } from '../lib/jerkyPreviewConsignOverlay'
 import { jerkyChangeRequestStatusLabel, jerkyChangeRequestStatusPillStyle } from '../lib/jerkyChangeRequests'
@@ -326,6 +326,19 @@ const Bag = ({ color }) => (
 )
 
 const MONO = "'IBM Plex Mono', monospace"
+
+// Month choices for "Payment is for": the payment's month and the 11 before it.
+function payMonthOptions(dateIso) {
+  const out = []
+  let [y, m] = String(dateIso || new Date().toISOString()).slice(0, 7).split('-').map(Number)
+  for (let k = 0; k < 12; k++) {
+    const v = `${y}-${String(m).padStart(2, '0')}`
+    out.push({ v, label: payMonthLabel(v) })
+    m -= 1; if (m === 0) { m = 12; y -= 1 }
+  }
+  out.push({ v: 'none', label: 'Not for a specific month' })
+  return out
+}
 
 export default function JerkyMunch() {
   const [tab, setTab] = useState('overview')
@@ -1189,6 +1202,10 @@ export default function JerkyMunch() {
     return { pieces: null, calc, uneven: true, needsConfirm: true }
   }
 
+  // Month a payment covers. Defaults to the month before the payment date
+  // (stores pay for last month's sales); '' = not for a specific month.
+  const payMonthSel = (id, dateIso) => dv(id + '_payMonth') || defaultPayMonth(dateIso)
+  const payMonthVal = (id, dateIso) => { const v = payMonthSel(id, dateIso); return v === 'none' ? null : v }
   const logVisit = async (id) => {
     const c = consign.find(x => x.id === id)
     if (!c || updBusy[id] || partnerWriteLock.current[id]) return
@@ -1219,7 +1236,7 @@ export default function JerkyMunch() {
     }
     if (payResolved?.pieces > 0) {
       paid += payAmt
-      logs.push({ atIso: visitDate, note: buildPayLogNote(visitDate, payAmt, c.price, money) })
+      logs.push({ atIso: visitDate, note: buildPayLogNote(visitDate, payAmt, c.price, money, payMonthVal(id, visitDate)) })
     }
     if (pickupPieces > 0) {
       returned += pickupPieces
@@ -1253,6 +1270,7 @@ export default function JerkyMunch() {
     setDv(id + '_payPieces', '')
     setDv(id + '_payPiecesOverride', '')
     setDv(id + '_payUnevenOk', '')
+    setDv(id + '_payMonth', '')
     setDv(id + '_pickup', '')
     setDv(id + '_soldPieces', '')
     setDv(id + '_cnt', '')
@@ -1311,7 +1329,7 @@ export default function JerkyMunch() {
       pieces = calc.rounded
     }
     const date = dateVal(id + '_payDate')
-    const note = `Paid ${date}: ${money(dollars)} for ${pieces} pieces`
+    const note = formatPayLogNote(date, money(dollars), pieces, payMonthVal(id, date))
     const ok = await upd(id, { paid: c.paid + dollars }, note, date)
     if (!ok) return
     setDv(id + '_payAmt', '')
@@ -1371,12 +1389,12 @@ export default function JerkyMunch() {
     let value = ''
     if (ev.type === 'pay') value = String(ev.dollars ?? '')
     else value = String(ev.pieces ?? '')
-    setEditLog({ partnerId, logId, type: rowType || ev.type, dateIso, value })
+    setEditLog({ partnerId, logId, type: rowType || ev.type, dateIso, value, forMonth: ev.type === 'pay' ? (ev.forMonth || '') : '' })
   }
 
   const saveEditLog = async () => {
     if (!editLog) return
-    const { partnerId, logId, type, dateIso, value } = editLog
+    const { partnerId, logId, type, dateIso, value, forMonth } = editLog
     const before = consign.find(c => c.id === partnerId)
     if (!before || !acquirePartnerWrite(partnerId)) return
     const oldEntry = (before.log || []).find(e => e.logId === logId)
@@ -1390,7 +1408,7 @@ export default function JerkyMunch() {
     } else if (type === 'pay') {
       const dollars = Number(value)
       if (!(dollars > 0) || !(Number(before.price) > 0)) { releasePartnerWrite(partnerId); return }
-      note = buildPayLogNote(date, dollars, before.price, money)
+      note = buildPayLogNote(date, dollars, before.price, money, forMonth && forMonth !== 'none' ? forMonth : null)
     } else if (type === 'pickup') {
       const pieces = Number(value)
       if (!(pieces > 0)) { releasePartnerWrite(partnerId); return }
@@ -2594,6 +2612,17 @@ export default function JerkyMunch() {
                                     {payOverride && (
                                       <ConsignLabeledInput label="Pieces paid for (override)" value={payPieces} onChange={e => setDv(c.id + '_payPieces', e.target.value)} type="text" inputMode="numeric" placeholder="e.g. 80" />
                                     )}
+                                    <label style={{ display: 'block', fontSize: '12px', color: MUTED, fontWeight: 600 }}>
+                                      Payment is for
+                                      <select
+                                        data-testid={`consign-pay-month-${c.id}`}
+                                        value={payMonthSel(c.id, dateVal(c.id + '_visitDate'))}
+                                        onChange={e => setDv(c.id + '_payMonth', e.target.value)}
+                                        style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: '#fff', color: INK }}
+                                      >
+                                        {payMonthOptions(dateVal(c.id + '_visitDate')).map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
+                                      </select>
+                                    </label>
                                   </div>
                                 </div>
                               )}
@@ -3567,7 +3596,20 @@ export default function JerkyMunch() {
                 inputMode={editLog.type === 'pay' ? 'decimal' : 'numeric'}
               />
               {editLog.type === 'pay' && (
-                <p style={{ fontSize: '12px', color: MUTED, lineHeight: 1.45 }}>Pieces paid for recalculate from the store&apos;s price per bag when you save.</p>
+                <>
+                  <label style={{ display: 'block', fontSize: '12px', color: MUTED, fontWeight: 600, margin: '10px 0' }}>
+                    Payment is for
+                    <select
+                      data-testid="consign-edit-pay-month"
+                      value={editLog.forMonth || 'none'}
+                      onChange={e => setEditLog(v => ({ ...v, forMonth: e.target.value }))}
+                      style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: '#fff', color: INK }}
+                    >
+                      {payMonthOptions(editLog.dateIso).map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
+                    </select>
+                  </label>
+                  <p style={{ fontSize: '12px', color: MUTED, lineHeight: 1.45 }}>Pieces paid for recalculate from the store&apos;s price per bag when you save.</p>
+                </>
               )}
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
