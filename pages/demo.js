@@ -17,7 +17,7 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 // Sample "as of" date — keeps relationship nudges aligned with the fictitious November dataset.
 const DEMO_AS_OF = '2026-11-30'
 const fmtAsOfLong = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const SAMPLE_HEADER = `Sample — fictitious numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
+const SAMPLE_HEADER = `Sample, fictitious numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
 const todayStr = DEMO_AS_OF
 const DEMO_MONTH_SHORT = new Date(`${DEMO_AS_OF}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })
 const demoLogStamp = () => fmtD(DEMO_AS_OF)
@@ -48,8 +48,8 @@ const SEED_CONSIGN = [
 
 const SEED_DIRECT = [
   { id: 'd-shopify', who: 'Online store (Shopify)', source: 'Shopify / online', units: 120, rev: 1560 },
-  { id: 'd-farmers', who: 'Farmers market — downtown', source: 'Farmers market', units: 45, rev: 585 },
-  { id: 'd-acme', who: 'Acme Corp — office bulk order', source: 'Wholesale / bulk', units: 60, rev: 540 },
+  { id: 'd-farmers', who: 'Farmers market, downtown', source: 'Farmers market', units: 45, rev: 585 },
+  { id: 'd-acme', who: 'Acme Corp, office bulk order', source: 'Wholesale / bulk', units: 60, rev: 540 },
   { id: 'd-popup', who: 'Weekend pop-up', source: 'Pop-up event', units: 30, rev: 390 },
 ]
 const DIRECT_SOURCES = ['Shopify / online', 'Farmers market', 'Pop-up event', 'Wholesale / bulk', 'Other']
@@ -137,8 +137,8 @@ const STORE_PERF = [
 const DIRECT_PERF = [
   { who: 'Online store (Shopify)', source: 'Shopify / online', week: 31, weekRev: 403, month: 120, monthRev: 1560 },
   { who: 'Weekend pop-up', source: 'Pop-up event', week: 30, weekRev: 390, month: 30, monthRev: 390 },
-  { who: 'Farmers market — downtown', source: 'Farmers market', week: 20, weekRev: 260, month: 45, monthRev: 585 },
-  { who: 'Acme Corp — office bulk', source: 'Wholesale / bulk', week: 0, weekRev: 0, month: 60, monthRev: 540 },
+  { who: 'Farmers market, downtown', source: 'Farmers market', week: 20, weekRev: 260, month: 45, monthRev: 585 },
+  { who: 'Acme Corp, office bulk', source: 'Wholesale / bulk', week: 0, weekRev: 0, month: 60, monthRev: 540 },
 ]
 const Item = ({ color, type }) => {
   const SH = '#FFFFFF', DK = '#000000'

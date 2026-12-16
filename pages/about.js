@@ -8,7 +8,7 @@ export default function About() {
     <MarketingShell title="About | JK No Jokes Financials">
       <PageHero
         kicker="About"
-        title="Tailor-made portals — I ask what you want, then build it."
+        title="Tailor-made portals. I ask what you want, then build it."
         lead="Off-the-shelf software never matched how I ran things. I build the opposite: your QuickBooks and real tools, one login shaped around how you sell."
         align="center"
       />
@@ -25,7 +25,7 @@ export default function About() {
             </div>
           </div>
           <p className="m-about-p">
-            I build the connections and the screens you asked for — not a shared dashboard with your logo pasted on.
+            I build the connections and the screens you asked for, not a shared dashboard with your logo pasted on.
             Nightly sync, one login, your company only on the server.
           </p>
           <p className="m-about-p">

@@ -8,7 +8,7 @@ import DemoGalleryCard from './DemoGalleryCard'
 
 const START_STEPS = [
   'Quick call: how you work today, what software never got right, and the screen you want.',
-  'I wire QuickBooks and your tools, then build the portal around that — not a generic login.',
+  'I connect QuickBooks and your tools, then build the portal around how you work. Not a generic login.',
   'You sign in on real data; we tune it until you trust the numbers.',
 ]
 
@@ -79,7 +79,7 @@ export default function HomeLanding({
           JK<span className="m-jk-home__mark-dot">.</span>
         </p>
         <h1 className="m-jk-home__h1">
-          Tailor-made owner portals — built around how you work.
+          Tailor-made owner portals, built around how you work.
         </h1>
         <p className="m-jk-home__lead">
           Your money, your work and your customers in one place. You tell me what you want on screen, I build it, and I change it whenever you ask.
@@ -171,7 +171,7 @@ export default function HomeLanding({
         <section className="m-jk-home__panel m-jk-home__panel--offer" id="offer">
           <h2 className="m-jk-story__title">Built for you, not off a shelf</h2>
           <p className="m-jk-story__body">
-            Every build starts with what you want — margin per ticket, jobs in progress, who still owes you — not a template
+            Every build starts with what you want: margin per ticket, jobs in progress, who still owes you. Not a template
             everyone else uses. Keep your bookkeeper or bring me the books. QuickBooks stays the books; the portal is where
             you actually look. You get me, not a ticket queue.
           </p>

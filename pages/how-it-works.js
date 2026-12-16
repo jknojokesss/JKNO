@@ -28,7 +28,7 @@ export default function HowItWorks() {
       <PageHero
         kicker="How it works"
         title="You tell me what you want. I build around how you work."
-        lead="Thirty minutes to hear how you run the shop and what software never got right — then a portal on your real data, tuned until you trust the numbers."
+        lead="Thirty minutes to hear how you run the shop and what software never got right. Then a portal on your real data, tuned until you trust the numbers."
         align="center"
       />
 
