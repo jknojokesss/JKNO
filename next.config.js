@@ -25,6 +25,8 @@ const nextConfig = {
       beforeFiles: [
         // LINC Summit booth demo: one self-contained page in public/.
         { source: '/booth', destination: '/booth.html' },
+        // MCA funder desk demo (standalone page in public/).
+        { source: '/mca', destination: '/mca.html' },
         { source: '/.well-known/oauth-protected-resource', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-authorization-server', destination: '/api/jerky/oauth/metadata?doc=server' },
@@ -38,6 +40,14 @@ const nextConfig = {
     return [
       {
         source: '/booth',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/mca',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/mca.html',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       {
