@@ -1464,7 +1464,7 @@ G.truck=function(){
 };
 
 G.mfg=function(){
-  var dl=[["Route 9 Honda",[550,900]],["Freehold Toyota",[550,950]],["Ellery Chrysler",[450,800]],["Danforth Hyundai",[450,750]],["Ostrander Kia",[450,700]]],N=0,Rv=0,Ow=0,rows=[];
+  var dl=[["Kestrel Honda",[550,900]],["Whitlow Toyota",[550,950]],["Ellery Chrysler",[450,800]],["Danforth Hyundai",[450,750]],["Ostrander Kia",[450,700]]],N=0,Rv=0,Ow=0,rows=[];
   dl.forEach(function(x){var n=ri(9,22),c=n*ri(x[1][0],x[1][1]),o=rr(c*rf(.15,.45),10);N+=n;Rv+=c;Ow+=o;rows.push(row(x[0],num(n),usd(c),usd(o)))});
   return {kpis:[["Commissions ("+MON+")",usd(Rv)],["Deals signed",num(N)],["Commissions owed",usd(Ow)],["Leases ending in 90 days",num(ri(18,40))]],
     chart:{label:"Commissions",last:Rv},table:{title:"By dealer",cols:["Dealer","Deals","Commission","Still owed"],rows:rows,total:row("Total",num(N),usd(Rv),usd(Ow))}};
@@ -2403,7 +2403,7 @@ V2("truck",function(sp,d){
 
 /* MANUFACTURING: orders on a timeline */
 V2("mfg",function(sp,d){
- var deals=[["Weiss","2027 Honda Odyssey EX-L","Route 9 Honda",750,"Delivered, commission owed","r"],["Klein","2027 Toyota Sienna XLE","Freehold Toyota",800,"Paid","g"],["Fischer","2027 Chrysler Pacifica","Ellery Chrysler",600,"Delivering Thursday","b"],["Glick","2027 Hyundai Palisade","Danforth Hyundai",650,"Credit approved","a"],["Landau","2027 Kia Carnival","Ostrander Kia",550,"Delivered, commission owed","r"],["Mintz","2027 Honda Pilot","Route 9 Honda",700,"Paid","g"],["Adler","2027 Toyota Highlander","Freehold Toyota",750,"Lease signed","b"],["Zucker","2027 Honda Accord","Route 9 Honda",500,"Paid","g"]],ow=0;
+ var deals=[["Weiss","2027 Honda Odyssey EX-L","Kestrel Honda",750,"Delivered, commission owed","r"],["Klein","2027 Toyota Sienna XLE","Whitlow Toyota",800,"Paid","g"],["Fischer","2027 Chrysler Pacifica","Ellery Chrysler",600,"Delivering Thursday","b"],["Glick","2027 Hyundai Palisade","Danforth Hyundai",650,"Credit approved","a"],["Landau","2027 Kia Carnival","Ostrander Kia",550,"Delivered, commission owed","r"],["Mintz","2027 Honda Pilot","Kestrel Honda",700,"Paid","g"],["Adler","2027 Toyota Highlander","Whitlow Toyota",750,"Lease signed","b"],["Zucker","2027 Honda Accord","Kestrel Honda",500,"Paid","g"]],ow=0;
  var cards=deals.map(function(x){if(x[5]==="r")ow+=x[3];var mo=rr(rf(389,589),1),dr={t:x[0]+" · "+x[1],rows:[["Dealer",x[2]],["Monthly",usd(mo)],["Due at signing",usd(rr(rf(1500,3500),5))],["Commission",usd(x[3])],["Status",x[4]]],note:x[5]==="r"?"Shows on what this dealer owes you until their check comes in.":"Saved with the lease, the delivery date and the customer's paperwork."};
   return '<div class="jc '+(x[5]==="g"?"dn":"")+'"'+cdA(dr)+'><div class="jt"><div><b>'+esc(x[0])+' · '+esc(x[1].replace("2027 ",""))+'</b><div class="note2">'+esc(x[2])+' · '+usd(mo)+' a month</div></div><span class="mono">'+usd(x[3])+'</span></div><div class="jn"><span>Commission</span>'+bd(x[4],x[5])+'</div></div>'}).join("");
  var le=[["Klein family","2024 Toyota Sienna","Ends Feb 14"],["Berkowitz family","2024 Honda Odyssey","Ends Mar 2"],["Halberstam family","2024 Kia Carnival","Ends Mar 19"]];
@@ -2482,7 +2482,7 @@ V2("therapy",function(sp,d){
  });
 V2("mca",function(sp,d){
  var D=[],beh=0;
- [["Brindle Pizza",25000,1.35,1,"Avi R."],["Quarrington Auto Body",40000,1.38,0,"Shloimy G."],["Pippin Lane Bakery",15000,1.3,1,"Direct"],["Tervane Flooring",75000,1.32,1,"Moshe T."],["Marston Deli",18000,1.35,1,"Avi R."],["Route 9 Tire",30000,1.4,0,"Shloimy G."],["Lumelle Nails",12000,1.33,1,"Repeat"]].forEach(function(x,i){var tot=x[1]*x[2],pd=rr(tot*[.66,.41,.18,.08,.6,.52,.85][i],10),daily=rr(tot/ri(120,160),5),b=x[3]?0:daily*ri(2,6);beh+=b;D.push({n:x[0],f:x[1],tot:tot,pd:pd,dl:daily,b:b,br:x[4]})});
+ [["Brindle Pizza",25000,1.35,1,"Avi R."],["Quarrington Auto Body",40000,1.38,0,"Shloimy G."],["Pippin Lane Bakery",15000,1.3,1,"Direct"],["Tervane Flooring",75000,1.32,1,"Moshe T."],["Marston Deli",18000,1.35,1,"Avi R."],["Kestrel Tire",30000,1.4,0,"Shloimy G."],["Lumelle Nails",12000,1.33,1,"Repeat"]].forEach(function(x,i){var tot=x[1]*x[2],pd=rr(tot*[.66,.41,.18,.08,.6,.52,.85][i],10),daily=rr(tot/ri(120,160),5),b=x[3]?0:daily*ri(2,6);beh+=b;D.push({n:x[0],f:x[1],tot:tot,pd:pd,dl:daily,b:b,br:x[4]})});
  var rows=D.map(function(o){var st=o.b?["Behind "+usd(o.b),"r"]:o.pd/o.tot>.8?["Almost paid off","g"]:["On schedule","g"];
   return {d:{t:o.n,rows:[["Funded",usd(o.f)],["Total to pay back",usd(o.tot)],["Paid back",usd(o.pd)],["Daily payment",usd(o.dl)],["Broker",o.br]],note:o.b?"Bounced payments show here the same day. A note to the merchant is drafted for your OK.":"Payments are coming in every business day."},
   c:['<b>'+esc(o.n)+'</b><div class="note2">'+esc(o.br)+'</div>',usd(o.f),Math.round(o.pd/o.tot*100)+'%'+mb(o.pd/o.tot*100,o.b?"var(--red)":"var(--accent)"),usd(o.dl),bd(st[0],st[1])]}});
@@ -2679,7 +2679,7 @@ var ASKX={
  retail:["Mark the wool beanies down to $18.","Wool beanies go from $24 to $18. Save it?","Saved, in store and online."],
  whole:["Quenby Basket sent a check for $4,200.","$4,200 from Quenby Basket on their oldest invoice. Save it?","Saved. That invoice is cleared."],
  truck:["The Weiss family paid $1,200 by check.","$1,200 check from the Weiss family, December tuition. Save it?","Saved. They're caught up."],
- mfg:["Weiss signed for the Odyssey, $750 commission.","Weiss, Odyssey, $750 commission. Save it?","Saved. Added to what Route 9 Honda owes."],
+ mfg:["Weiss signed for the Odyssey, $750 commission.","Weiss, Odyssey, $750 commission. Save it?","Saved. Added to what Kestrel Honda owes."],
  salon:["Move Dana's color to Thursday at 2.","Dana's color moves to Thursday at 2:00. Save it?","Moved. She gets a text."],
  auto:["The Camry brake job is done, $480.","Close the Camry brake job at $480. Save it?","Saved. The ticket is ready to pay."],
  nonprofit:["The Goldbergs pledged $1,800, building fund.","$1,800 pledge from the Goldbergs, building fund. Save it?","Saved. A thank-you letter is ready."],
@@ -2896,12 +2896,12 @@ agency:{t:"Today's visits",s:"Shifts to cover, hours to bill, and care plans to 
  m:[["Rivka","Hi Rivka, can you cover Mr. Adler today, 8 to 2? Same address as last week.",0,"Texts"],
   ["Maria","Hi Maria, please add your clock-out for Mrs. Castillo this morning so the visit can be billed.",0,"Texts"],
   ["Hirsch family","Your mother's care plan comes up for renewal on the 28th. The nurse can visit Thursday.",1,"Gmail"]]},mfg:{t:"Today's deals",s:"Cars to deliver, commissions to collect, and leases ending soon.",wL:"Waiting on you",fL:"Cars ready to lease",mL:"Ready to send",
- w:[["Route 9 Honda","3 commissions not paid",a(42,42),"Dealer statements",[["Deals","3"]],"Commissions owed show by dealer."],
+ w:[["Kestrel Honda","3 commissions not paid",a(42,42),"Dealer statements",[["Deals","3"]],"Commissions owed show by dealer."],
   ["Weiss · Odyssey","Deposit taken, car not delivered",a(20,20),"QuickBooks",[["Deposit","$1,000"]],"Held as the customer's deposit until delivery."],
   ["Klein · Sienna","Lease ends in 60 days",a(4,8),"Texts",[["Ends","Feb 14"]],"A new lease lined up before the old one ends."],
   ["Registration fees","2 not paid back yet",a(6,10),"QuickBooks",[["Deals","2"]],"Charged to the deal they belong to."]],
- f:[["2027 Odyssey EX-L","Route 9 Honda","$489 a month"],["2027 Sienna XLE","Freehold Toyota","$529 a month"],["2027 Pacifica","Ellery Chrysler","$419 a month"]],
- m:[["Route 9 Honda","Hi, attached are the 3 deals from November with the commission on each.",1,"Gmail"],
+ f:[["2027 Odyssey EX-L","Kestrel Honda","$489 a month"],["2027 Sienna XLE","Whitlow Toyota","$529 a month"],["2027 Pacifica","Ellery Chrysler","$419 a month"]],
+ m:[["Kestrel Honda","Hi, attached are the 3 deals from November with the commission on each.",1,"Gmail"],
   ["Klein family","Hi, your Sienna lease ends Feb 14. Want us to line up the new one?",0,"Texts"],
   ["Weiss family","Your Odyssey is ready. Can we deliver Thursday evening?",0,"Texts"]]},mca:{t:"Today's deals",s:"Payments to chase, payoffs to close, and brokers to pay.",wL:"Waiting on you",fL:"Deals to fund",mL:"Ready to send",
  w:[["Brindle Pizza · payoff","Payoff letter requested",a(150,190),"Orgmeter",[["Funded","$25,000"],["Left to pay","$8,400"]],"Closes the deal and clears the balance."],
@@ -3279,7 +3279,7 @@ var CRMB={
  ecom:["Willow & Pine Gifts","Tidewell Home Goods","The Quill & Lantern","Saffrey Boutique","Field & Flora","Quillon Mercantile","Plumtree Hollow Gifts","Copper Kettle Co.","Larrow Market","Thistlewood Home","Cedar & Sage","Wrenwick Shop","Tide & Timber","Mapleward Gifts","Linden Lane","Fernwick Goods"],
  mfg:["Adler family","Berkowitz family","Cohen family","Dreyfuss family","Eisenberg family","Fischer family","Glick family","Halberstam family","Isaacs family","Klein family","Landau family","Mintz family","Neuberger family","Ostrov family","Weiss family","Zucker family"],
  truck:["Adler family","Berger family","Cohen family","Dancyger family","Eisen family","Friedman family","Gold family","Halpern family","Katz family","Levi family","Mandel family","Neuman family","Rubin family","Schwartz family","Weiss family","Zelig family"],
- agency:["Adler family","Brennan family","Castillo family","Dorfman family","Ellis family","Feldman family","Garcia family","Hirsch family","Kaplan family","Lopez family","Moskowitz family","Nolan family","Ortiz family","Perlman family","Rosen family","Shapiro family"],mca:["Brindle Pizza","Quarrington Auto Body","Pippin Lane Bakery","Tervane Flooring","Marston Deli","Route 9 Tire","Lumelle Nails","Brisvale Dry Cleaners","Hadley Brook Plumbing","Penwick Hardware","Brimley Pharmacy","Talloway Bistro","Marrowfield Car Wash","Rosemoor Florist","Brambleton Fitness","Fallowmere Market"],therapy:["Abramson family","Bloch family","Dachs family","Ehrlich family","Feld family","Gelb family","Horowitz family","Jaffe family","Katz family","Lieber family","Mayer family","Nadel family","Ostreicher family","Perl family","Roth family","Stein family"],aba:["Brodsky family","Cohen family","Dancziger family","Eisner family","Fink family","Gross family","Hertz family","Indig family","Jacobs family","Klein family","Lowy family","Marcus family","Nussbaum family","Orlian family","Pollak family","Reich family"],
+ agency:["Adler family","Brennan family","Castillo family","Dorfman family","Ellis family","Feldman family","Garcia family","Hirsch family","Kaplan family","Lopez family","Moskowitz family","Nolan family","Ortiz family","Perlman family","Rosen family","Shapiro family"],mca:["Brindle Pizza","Quarrington Auto Body","Pippin Lane Bakery","Tervane Flooring","Marston Deli","Kestrel Tire","Lumelle Nails","Brisvale Dry Cleaners","Hadley Brook Plumbing","Penwick Hardware","Brimley Pharmacy","Talloway Bistro","Marrowfield Car Wash","Rosemoor Florist","Brambleton Fitness","Fallowmere Market"],therapy:["Abramson family","Bloch family","Dachs family","Ehrlich family","Feld family","Gelb family","Horowitz family","Jaffe family","Katz family","Lieber family","Mayer family","Nadel family","Ostreicher family","Perl family","Roth family","Stein family"],aba:["Brodsky family","Cohen family","Dancziger family","Eisner family","Fink family","Gross family","Hertz family","Indig family","Jacobs family","Klein family","Lowy family","Marcus family","Nussbaum family","Orlian family","Pollak family","Reich family"],
  prof:["Fennick Dental","Orrin Holdings","Okafor and Sons","Dunmere Capital","Weiss Family Trust","Corvel Logistics","Castellane Group","Adler Co.","Brannock Builders","Halstrom Pharmacy","Abbington Deli","Ellis & Reed","Wexley Farms","Ravello Auto Group","Thornbury Realty","Corliss Pediatrics"]
 };
 var CRML={
@@ -3340,7 +3340,7 @@ function crmL(){var k=CRMK[state.ind]||state.ind,a=CRML[k]||{};return {sv:a.sv||
  set("whole",{op:["Hi, can you quote a mixed pallet for our store?","Hi, we'd like a standing order every Tuesday. What would that run?","Hi, can you quote our holiday order? List attached.","Hi, we're opening a second location. How do we set up an account?"],
   na:["Send the price list","Follow up on the quote","Confirm the ship date","Send the invoice","Thank them"],
   co:["Thanks! Price list attached. Pricing holds 30 days.","Yes, Friday works if we get the PO today.","Got it, ships Thursday.","Tracking attached. Arrives Monday.","Received, thank you!"]});
- set("truck",{op:["Hi, do you have room in Pre-1A for September?","Hi, we just moved to Lakewood. Can we tour the school?","Hi, my twins turn 3 in March. Is there a spot in playgroup?","Hi, is there a sibling discount for three children?"]});
+ set("truck",{op:["Hi, do you have room in Pre-1A for September?","Hi, we just moved to the area. Can we tour the school?","Hi, my twins turn 3 in March. Is there a spot in playgroup?","Hi, is there a sibling discount for three children?"]});
  set("mfg",{sv:["Minivan lease","SUV lease","Sedan lease","Lease buyout"],op:["Hi, my lease is up in March. What minivans do you have?","Hi, looking for a 3-row SUV under $500 a month.","Hi, can you get me out of my lease early?","Hi, what would it cost to buy out my lease?"],
   na:["Ask what they need","Send options","Run credit","Send the lease","Schedule delivery"],
   ci:["","The Odyssey looks good. What's the monthly?","Credit application sent.","Lease signed!","Thursday evening works."],
