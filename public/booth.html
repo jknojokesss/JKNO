@@ -1256,12 +1256,24 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
 @media (max-width:900px){.xmca{grid-template-columns:1fr}.xm-g{grid-template-columns:repeat(2,1fr)}}
 
 .qc .qhint{margin:-.3vh 0 1vh;font-size:clamp(12.5px,1.7vh,14px);color:#6b7280;line-height:1.4}
+
+#saver{isolation:isolate}
+#saver .svbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#saver .svglow{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;will-change:transform}
+#saver .svglow.g1{width:46vw;height:46vw;left:-12vw;top:-16vw;background:radial-gradient(circle,#c9a84c55 0,#c9a84c00 65%);animation:svdrift1 26s ease-in-out infinite alternate}
+#saver .svglow.g2{width:40vw;height:40vw;right:-10vw;bottom:-18vw;background:radial-gradient(circle,#3b6fa855 0,#3b6fa800 65%);animation:svdrift2 32s ease-in-out infinite alternate}
+#saver .svlines{position:absolute;inset:-6% -6%;width:112%;height:112%;opacity:.55;animation:svslide 40s linear infinite alternate;will-change:transform}
+#saver .svcorner{position:absolute;top:0;right:0;width:min(42vw,760px);height:min(50vh,560px)}
+@keyframes svdrift1{from{transform:translate(0,0)}to{transform:translate(18vw,14vh)}}
+@keyframes svdrift2{from{transform:translate(0,0)}to{transform:translate(-16vw,-12vh)}}
+@keyframes svslide{from{transform:translate(-2%,-1%)}to{transform:translate(2%,1.5%)}}
+@media (prefers-reduced-motion:reduce){#saver .svglow,#saver .svlines{animation:none}}
 </style>
 <div id="monNudge" role="dialog" aria-label="Run your portal from your phone"><button class="mnx" id="mnx" aria-label="Close">✕</button><div class="mnt"><span class="mnk">New</span><b>Run your portal from your phone.</b><span>Use the AI assistant you already have on your phone. Ask a question or tell it what happened, in plain words.</span></div><div class="mnsec"><span class="mnh">Ask it things like</span><div class="mnq" id="mnq"></div></div><div class="mnsec"><span class="mnh">Or tell it what happened</span><div class="mnc" id="mnc"></div></div><ul class="mnl"><li>Reads every change back and waits for your yes before it saves</li><li>A mistake can be undone</li><li>Signs in with your own login and sees only your business</li></ul><button class="mngo" id="mngo">Talk to JK about setting it up</button></div>
-<div id="saver" aria-hidden="true">
+<div id="saver" aria-hidden="true"><div class="svbg" aria-hidden="true"><i class="svglow g1"></i><i class="svglow g2"></i><svg class="svlines" viewBox="0 0 1600 1000" preserveAspectRatio="none"><defs><linearGradient id="svl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9bc69" stop-opacity="0"/><stop offset=".5" stop-color="#d9bc69" stop-opacity=".55"/><stop offset="1" stop-color="#d9bc69" stop-opacity="0"/></linearGradient></defs><path d="M700 -50 1650 900" stroke="url(#svl)" stroke-width="1.4"/><path d="M980 -50 1650 620" stroke="url(#svl)" stroke-width="1"/><path d="M420 -50 1650 1180" stroke="url(#svl)" stroke-width=".8"/><path d="M-100 620 380 1100" stroke="url(#svl)" stroke-width=".8"/></svg><svg class="svcorner" viewBox="0 0 600 420" preserveAspectRatio="xMaxYMin slice"><defs><linearGradient id="svc" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a84c" stop-opacity=".3"/><stop offset=".6" stop-color="#c9a84c" stop-opacity=".05"/><stop offset="1" stop-color="#c9a84c" stop-opacity="0"/></linearGradient></defs><path d="M600 0H330L600 270z" fill="url(#svc)"/><path d="M470 0 600 0 600 130z" fill="#c9a84c" opacity=".16"/></svg></div>
  <div class="svl">
   <div class="svlogo">JK<i>.</i><small>Financials</small></div>
-  <h2 class="svh">Your books, kept and checked.<br><span>Your whole business in one portal.</span></h2>
+  <h2 class="svh">Your entire business.<br><span>One custom portal.</span></h2>
   <div class="svcmp">
    <div class="svch"><span>Software on its own</span><b>With JK</b></div>
    <div><span>Same screens for every business</span><b>Built around your business, and changed when you ask</b></div>
