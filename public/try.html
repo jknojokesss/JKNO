@@ -1414,6 +1414,7 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     <button class="btn" id="csv" style="font-size:20px;padding:12px 22px">Download CSV</button>
     <button class="btn" id="wipe" style="font-size:20px;padding:12px 22px;background:#5b2a2a;color:#fff">Clear all</button>
+    <button class="btn" id="exitfs" type="button" style="font-size:20px;padding:12px 22px;background:#2a4478;color:#fff">Exit full screen</button>
     <button class="btn" data-go="welcome" style="font-size:20px;padding:12px 22px;background:var(--char2);color:#f2f0ea">Close</button>
   </div>
   <div id="leads"></div>
@@ -3767,6 +3768,7 @@ var recT=0;function recover(){if(recT)return;recT=setTimeout(function(){recT=0;t
 window.addEventListener("error",recover);window.addEventListener("unhandledrejection",recover);
 /* hidden admin: tap the logo 5 times on the welcome screen */
 var taps=0,tt=0;
+$("exitfs").addEventListener("click",function(e){e.stopPropagation();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(x){}});
 $("adm").addEventListener("click",function(e){e.stopPropagation();var n=Date.now();taps=(n-tt<1500)?taps+1:1;tt=n;});
 
 /* auto-reset after 60 seconds with no touches (not on welcome or admin) */
