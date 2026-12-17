@@ -953,13 +953,13 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
   <div id="leadsum" class="leadsum"></div>
   <p class="sub">Add a phone or email and JK will get back to you with a price built for your business. No packages, no pressure.</p>
   <div class="field">
-    <input type="text" id="lname" placeholder="Your name (optional)" autocomplete="off" autocapitalize="words">
+    <input type="text" id="lname" placeholder="Your name" autocomplete="off" autocapitalize="words">
     <input type="email" id="email" placeholder="Email" autocomplete="off" autocapitalize="none" inputmode="email">
-    <input type="tel" id="phone" placeholder="Phone (optional)" autocomplete="off" inputmode="tel">
+    <input type="tel" id="phone" placeholder="Phone" autocomplete="off" inputmode="tel">
   </div>
-  <div class="bk"><span>Do you have a bookkeeper?</span><div class="bkopts" id="bk"><button data-v="Yes">Yes</button><button data-v="No">No</button><button data-v="Not sure">Not sure</button></div></div>
+  <div class="bkrow"><div class="bk"><span>Do you have a bookkeeper?</span><div class="bkopts" id="bk"><button data-v="Yes">Yes</button><button data-v="No">No</button><button data-v="Not sure">Not sure</button></div></div>
+  <button class="btn" id="send">Send</button></div>
   <div class="err" id="lerr"></div>
-  <button class="btn" id="send">Send</button>
   <p class="priv">Only JK sees this. No mailing list, never shared or sold.</p>
 </section>
 
@@ -1278,6 +1278,22 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
 
 #s-company #cfirst,#s-company #cemail,#s-company .priv,#s-company .wb{display:none!important}
 #s-company .skipn{margin-top:1.8vh;background:transparent;border:1.5px solid #4a5363;border-radius:12px;color:#e6e9ee;font:600 clamp(16px,2.3vh,20px) "DMS",sans-serif;cursor:pointer;padding:1.5vh 2.4vw;min-height:56px}#s-company .skipn:active{background:#1c232d}
+/* on-screen keyboard covers the bottom ~40%: keep typing screens in the top half, and let them scroll */
+#s-company,#s-lead{justify-content:flex-start!important;overflow-y:auto!important;scrollbar-width:none}
+#s-company::-webkit-scrollbar,#s-lead::-webkit-scrollbar{display:none}
+#s-company{padding-top:9vh!important;gap:2vh!important}
+#s-company::after,#s-lead::after{content:"";flex:none;height:45vh}
+#s-company .skipn{margin-top:0}
+#s-lead{padding-top:3vh!important;gap:1.5vh!important}
+#s-lead .sub{margin:0!important;font-size:clamp(14px,2vh,17px)!important;max-width:760px}
+#s-lead .leadsum{padding-top:.8vh!important;padding-bottom:.8vh!important}
+#s-lead .field{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%!important;max-width:760px!important;box-sizing:border-box;gap:1.2vh 1vw!important}
+#s-lead .field #lname{grid-column:1;grid-row:1}#s-lead .field #phone{grid-column:2;grid-row:1}#s-lead .field #email{grid-column:1/-1;grid-row:2}
+#s-lead .field input{margin:0!important;width:100%!important;min-width:0!important;box-sizing:border-box}
+#s-lead .bk{margin:0!important}
+#s-lead #send{margin-top:.4vh!important}
+#s-lead .bkrow{display:flex;align-items:center;justify-content:center;gap:2vw;flex-wrap:wrap;width:100%;max-width:1100px}#s-lead .bkrow #send{margin:0!important}
+@media (max-width:560px){#s-lead .field{grid-template-columns:1fr!important}#s-lead .field #lname,#s-lead .field #phone,#s-lead .field #email{grid-column:1!important;grid-row:auto!important}}
 </style>
 <div id="monNudge" role="dialog" aria-label="Run your portal from your phone"><button class="mnx" id="mnx" aria-label="Close">✕</button><div class="mnt"><span class="mnk">New</span><b>Run your portal from your phone.</b><span>Use the AI assistant you already have on your phone. Ask a question or tell it what happened, in plain words.</span></div><div class="mnsec"><span class="mnh">Ask it things like</span><div class="mnq" id="mnq"></div></div><div class="mnsec"><span class="mnh">Or tell it what happened</span><div class="mnc" id="mnc"></div></div><ul class="mnl"><li>Reads every change back and waits for your yes before it saves</li><li>A mistake can be undone</li><li>Signs in with your own login and sees only your business</li></ul><button class="mngo" id="mngo">Talk to JK about setting it up</button></div>
 <div id="saver" aria-hidden="true"><div class="svbg" aria-hidden="true"><svg class="svlines" viewBox="0 0 1600 1000" preserveAspectRatio="none"><defs><linearGradient id="svl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9bc69" stop-opacity="0"/><stop offset=".5" stop-color="#d9bc69" stop-opacity=".55"/><stop offset="1" stop-color="#d9bc69" stop-opacity="0"/></linearGradient></defs><path d="M700 -50 1650 900" stroke="url(#svl)" stroke-width="1.4"/><path d="M980 -50 1650 620" stroke="url(#svl)" stroke-width="1"/><path d="M420 -50 1650 1180" stroke="url(#svl)" stroke-width=".8"/><path d="M-100 620 380 1100" stroke="url(#svl)" stroke-width=".8"/></svg><svg class="svcorner" viewBox="0 0 600 420" preserveAspectRatio="xMaxYMin slice"><defs><linearGradient id="svc" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a84c" stop-opacity=".3"/><stop offset=".6" stop-color="#c9a84c" stop-opacity=".05"/><stop offset="1" stop-color="#c9a84c" stop-opacity="0"/></linearGradient></defs><path d="M600 0H330L600 270z" fill="url(#svc)"/><path d="M470 0 600 0 600 130z" fill="#c9a84c" opacity=".16"/></svg></div>
