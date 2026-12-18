@@ -51,6 +51,7 @@ export function makeDb(seed = {}, { failAll = false } = {}) {
       in(c, vs) { q.f.push((r) => vs.includes(r[c])); return api },
       lte(c, v) { q.f.push((r) => r[c] <= v); return api },
       lt(c, v) { q.f.push((r) => r[c] < v); return api },
+      gte(c, v) { q.f.push((r) => r[c] >= v); return api },
       like(c, pat) { const p = pat.replace(/%$/, ''); q.f.push((r) => String(r[c]).startsWith(p)); return api },
       ilike(c, v) { q.f.push((r) => String(r[c] || '').toLowerCase() === String(v).toLowerCase()); return api },
       not(c) { q.f.push((r) => r[c] != null); return api },
