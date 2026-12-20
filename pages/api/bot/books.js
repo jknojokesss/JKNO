@@ -1,9 +1,17 @@
 // POST /api/bot/books — the WhatsApp bookkeeper's door into QuickBooks.
 //
 // Caller: the Supabase edge function `whatsapp-webhook` (same Supabase
-// project as this site). Auth: `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>`
-// — a key that function already holds and that already outranks anything this
-// route can do. Compared in constant time. No key configured = closed.
+// project as this site). Auth: `Authorization: Bearer <a service-role key of
+// this Supabase project>` — a key that function already holds and that already
+// outranks anything this route can do. No key configured = closed.
+//
+// The first version compared the bearer to this site's own copy of the key and
+// turned the bot away on its very first message: a project has more than one
+// valid service-role key (the legacy JWT and the newer sb_secret_ form), and
+// the edge runtime held a different one than Vercel. So a bearer that isn't
+// our copy is proven by use instead: it must be able to read `qbo_connections`,
+// a table with RLS on and no policies, which only a service-role key can. An
+// anon key gets an empty list and is refused. Any error = refused.
 //
 // Body: { client: '<qbo slug>', action, ...args }
 //   context                         company, accounts, vendors, customers, items
@@ -19,7 +27,7 @@
 // The "read it back and wait for yes" step lives in the bot. This route trusts
 // that a create/undo it receives has already been confirmed by the owner.
 
-import { timingSafeEqual } from 'crypto'
+import { timingSafeEqual, createHash } from 'crypto'
 import { connect, context, query, report, create, sendInvoice, attach, undo, brief, invoicePdf, BotBooksError } from '../../../lib/botBooks'
 
 export const config = { api: { bodyParser: { sizeLimit: '30mb' } } }
@@ -30,11 +38,34 @@ function sameSecret(a, b) {
   return x.length > 0 && x.length === y.length && timingSafeEqual(x, y)
 }
 
+// Bearers already proven, by hash, so a chat doesn't pay the check every message.
+const proven = new Map()
+const PROVEN_MS = 10 * 60 * 1000
+
+export async function isServiceKey(bearer, { key = process.env.SUPABASE_SERVICE_ROLE_KEY, url = process.env.NEXT_PUBLIC_SUPABASE_URL, fetchImpl = fetch, now = Date.now() } = {}) {
+  if (!key || !bearer || bearer.length < 30) return false
+  if (sameSecret(bearer, key)) return true
+  if (!url) return false
+  const h = createHash('sha256').update(bearer).digest('hex')
+  if ((proven.get(h) || 0) > now) return true
+  try {
+    const r = await fetchImpl(`${url.replace(/\/$/, '')}/rest/v1/qbo_connections?select=client_slug&limit=1`, {
+      headers: { apikey: bearer, Authorization: `Bearer ${bearer}` },
+    })
+    if (!r.ok) return false
+    const rows = await r.json()
+    if (!Array.isArray(rows) || rows.length < 1 || typeof rows[0]?.client_slug !== 'string') return false
+    proven.set(h, now + PROVEN_MS)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')
-  if (!key || !sameSecret(bearer, key)) return res.status(401).json({ error: 'unauthorized' })
+  if (!(await isServiceKey(bearer))) return res.status(401).json({ error: 'unauthorized' })
 
   const { client, action } = req.body || {}
   const a = req.body || {}
