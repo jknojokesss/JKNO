@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/jerky-reminders",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/wa-brief",
+      "schedule": "0 12 * * *"
     }
   ],
   "rewrites": [

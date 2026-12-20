@@ -64,6 +64,54 @@ async function books(client: string, action: string, args: Record<string, unknow
   return j;
 }
 
+// ---------- business add-ons ("packs") ----------
+// A company can have its own tools on top of the bookkeeper: Jerky Munch's
+// store visits and checks, Reydel's tire profit, the gown shop's orders. Each
+// is an MCP endpoint (JSON-RPC over HTTP) owned by that business's app; the bot
+// only lists its tools and passes calls through. WA_PACKS is JSON:
+//   {"jerky":{"url":"https://www.jknojokes.com/api/jerky/mcp","keyEnv":"JERKY_MCP_KEY"}}
+// Packs keep their own two-step confirm (preview → confirm_token). The bot adds
+// one more lock: a confirm_token is only passed through when the owner's message
+// right now is a plain yes, so the model can't preview and confirm in one breath.
+type Pack = { url: string; keyEnv: string };
+const PACKS: Record<string, Pack> = (() => { try { return JSON.parse(Deno.env.get("WA_PACKS") ?? "{}"); } catch { return {}; } })();
+const packCache = new Map<string, { at: number; tools: Anthropic.Tool[]; instructions: string }>();
+let rpcId = 0;
+async function packRpc(pack: Pack, method: string, params: unknown): Promise<any> {
+  const key = Deno.env.get(pack.keyEnv) ?? "";
+  if (!key) throw new Error("this business's add-on isn't switched on yet");
+  const r = await fetch(pack.url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.error) throw new Error(j?.error?.message || `add-on ${r.status}`);
+  return j.result;
+}
+async function loadPack(client: string): Promise<{ tools: Anthropic.Tool[]; instructions: string } | null> {
+  const pack = PACKS[client];
+  if (!pack) return null;
+  const hit = packCache.get(client);
+  if (hit && Date.now() - hit.at < 10 * 60000) return hit;
+  try {
+    const init = await packRpc(pack, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "jk-whatsapp", version: "1" } });
+    const list = await packRpc(pack, "tools/list", {});
+    const tools = (list.tools ?? []).map((t: any) => ({ name: `biz_${t.name}`, description: String(t.description ?? "").slice(0, 1800), input_schema: t.inputSchema ?? { type: "object", properties: {} } }));
+    const v = { at: Date.now(), tools, instructions: String(init.instructions ?? "") };
+    packCache.set(client, v);
+    return v;
+  } catch (e) {
+    console.error("pack load", client, e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+export function guardPackArgs(args: Record<string, unknown>, ownerSaidYes: boolean): Record<string, unknown> {
+  if (ownerSaidYes || !("confirm_token" in args)) return args;
+  const { confirm_token: _drop, ...rest } = args;
+  return rest;
+}
+
 // ---------- media ----------
 async function download(m: Media, sid: string): Promise<Uint8Array<ArrayBuffer>> {
   const r = await fetch(m.url, { headers: { Authorization: "Basic " + btoa(`${sid}:${TWILIO_AUTH_TOKEN}`) } });
@@ -242,6 +290,7 @@ How to work:
 - A voice note arrives as text marked 🎤. It may contain transcription slips: match names to the company's own lists, and repeat any amount back in the summary so they can catch an error.
 - "Receipts" or "which ones are missing": look up Purchases from the last 14 days of $25 or more and Attachables (SELECT * FROM Attachable WHERE AttachableRef.EntityRef.Type = 'Purchase'), then list the purchases with no attachment so they can snap them. 
 - "Can I afford X": use the bank balances (Account lookup), AgedReceivables and AgedPayables to give a plain cash picture for the next few weeks, and say what it assumes.
+- Late payers ("who owes me", "nudge them", "chase Joe"): look up Invoices with Balance > '0' and a DueDate before today, oldest first. To nudge, propose one send_invoice step per overdue invoice (QuickBooks re-emails it with the pay link) and name each customer and amount in the summary. Never email anyone without the yes.
 - PDFs: use send_pdf when they ask to see an invoice or estimate.
 - Undo: the RECENT ENTRIES list shows what was saved from WhatsApp. Propose an undo step for the one they mean. You can't undo anything a person typed into QuickBooks.
 - You can't move money, pay bills from the bank, run payroll or file taxes. Say JK handles those.
@@ -276,7 +325,10 @@ async function history(db: SupabaseClient, phone: string, excludeId: string | nu
 
 async function think(input: BooksInput, ctx: any, userContent: Anthropic.ContentBlockParam[], pending: Pending | null, recent: any[]): Promise<{ text: string; proposal: { summary: string; steps: Step[] } | null; mediaUrl?: string }> {
   const staff = input.role === "staff";
-  const tools = staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS, PDF_TOOL];
+  const pack = staff ? null : await loadPack(input.client);
+  const tools = staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS, PDF_TOOL, ...(pack?.tools ?? [])];
+  const saidYes = !input.media.length && YES.test(input.text);
+  const packNote = pack ? `\n\nTHIS BUSINESS'S OWN APP (tools starting biz_): ${pack.instructions}\nFor anything those tools cover (their stores, visits, checks, their own invoices and expenses), use them instead of raw QuickBooks entries. Their two-step tools give a preview first: read it back and wait. When the owner then says yes, call the same tool again with the same fields plus the confirm_token from the preview.` : "";
   let mediaUrl: string | undefined;
   const turns = await history(input.db, input.phone, input.inboundId);
   const state = [
@@ -297,7 +349,7 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
       fallbacks: "default",
       output_config: { effort: EFFORT },
       system: [
-        { type: "text", text: SYSTEM(ctx.company?.name ?? "this business") + (staff ? STAFF_NOTE : "") },
+        { type: "text", text: SYSTEM(ctx.company?.name ?? "this business") + (staff ? STAFF_NOTE : "") + packNote },
         { type: "text", text: companyBlock(staff ? { company: ctx.company, accounts: (ctx.accounts ?? []).map((a: any) => ({ ...a, balance: undefined })), vendors: ctx.vendors, paymentMethods: ctx.paymentMethods } : ctx), cache_control: { type: "ephemeral" } },
       ],
       tools,
@@ -322,6 +374,10 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
           if (staff && !staffAllowed(steps)) throw new Error("staff can only hand in receipts and bills");
           proposal = { summary: String(u.input.summary ?? ""), steps };
           out = "Draft saved. Now show the owner the read-back and ask them to reply yes to save it.";
+        } else if (u.name.startsWith("biz_") && pack && PACKS[input.client]) {
+          const res = await packRpc(PACKS[input.client], "tools/call", { name: u.name.slice(4), arguments: guardPackArgs(u.input ?? {}, saidYes) });
+          out = (res.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n") || JSON.stringify(res);
+          if (res.isError) throw new Error(String(out).slice(0, 500));
         } else if (u.name === "send_pdf" && !staff) {
           const pdf = await books(input.client, "pdf", { entity: u.input.entity, id: u.input.id });
           const bin = Uint8Array.from(atob(pdf.base64), (c) => c.charCodeAt(0));
