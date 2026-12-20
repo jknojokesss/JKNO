@@ -305,6 +305,40 @@ const PDF_TOOL: Anthropic.Tool = {
   description: "Send the owner the PDF of an Invoice, Estimate, SalesReceipt or CreditMemo right here in the chat. Look up the record's Id first. One PDF per reply.",
   input_schema: { type: "object", properties: { entity: { type: "string" }, id: { type: "string" } }, required: ["entity", "id"], additionalProperties: false },
 };
+// QuickBooks' bank feed ("For Review") isn't in the QuickBooks API. A morning
+// job copies each company's waiting bank lines into wa_for_review; this reads
+// that copy. It is a snapshot, so every answer carries its time.
+const REVIEW_TOOL: Anthropic.Tool = {
+  name: "for_review",
+  description: "Bank transactions downloaded from the bank that are still waiting in QuickBooks' For Review (not yet in the books, so no report or lookup includes them). Returns each line (date, signed amount: negative = money out, bank description, QuickBooks' suggested category) plus totals and when the snapshot was taken. Use it whenever they ask what's waiting, uncategorized or in review, and ALSO whenever a report or lookup for a recent period comes back empty or looks too low: money that isn't booked yet is usually sitting here. Read-only: you cannot categorize these from here; JK does that in QuickBooks.",
+  input_schema: { type: "object", properties: { from: { type: "string", description: "YYYY-MM-DD, optional" }, to: { type: "string", description: "YYYY-MM-DD, optional" } }, additionalProperties: false },
+};
+export function summarizeReview(run: { refreshed_at: string; pending_count: number } | null, rows: any[], from?: string, to?: string) {
+  if (!run) return { available: false, note: "No For Review snapshot exists for this company yet. Say you can't see For Review for them yet and that JK can turn it on." };
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  const f = from && iso.test(from) ? from : null, t = to && iso.test(to) ? to : null;
+  const pick = rows.filter((r) => (!f || String(r.txn_date) >= f) && (!t || String(r.txn_date) <= t));
+  const cents = (r: any) => Math.round(Number(r.amount) * 100);
+  const inC = pick.filter((r) => cents(r) > 0).reduce((a, r) => a + cents(r), 0);
+  const outC = pick.filter((r) => cents(r) < 0).reduce((a, r) => a + cents(r), 0);
+  return {
+    available: true,
+    snapshot_taken: run.refreshed_at,
+    note: "Snapshot, refreshed each morning. Say when it was taken. These lines are NOT in the books yet and the suggested category is QuickBooks' guess, not a decision.",
+    waiting_in_total: run.pending_count,
+    in_this_answer: pick.length,
+    money_in: (inC / 100).toFixed(2),
+    money_out: (outC / 100).toFixed(2),
+    lines: pick.slice(0, 200).map((r) => ({ date: r.txn_date, amount: Number(r.amount).toFixed(2), bank_text: r.description, account: r.account, suggested_category: r.suggested_category, suggested: r.suggested_action })),
+  };
+}
+async function forReview(db: SupabaseClient, client: string, from?: string, to?: string) {
+  const run = await db.from("wa_for_review_runs").select("refreshed_at,pending_count").eq("client", client).maybeSingle();
+  if (run.error) throw new Error("couldn't read the For Review snapshot");
+  const rows = await db.from("wa_for_review").select("txn_date,amount,description,account,suggested_category,suggested_action").eq("client", client).order("txn_date", { ascending: false }).order("feed_id", { ascending: false }).limit(1000);
+  if (rows.error) throw new Error("couldn't read the For Review snapshot");
+  return summarizeReview(run.data as any, rows.data ?? [], from, to);
+}
 const STAFF_NOTE = `\n\nTHIS SENDER IS STAFF, NOT THE OWNER. They may only hand in receipts and bills (Purchase or Bill, with the photo attached). Do not share any balances, profit, customer or sales information with them, and don't draft anything else. If they ask, say the owner or JK can help with that.`;
 
 const APP_ONLY_SYSTEM = (company: string) => `You are the assistant for ${company}, working inside WhatsApp for JK No Jokes Financials. The person texting you is the owner. You work through this business's own app, using the tools starting biz_. This business's QuickBooks is not connected here, so for bookkeeping questions (profit and loss, bills, bank) say that part isn't set up yet and that JK can add it. Never guess a number, a name or a date: look it up or ask one short question. Keep replies short and plain for a phone: no tables, no ids, dollars like $1,234.50, dates like Jan 14. Photos and files: you can read them, and use what they show to answer or to fill in a tool, but you cannot store the file itself.`;
@@ -317,6 +351,7 @@ How to work:
 - Anything that changes the books goes through propose. Never claim something is saved; it is saved only after they say yes. Only one draft at a time; a new propose replaces the old one.
 - If something you need is missing or unclear (amount, which customer, paid by card or cash, which account), ask one short question instead of guessing. If a name doesn't match anyone, say so and offer to add them.
 - A voice note arrives as text marked 🎤. It may contain transcription slips: match names to the company's own lists, and repeat any amount back in the summary so they can catch an error.
+- For Review: bank lines QuickBooks has downloaded but nobody has categorized are NOT in any report or lookup. Use for_review to see them. When income, spending or profit for a recent period comes back empty or low, check for_review before answering and say both: what is booked, and what is still waiting (money in, money out, a few of the biggest lines). Never add waiting lines into a booked total; keep the two apart.
 - "Receipts" or "which ones are missing": look up Purchases from the last 14 days of $25 or more and Attachables (SELECT * FROM Attachable WHERE AttachableRef.EntityRef.Type = 'Purchase'), then list the purchases with no attachment so they can snap them. 
 - "Can I afford X": use the bank balances (Account lookup), AgedReceivables and AgedPayables to give a plain cash picture for the next few weeks, and say what it assumes.
 - Late payers ("who owes me", "nudge them", "chase Joe"): look up Invoices with Balance > '0' and a DueDate before today, oldest first. To nudge, propose one send_invoice step per overdue invoice (QuickBooks re-emails it with the pay link) and name each customer and amount in the summary. Never email anyone without the yes.
@@ -356,7 +391,7 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
   const staff = input.role === "staff";
   const pack = staff ? null : await loadPack(input.client);
   const only = packOnly(input.client);
-  const tools = only ? (pack?.tools ?? []) : staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS, PDF_TOOL, ...(pack?.tools ?? [])];
+  const tools = only ? (pack?.tools ?? []) : staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS, PDF_TOOL, REVIEW_TOOL, ...(pack?.tools ?? [])];
   const packNote = pack ? `\n\nTHIS BUSINESS'S OWN APP (tools starting biz_): ${pack.instructions}\nFor anything those tools cover (their stores, visits, checks, their own invoices and expenses), use them instead of raw QuickBooks entries. Their two-step tools give a preview first and save nothing: read it back and ask them to reply yes. Their yes saves it; you never confirm it yourself. If they change anything, call the tool again with the new details for a fresh preview.` : "";
   let mediaUrl: string | undefined;
   const turns = await history(input.db, input.phone, input.inboundId);
@@ -397,6 +432,7 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
         let out: unknown;
         if (u.name === "lookup") out = await books(input.client, "query", { sql: u.input.sql });
         else if (u.name === "report") out = await books(input.client, "report", { name: u.input.name, params: u.input.params ?? {} });
+        else if (u.name === "for_review" && !staff && !only) out = await forReview(input.db, input.client, u.input?.from, u.input?.to);
         else if (u.name === "propose") {
           const steps = (u.input.steps ?? []) as Step[];
           if (!steps.length) throw new Error("a draft needs at least one step");
