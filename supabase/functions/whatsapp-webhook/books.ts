@@ -79,7 +79,11 @@ async function books(client: string, action: string, args: Record<string, unknow
 // yes still works on the next message (chat history keeps text, not tool results).
 type Pack = { url: string; keyEnv: string; name?: string; only?: boolean };
 export const packOnly = (client: string): boolean => PACKS[client]?.only === true;
-const PACKS: Record<string, Pack> = (() => { try { return JSON.parse(Deno.env.get("WA_PACKS") ?? "{}"); } catch { return {}; } })();
+// Reydel's add-on is on by default: it is read-only, and its door takes the
+// project service-role key this function already holds (no extra secret).
+// It only reaches a phone that has `reydel` in its books_clients.
+const DEFAULT_PACKS: Record<string, Pack> = { reydel: { url: "https://reydel.jknojokes.com/api/bot/mcp", keyEnv: "SUPABASE_SERVICE_ROLE_KEY" } };
+const PACKS: Record<string, Pack> = (() => { try { return { ...DEFAULT_PACKS, ...JSON.parse(Deno.env.get("WA_PACKS") ?? "{}") }; } catch { return DEFAULT_PACKS; } })();
 const packCache = new Map<string, { at: number; tools: Anthropic.Tool[]; instructions: string }>();
 let rpcId = 0;
 async function packRpc(pack: Pack, method: string, params: unknown): Promise<any> {
