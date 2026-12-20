@@ -40,7 +40,7 @@ export type BooksInput = {
   inboundId: string | null; // wa_messages row, to store the transcript on
   today: string; // YYYY-MM-DD, America/New_York
   clients?: string[]; // every company this phone may work on (books_clients); switch with "switch to <name>"
-  role?: "owner" | "staff"; // staff: may only submit receipts and bills; sees no financials
+  role?: "owner" | "staff" | "viewer"; // staff: may only submit receipts and bills; sees no financials. viewer: owner who can ask anything but save nothing
 };
 export type BooksOut = { text: string; mediaUrl?: string };
 
@@ -343,6 +343,7 @@ async function forReview(db: SupabaseClient, client: string, from?: string, to?:
   if (rows.error) throw new Error("couldn't read the For Review snapshot");
   return summarizeReview(run.data as any, rows.data ?? [], from, to);
 }
+const VIEWER_NOTE = `\n\nSAVING IS OFF FOR THIS NUMBER. You can answer any question, but you cannot draft or save anything in QuickBooks or in the business's app. If they ask you to record, send, fix or undo something, say JK will take care of it and tell them to text or call JK at (917) 589-8455 (or forward the photo to JK).`;
 const STAFF_NOTE = `\n\nTHIS SENDER IS STAFF, NOT THE OWNER. They may only hand in receipts and bills (Purchase or Bill, with the photo attached). Do not share any balances, profit, customer or sales information with them, and don't draft anything else. If they ask, say the owner or JK can help with that.`;
 
 const APP_ONLY_SYSTEM = (company: string) => `You are the assistant for ${company}, working inside WhatsApp for JK No Jokes Financials. The person texting you is the owner. You work through this business's own app, using the tools starting biz_. This business's QuickBooks is not connected here, so for bookkeeping questions (profit and loss, bills, bank) say that part isn't set up yet and that JK can add it. Never guess a number, a name or a date: look it up or ask one short question. Keep replies short and plain for a phone: no tables, no ids, dollars like $1,234.50, dates like Jan 14. Photos and files: you can read them, and use what they show to answer or to fill in a tool, but you cannot store the file itself.`;
@@ -393,9 +394,10 @@ async function history(db: SupabaseClient, phone: string, excludeId: string | nu
 
 async function think(input: BooksInput, ctx: any, userContent: Anthropic.ContentBlockParam[], pending: Pending | null, recent: any[]): Promise<{ text: string; proposal: { summary: string; steps: Step[] } | null; mediaUrl?: string }> {
   const staff = input.role === "staff";
+  const viewer = input.role === "viewer";
   const pack = staff ? null : await loadPack(input.client);
   const only = packOnly(input.client);
-  const tools = only ? (pack?.tools ?? []) : staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS, PDF_TOOL, REVIEW_TOOL, ...(pack?.tools ?? [])];
+  const tools = only ? (pack?.tools ?? []) : staff ? TOOLS.filter((t) => t.name === "propose") : [...TOOLS.filter((t) => !viewer || t.name !== "propose"), PDF_TOOL, REVIEW_TOOL, ...(pack?.tools ?? [])];
   const packNote = pack ? `\n\nTHIS BUSINESS'S OWN APP (tools starting biz_): ${pack.instructions}\nFor anything those tools cover (their stores, visits, checks, their own invoices and expenses), use them instead of raw QuickBooks entries. Their two-step tools give a preview first and save nothing: read it back and ask them to reply yes. Their yes saves it; you never confirm it yourself. If they change anything, call the tool again with the new details for a fresh preview.` : "";
   let mediaUrl: string | undefined;
   const turns = await history(input.db, input.phone, input.inboundId);
@@ -422,7 +424,7 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
       fallbacks: "default",
       output_config: { effort: EFFORT },
       system: [
-        { type: "text", text: (only ? APP_ONLY_SYSTEM(ctx.company?.name ?? "this business") : SYSTEM(ctx.company?.name ?? "this business")) + (staff ? STAFF_NOTE : "") + packNote },
+        { type: "text", text: (only ? APP_ONLY_SYSTEM(ctx.company?.name ?? "this business") : SYSTEM(ctx.company?.name ?? "this business")) + (staff ? STAFF_NOTE : "") + (viewer ? VIEWER_NOTE : "") + packNote },
         { type: "text", text: companyBlock(staff ? { company: ctx.company, accounts: (ctx.accounts ?? []).map((a: any) => ({ ...a, balance: undefined })), vendors: ctx.vendors, paymentMethods: ctx.paymentMethods } : ctx), cache_control: { type: "ephemeral" } },
       ],
       tools,
@@ -446,6 +448,7 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
         if (u.name === "lookup") out = await books(input.client, "query", { sql: u.input.sql });
         else if (u.name === "report") out = await books(input.client, "report", { name: u.input.name, params: u.input.params ?? {} });
         else if (u.name === "for_review" && !staff && !only) out = await forReview(input.db, input.client, u.input?.from, u.input?.to);
+        else if (u.name === "propose" && viewer) throw new Error("saving is off for this number; JK records it");
         else if (u.name === "propose") {
           const steps = (u.input.steps ?? []) as Step[];
           if (!steps.length) throw new Error("a draft needs at least one step");
@@ -458,7 +461,8 @@ async function think(input: BooksInput, ctx: any, userContent: Anthropic.Content
           out = (res.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n") || JSON.stringify(res);
           if (res.isError) throw new Error(String(out).slice(0, 500));
           const parked = parkPackPreview(u.name.slice(4), args, String(out));
-          if (parked) { proposal = parked.proposal; out = parked.forModel; }
+          if (parked && viewer) out = JSON.stringify({ NOT_SAVED: "Saving is off for this number. Nothing was saved. Tell them JK will record it." });
+          else if (parked) { proposal = parked.proposal; out = parked.forModel; }
         } else if (u.name === "send_pdf" && !staff) {
           const pdf = await books(input.client, "pdf", { entity: u.input.entity, id: u.input.id });
           const bin = Uint8Array.from(atob(pdf.base64), (c) => c.charCodeAt(0));
@@ -533,7 +537,7 @@ async function booksReplyInner(input: BooksInput): Promise<string | BooksOut> {
   const pending = await getPending(db, phone, input.client);
 
   // 1. A plain yes / no to a waiting draft is handled by code, never the model.
-  if (pending && !input.media.length && YES.test(input.text)) {
+  if (pending && !input.media.length && YES.test(input.text) && input.role !== "viewer") {
     const claimed = await claimPending(db, phone, pending.id);
     if (!claimed) return "That one was already handled.";
     if (input.role === "staff" && !staffAllowed(claimed.steps)) return "Only the owner can approve that one.";
