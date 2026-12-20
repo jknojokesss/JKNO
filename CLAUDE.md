@@ -327,6 +327,24 @@ discovery at `/.well-known/oauth-*` via rewrites in `next.config.js`).
 - **Tests:** `npm run test:jerky-connector` (no network). Run it before
   touching anything above.
 
+## WhatsApp bookkeeper (bot handler `books`)
+
+The live WhatsApp bot is the Supabase edge function `whatsapp-webhook` (Twilio,
+main project). A number with `handler = 'books'` + `books_client = <qbo slug>`
+gets the full bookkeeper: questions, receipt/bill/check photos, PDFs and voice
+notes, drafted into QuickBooks. Handler code: `supabase/functions/whatsapp-webhook/books.ts`.
+
+- **Writes only after "yes".** The model can only *propose*; the draft waits in
+  `wa_pending` and the yes is executed by code (claimed with delete…returning,
+  QuickBooks `requestid` per step). Don't let the model write directly.
+- **QuickBooks only through `/api/bot/books`** (`lib/botBooks.js`), never tokens
+  in the edge function: Intuit rotates refresh tokens and two refreshers kill the
+  connection. Auth = the main project's service-role key.
+- **Clients are opt-in**: `BOT_BOOKS_CLIENTS` (default `jkno`, our own books).
+- **Undo deletes only what the bot made** (`[via WhatsApp]` tag re-checked on a
+  fresh read). No voids, no bank moves, no deleting anything a person typed.
+- Tests: `npm run test:jerky-connector` includes `botBooks`.
+
 ## Security — fail closed
 
 Five modules fail closed because of a specific past hole:
