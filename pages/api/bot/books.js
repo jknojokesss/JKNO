@@ -13,12 +13,14 @@
 //   send_invoice { id, email? }
 //   attach     { entity, id, fileName, contentType, base64, note? }
 //   undo       { entity, id }       only records the bot itself created
+//   brief      { today, weekly? }   the morning text, computed in code
+//   pdf        { entity, id }       Invoice / Estimate / SalesReceipt PDF as base64
 //
 // The "read it back and wait for yes" step lives in the bot. This route trusts
 // that a create/undo it receives has already been confirmed by the owner.
 
 import { timingSafeEqual } from 'crypto'
-import { connect, context, query, report, create, sendInvoice, attach, undo, BotBooksError } from '../../../lib/botBooks'
+import { connect, context, query, report, create, sendInvoice, attach, undo, brief, invoicePdf, BotBooksError } from '../../../lib/botBooks'
 
 export const config = { api: { bodyParser: { sizeLimit: '30mb' } } }
 
@@ -47,6 +49,8 @@ export default async function handler(req, res) {
       case 'send_invoice': out = await sendInvoice(conn, a.id, a.email); break
       case 'attach': out = await attach(conn, a); break
       case 'undo': out = await undo(conn, a.entity, a.id); break
+      case 'brief': out = await brief(conn, { today: a.today, weekly: !!a.weekly }); break
+      case 'pdf': out = await invoicePdf(conn, a.entity, a.id); break
       default: throw new BotBooksError(`Unknown action "${action}".`)
     }
     return res.status(200).json({ ok: true, ...out })

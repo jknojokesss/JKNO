@@ -97,3 +97,40 @@ describe('attach', () => {
     await assert.rejects(() => attach(conn, { entity: 'Purchase', id: '9', contentType: 'text/html', base64: 'eA==' }), /Can't attach/)
   })
 })
+
+import { findDuplicates, upcomingTaxDates, brief } from '../../lib/botBooks.js'
+
+describe('morning text', () => {
+  it('flags the same vendor and amount within 3 days, not further apart', () => {
+    const p = (Id, TxnDate, name, TotalAmt) => ({ Id, TxnDate, TotalAmt, EntityRef: { name } })
+    const d = findDuplicates([p('1', '2026-12-01', 'Shell', 42), p('2', '2026-12-02', 'Shell', 42), p('3', '2026-12-09', 'Shell', 42), p('4', '2026-12-02', 'Costco', 42)])
+    assert.equal(d.length, 1)
+    assert.deepEqual(d[0].ids, ['1', '2'])
+  })
+  it('shows tax dates inside a week, across the year end', () => {
+    assert.deepEqual(upcomingTaxDates('2026-12-20'), [])
+    assert.equal(upcomingTaxDates('2027-01-10')[0][0], '2027-01-15')
+    assert.equal(upcomingTaxDates('2026-12-28', 20)[0][0], '2027-01-15')
+  })
+  it('builds the text from QuickBooks rows and survives a failed section', async () => {
+    fakeFetch((url) => {
+      const u = decodeURIComponent(url)
+      if (u.includes('FROM Payment')) return { json: { QueryResponse: { Payment: [{ Id: '1', TotalAmt: 500 }] } } }
+      if (u.includes('FROM SalesReceipt')) return { json: { QueryResponse: {} } }
+      if (u.includes('FROM Deposit')) return { json: { QueryResponse: {} } }
+      if (u.includes('FROM Invoice')) return { json: { QueryResponse: { Invoice: [
+        { Id: '7', Balance: 300, DueDate: '2026-12-01', CustomerRef: { name: "Joe's Deli" } },
+        { Id: '8', Balance: 200, DueDate: '2027-01-05', CustomerRef: { name: 'Acme' } }] } } }
+      if (u.includes('FROM Bill')) return { status: 500, json: {} }
+      if (u.includes('FROM Purchase')) return { json: { QueryResponse: {} } }
+      if (u.includes('FROM Attachable')) return { json: { QueryResponse: {} } }
+      if (u.includes('/reports/ProfitAndLoss')) return { json: { Rows: { Row: [{ Summary: { ColData: [{ value: 'Net Income' }, { value: '1234.50' }] } }] } } }
+      return { json: {} }
+    })
+    const { text } = await brief(conn, { today: '2026-12-20' })
+    assert.match(text, /\*In yesterday \(Dec 19\):\* \$500/)
+    assert.match(text, /\*Owed to you:\* \$500, \$300 of it late \(Joe's Deli \$300\)/)
+    assert.match(text, /\*Profit so far this month:\* \$1,235/)
+    assert.doesNotMatch(text, /Bills due/)
+  })
+})

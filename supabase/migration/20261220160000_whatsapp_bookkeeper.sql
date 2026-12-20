@@ -32,3 +32,9 @@ create table if not exists public.wa_actions (
 );
 create index if not exists wa_actions_phone_idx on public.wa_actions (phone_e164, client, created_at desc);
 alter table public.wa_actions enable row level security;
+
+-- 'owner' (default) or 'staff'. Staff may only hand in receipts and bills.
+alter table public.wa_authorized_numbers add column if not exists books_role text not null default 'owner';
+
+-- PDFs the bot sends back into the chat (short-lived signed links only).
+insert into storage.buckets (id, name, public) values ('wa-out', 'wa-out', false) on conflict (id) do nothing;
