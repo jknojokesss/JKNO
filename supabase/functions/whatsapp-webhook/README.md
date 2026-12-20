@@ -32,3 +32,13 @@ Anything an add-on saves lands in that business's own app, so it shows in
 their portal. A two-step tool's preview is parked in `wa_pending` as a draft
 (`op: "pack"`); the confirm token never reaches the model and the owner's yes
 is run by code, same as a QuickBooks draft.
+
+## Plain text messages (SMS)
+
+The same Twilio number can take ordinary texts: point the number's Messaging
+webhook at this function too. Replies drop WhatsApp's `*bold*`. The router
+remembers how each number last wrote in (`wa_authorized_numbers.channel`), and
+the morning text goes out the same way; SMS has no 24-hour window, so it needs
+no template (`TWILIO_SMS_FROM`, default the WhatsApp number). Photos arrive as
+MMS on US numbers; voice notes do not exist on SMS. US carriers require the
+number to be registered for business texting (A2P 10DLC) before SMS will deliver.

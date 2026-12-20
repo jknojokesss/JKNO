@@ -41,3 +41,5 @@ insert into storage.buckets (id, name, public) values ('wa-out', 'wa-out', false
 
 -- Every company one phone may work on ("switch to Reydel"). books_client is the current one.
 alter table public.wa_authorized_numbers add column if not exists books_clients text[];
+-- 'whatsapp' or 'sms': how this number last wrote in, so the morning text goes out the same way.
+alter table public.wa_authorized_numbers add column if not exists channel text not null default 'whatsapp';

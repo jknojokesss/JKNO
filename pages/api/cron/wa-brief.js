@@ -20,9 +20,22 @@ export const config = { maxDuration: 300 }
 const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
 const TAG = '☀️'
 
-async function twilioSend(to, fields) {
-  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN, from = process.env.TWILIO_WA_FROM
+// Plain text messages have no bold, so *word* would show its asterisks.
+export const plainText = (t) => String(t || '').replace(/(^|[\s(])\*(\S[^*\n]*?)\*(?=[\s.,!?:;)]|$)/gm, '$1$2')
+
+async function twilioSend(to, fields, sms = false) {
+  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN
+  const from = sms ? (process.env.TWILIO_SMS_FROM || String(process.env.TWILIO_WA_FROM || '').replace(/^whatsapp:/, '')) : process.env.TWILIO_WA_FROM
   if (!sid || !token || !from) throw new Error('Twilio is not configured (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WA_FROM).')
+  if (sms) {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: 'POST',
+      headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ From: from, To: to, ...fields }),
+    })
+    if (!r.ok) throw new Error(`Twilio ${r.status}: ${(await r.text()).slice(0, 200)}`)
+    return
+  }
   const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
     method: 'POST',
     headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -40,7 +53,7 @@ export default async function handler(req, res) {
   const weekly = new Date(today + 'T12:00:00Z').getUTCDay() === 1
 
   const { data: numbers, error } = await supabaseAdmin.from('wa_authorized_numbers')
-    .select('phone_e164, books_client, books_role, client_id').eq('handler', 'books').eq('active', true)
+    .select('*').eq('handler', 'books').eq('active', true)
   if (error) return res.status(500).json({ error: error.message })
 
   const allowed = allowedClients()
@@ -60,6 +73,13 @@ export default async function handler(req, res) {
       const { data: recentIn } = await supabaseAdmin.from('wa_messages').select('id').eq('phone_e164', n.phone_e164).eq('direction', 'in').gte('created_at', since).limit(1)
       const open = !!(recentIn && recentIn.length)
       const tpl = process.env.WA_BRIEF_TEMPLATE_SID
+      // A number that texts by plain SMS has no 24-hour window and no template.
+      if (n.channel === 'sms') {
+        if (dry) { out.push({ ...row, how: 'sms', text: plainText(text) }); continue }
+        await twilioSend(n.phone_e164, { Body: plainText(text).slice(0, 1500) }, true)
+        await supabaseAdmin.from('wa_messages').insert({ direction: 'out', phone_e164: n.phone_e164, client_id: n.client_id, authorized: true, body: text })
+        out.push({ ...row, sent: 'sms' }); continue
+      }
       if (dry) { out.push({ ...row, how: open ? 'text' : tpl ? 'template' : 'skip', text }); continue }
       if (open) await twilioSend(n.phone_e164, { Body: text.slice(0, 1500) })
       else if (tpl) await twilioSend(n.phone_e164, { ContentSid: tpl, ContentVariables: JSON.stringify({ 1: b.summaryLine }) })
