@@ -38,3 +38,6 @@ alter table public.wa_authorized_numbers add column if not exists books_role tex
 
 -- PDFs the bot sends back into the chat (short-lived signed links only).
 insert into storage.buckets (id, name, public) values ('wa-out', 'wa-out', false) on conflict (id) do nothing;
+
+-- Every company one phone may work on ("switch to Reydel"). books_client is the current one.
+alter table public.wa_authorized_numbers add column if not exists books_clients text[];

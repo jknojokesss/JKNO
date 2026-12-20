@@ -39,6 +39,7 @@ export type BooksInput = {
   twilioSid: string; // AccountSid, to download media
   inboundId: string | null; // wa_messages row, to store the transcript on
   today: string; // YYYY-MM-DD, America/New_York
+  clients?: string[]; // every company this phone may work on (books_clients); switch with "switch to <name>"
   role?: "owner" | "staff"; // staff: may only submit receipts and bills; sees no financials
 };
 export type BooksOut = { text: string; mediaUrl?: string };
@@ -113,8 +114,8 @@ type Pending = { id: string; summary: string; steps: Step[]; media: Media[]; cre
 const YES = /^\s*(y|yes|yeah|yep|yup|ok|okay|sure|confirm|confirmed|go|go ahead|do it|save|save it|post it|correct|right|👍|✅)[\s.!]*$/i;
 const NO = /^\s*(n|no|nope|cancel|stop|don'?t|never mind|nevermind|forget it|❌)[\s.!]*$/i;
 
-async function getPending(db: SupabaseClient, phone: string): Promise<Pending | null> {
-  const { data } = await db.from("wa_pending").select("*").eq("phone_e164", phone).gt("expires_at", new Date().toISOString()).maybeSingle();
+async function getPending(db: SupabaseClient, phone: string, client: string): Promise<Pending | null> {
+  const { data } = await db.from("wa_pending").select("*").eq("phone_e164", phone).eq("client", client).gt("expires_at", new Date().toISOString()).maybeSingle();
   return (data as Pending) ?? null;
 }
 
@@ -257,7 +258,10 @@ async function history(db: SupabaseClient, phone: string, excludeId: string | nu
   const since = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
   const { data } = await db.from("wa_messages").select("id,direction,body,created_at").eq("phone_e164", phone).gte("created_at", since).order("created_at", { ascending: false }).limit(16);
   const turns: Anthropic.MessageParam[] = [];
-  for (const m of (data ?? []).reverse()) {
+  // Nothing said about one company carries into another: start after the last switch.
+  const rows = (data ?? []).reverse();
+  const cut = rows.map((m) => String(m.body ?? "").startsWith("Switched. You're now on")).lastIndexOf(true);
+  for (const m of rows.slice(cut + 1)) {
     if (m.id === excludeId) continue;
     const role = m.direction === "in" ? "user" : "assistant";
     const content = String(m.body ?? "").slice(0, 1200).trim();
@@ -346,15 +350,41 @@ export async function booksReply(input: BooksInput): Promise<BooksOut> {
   return typeof r === "string" ? { text: r } : r;
 }
 
+// One phone, several companies (JK, or an owner with two businesses).
+const SWITCH = /^\s*(?:switch|change|go|use|work on)\s+(?:to\s+|over to\s+)?(?:the\s+)?(.+?)(?:'s)?(?:\s+books)?[\s.!?]*$/i;
+const WHICH = /^\s*(which|what) (business|company|books)[\s\S]{0,20}\??\s*$/i;
+async function companies(db: SupabaseClient, slugs: string[]): Promise<{ slug: string; name: string }[]> {
+  const { data } = await db.from("qbo_connections").select("client_slug,company_name").in("client_slug", slugs);
+  return (data ?? []).map((r: any) => ({ slug: r.client_slug as string, name: (r.company_name as string) || r.client_slug }));
+}
+export function pickCompany(list: { slug: string; name: string }[], want: string): { slug: string; name: string } | null {
+  const w = want.toLowerCase().trim();
+  const hits = list.filter((c) => c.slug.toLowerCase() === w || c.name.toLowerCase() === w);
+  if (hits.length === 1) return hits[0];
+  const part = list.filter((c) => c.name.toLowerCase().includes(w) || w.includes(c.slug.toLowerCase()));
+  return part.length === 1 ? part[0] : null;
+}
+
 const BRIEF = /^\s*(brief|morning|summary|my day|today)[\s.!?]*$/i;
 
 async function booksReplyInner(input: BooksInput): Promise<string | BooksOut> {
   const { db, phone } = input;
+  const many = (input.clients ?? []).length > 1 && input.role !== "staff";
+  if (many && !input.media.length && (WHICH.test(input.text) || SWITCH.test(input.text))) {
+    const list = await companies(db, input.clients!);
+    const names = list.map((c) => c.name).join(", ");
+    if (WHICH.test(input.text)) return `You're on *${list.find((c) => c.slug === input.client)?.name ?? input.client}*. You can switch to: ${names}.`;
+    const hit = pickCompany(list, SWITCH.exec(input.text)![1]);
+    if (!hit) return `I couldn't tell which one. Your businesses: ${names}. Say "switch to" and the name.`;
+    await db.from("wa_pending").delete().eq("phone_e164", phone); // a draft never follows you to another company's books
+    await db.from("wa_authorized_numbers").update({ books_client: hit.slug }).eq("phone_e164", phone).eq("active", true);
+    return `Switched. You're now on *${hit.name}*.`;
+  }
   if (input.role !== "staff" && !input.media.length && BRIEF.test(input.text)) {
     const weekly = new Date(input.today + "T12:00:00Z").getUTCDay() === 1;
     return (await books(input.client, "brief", { today: input.today, weekly })).text;
   }
-  const pending = await getPending(db, phone);
+  const pending = await getPending(db, phone, input.client);
 
   // 1. A plain yes / no to a waiting draft is handled by code, never the model.
   if (pending && !input.media.length && YES.test(input.text)) {
