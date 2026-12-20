@@ -1,0 +1,34 @@
+-- WhatsApp bookkeeper (handler 'books' in the whatsapp-webhook edge function).
+-- Service-role only: RLS on, no policies, same as qbo_connections.
+
+-- Which QuickBooks company (qbo_connections.client_slug) a 'books' number works on.
+alter table public.wa_authorized_numbers add column if not exists books_client text;
+
+-- One draft per phone, waiting for the owner's "yes". Claimed with delete…returning,
+-- so a double "yes" can only run it once.
+create table if not exists public.wa_pending (
+  phone_e164 text primary key,
+  id uuid not null,
+  client text not null,
+  summary text not null,
+  steps jsonb not null,
+  media jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+alter table public.wa_pending enable row level security;
+
+-- What the bot saved in QuickBooks, so "undo" knows what it may remove.
+create table if not exists public.wa_actions (
+  id uuid primary key default gen_random_uuid(),
+  phone_e164 text not null,
+  client text not null,
+  entity text not null,
+  qbo_id text not null,
+  summary text,
+  pending_id uuid,
+  created_at timestamptz not null default now(),
+  undone_at timestamptz
+);
+create index if not exists wa_actions_phone_idx on public.wa_actions (phone_e164, client, created_at desc);
+alter table public.wa_actions enable row level security;
