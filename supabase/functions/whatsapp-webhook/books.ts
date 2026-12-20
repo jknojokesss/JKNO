@@ -117,7 +117,7 @@ export function parkPackPreview(tool: string, args: Record<string, unknown>, out
   let j: any;
   try { j = JSON.parse(out); } catch { return null; }
   if (!j || typeof j !== "object" || typeof j.confirm_token !== "string" || !j.confirm_token) return null;
-  const { confirm_token, ...rest } = j;
+  const { confirm_token, next: _next, ...rest } = j; // "next" tells the reader to resend the token; the model must not
   return {
     proposal: { summary: `${tool.replace(/_/g, " ")} (${Object.entries(args).map(([k, v]) => `${k.replace(/_/g, " ")} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ")})`.slice(0, 240), steps: [{ op: "pack", tool, args: { ...args, confirm_token } }] },
     forModel: JSON.stringify({ ...rest, NOTHING_SAVED_YET: "This is only a preview. It is parked as a draft. Read it back in one or two plain sentences (include any warning) and ask them to reply yes. Do not call this tool again for it; their yes saves it." }),
