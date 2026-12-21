@@ -215,7 +215,7 @@ export default function MarketingShell({
                 lineHeight: 1.65,
               }}
             >
-              Tailor-made owner portals: built around how you work, not off-the-shelf software. Your tools, your screens, books optional. Bookkeeping clients get a WhatsApp assistant.
+              The software you already run, brought into one portal built around how you work. Your tools, your screens, books optional. Bookkeeping clients get a WhatsApp assistant.
             </p>
             <p className={`m-footer-contact${chromeFlight || useJK ? ' m-footer-flight__blurb' : ''}`} style={{ marginTop: '10px', fontSize: '14px', lineHeight: 1.65 }}>
               <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>

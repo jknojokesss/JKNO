@@ -4,6 +4,7 @@ import { useRouter } from 'next/router'
 import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import IndustryPicker from './IndustryPicker'
 import HomeWhatsApp from './HomeWhatsApp'
+import HomeOnePortal from './HomeOnePortal'
 
 const START_STEPS = [
   'Quick call: how you work today, what software never got right, and the screen you want.',
@@ -74,11 +75,11 @@ export default function HomeLanding({
           JK<span className="m-jk-home__mark-dot">.</span>
         </p>
         <h1 className="m-jk-home__h1">
-          Tailor-made owner portals, built around how you work.
+          All the software you run, brought into one portal.
         </h1>
         <p className="m-jk-home__lead">
-          Your money, your work and your customers in one place. You tell me what you want on screen, I build it, and I change it whenever you ask.
-          Keep your bookkeeper, or have me handle the books.
+          Your register, your supplier invoices, your books and your phone stay exactly as they are. I connect them,
+          so you get one screen where everything lines up, and you can ask it questions on WhatsApp.
         </p>
         <div className="m-jk-home__hero-actions">
           <button
@@ -103,6 +104,8 @@ export default function HomeLanding({
       </header>
 
       <div className="m-jk-home__flow">
+        <HomeOnePortal />
+
         <HomeWhatsApp />
 
         <section className="m-jk-home__panel m-jk-home__panel--samples" id="samples">

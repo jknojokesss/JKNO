@@ -53,8 +53,8 @@ export default function Landing() {
   return (
     <>
       <MarketingShell
-        title="JK No Jokes Financials | Tailor-made owner portals"
-        description="Tailor-made owner portals built around how you work, not off-the-shelf software. Your QuickBooks and tools, your login. Bookkeeping comes with a WhatsApp assistant that answers from your books. Open a sample, no password."
+        title="JK No Jokes Financials | All your software in one portal"
+        description="Your register, supplier invoices, QuickBooks and phone, brought into one portal built around how you work. Keep the software you have. Bookkeeping comes with a WhatsApp assistant that answers from your books. Open a sample, no password."
         marketingHome
         padTop={false}
       >
