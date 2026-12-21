@@ -1,4 +1,4 @@
-/** Closeout Explosion sample portal tokens — aligned with Primal Krisp sample look. */
+/** Closeout Explosion sample portal tokens. */
 export const CHAR = '#2B2018'
 export const SPICE = '#C8462C'
 export const KRAFT = '#A9763A'

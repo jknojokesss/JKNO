@@ -14,7 +14,7 @@ import {
 } from './mrDipzData.js'
 import { DISTRIBUTOR_DEDUCTIONS, DEDUCTION_AS_OF } from './mrDipzDeductionsData.js'
 
-/** Mr. Dipz sample tokens, copied from the Primal Krisp sample so neither file depends on the other. */
+/** Mr. Dipz sample tokens, kept in this file so it depends on no other sample. */
 export const CHAR = '#2B2018'
 export const SPICE = '#C8462C'
 export const KRAFT = '#A9763A'
