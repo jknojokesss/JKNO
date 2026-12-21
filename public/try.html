@@ -2596,7 +2596,7 @@ V2("mca",function(sp,d){
   ["Kestrel Tire",35000,"Not sent yet","","Waiting on bank statements","",0,[["Bank statements","2 of 4 months in"]]]];
  var brow=BD.map(function(x){return {d:{t:x[0],rows:[["Asked for",usd(x[1])]].concat(x[7]).concat(x[6]?[["Your commission",usd(x[6])]]:[]),note:"Every funder's answer is kept with the deal, so nothing gets lost in email."},
   c:['<b>'+esc(x[0])+'</b>',usd(x[1]),esc(x[2]),esc(x[3]||"\u2014"),bd(x[4],x[5]),x[6]?usd(x[6]):"\u2014"]}});
- var mh='<div class="ptr" style="display:flex"><div><h2 class="pt">Your deals</h2><div class="psub">'+esc(state.mm?state.company:"A sample broker shop")+': every deal, where it stands, and what you are owed.</div></div></div>'+kp([["Commission owed to you","$18,400","3 funders"],["Deals in play","14"],["Offers waiting on the merchant","5"],["Funded this month","$412,000"]])+
+ var mh='<div class="ptr" style="display:flex"><div><h2 class="pt">Your deals</h2><div class="psub">'+esc(state.mm?state.company:"A sample broker shop")+': every deal, where it stands, and what you are owed. Ask any of it on WhatsApp.</div></div></div>'+kp([["Commission owed to you","$18,400","3 funders"],["Deals in play","14"],["Offers waiting on the merchant","5"],["Funded this month","$412,000"]])+
   W('<p class="mcah">Tap a deal to see what each funder said.</p>'+
   T2(["Merchant","#Asked for","Sent to","Best offer","Stage","#Your commission"],brow,"")+
   '<div class="row2" style="margin-top:1.4vh">'+

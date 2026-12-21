@@ -2,6 +2,7 @@ import { useState, Fragment } from 'react'
 import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
+import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -156,7 +157,7 @@ export default function ApplianceRepair() {
         <main className="ar-main">
           <div className="ar-page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'24px', flexWrap:'wrap', gap:'8px' }}>
             <div>
-              <div style={{ fontFamily:'DM Mono, monospace', fontSize:'9px', color:FAINT, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:'3px' }}>November 2026</div>
+              <div style={{ fontFamily:'DM Mono, monospace', fontSize:'9px', color:FAINT, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: DEMO_HEAD, fontSize:'22px', fontWeight:600, color:INK }}>{tabs.find(t=>t.id===tab)?.label || 'Dashboard'}</div>
             </div>
             <div style={{ fontFamily:'DM Mono, monospace', fontSize:'10px', color:FAINT, background:'#EEF1F5', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
@@ -172,6 +173,49 @@ export default function ApplianceRepair() {
         {/* JOBS */}
         {tab === 'jobs' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {(() => {
+              const oak = jobs.find((j) => j.id === 1) || jobs[0]
+              const stuck = waiting.reduce((t, j) => t + Number(j.charged || 0), 0)
+              const doneJobs = jobs.filter((j) => j.status === 'done')
+              const doneTotal = doneJobs.reduce((t, j) => t + Number(j.charged || 0), 0)
+              return (
+                <OnePortalBrief
+                  theme={{ accent: ORANGE, ink: INK, muted: MUTED, border: '#D9DFE7', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#EEF1F5' }}
+                  date="Tuesday, December 15 · 7:05 AM"
+                  title="Service calls, parts, the books and the phone, on one screen"
+                  sources={[
+                    { name: 'Job board', synced: 'Live', detail: `${open.length} open jobs, ${jobs.length - open.length} finished this month` },
+                    { name: 'Parts supplier invoices', synced: '6:10 AM', detail: 'Each part lands on the job it was bought for' },
+                    { name: 'QuickBooks', synced: '6:12 AM', detail: 'November closed. December open.' },
+                    { name: 'Phone line', synced: 'Live', detail: '14 calls yesterday, 4 missed' },
+                  ]}
+                  numbers={[
+                    { label: 'Open jobs', value: String(open.length), from: 'on the job board' },
+                    { label: 'Waiting on parts', value: String(waiting.length), from: `${usd0(stuck)} you cannot bill yet · parts invoices`, tone: 'warn' },
+                    { label: 'Billed this month', value: usd0(billed), from: 'across all jobs · QuickBooks' },
+                    { label: 'Profit this month', value: usd0(totalProfit), from: 'after parts and tech hours', tone: 'good' },
+                  ]}
+                  attention={[
+                    { from: 'Phone + jobs', text: "Tony's Diner called twice about the oven and nobody called back", why: 'The job is in progress with Luis. A restaurant with a dead oven calls the next shop on the list.', amount: '$410', tone: 'warn' },
+                    { from: 'Parts + jobs', text: `${waiting.length} jobs are stuck waiting for a part`, why: 'The compressor relay and the ice maker assembly were ordered Dec 11. The supplier shows both arriving Thursday.', amount: usd0(stuck) },
+                    { from: 'Jobs + books', text: `${doneJobs.length} finished jobs have not been invoiced`, why: 'The work is done and the parts are paid for. The invoices are drafted and waiting for your OK.', amount: usd0(doneTotal) },
+                    { from: 'Phone', text: 'Four missed calls after 5 PM yesterday', why: 'Two are numbers you have never serviced, so they are new customers.', amount: '2 new' },
+                  ]}
+                  chat={{
+                    time: 'Today 7:02 AM',
+                    q: 'what am I making on the Oakwood job?',
+                    a: [`Charged ${usd0(oak.charged)}. Parts ${usd0(partsOf(oak))}, labor ${usd0(laborOf(oak))} so far.`, `Profit right now: ${usd0(profitOf(oak))}.`],
+                    source: 'From the job board and parts invoices',
+                  }}
+                  match={{
+                    title: 'Billed this month on this screen agrees with QuickBooks',
+                    note: 'The two are compared every night. The Financials tab shows every line.',
+                    portal: usd0(billed),
+                    books: usd0(billed),
+                  }}
+                />
+              )
+            })()}
             <div className="ar-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Kpi k="OPEN JOBS" v={open.length} sub="In the pipeline" />
               <Kpi k="WAITING ON PARTS" v={waiting.length} sub="Need a part ordered" color={ORANGE} />

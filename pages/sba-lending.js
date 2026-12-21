@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import DemoBooksPanel from '../components/DemoBooksPanel'
+import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -134,7 +135,7 @@ export default function SbaLending() {
         <main className="sb-main">
           <div className="sb-page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'24px', flexWrap:'wrap', gap:'8px' }}>
             <div>
-              <div style={{ fontFamily:'DM Mono, monospace', fontSize:'9px', color:FAINT, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:'3px' }}>November 2026</div>
+              <div style={{ fontFamily:'DM Mono, monospace', fontSize:'9px', color:FAINT, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: DEMO_HEAD, fontSize:'22px', fontWeight:600, color:INK }}>{tabs.find(t=>t.id===tab)?.label || 'Dashboard'}</div>
             </div>
             <div style={{ fontFamily:'DM Mono, monospace', fontSize:'10px', color:FAINT, background:'#EEF2F7', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
@@ -150,6 +151,41 @@ export default function SbaLending() {
         {/* LEADS */}
         {tab === 'leads' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <OnePortalBrief
+              theme={{ accent: NAVY, ink: INK, muted: MUTED, border: '#D7DEE7', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#EEF2F7' }}
+              date="Tuesday, December 15 · 7:05 AM"
+              title="Leads, loans, the books and the phone, on one screen"
+              sources={[
+                { name: 'Website and referrals', synced: 'Live', detail: `${toCall.length} new leads nobody has called yet` },
+                { name: 'Loan files', synced: '6:10 AM', detail: `${deals.length} loans funded, ${usd0(disbursed)}` },
+                { name: 'QuickBooks', synced: '6:12 AM', detail: 'November closed. December open.' },
+                { name: 'Phone line', synced: 'Live', detail: '8 calls yesterday, 1 missed' },
+              ]}
+              numbers={[
+                { label: 'To call', value: String(toCall.length), from: 'first contact not made yet', tone: 'warn' },
+                { label: 'Follow-ups due', value: String(followUp.length), from: 'already spoken to once' },
+                { label: 'Loans funded', value: usd0(disbursed), from: `${deals.length} loans · loan files` },
+                { label: 'Fees this year', value: usd0(feesYtd), from: 'QuickBooks', tone: 'good' },
+              ]}
+              attention={[
+                { from: 'Phone + leads', text: 'Hector Ruiz called at 4:50 PM yesterday and got voicemail', why: 'Ruiz Trucking wants a working-capital line. No first call has happened yet.', amount: '$120k', tone: 'warn' },
+                { from: 'Leads', text: 'Maria Gonzalez promised documents 3 days ago', why: 'Gonzalez Auto Body, second location. Nothing has arrived, so a nudge is due.', amount: '$350k' },
+                { from: 'Leads', text: "Nobody has spoken to Dave Kim in a week", why: "Kim's Hardware wants to refinance existing debt. A week of silence is usually where a deal goes elsewhere.", amount: '$180k' },
+                { from: 'Loans + books', text: 'The Bright Dental fee is in the bank and matched', why: 'It was booked against the right loan. Nothing for you to do.', amount: '$12,200' },
+              ]}
+              chat={{
+                time: 'Today 7:02 AM',
+                q: 'who do I call first today?',
+                a: ['Hector Ruiz, Ruiz Trucking. Called you yesterday at 4:50 PM.', 'Then Maria Gonzalez: $350k, documents still not in.'],
+                source: 'From your leads and the phone line',
+              }}
+              match={{
+                title: 'Fees this year on this screen agree with QuickBooks',
+                note: 'The two are compared every night. The Fees and books tab shows each one.',
+                portal: usd0(feesYtd),
+                books: usd0(feesYtd),
+              }}
+            />
             <div className="sb-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Kpi k="TO CALL" v={toCall.length} sub="First contact" color={GREEN} />
               <Kpi k="FOLLOW-UPS DUE" v={followUp.length} sub="Already called" color={NAVY} />
