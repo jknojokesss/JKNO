@@ -1,6 +1,8 @@
 // Homepage section: the tools a business already runs, brought into one
-// portal. It shows a real screen from the tire shop sample instead of a
-// diagram, and says in plain sentences where each column comes from. An
+// portal. It shows a real screen from the consignment sample instead of a
+// diagram, and says in plain sentences where the numbers come from. (It first
+// showed the tire shop's Orders screen; the owner said consignment is the
+// stronger one.) An
 // earlier version drew boxes feeding a card with three blurb columns under
 // it; the owner called it AI slop, so keep this one to a heading, a few
 // sentences and the screenshot. No claims about what other companies offer.
@@ -17,20 +19,21 @@ export default function HomeOnePortal() {
         want to look at it.
       </p>
       <p className="m-jk-story__body m-jk-one__second">
-        This is the sample tire shop. The sale comes from the register. The cost comes from the supplier&rsquo;s
-        invoice for that tire. The profit is worked out per ticket, and the totals agree with QuickBooks.
+        This is the sample snack company that sells through stores on consignment. The store counts, the online
+        shop, QuickBooks and the phone line all land on one screen. Matching them against each other is how it finds
+        the store that is short 7 pieces, and you can ask it the same thing on WhatsApp.
       </p>
-      <a href="/riverside-tires" className="m-jk-one__shot">
+      <a href="/demo" className="m-jk-one__shot">
         <Image
-          src="/marketing/one-portal-orders.png"
-          alt="Orders screen from the sample tire shop portal: each ticket shows the sale, the cost, the profit and the margin"
+          src="/marketing/one-portal-consignment.png"
+          alt="Overview screen from the sample consignment portal: store counts, online shop, QuickBooks and phone line on one screen, with what needs attention today and a WhatsApp answer"
           width={1600}
-          height={933}
+          height={1093}
           sizes="(max-width: 900px) 100vw, 780px"
         />
       </a>
       <p className="m-jk-one__cap">
-        Sample screen with made-up numbers. <a href="/riverside-tires">Open it and click around</a>, or pick your own
+        Sample screen with made-up numbers. <a href="/demo">Open it and click around</a>, or pick your own
         kind of business below.
       </p>
     </section>
