@@ -17,7 +17,7 @@ const HOW = [
   },
   {
     title: 'After launch',
-    body: 'Sync keeps running. Optional support for month-end and bookkeeping if you want it. Your bookkeeper can stay in the picture either way.',
+    body: 'Sync keeps running. Optional support for month-end and bookkeeping if you want it. If I keep your books, you also get a WhatsApp assistant: text it a question about your money, or a picture of a receipt, and it answers from your books. Your bookkeeper can stay in the picture either way.',
   },
 ]
 
