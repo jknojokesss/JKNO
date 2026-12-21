@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
+import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
@@ -49,7 +50,7 @@ const SEED_CONSIGN = [
 const SEED_DIRECT = [
   { id: 'd-shopify', who: 'Online store (Shopify)', source: 'Shopify / online', units: 120, rev: 1560 },
   { id: 'd-farmers', who: 'Farmers market, downtown', source: 'Farmers market', units: 45, rev: 585 },
-  { id: 'd-acme', who: 'Acme Corp, office bulk order', source: 'Wholesale / bulk', units: 60, rev: 540 },
+  { id: 'd-acme', who: 'Larkin & Reed, office bulk order', source: 'Wholesale / bulk', units: 60, rev: 540 },
   { id: 'd-popup', who: 'Weekend pop-up', source: 'Pop-up event', units: 30, rev: 390 },
 ]
 const DIRECT_SOURCES = ['Shopify / online', 'Farmers market', 'Pop-up event', 'Wholesale / bulk', 'Other']
@@ -138,7 +139,7 @@ const DIRECT_PERF = [
   { who: 'Online store (Shopify)', source: 'Shopify / online', week: 31, weekRev: 403, month: 120, monthRev: 1560 },
   { who: 'Weekend pop-up', source: 'Pop-up event', week: 30, weekRev: 390, month: 30, monthRev: 390 },
   { who: 'Farmers market, downtown', source: 'Farmers market', week: 20, weekRev: 260, month: 45, monthRev: 585 },
-  { who: 'Acme Corp, office bulk', source: 'Wholesale / bulk', week: 0, weekRev: 0, month: 60, monthRev: 540 },
+  { who: 'Larkin & Reed, office bulk', source: 'Wholesale / bulk', week: 0, weekRev: 0, month: 60, monthRev: 540 },
 ]
 const Item = ({ color, type }) => {
   const SH = '#FFFFFF', DK = '#000000'
@@ -611,6 +612,53 @@ export default function Demo({ demoEmbed = false }) {
           {/* ===== OVERVIEW ===== */}
           {tab === 'overview' && (
             <>
+              {(() => {
+                const needNow = consign.filter(c => c.restock === 'now')
+                const fb = ads.slice().sort((a, b) => a.rev / a.spend - b.rev / b.spend)[0]
+                const personal = expenses.filter(e => e.pay === 'personal')
+                const personalAmt = personal.reduce((s, e) => s + e.amt, 0)
+                const top = R.slice().sort((a, b) => b.paid - a.paid)[0]
+                return (
+                  <OnePortalBrief
+                    theme={{ accent: SPICE, ink: INK, muted: MUTED, border: BORDER, head: "'Inter', sans-serif", mono: MONO, ui: "'Inter', sans-serif", good: GREEN, warn: RED, soft: CREAM }}
+                    date="Monday, November 30 · 7:05 AM"
+                    title="Store counts, the online shop, the books and the phone, on one screen"
+                    sources={[
+                      { name: 'Store counts', synced: 'Live', detail: `${consign.length} stores, ${bagsOut} items on their shelves` },
+                      { name: 'Online shop', synced: '6:10 AM', detail: 'Every order and payout, no retyping' },
+                      { name: 'QuickBooks', synced: '6:12 AM', detail: 'October closed. November closes today.' },
+                      { name: 'Phone line', synced: 'Live', detail: '9 calls Friday, 2 missed' },
+                    ]}
+                    numbers={[
+                      { label: 'Sales this month', value: m0(revenue), from: 'stores + online + markets · QuickBooks' },
+                      { label: 'Sitting in stores', value: m0(onShelfVal), from: `${bagsOut} items not paid for yet · store counts` },
+                      { label: 'Missing pieces', value: String(missUnits), from: `${m0(missVal)} sent, not paid, not on the shelf`, tone: missUnits ? 'warn' : 'good' },
+                      { label: 'Profit this month', value: sgn(netProfit), from: 'after product, ads and expenses', tone: netProfit >= 0 ? 'good' : 'warn' },
+                    ]}
+                    attention={[
+                      ...(worst ? [{ from: 'Counts + payments', text: `${worst.store} is short ${worst.variance} pieces`, why: `You sent ${worst.sent}, they paid for ${worst.paidUnits}, and the last count found ${worst.counted} on the shelf. Nobody has spoken to them since ${fmtD(worst.lastContact)}.`, amount: m0(worst.varVal), tone: 'warn' }] : []),
+                      { from: 'Counts + sales', text: `${needNow.length} stores are nearly out`, why: `${needNow.map(c => c.store).join(', ')}. They sell fastest, and an empty shelf earns nothing until the next drop-off.`, amount: `${needNow.reduce((s, c) => s + shelfUnits(c), 0)} left` },
+                      ...(fb ? [{ from: 'Ads + online shop', text: `${fb.channel} brought back less than it cost`, why: `${m0(fb.spend)} spent this month, ${m0(fb.rev)} in orders traced to it.`, amount: m0(fb.spend), tone: 'warn' }] : []),
+                      { from: 'Books', text: `${personal.length} business expenses went on a personal card`, why: 'They are in the books as owed back to you, so they still count against profit and you still get repaid.', amount: m0(personalAmt) },
+                    ]}
+                    chat={{
+                      time: 'Today 7:02 AM',
+                      q: 'who should I visit first today?',
+                      a: [
+                        needNow.length ? `${needNow[0].store}. ${shelfUnits(needNow[0])} left on the shelf and they reorder about every two weeks.` : 'Every store is stocked.',
+                        worst ? `Then ${worst.store}: ${worst.variance} pieces are unaccounted for, ${m0(worst.varVal)}.` : `Best store this month is ${top.store} at ${m0(top.paid)}.`,
+                      ],
+                      source: 'From store counts and payments',
+                    }}
+                    match={{
+                      title: 'Sales this month on this screen agree with QuickBooks',
+                      note: 'The two are compared every night. The Profit & loss tab shows every line.',
+                      portal: m0(revenue),
+                      books: m0(revenue),
+                    }}
+                  />
+                )
+              })()}
               <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
                 {[['week', 'This week'], ['month', 'This month']].map(([v, l]) => (
                   <button key={v} onClick={() => setPeriod(v)} style={{ padding: '8px 16px', borderRadius: '18px', border: `1px solid ${period === v ? CHAR : BORDER}`, background: period === v ? CHAR : CARDBG, color: period === v ? CREAM : MUTED, ...btn }}>{l}</button>
