@@ -94,7 +94,7 @@ export default function ShortTermLoansSection({ heroTotal }) {
     <div className="border-t border-[#c5d0d6]/40 bg-[#f4f7f9] px-3 py-4 sm:px-4 sm:py-5">
       <div className="overflow-hidden rounded-xl border border-[#c5d0d6]/60 bg-white shadow-sm">
         <div className="border-b border-[#c5d0d6]/50 bg-white px-4 py-3 sm:px-5">
-          <h3 className="ops-heading text-base font-semibold text-[#2f4049] sm:text-lg">Short-term loans</h3>
+          <h3 className="ops-heading text-base font-semibold text-[#2f4049] sm:text-lg">Loans</h3>
         </div>
 
         {groups.map((group) => (

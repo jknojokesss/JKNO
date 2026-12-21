@@ -12,6 +12,7 @@ import {
   stlMonthlyTotal,
   stlEarliestPayoffLabel,
   poTotal,
+  runwaySummary,
   payablesScheduleTotal,
   sortPayables,
   SORT_DEFAULTS,
@@ -203,73 +204,60 @@ function CalendarDayDetail({ day, payables }) {
 
 function LoanRunway({ cashTotal }) {
   const stl = stlTotal()
-  const buckets = monthBuckets(OPS_SAMPLE.payables)
-  const monthOut = SCHEDULE_MONTH_KEYS.map((k) => ({
-    key: k,
-    label: dueTheme(`${k}-01`).shortLabel || k,
-    amount: sumPayables(buckets[k] || []).total,
-  }))
-  const po = poTotal()
-  const totalOut = stl + monthOut.reduce((s, m) => s + m.amount, 0) + po
-  const shortage = totalOut - cashTotal
-  const monthlyLoans = stlMonthlyTotal()
+  const { monthOut, monthlyLoans, loanPayments, incoming, totalOut, left } = runwaySummary(cashTotal)
   const earliestPayoff = stlEarliestPayoffLabel()
 
   const statCells = [
-    { label: 'Loans net balance', value: formatMoney(stl) },
-    { label: 'Monthly loan payments', value: formatMoney(monthlyLoans) },
-    { label: 'Earliest payoff', value: earliestPayoff },
+    { label: 'Loan balances', value: formatMoney(stl) },
+    { label: 'Loan payments a month', value: formatMoney(monthlyLoans) },
+    { label: 'Next loan paid off', value: earliestPayoff },
   ]
+
+  const row = (label, amount, opts = {}) => (
+    <tr key={label} className="border-t border-[#c5d0d6]/30">
+      <td className={`px-3 py-2 text-sm text-[#2f4049] ${opts.indent ? 'pl-6' : 'font-medium'}`}>{label}</td>
+      <td className="px-3 py-2 text-right text-sm tabular-nums" style={opts.color ? { color: opts.color } : undefined}>
+        {opts.sign || ''}{formatMoney(amount)}
+      </td>
+    </tr>
+  )
+  const subtotal = (label, amount, sign) => (
+    <tr key={label} className="border-t border-[#c5d0d6]/50 bg-[#e8eef1]/50 font-semibold">
+      <td className="px-3 py-2 text-sm">{label}</td>
+      <td className="px-3 py-2 text-right text-sm tabular-nums">{sign}{formatMoney(amount)}</td>
+    </tr>
+  )
 
   return (
     <div className="border-t border-[#c5d0d6]/40 bg-gradient-to-b from-[#e8eef1]/30 to-white px-3 py-4 sm:px-5 sm:py-5">
-      <p className="ops-eyebrow mb-3 text-[10px] tracking-widest text-[#5c7280]">LOAN RUNWAY</p>
+      <p className="ops-eyebrow mb-3 text-[10px] tracking-widest text-[#5c7280]">CASH THROUGH FEBRUARY</p>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_minmax(12rem,16rem)]">
         <div className="ops-card min-w-0 overflow-hidden">
           <div className="flex items-center gap-2 px-4 py-3 text-white" style={{ background: NAVY_GRADIENT }}>
             <span className="flex size-8 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/20 text-[#e8c97a]">
               <IconOutflow />
             </span>
-            <h3 className="ops-heading text-base font-semibold">Amount going out</h3>
+            <h3 className="ops-heading text-base font-semibold">Can all three businesses cover what is due?</h3>
           </div>
           <div className="max-w-full overflow-x-auto">
             <table className="ops-table ops-runway-table w-full min-w-0 sm:min-w-[240px]">
-              <thead>
-                <tr className="bg-[#e8eef1]/80 text-[10px] font-semibold uppercase tracking-wide text-[#5c7280]">
-                  <th className="px-3 py-2 text-left">Item</th>
-                  <th className="px-3 py-2 text-right">Amount</th>
-                </tr>
-              </thead>
               <tbody>
-                <tr className="border-t border-[#c5d0d6]/30">
-                  <td className="px-3 py-2 text-sm font-medium text-[#2f4049]">Short-term loans</td>
-                  <td className="px-3 py-2 text-right text-sm tabular-nums">{formatMoney(stl)}</td>
-                </tr>
-                {monthOut.map((m) => (
-                  <tr key={m.key} className="border-t border-[#c5d0d6]/30">
-                    <td className="px-3 py-2 text-sm text-[#2f4049]">
-                      <span className="font-medium">{m.label}</span>
-                    </td>
-                    <td className="px-3 py-2 text-right text-sm tabular-nums">{formatMoney(m.amount)}</td>
-                  </tr>
-                ))}
-                {OPS_SAMPLE.purchaseOrders.map((poRow) => (
-                  <tr key={poRow.item} className="border-t border-[#c5d0d6]/30">
-                    <td className="px-3 py-2 text-sm font-medium text-[#2f4049]">{poRow.item}</td>
-                    <td className="px-3 py-2 text-right text-sm tabular-nums">{formatMoney(poRow.amount)}</td>
-                  </tr>
-                ))}
-                <tr className="border-t-2 border-[#c5d0d6]/50 bg-[#e8eef1]/50 font-semibold">
-                  <td className="px-3 py-2 text-sm">Total out</td>
-                  <td className="px-3 py-2 text-right text-sm tabular-nums">{formatMoney(totalOut)}</td>
-                </tr>
-                <tr className="border-t border-[#c5d0d6]/30">
-                  <td className="px-3 py-2 text-sm font-semibold text-[#2f4049]">Shortage</td>
+                {row('Cash in the bank today', cashTotal)}
+                {OPS_SAMPLE.incoming.map((r) => row(r.item, r.amount, { indent: true, sign: '+' }))}
+                {subtotal('Money coming in', incoming, '+')}
+                {monthOut.map((m) => row(m.label, m.amount, { indent: true, sign: '-' }))}
+                {row('Loan payments, Jan and Feb', loanPayments, { indent: true, sign: '-' })}
+                {OPS_SAMPLE.purchaseOrders.map((r) => row(r.item, r.amount, { indent: true, sign: '-' }))}
+                {subtotal('Money going out', totalOut, '-')}
+                <tr className="border-t-2 border-[#2f4049]/40">
+                  <td className="px-3 py-3 text-sm font-semibold text-[#2f4049]">
+                    {left >= 0 ? 'Left after everything is paid' : 'Short by'}
+                  </td>
                   <td
-                    className="px-3 py-2 text-right text-sm font-semibold tabular-nums"
-                    style={{ color: shortage > 0 ? '#c0392b' : '#2f4049' }}
+                    className="ops-heading px-3 py-3 text-right text-lg font-semibold tabular-nums"
+                    style={{ color: left >= 0 ? '#1e7a4a' : '#c0392b' }}
                   >
-                    {formatMoney(shortage)}
+                    {formatMoney(Math.abs(left))}
                   </td>
                 </tr>
               </tbody>
@@ -362,23 +350,23 @@ export default function LiabilitiesDesk({ cashTotal }) {
     <section className="ops-card mt-8 overflow-hidden">
       <div style={{ background: NAVY_GRADIENT }}>
         <div className="px-4 py-4 sm:px-5">
-          <p className="ops-eyebrow-navy">LIABILITIES DESK</p>
+          <p className="ops-eyebrow-navy">WHAT THE BUSINESSES OWE</p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-white/12 ring-1 ring-white/20 text-white">
               <IconCardSquare />
             </span>
-            <h2 className="ops-heading flex-1 text-2xl text-white sm:text-3xl">Payables</h2>
+            <h2 className="ops-heading flex-1 text-2xl text-white sm:text-3xl">Bills to pay</h2>
           </div>
         </div>
         <div className="grid grid-cols-2 border-t border-white/10">
           <div className="min-w-0 border-r border-white/15 px-4 py-4 sm:px-5">
-            <p className="ops-eyebrow-navy">PAYABLES DUE</p>
+            <p className="ops-eyebrow-navy">BILLS DUE THROUGH FEBRUARY</p>
             <p className="ops-heading mt-1 text-3xl tabular-nums sm:text-4xl" style={{ color: GOLD_ON_NAVY }}>
               {formatMoney(payablesDueTotal)}
             </p>
           </div>
           <div className="min-w-0 overflow-hidden px-4 py-4 text-right sm:px-5">
-            <p className="ops-eyebrow-navy normal-case">Short-term loans</p>
+            <p className="ops-eyebrow-navy normal-case">Loan balances</p>
             <p className="ops-heading mt-1 text-3xl tabular-nums text-white max-sm:text-2xl max-sm:leading-none sm:text-4xl">
               {formatMoney(stl)}
             </p>
@@ -484,12 +472,12 @@ export default function LiabilitiesDesk({ cashTotal }) {
               <p className="ops-heading mt-1 text-2xl tabular-nums sm:text-3xl" style={{ color: GOLD_ON_NAVY }}>
                 {formatMoney(m.total)}
               </p>
-              <p className="mt-1 text-xs text-white/75">{m.count} payables</p>
+              <p className="mt-1 text-xs text-white/75">{m.count} bills</p>
             </div>
           ))}
         </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-[#2f4049]">
-          <span className="text-[#5c7280]">Payables by due month</span>
+          <span className="text-[#5c7280]">Bills by due month</span>
           <span className="flex items-center gap-2 font-semibold tabular-nums">
             {formatMoney(grandSchedule.total)}
             <span className="text-[#5c7280] font-normal" aria-hidden>✓</span>
@@ -525,7 +513,7 @@ export default function LiabilitiesDesk({ cashTotal }) {
                   >
                     <div>
                       <span className="ops-heading font-semibold">Due {fmtDueGroupTitle(due === 'none' ? null : due)}</span>
-                      <span className="ml-2 text-sm text-white/70">{rows.length} payables</span>
+                      <span className="ml-2 text-sm text-white/70">{rows.length} bills</span>
                     </div>
                     <span className="ops-heading shrink-0 text-base tabular-nums sm:text-xl" style={{ color: GOLD_ON_NAVY }}>
                       {formatMoney(sub.total)}

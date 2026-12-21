@@ -169,7 +169,7 @@ export function methodCounts(payables) {
   return METHOD_ORDER.filter((m) => map.has(m)).map((m) => [m, map.get(m)])
 }
 
-export const STL_ENTITY_ORDER = ['Retail Co.', 'Wholesale Co.', 'Property Co.', 'Distribution Co.']
+export const STL_ENTITY_ORDER = OPS_SAMPLE.entities
 
 export function stlTotal() {
   return OPS_SAMPLE.shortTermLoans.reduce((s, r) => s + r.balance, 0)
@@ -253,4 +253,22 @@ export function sortPayables(rows, field, asc) {
     return asc ? cmp : -cmp
   })
   return sorted
+}
+
+/** One cash picture through February: cash + money coming in - what is going out. Shared by the desk and the hub card. */
+export function runwaySummary(cashTotal = OPS_SAMPLE.banks.reduce((s, b) => s + b.balance, 0)) {
+  const buckets = monthBuckets(OPS_SAMPLE.payables)
+  const monthOut = SCHEDULE_MONTH_KEYS.map((k) => ({
+    key: k,
+    label: `Bills due ${dueTheme(`${k}-01`).shortLabel || k}`,
+    amount: sumPayables(buckets[k] || []).total,
+  }))
+  const monthlyLoans = stlMonthlyTotal()
+  // Two loan payment dates fall before the end of February. Whole loan
+  // balances are debt, not cash leaving this quarter, so they stay out of this.
+  const loanPayments = monthlyLoans * 2
+  const po = poTotal()
+  const incoming = OPS_SAMPLE.incoming.reduce((s, r) => s + r.amount, 0)
+  const totalOut = monthOut.reduce((s, m) => s + m.amount, 0) + loanPayments + po
+  return { cashTotal, monthOut, monthlyLoans, loanPayments, incoming, totalOut, left: cashTotal + incoming - totalOut }
 }

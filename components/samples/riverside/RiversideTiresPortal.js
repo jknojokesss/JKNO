@@ -6,6 +6,7 @@ import { isDemoEmbedQuery } from '../../../lib/demoEmbed'
 import { PHONE_DEMO_MSG, isPhoneDemoUrl } from '../../../lib/phoneDemoPostMessage'
 import { DEMO_PORTAL_ROOT_CLASS } from '../../../lib/demoFonts'
 import SampleJkLogoLink from '../SampleJkLogoLink'
+import OnePortalBrief from '../OnePortalBrief'
 import {
   THEME,
   C,
@@ -1264,8 +1265,49 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
     setMetricDetail({ title: titles[focus], subtitle: monthYear(m), rows: lines })
   }
 
+  const todayRows = ORDERS.filter((o) => o.date === AS_OF)
+  const today = totalsOf(todayRows)
+  const todayProfit = today.sale - today.cost
+  const week = totalsOf(ORDERS.filter((o) => inPeriod(o, '7d')))
+  const matchedToday = todayRows.filter((o) => /matched/i.test(o.source)).length
+
   return (
     <>
+      <OnePortalBrief
+        theme={{ accent: THEME.accent, ink: C.ink, muted: '#6B6560', border: C.line, head, mono, ui, good: C.green, warn: THEME.accent, soft: '#F2F0EA' }}
+        date="Saturday, December 12 · after close"
+        title="The register, the tire invoices, the books and the phone, on one screen"
+        sources={[
+          { name: 'Register', synced: '6:40 PM', detail: `${fmtInt(today.tickets)} tickets today, ${fmt0(today.sale)} rung up` },
+          { name: 'Tire distributor invoices', synced: '6:40 PM', detail: `${matchedToday} of today's tire sales matched to what the tires cost` },
+          { name: 'QuickBooks', synced: '6:42 PM', detail: `${MONTH_NAMES[Number(m.month.slice(5, 7)) - 1]} closed. December open.` },
+          { name: 'Phone line', synced: 'Live', detail: '11 calls today, 2 missed' },
+        ]}
+        numbers={[
+          { label: "Today's sales", value: fmt0(today.sale), from: `${fmtInt(today.tickets)} tickets · register` },
+          { label: 'Profit on those sales', value: fmt0(todayProfit), from: `${pct((todayProfit / today.sale) * 100)} · each sale less what it cost you`, tone: 'good' },
+          { label: 'Profit this week', value: fmt0(week.sale - week.cost), from: `on ${fmt0(week.sale)} in sales · register + invoices`, tone: 'good' },
+          { label: `${monthShort(m.label)} net profit`, value: fmt0(m.profit), from: 'closed month · QuickBooks' },
+        ]}
+        attention={[
+          { from: 'Register + invoices', text: 'Ticket C-89191 has four tires and an alignment on one line', why: 'The tires are matched to the distributor invoice at $340. The alignment has no cost on it yet, so the profit shown is too high.', amount: '$620' },
+          { from: 'Stock + register', text: '235/65R17 is your best seller and 23 are left', why: '47 went out in November. At that pace the shelf is empty in about two weeks.', amount: '23 left', tone: 'warn' },
+          { from: 'Phone + register', text: 'Two missed calls after 4 PM, one from a customer you quoted this week', why: 'The quote was four 235/65R17 for $520. No ticket has been rung up yet.', amount: '$520' },
+          { from: 'Cash drawer', text: "Thursday's drawer was $12.40 short and today's is $8.15 over", why: 'Counted cash is checked against the register every night. Both are logged for the books.', amount: '-$4.25' },
+        ]}
+        chat={{
+          time: 'Today 6:45 PM',
+          q: 'what did I make today?',
+          a: [`${fmt0(today.sale)} in sales on ${fmtInt(today.tickets)} tickets.`, `After what the tires and parts cost, ${fmt0(todayProfit)} profit (${pct((todayProfit / today.sale) * 100)}).`, 'The drawer was $8.15 over.'],
+          source: 'From the register and distributor invoices',
+        }}
+        match={{
+          title: `${MONTH_NAMES[Number(m.month.slice(5, 7)) - 1]} profit on this screen agrees with QuickBooks`,
+          note: 'The two are compared every night. The Financials tab shows every line.',
+          portal: fmt0(m.profit),
+          books: fmt0(m.profit),
+        }}
+      />
       <div
         role="button"
         tabIndex={0}

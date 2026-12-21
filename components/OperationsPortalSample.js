@@ -6,6 +6,8 @@ import { BOOKING_URL } from '../lib/marketing'
 import { isDemoEmbedQuery } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS } from '../lib/demoFonts'
 import OpsCenterDesk from './ops-center/OpsCenterDesk'
+import { OPS_SAMPLE } from '../data/ops-center-sample.js'
+import { runwaySummary } from './ops-center/utils'
 
 // adar-hf portal fonts: hub = Outfit; operations desk = Source Sans 3 + Source Serif 4 (millwork theme).
 const ADAR_HUB_UI = "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
@@ -18,7 +20,7 @@ const ADAR_FONT_LINK =
 const PORTAL_ROOT_CLASS = `${DEMO_PORTAL_ROOT_CLASS} op-portal-root`
 
 /** Public sample — no real owner name on the hub. */
-const BIZ = 'Owner portfolio'
+const BIZ = 'Owner portal'
 const HUB_PAGE = '#f2f0ea'
 const HUB_INK = '#0f1419'
 const HUB_MUTED = '#64748b'
@@ -41,100 +43,6 @@ const WARN = '#b84a3a'
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US')
 
-const ART_GREY = '#B4BCC8'
-const BADGE_BG = '#2a3344'
-
-/** Illustrated desk icons — same idea as the real portal cards, sample-only artwork. */
-function HubBadge({ x, y, text }) {
-  return (
-    <g>
-      <circle cx={x} cy={y} r="14" fill={BADGE_BG} />
-      <text x={x} y={y + 4} textAnchor="middle" fill="#fff" fontSize="9" fontFamily="IBM Plex Mono, monospace" fontWeight="600">{text}</text>
-    </g>
-  )
-}
-
-function HubArt({ type }) {
-  if (type === 'ops') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <rect x="28" y="38" width="72" height="52" rx="4" fill={ART_GREY} opacity="0.35" />
-        <path d="M36 38V28h20l8 10" fill={ART_GREY} opacity="0.5" />
-        <rect x="44" y="52" width="14" height="10" rx="1" fill={ART_GREY} />
-        <rect x="64" y="52" width="14" height="10" rx="1" fill={ART_GREY} />
-        <rect x="44" y="68" width="14" height="10" rx="1" fill={ART_GREY} />
-        <rect x="64" y="68" width="14" height="10" rx="1" fill={ART_GREY} />
-        <rect x="108" y="44" width="48" height="58" rx="3" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
-        <path d="M118 58h28M118 68h28M118 78h18" stroke={ART_GREY} strokeWidth="2" strokeLinecap="round" />
-        <HubBadge x={168} y={36} text="OPS" />
-      </svg>
-    )
-  }
-  if (type === 'house') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <path d="M100 28 52 58v42h96V58L100 28z" fill={ART_GREY} opacity="0.4" />
-        <rect x="78" y="68" width="44" height="32" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
-        <rect x="88" y="78" width="12" height="22" fill={ART_GREY} opacity="0.6" />
-        <HubBadge x={148} y={40} text="RE" />
-      </svg>
-    )
-  }
-  if (type === 'barber') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <rect x="62" y="36" width="76" height="56" rx="8" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
-        <path d="M78 52h44M78 64h32" stroke={ART_GREY} strokeWidth="2" strokeLinecap="round" />
-        <path d="M118 44l14-10 8 8-14 12z" fill={ART_GREY} opacity="0.65" />
-        <HubBadge x={48} y={44} text="CUT" />
-      </svg>
-    )
-  }
-  if (type === 'candy') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <rect x="70" y="52" width="60" height="44" rx="6" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
-        <rect x="78" y="60" width="12" height="12" rx="2" fill="#E8B4B8" />
-        <rect x="94" y="60" width="12" height="12" rx="2" fill="#C5D8EF" />
-        <rect x="110" y="60" width="12" height="12" rx="2" fill="#F0D9A8" />
-        <circle cx="100" cy="38" r="14" fill="none" stroke={ART_GREY} strokeWidth="2" />
-        <HubBadge x={148} y={40} text="GO" />
-      </svg>
-    )
-  }
-  if (type === 'car') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <path
-          d="M52 78h96c2 0 4-2 4-4V66c0-2-1-4-3-5l-14-10c-2-1-4-2-6-2H71c-2 0-4 1-6 2l-14 10c-2 1-3 3-3 5v8c0 2 2 4 4 4z"
-          fill="#fff"
-          stroke={ART_GREY}
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path d="M78 54h20l10 8H68l10-8z" fill={ART_GREY} opacity="0.45" />
-        <rect x="86" y="58" width="18" height="10" rx="1" fill="#fff" stroke={ART_GREY} strokeWidth="1.5" opacity="0.9" />
-        <circle cx="72" cy="78" r="11" fill="#fff" stroke={ART_GREY} strokeWidth="2.5" />
-        <circle cx="72" cy="78" r="4" fill={ART_GREY} opacity="0.4" />
-        <circle cx="128" cy="78" r="11" fill="#fff" stroke={ART_GREY} strokeWidth="2.5" />
-        <circle cx="128" cy="78" r="4" fill={ART_GREY} opacity="0.4" />
-        <HubBadge x={158} y={38} text="RT" />
-      </svg>
-    )
-  }
-  if (type === 'roof') {
-    return (
-      <svg viewBox="0 0 200 120" width="100%" height="120" aria-hidden>
-        <path d="M48 68 100 36l52 32v36H48z" fill={ART_GREY} opacity="0.35" />
-        <rect x="72" y="72" width="56" height="28" fill="#fff" stroke={ART_GREY} strokeWidth="2" />
-        <path d="M88 72V60h24v12" fill="none" stroke={ART_GREY} strokeWidth="2" />
-        <HubBadge x={152} y={42} text="JOBS" />
-      </svg>
-    )
-  }
-  return null
-}
-
 function HubLogo() {
   return (
     <span className="op-hub__logo-mark" aria-hidden>
@@ -145,42 +53,69 @@ function HubLogo() {
   )
 }
 
+const money0 = (n) => '$' + Math.round(n).toLocaleString('en-US')
+const RUNWAY = runwaySummary()
+const billsThisMonth = (entity) =>
+  OPS_SAMPLE.payables.filter((p) => p.entity === entity && p.due.startsWith('2026-12')).reduce((s, p) => s + p.amount, 0)
+
 /**
- * Adar-style hub: Operations Center (in this file) + three trade portals we already ship as samples.
- * Business cards navigate to those demos; Operations Center opens the cash workbook below.
+ * The hub an owner with several businesses lands on. Each card carries that
+ * business's own numbers (the same ones its sample shows when opened) and the
+ * tools they come from, so the page reads as one owner's morning, not a menu.
+ * The grey clip-art cards this replaced said nothing a prospect could use.
  */
 const PORTAL_DESKS = [
   {
-    id: 'operations',
-    kicker: 'All entities · banks & payables',
-    title: 'Operations Center',
-    live: true,
-    art: 'ops',
-    enterLabel: 'Open Operations Center',
-  },
-  {
     id: 'riverside',
-    kicker: 'Sample · tires & auto',
+    kicker: 'Tire and auto shop',
     title: 'Riverside Tires',
-    art: 'car',
+    reads: ['Register', 'Tire invoices', 'QuickBooks', 'Phone'],
+    stats: [
+      { k: "Saturday's sales", v: '$1,638' },
+      { k: 'Profit on them', v: '$778', good: true },
+    ],
+    alert: 'The best-selling tire size is down to 23 on the shelf.',
     href: '/riverside-tires',
-    enterLabel: 'Open sample',
+    enterLabel: 'Open Riverside Tires',
   },
   {
     id: 'harborfield',
-    kicker: 'Sample · rent by unit',
+    kicker: 'Property management · 57 units',
     title: 'Harborfield Residential',
-    art: 'house',
+    reads: ['Rent payments', 'Repair bills', 'QuickBooks', 'Phone'],
+    stats: [
+      { k: 'December rent in', v: '$115,150', good: true },
+      { k: 'Still owed', v: '$7,350', warn: true },
+    ],
+    alert: 'A tenant 41 days late called twice and nobody called back.',
     href: '/harborfield-properties',
-    enterLabel: 'Open sample',
+    enterLabel: 'Open Harborfield',
   },
   {
     id: 'riverstone',
-    kicker: 'Sample · commercial jobs',
+    kicker: 'Commercial roofing',
     title: 'Riverstone Roofing',
-    art: 'roof',
+    reads: ['Job software', 'Supplier bills', 'QuickBooks', 'Phone'],
+    stats: [
+      { k: 'Invoices out to customers', v: money0(OPS_SAMPLE.incoming[0].amount) },
+      { k: 'Bills due this month', v: money0(billsThisMonth('Riverstone Roofing')) },
+    ],
+    alert: 'Summit Ridge Roofing Supply is due Thursday: $48,615.',
     href: '/riverstone-roofing',
-    enterLabel: 'Open sample',
+    enterLabel: 'Open Riverstone',
+  },
+  {
+    id: 'operations',
+    kicker: 'All three businesses and the buildings',
+    title: 'Operations Center',
+    live: true,
+    reads: ['4 bank accounts', '3 sets of books', 'Loans', 'Mortgages'],
+    stats: [
+      { k: 'Cash in the bank', v: money0(RUNWAY.cashTotal) },
+      { k: 'Left after all bills through Feb', v: money0(RUNWAY.left), good: true },
+    ],
+    alert: `${OPS_SAMPLE.payables.length} bills, ${OPS_SAMPLE.shortTermLoans.length} loans and ${OPS_SAMPLE.obligations.length} mortgages on one schedule.`,
+    enterLabel: 'Open the cash picture',
   },
 ]
 
@@ -221,7 +156,6 @@ export default function OperationsPortalSample() {
       router.push(desk.href)
       return
     }
-    ping('That desk is not wired in this sample.')
   }
 
   const renderHints =
@@ -241,8 +175,8 @@ export default function OperationsPortalSample() {
   return (
     <div className={`op-sample-root${!hubOpen ? ' op-desk-open' : ''}${embedded ? ' op-embed' : ''}`}>
       <Head>
-        <title>{BIZ} — owner hub (sample)</title>
-        <meta name="description" content="Sample multi-business hub — Operations Center plus Riverside Tires, Harborfield, Riverstone demos. Made-up owner." />
+        <title>Three businesses, one login · sample owner portal</title>
+        <meta name="description" content="Sample portal for an owner with several businesses: a tire shop, a property manager and a roofer, plus one cash picture across all of them. Made-up names." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={ADAR_FONT_LINK} rel="stylesheet" />
@@ -261,9 +195,9 @@ export default function OperationsPortalSample() {
           .op-hub__logo-dot{color:${ACCENT}}
           .op-hub__brand-name{font-family:${ADAR_HUB_UI};font-size:16px;font-weight:600;letter-spacing:-.01em;color:${HUB_INK}}
           .op-hub__sample{font-family:${ADAR_HUB_UI};font-size:11px;font-weight:600;letter-spacing:.025em;text-transform:uppercase;color:${HUB_MUTED};background:#F0F2F6;border:1px solid #E0E4EC;border-radius:20px;padding:6px 12px}
-          .op-hub__intro{text-align:left;padding:20px 24px 0;max-width:1100px;margin:0 auto}
-          .op-hub__intro h1{font-family:${ADAR_HUB_UI};font-size:clamp(1.35rem,2.5vw,1.65rem);font-weight:600;color:${HUB_INK};letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
-          .op-hub__intro p{font-family:${ADAR_HUB_UI};font-size:14px;font-weight:500;color:#4b5563;line-height:1.45;margin:0;max-width:52ch}
+          .op-hub__intro{text-align:left;padding:28px 24px 0;max-width:920px;margin:0 auto}
+          .op-hub__intro h1{font-family:${ADAR_HUB_UI};font-size:clamp(1.6rem,3vw,2.1rem);font-weight:600;color:${HUB_INK};letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+          .op-hub__intro p{font-family:${ADAR_HUB_UI};font-size:14px;font-weight:500;color:#4b5563;line-height:1.45;margin:0;max-width:64ch}
           .op-hub__grid{display:grid;grid-template-columns:1fr;gap:16px;width:100%;max-width:1100px;margin:18px auto 40px;padding:0 24px}
           .op-hub__card-wrap{width:100%;min-width:0}
           @media(min-width:640px){.op-hub__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:920px}}
@@ -274,12 +208,22 @@ export default function OperationsPortalSample() {
           .op-hub__live-tag{align-self:flex-start;margin:12px 20px 0;font-family:${ADAR_HUB_UI};font-size:11px;font-weight:600;letter-spacing:.02em;color:#4a3d18;background:#fdf6e3;border:1px solid rgba(201,168,76,.45);border-radius:20px;padding:4px 10px}
           .op-hub__card:focus-visible{outline:2px solid ${ACCENT};outline-offset:3px}
           .op-hub__art{padding:4px 12px 0;min-height:100px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FAFBFC 0%,#fff 100%)}
-          .op-hub__body{padding:2px 20px 0;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+          .op-hub__body{padding:20px 20px 0;flex:1;display:flex;flex-direction:column;justify-content:flex-start}
           .op-hub__kicker{font-family:${ADAR_HUB_UI};font-size:11px;font-weight:600;letter-spacing:.02em;color:#6b7280;margin-top:6px;line-height:1.35}
-          .op-hub__title{font-family:${ADAR_HUB_UI};font-size:20px;font-weight:600;color:${HUB_INK};margin-top:4px;line-height:1.12;letter-spacing:-.02em}
+          .op-hub__title{font-family:${ADAR_HUB_UI};font-size:22px;font-weight:600;color:${HUB_INK};margin-top:4px;line-height:1.12;letter-spacing:-.02em}
           .op-hub__enter{margin:12px 20px 0;width:calc(100% - 40px);background:${HUB_BTN};color:#fff;border:none;border-radius:9px;padding:11px 14px;font-family:${ADAR_HUB_UI};font-size:13px;font-weight:600;letter-spacing:-.01em;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
           .op-hub__card--ops .op-hub__enter{background:${NAVY}}
           .op-hub__card:hover .op-hub__enter{background:#2f3844}
+          .op-hub__date{font-family:${ADAR_MONO};font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:${HUB_MUTED};margin-bottom:8px}
+          .op-hub__card--ops .op-hub__title{color:${NAVY}}
+          .op-hub__reads{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+          .op-hub__reads span{font-family:${ADAR_MONO};font-size:10px;font-weight:500;color:#4b5563;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:4px;padding:2px 6px}
+          .op-hub__stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #EEF0F4}
+          .op-hub__stat-k{font-family:${ADAR_HUB_UI};font-size:11.5px;font-weight:500;color:#6b7280;line-height:1.3}
+          .op-hub__stat-v{font-family:${ADAR_HUB_UI};font-size:24px;font-weight:600;letter-spacing:-.02em;color:${HUB_INK};margin-top:3px;font-variant-numeric:tabular-nums}
+          .op-hub__stat-v.is-good{color:#1e7a4a}
+          .op-hub__stat-v.is-warn{color:${WARN}}
+          .op-hub__alert{font-family:${ADAR_HUB_UI};font-size:13px;font-weight:500;color:#374151;line-height:1.45;margin-top:14px;padding:9px 11px;background:#fdf6e3;border-left:3px solid ${ACCENT};border-radius:0 6px 6px 0}
           .op-hub__foot{text-align:center;padding-bottom:32px;font-family:${ADAR_HUB_UI};font-size:11px}
           .op-hub__foot a{color:${NAVY};text-decoration:none;font-weight:600}
           .op-desk-header{background:${OPS_BAR};color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:var(--op-lobby-h);z-index:24;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -404,28 +348,39 @@ export default function OperationsPortalSample() {
               <span className="op-hub__sample">Sample · made-up names</span>
             </header>
             <div className="op-hub__intro">
-              <h1>Portal desks</h1>
+              <div className="op-hub__date">Tuesday, December 15 · 7:05 AM</div>
+              <h1>Three businesses. One login.</h1>
               <p>
-                One owner, several businesses. Open one business, or the Operations Center that shows all of them together
-                (banks, payables, loans, coverage).
+                Each business keeps the software it already runs and its own QuickBooks. This is the one screen where
+                the owner sees all of them, the Operations Center adds them up, and any of it can be asked on WhatsApp.
               </p>
             </div>
-            <div className="op-hub__grid" role="navigation" aria-label="Portal desks">
+            <div className="op-hub__grid" role="navigation" aria-label="Businesses">
               {PORTAL_DESKS.map((d) => (
                 <div key={d.id} className="op-hub__card-wrap">
                   <button
                     type="button"
-                    className={`op-hub__card${d.live ? ' op-hub__card--live op-hub__card--ops' : ''}`}
+                    className={`op-hub__card${d.live ? ' op-hub__card--ops' : ''}`}
                     onClick={() => hubPick(d)}
                     style={{ font: 'inherit', width: '100%' }}
                   >
-                    {d.live ? <span className="op-hub__live-tag">Live sample desk</span> : null}
-                    <div className="op-hub__art">
-                      <HubArt type={d.art} />
-                    </div>
                     <div className="op-hub__body">
                       <div className="op-hub__kicker">{d.kicker}</div>
                       <div className="op-hub__title">{d.title}</div>
+                      <div className="op-hub__reads">
+                        {d.reads.map((r) => (
+                          <span key={r}>{r}</span>
+                        ))}
+                      </div>
+                      <div className="op-hub__stats">
+                        {d.stats.map((st) => (
+                          <div key={st.k}>
+                            <div className="op-hub__stat-k">{st.k}</div>
+                            <div className={`op-hub__stat-v${st.good ? ' is-good' : ''}${st.warn ? ' is-warn' : ''}`}>{st.v}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="op-hub__alert">{d.alert}</div>
                     </div>
                     <span className="op-hub__enter">{d.enterLabel || 'Enter'} <span aria-hidden="true">›</span></span>
                   </button>
