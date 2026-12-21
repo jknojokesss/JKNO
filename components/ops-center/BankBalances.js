@@ -26,7 +26,7 @@ export default function BankBalances({ onTotalChange }) {
         </div>
       </div>
       <div className="border-t border-[#c5d0d6]/40 bg-[#e8eef1]/20 px-4 py-4 sm:px-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {OPS_SAMPLE.banks.map((bank) => (
             <div
               key={bank.name}

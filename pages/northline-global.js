@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
+import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 
 const BIZ = 'Northline Global'
@@ -13,6 +14,7 @@ const money = (n) => '$' + Math.round(n).toLocaleString()
 const fmtD = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
 const NAV = [
+  { id: 'today', label: 'Today' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'pos', label: 'Purchase orders' },
   { id: 'inventory', label: 'Inventory' },
@@ -20,36 +22,51 @@ const NAV = [
   { id: 'books', label: 'Books' },
 ]
 
+// Every landed figure is factory + freight + duty, so the tabs agree with each other.
 const PIPELINE = [
-  { id: 'PO-2841', vendor: 'Shenzhen Apex', status: 'In transit', eta: '2026-11-18', value: 48200, landed: 52840, stage: 3 },
-  { id: 'PO-2836', vendor: 'Guangzhou Bright', status: 'At port', eta: '2026-11-12', value: 31400, landed: 34680, stage: 4 },
-  { id: 'PO-2830', vendor: 'Ningbo Home Co', status: 'Customs hold', eta: '2026-11-08', value: 22100, landed: 24800, stage: 4 },
-  { id: 'PO-2825', vendor: 'Shenzhen Apex', status: 'Received', eta: '2026-10-28', value: 55600, landed: 61160, stage: 5 },
-  { id: 'PO-2819', vendor: 'Dongguan Pack', status: 'Draft', eta: '—', value: 18900, landed: 20800, stage: 1 },
-]
+  { id: 'PO-2841', vendor: 'Shenzhen Apex', status: 'In transit', eta: '2026-12-22', value: 48200, freight: 2950, duty: 1690, stage: 3 },
+  { id: 'PO-2836', vendor: 'Guangzhou Bright', status: 'At port', eta: '2026-12-17', value: 31400, freight: 2010, duty: 1270, stage: 4 },
+  { id: 'PO-2830', vendor: 'Ningbo Home Co', status: 'Customs hold', eta: '2026-12-08', value: 22100, freight: 1480, duty: 1220, stage: 4 },
+  { id: 'PO-2825', vendor: 'Shenzhen Apex', status: 'Received', eta: '2026-11-30', value: 55600, freight: 3400, duty: 2160, stage: 5 },
+  { id: 'PO-2819', vendor: 'Dongguan Pack', status: 'Draft', eta: '—', value: 18900, freight: 1200, duty: 700, stage: 1 },
+].map((p) => ({ ...p, landed: p.value + p.freight + p.duty }))
 
 const STAGES = ['Draft', 'Ordered', 'Shipped', 'In transit', 'At port', 'Received']
 
 const INVENTORY = [
-  { sku: 'NL-4420', name: 'Ceramic planter set (3pc)', onHand: 840, allocated: 120, bin: 'A-12-03', value: 16800 },
-  { sku: 'NL-3318', name: 'LED desk lamp — matte black', onHand: 2200, allocated: 340, bin: 'B-04-11', value: 28600 },
-  { sku: 'NL-2291', name: 'Bamboo cutting board 18"', onHand: 1560, allocated: 0, bin: 'A-08-02', value: 9360 },
-  { sku: 'NL-1187', name: 'Stainless kitchen scale', onHand: 420, allocated: 80, bin: 'C-02-07', value: 5040 },
-  { sku: 'NL-5502', name: 'Woven storage basket — large', onHand: 680, allocated: 200, bin: 'B-09-01', value: 8160 },
-]
+  { sku: 'NL-3318', name: 'LED desk lamp, matte black', onHand: 2200, allocated: 340, bin: 'B-04-11', unit: 13 },
+  { sku: 'NL-4420', name: 'Ceramic planter set (3pc)', onHand: 840, allocated: 120, bin: 'A-12-03', unit: 20 },
+  { sku: 'NL-2291', name: 'Bamboo cutting board 18"', onHand: 1560, allocated: 0, bin: 'A-08-02', unit: 6 },
+  { sku: 'NL-5502', name: 'Woven storage basket, large', onHand: 680, allocated: 200, bin: 'B-09-01', unit: 12 },
+  { sku: 'NL-1187', name: 'Stainless kitchen scale', onHand: 420, allocated: 80, bin: 'C-02-07', unit: 12 },
+].map((i) => ({ ...i, value: i.onHand * i.unit }))
 
 const ORDERS = [
-  { id: 'SO-8821', customer: 'Urban Home Co', date: '2026-11-04', lines: 4, total: 8420, margin: 28.4, status: 'Picking' },
-  { id: 'SO-8818', customer: 'Lakeside Retail', date: '2026-11-03', lines: 2, total: 3180, margin: 31.2, status: 'Shipped' },
-  { id: 'SO-8814', customer: 'Main St Mercantile', date: '2026-11-02', lines: 6, total: 12400, margin: 24.8, status: 'Invoiced' },
-  { id: 'SO-8809', customer: 'Coastal Living', date: '2026-11-01', lines: 3, total: 5640, margin: 29.1, status: 'Paid' },
+  { id: 'SO-8821', customer: 'Fernhill Home', date: '2026-12-14', lines: 4, total: 8420, margin: 28.4, status: 'Picking' },
+  { id: 'SO-8820', customer: 'Harbor & Pine', date: '2026-12-14', lines: 3, total: 4960, margin: 30.2, status: 'Packing' },
+  { id: 'SO-8818', customer: 'Lakeside Retail', date: '2026-12-11', lines: 2, total: 3180, margin: 31.2, status: 'Shipped' },
+  { id: 'SO-8814', customer: 'Main St Mercantile', date: '2026-12-10', lines: 6, total: 12400, margin: 24.8, status: 'Invoiced' },
+  { id: 'SO-8809', customer: 'Saltmarsh Goods', date: '2026-12-08', lines: 3, total: 5640, margin: 29.1, status: 'Paid' },
+  { id: 'SO-8803', customer: 'Fernhill Home', date: '2026-12-04', lines: 5, total: 9870, margin: 27.5, status: 'Paid' },
+  { id: 'SO-8797', customer: 'Lakeside Retail', date: '2026-12-02', lines: 2, total: 2840, margin: 19.4, status: 'Paid' },
 ]
 
-const inTransit = PIPELINE.filter((p) => p.stage >= 3 && p.stage < 5).reduce((s, p) => s + p.landed, 0)
-const inventoryVal = INVENTORY.reduce((s, i) => s + i.value, 0)
+const sum = (rows, k) => rows.reduce((t, r) => t + r[k], 0)
+const OPEN_POS = PIPELINE.filter((p) => p.stage < 5)
+const LANDING = PIPELINE.filter((p) => p.stage >= 3 && p.stage < 5)
+const inTransit = sum(LANDING, 'landed')
+const openFactory = sum(OPEN_POS, 'value')
+const openLanded = sum(OPEN_POS, 'landed')
+const inventoryVal = sum(INVENTORY, 'value')
+const unitsOnHand = sum(INVENTORY, 'onHand')
+const unitsAllocated = sum(INVENTORY, 'allocated')
+const OPEN_ORDERS = ORDERS.filter((o) => o.status === 'Picking' || o.status === 'Packing')
+const SHIPPED = ORDERS.filter((o) => !OPEN_ORDERS.includes(o))
+const shippedTotal = sum(SHIPPED, 'total')
+const shippedMargin = (SHIPPED.reduce((t, o) => t + o.total * o.margin, 0) / shippedTotal).toFixed(1) + '%'
 
 export default function NorthlineGlobal({ demoEmbed = false }) {
-  const [tab, setTab] = useState('pipeline')
+  const [tab, setTab] = useState('today')
   const [binSearch, setBinSearch] = useState('')
 
   const hcell = { padding: '8px 12px', fontSize: '10px', color: MUTED, background: '#EAE6DE', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
@@ -82,7 +99,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         <DemoFontLinks />
         {demoEmbed ? <style>{DEMO_EMBED_HIDE_LOBBY_CSS}</style> : null}
       </Head>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         ${DEMO_RENDER_HINTS}
         body{background:${BG};color:${INK}}
@@ -105,11 +122,11 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           .main{padding:16px 14px 48px}
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
-          .mobilenav::after{content:'';flex:0 0 8px}
+          .mobilenav::after{content:"";flex:0 0 8px}
           .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#9a9590;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 -2px 0 ${ACCENT}}
         }
-      `}</style>
+      ` }} />
 
       {!demoEmbed && <DemoLobby />}
 
@@ -138,25 +155,63 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase' }}>November 2026</div>
-              <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase' }}>December 2026 · as of Dec 15</div>
+              {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
             <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, background: '#E8E4DC', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
+          {tab === 'today' && (
+            <OnePortalBrief
+              theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#F2F0EA' }}
+              date="Tuesday, December 15 · 7:05 AM"
+              title="Orders, shipments, the books and the phone, on one screen"
+              sources={[
+                { name: 'Order system', synced: '6:10 AM', detail: `${ORDERS.length} orders this month, ${OPEN_ORDERS.length} still open` },
+                { name: 'Freight and customs bills', synced: '6:10 AM', detail: `${LANDING.length} shipments landing, costs added as bills arrive` },
+                { name: 'QuickBooks', synced: '6:12 AM', detail: 'November closed. December open.' },
+                { name: 'Phone line', synced: 'Live', detail: '6 calls yesterday, 1 not returned' },
+              ]}
+              numbers={[
+                { label: 'On the water and at port', value: money(inTransit), from: `${LANDING.length} shipments at landed cost · purchase orders + freight bills` },
+                { label: 'In the warehouse', value: money(inventoryVal), from: `${INVENTORY.length} products at landed cost` },
+                { label: 'Shipped this month', value: money(shippedTotal), from: `${SHIPPED.length} orders · order system`, tone: 'good' },
+                { label: 'Margin on shipped', value: shippedMargin, from: 'after factory, freight and duty' },
+              ]}
+              attention={[
+                { from: 'Customs bills', text: 'PO-2830 has been held at customs for 7 days', why: 'Storage at the port is running $140 a day and lands in the cost of every unit on it.', amount: '$980', tone: 'warn' },
+                { from: 'Phone + books', text: 'Main St Mercantile called about invoice SO-8814 and nobody called back', why: 'Invoiced Dec 10, still unpaid. It is the largest open invoice.', amount: '$12,400' },
+                { from: 'Freight + orders', text: 'Freight on PO-2841 came in over the quote', why: 'The next LED desk lamps land at $13.52, not $13.00. Two open orders are priced on the old cost.', amount: '+$1,150' },
+                { from: 'Orders + cost', text: 'SO-8797 for Lakeside Retail shipped at 19.4% margin', why: 'It was priced before the last duty increase. Every other order this month is above 24%.', amount: '$2,840' },
+              ]}
+              chat={{
+                time: 'Today 7:02 AM',
+                q: "what's my landed cost on the desk lamp?",
+                a: ['$13.00 a unit: $11.40 factory, $1.05 freight, $0.55 duty.', '2,200 in the warehouse, 340 already promised to orders.'],
+                source: 'From purchase orders and freight bills',
+              }}
+              match={{
+                title: 'Inventory on this screen agrees with QuickBooks',
+                note: 'The two are compared every night, line by line. The Books tab shows each one.',
+                portal: money(inventoryVal),
+                books: money(inventoryVal),
+              }}
+            />
+          )}
+
           {tab === 'pipeline' && (
             <>
               <div className="kpi-row">
-                <Kpi k="In transit" v={money(inTransit)} sub="3 POs · landed cost" color={ACCENT} />
-                <Kpi k="Open POs" v="5" sub="2 awaiting receipt" />
-                <Kpi k="Customs hold" v="1" sub="PO-2830" color={RED} />
+                <Kpi k="On the water and at port" v={money(inTransit)} sub={`${LANDING.length} shipments · landed cost`} color={ACCENT} />
+                <Kpi k="Open POs" v={String(OPEN_POS.length)} sub={`${money(openLanded)} landed`} />
+                <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" color={RED} />
               </div>
               {PIPELINE.map((p) => (
                 <div key={p.id} style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px 16px', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '15px' }}>{p.id} · {p.vendor}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>ETA {p.eta === '—' ? '—' : fmtD(p.eta)}</div>
+                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{p.eta === "—" ? "Not ordered yet" : p.stage >= 5 ? `Received ${fmtD(p.eta)}` : p.status === "Customs hold" ? `Held since ${fmtD(p.eta)}` : `ETA ${fmtD(p.eta)}`}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: DEMO_MONO, fontSize: '11px', color: stageColor(p.stage), fontWeight: 600 }}>{p.status}</div>
@@ -179,16 +234,18 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'pos' && (
             <>
               <div className="kpi-row">
-                <Kpi k="PO value (open)" v={money(120600)} sub="ex-factory" />
-                <Kpi k="Landed (est.)" v={money(133320)} sub="+10.5% freight & duty" color={ACCENT} />
+                <Kpi k="Open POs at factory price" v={money(openFactory)} sub={`${OPEN_POS.length} purchase orders`} />
+                <Kpi k="What they really cost landed" v={money(openLanded)} sub={`+${((openLanded / openFactory - 1) * 100).toFixed(1)}% freight and duty`} color={ACCENT} />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                   <thead><tr>
                     <th style={hcell}>PO</th>
                     <th style={hcell}>Vendor</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Factory</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>Freight</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>Duty</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Landed</th>
                     <th style={hcell}>Status</th>
                   </tr></thead>
@@ -198,6 +255,8 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontWeight: 600, fontFamily: DEMO_MONO })}>{p.id}</td>
                         <td style={cell()}>{p.vendor}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{money(p.value)}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: MUTED })}>{money(p.freight)}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: MUTED })}>{money(p.duty)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(p.landed)}</td>
                         <td style={cell({ color: stageColor(p.stage), fontWeight: 600, fontSize: '12px' })}>{p.status}</td>
                       </tr>
@@ -212,9 +271,9 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'inventory' && (
             <>
               <div className="kpi-row">
-                <Kpi k="On hand" v={money(inventoryVal)} sub="5 SKUs · FIFO cost" />
-                <Kpi k="Allocated" v="740" sub="units reserved for orders" />
-                <Kpi k="Bins" v="12" sub="warehouse zones A–C" />
+                <Kpi k="In the warehouse" v={money(inventoryVal)} sub={`${INVENTORY.length} products · landed cost`} />
+                <Kpi k="Promised to orders" v={unitsAllocated.toLocaleString()} sub="units already sold, not shipped" />
+                <Kpi k="Free to sell" v={(unitsOnHand - unitsAllocated).toLocaleString()} sub={`of ${unitsOnHand.toLocaleString()} units on hand`} color={GREEN} />
               </div>
               <input
                 className="bin-search"
@@ -225,12 +284,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               />
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '480px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
                   <thead><tr>
                     <th style={hcell}>SKU</th>
                     <th style={hcell}>Product</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>On hand</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Allocated</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>Landed / unit</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>Value</th>
                     <th style={hcell}>Bin</th>
                   </tr></thead>
                   <tbody>
@@ -240,7 +301,9 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell()}>{i.name}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{i.onHand.toLocaleString()}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: i.allocated ? AMBER : MUTED })}>{i.allocated || '—'}</td>
-                        <td style={cell({ fontFamily: DEMO_MONO, color: ACCENT, fontWeight: 600 })}>{i.bin}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>${i.unit.toFixed(2)}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(i.value)}</td>
+                        <td style={cell({ fontFamily: DEMO_MONO, color: MUTED })}>{i.bin}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -253,9 +316,9 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'orders' && (
             <>
               <div className="kpi-row">
-                <Kpi k="Open orders" v="2" sub="picking + packing" />
-                <Kpi k="Shipped MTD" v={money(42840)} sub="12 orders" color={GREEN} />
-                <Kpi k="Avg margin" v="28.4%" sub="after landed cost" color={ACCENT} />
+                <Kpi k="Open orders" v={String(OPEN_ORDERS.length)} sub={`${money(sum(OPEN_ORDERS, 'total'))} · picking and packing`} />
+                <Kpi k="Shipped this month" v={money(shippedTotal)} sub={`${SHIPPED.length} orders`} color={GREEN} />
+                <Kpi k="Margin on shipped" v={shippedMargin} sub="after factory, freight and duty" color={ACCENT} />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
@@ -275,8 +338,8 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontWeight: 500 })}>{o.customer}</td>
                         <td style={cell({ color: MUTED })}>{fmtD(o.date)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(o.total)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: o.margin >= 28 ? GREEN : INK })}>{o.margin}%</td>
-                        <td style={cell({ fontWeight: 600, fontSize: '12px', color: o.status === 'Paid' ? GREEN : o.status === 'Picking' ? ACCENT : MUTED })}>{o.status}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: o.margin >= 28 ? GREEN : o.margin < 22 ? RED : INK })}>{o.margin}%</td>
+                        <td style={cell({ fontWeight: 600, fontSize: '12px', color: o.status === 'Paid' ? GREEN : o.status === 'Picking' || o.status === 'Packing' ? AMBER : MUTED })}>{o.status}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -288,23 +351,24 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
 
           {tab === 'books' && (
             <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '20px 22px', maxWidth: '640px' }}>
-              <div style={{ fontFamily: DEMO_HEAD, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '8px' }}>QuickBooks at month-end</div>
+              <div style={{ fontFamily: DEMO_HEAD, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '8px' }}>December so far, checked against QuickBooks</div>
               <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.6, margin: '0 0 16px' }}>
-                Shipping and duties are added into each item's cost, so every sale shows its true profit.
+                Freight and duty are added into each product's cost as the bills arrive, so a sale shows what you really made on it. Each line below is compared with QuickBooks every night.
               </p>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
                   <tr>
-                    <th style={hcell}>Check</th>
+                    <th style={hcell}>Line</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Portal</th>
-                    <th style={{ ...hcell, textAlign: 'right' }}>QBO</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>QuickBooks</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    ['Inventory on hand', money(inventoryVal), money(inventoryVal)],
-                    ['In-transit POs (capitalized)', money(inTransit), money(inTransit)],
-                    ['November net margin (orders)', '28.1%', '28.1%'],
+                    ['Inventory in the warehouse', money(inventoryVal), money(inventoryVal)],
+                    ['Shipments on the way, at landed cost', money(inTransit), money(inTransit)],
+                    ['Sales shipped in December', money(shippedTotal), money(shippedTotal)],
+                    ['Margin on those sales', shippedMargin, shippedMargin],
                   ].map(([label, a, b]) => (
                     <tr key={label}>
                       <td style={cell()}>{label}</td>
@@ -314,9 +378,6 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                   ))}
                 </tbody>
               </table>
-              <p style={{ fontSize: '11px', color: MUTED, marginTop: '14px', lineHeight: 1.5 }}>
-                Synced nightly from QuickBooks.
-              </p>
             </div>
           )}
         </main>

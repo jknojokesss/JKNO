@@ -184,10 +184,12 @@ export default function OpsCenterDesk() {
           <div>
             <h1 className="ops-heading text-2xl tracking-tight sm:text-3xl">Operations Center</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5c7280]">
-              Sample — fictitious numbers · as of {OPS_SAMPLE.asOf}
+              Three businesses and the owner&rsquo;s buildings in one cash picture. Balances come from the banks, bills
+              and loans from each company&rsquo;s QuickBooks. Nobody keeps a spreadsheet.
             </p>
+            <p className="mt-2 text-xs text-[#5c7280]">Sample with made-up names · as of {OPS_SAMPLE.asOf}</p>
           </div>
-          <Link href="/operations-portal" className="ops-btn-outline">Owner Portal</Link>
+          <Link href="/operations-portal" className="ops-btn-outline">← All businesses</Link>
         </header>
 
         <BankBalances onTotalChange={setCashTotal} />

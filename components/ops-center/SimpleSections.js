@@ -105,8 +105,8 @@ function SimpleCard({ title, headers, rows, footerCols }) {
 
 export function FixedObligations() {
   const headers = [
-    { key: 'entity', label: 'Entity' },
-    { key: 'obligation', label: 'Obligation' },
+    { key: 'entity', label: 'Business' },
+    { key: 'obligation', label: 'Loan' },
     { key: 'lender', label: 'Lender' },
     { key: 'payment', label: 'Payment', align: 'right', money: true },
     { key: 'rate', label: 'Rate' },
@@ -114,7 +114,7 @@ export function FixedObligations() {
   ]
   return (
     <SimpleCard
-      title="Fixed obligations"
+      title="Mortgages"
       headers={headers}
       rows={OPS_SAMPLE.obligations}
       footerCols={[
@@ -127,16 +127,16 @@ export function FixedObligations() {
 
 export function RentalBuildings() {
   const headers = [
-    { key: 'entity', label: 'Entity' },
+    { key: 'entity', label: 'Business' },
     { key: 'building', label: 'Building' },
     { key: 'rent', label: 'Rent', align: 'right', money: true },
-    { key: 'debtSvc', label: 'Debt svc', align: 'right', money: true },
+    { key: 'debtSvc', label: 'Mortgage', align: 'right', money: true },
     { key: 'net', label: 'Net', align: 'right', money: true },
     { key: 'balance', label: 'Balance', align: 'right', money: true },
   ]
   return (
     <SimpleCard
-      title="Rental buildings"
+      title="The owner's rental buildings"
       headers={headers}
       rows={OPS_SAMPLE.buildings}
       footerCols={[
