@@ -111,7 +111,7 @@ export default function HomeLanding({
         <section className="m-jk-home__panel m-jk-home__panel--samples" id="samples">
           <h2 className="m-jk-story__title">Pick your industry</h2>
           <p className="m-jk-story__body m-jk-story__body--tight">
-            Tap yours to open a sample portal built for that kind of business. Made-up names, no sign-in.
+            Tap yours to open a sample portal built for that kind of business. Made-up names, no sign-in. It is the same list you get under Demos.
           </p>
           <IndustryPicker />
 
@@ -136,14 +136,6 @@ export default function HomeLanding({
               </div>
             </div>
           </div>
-
-          <button
-            type="button"
-            className="m-jk-text-link"
-            onClick={() => router.push('/demos')}
-          >
-            All samples
-          </button>
         </section>
 
         <section className="m-jk-home__panel m-jk-home__panel--also" id="also">

@@ -1,20 +1,8 @@
-import { TRY_INDUSTRIES } from '../lib/tryIndustries'
+import { SAMPLE_TILES } from '../lib/sampleList'
 
-// The booth's industry tiles, on the website. Each tile opens a full sample
-// portal for that kind of business at /try/<slug> (public/try.html), which is
-// the booth demo minus the kiosk behavior, with a phone layout.
-// Samples that are full pages of their own, not booth samples at /try/<slug>.
-// They sit first in the picker so a new one is easy to find.
-const FULL_SAMPLES = [
-  {
-    slug: 'simcha-hall',
-    href: '/riverlight-hall',
-    name: 'Simcha hall / Caterer',
-    hook: 'Who owes before the event',
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="square"><path d="M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3 M13 14h3 M8 17h3"/></svg>',
-  },
-]
-const TILES = [...FULL_SAMPLES, ...TRY_INDUSTRIES]
+// The sample tiles, shown the same way on the homepage and on /demos. The list
+// itself lives in lib/sampleList.js; add or change a sample there.
+const TILES = SAMPLE_TILES
 
 export default function IndustryPicker({ compact = false }) {
   return (
@@ -23,7 +11,7 @@ export default function IndustryPicker({ compact = false }) {
         {TILES.map((it) => (
           <a
             key={it.slug}
-            href={it.href || `/try/${it.slug}`}
+            href={it.href}
             className={`jk-pick__tile${it.slug === 'other' ? ' jk-pick__tile--other' : ''}`}
           >
             <span className="jk-pick__ic" dangerouslySetInnerHTML={{ __html: it.icon }} />
