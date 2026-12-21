@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/router'
 import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import IndustryPicker from './IndustryPicker'
+import HomeWhatsApp from './HomeWhatsApp'
 
 const START_STEPS = [
   'Quick call: how you work today, what software never got right, and the screen you want.',
@@ -26,10 +27,6 @@ const ALSO = [
   {
     title: 'The answer, every Monday',
     body: 'A short text every Monday morning: cash in the bank, what is coming in, and what needs you this week.',
-  },
-  {
-    title: 'Ask it from your phone',
-    body: 'Ask your portal a question, or tell it what happened, through the AI assistant on your phone. It reads every change back before it saves.',
   },
 ]
 
@@ -93,6 +90,9 @@ export default function HomeLanding({
           </button>
         </div>
         <p className="m-jk-home__hero-secondary">
+          <button type="button" className="m-jk-home__link" onClick={() => scrollTo('whatsapp')}>
+            New: your books on WhatsApp
+          </button>
           <button type="button" className="m-jk-home__link" onClick={() => scrollTo('contact')}>
             Tell me what you need
           </button>
@@ -103,6 +103,8 @@ export default function HomeLanding({
       </header>
 
       <div className="m-jk-home__flow">
+        <HomeWhatsApp />
+
         <section className="m-jk-home__panel m-jk-home__panel--samples" id="samples">
           <h2 className="m-jk-story__title">Pick your industry</h2>
           <p className="m-jk-story__body m-jk-story__body--tight">
