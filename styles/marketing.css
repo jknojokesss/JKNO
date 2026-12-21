@@ -3149,6 +3149,35 @@ html.demo-embed .m-sample-lobby {
   gap: 16px;
 }
 
+.m-sample-lobby__wa {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0b6b43;
+  background: #e7f6ee;
+  border: 1px solid #bfe3cf;
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.m-sample-lobby__wa-short {
+  display: none;
+}
+@media (max-width: 760px) {
+  .m-sample-lobby__wa-long {
+    display: none;
+  }
+  .m-sample-lobby__wa-short {
+    display: inline;
+  }
+  .m-sample-lobby__co {
+    display: none;
+  }
+  .m-sample-lobby__nav {
+    gap: 10px;
+  }
+}
+
 .m-sample-lobby__back,
 .m-sample-lobby__home {
   font-family: 'Inter', system-ui, sans-serif;

@@ -54,6 +54,10 @@ export default function DemoLobby({ suppress = false, hideAllSamplesLink = false
             <span className="m-sample-lobby__co">No Jokes Financials</span>
           </Link>
           <div className="m-sample-lobby__nav">
+            <span className="m-sample-lobby__wa">
+              <span className="m-sample-lobby__wa-long">Every portal also answers on WhatsApp</span>
+              <span className="m-sample-lobby__wa-short">Answers on WhatsApp</span>
+            </span>
             {!hideAllSamplesLink ? (
               <Link href="/demos" className="m-sample-lobby__back">
                 ← All samples

@@ -352,7 +352,7 @@ export default function OperationsPortalSample() {
               <h1>Three businesses. One login.</h1>
               <p>
                 Each business keeps the software it already runs and its own QuickBooks. This is the one screen where
-                the owner sees all of them, and the Operations Center adds them up.
+                the owner sees all of them, the Operations Center adds them up, and any of it can be asked on WhatsApp.
               </p>
             </div>
             <div className="op-hub__grid" role="navigation" aria-label="Businesses">
