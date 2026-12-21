@@ -9,7 +9,7 @@ export default function DemoGallery() {
       description="Pick your industry and open a sample owner portal built for a business like yours. Made-up names, no sign-in."
     >
       <PageHero
-        kicker="21 industries · no sign-in"
+        kicker="22 industries · no sign-in"
         title={<>Pick your industry.</>}
         lead="Tap yours to open a sample portal built for that kind of business: your money, your work and your customers in one place. Made-up names, real layouts."
         align="center"
