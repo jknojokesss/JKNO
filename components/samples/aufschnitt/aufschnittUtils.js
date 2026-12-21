@@ -1,4 +1,4 @@
-/** Aufschnitt sample portal tokens — aligned with Primal Krisp / Jerky look. */
+/** Aufschnitt sample portal tokens — aligned with the Jerky look. */
 export const CHAR = '#2B2018'
 export const SPICE = '#C8462C'
 export const KRAFT = '#A9763A'

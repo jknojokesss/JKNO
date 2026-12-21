@@ -1,4 +1,4 @@
-/** Popinsanity sample portal tokens — copied from Primal Krisp shell patterns. */
+/** Popinsanity sample portal tokens. */
 export const CHAR = '#2B2B2B'
 export const SPICE = '#C8102E'
 export const KRAFT = '#A9763A'
