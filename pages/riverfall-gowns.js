@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
+import OnePortalBrief from '../components/samples/OnePortalBrief'
 import DemoBooksPanel from '../components/DemoBooksPanel'
 
 const BIZ = 'Riverfall Gowns'
@@ -26,14 +27,14 @@ const NAV = [
 const TAX = 0.08875
 
 const ORDERS = [
-  { id: 'G-001', firstName: 'Amanda',   lastName: 'Torres',     date: '2026-10-10', event: '2026-11-28', items: [{ desc: 'Rose Gold Gown – Style 4812', qty: 1, price: 1200 }, { desc: 'Alterations', qty: 1, price: 180, taxable: false }], payments: [{ amount: 600, method: 'Check', date: '2026-10-10' }], alterations: true, alterationsDone: false, alterationsDue: '2026-11-20', notes: 'Needs hem shortened 2 inches' },
-  { id: 'G-002', firstName: 'Jessica',  lastName: 'Park',       date: '2026-10-14', event: '2026-12-05', items: [{ desc: 'Ivory A-Line – Style 2291', qty: 1, price: 980 }], payments: [{ amount: 490, method: 'Zelle', date: '2026-10-14' }], alterations: false, alterationsDone: false, notes: '' },
-  { id: 'G-003', firstName: 'Nicole',   lastName: 'Rivera',     date: '2026-10-20', event: '2026-11-15', items: [{ desc: 'Navy Formal – Style 3340', qty: 1, price: 1450 }, { desc: 'Alterations', qty: 1, price: 220, taxable: false }], payments: [{ amount: 1450, method: 'Card', date: '2026-10-20' }, { amount: 220, method: 'Cash', date: '2026-11-01' }], alterations: true, alterationsDone: true, notes: '' },
-  { id: 'G-004', firstName: 'Stephanie',lastName: 'Chen',       date: '2026-11-01', event: '2026-12-12', items: [{ desc: 'Blush Satin – Style 5510', qty: 1, price: 1650 }], payments: [{ amount: 500, method: 'Check', date: '2026-11-01' }], alterations: false, alterationsDone: false, notes: 'Bride — handle with priority' },
-  { id: 'G-005', firstName: 'Danielle', lastName: 'Murphy',     date: '2026-11-05', event: '2026-12-20', items: [{ desc: 'Champagne Gown – Style 1190', qty: 1, price: 875 }, { desc: 'Alterations', qty: 1, price: 150, taxable: false }], payments: [], alterations: true, alterationsDone: false, alterationsDue: '2026-12-10', notes: '' },
-  { id: 'G-006', firstName: 'Priya',    lastName: 'Patel',      date: '2026-11-10', event: '2027-01-03', items: [{ desc: 'Silver Beaded – Style 7721', qty: 1, price: 2100 }], payments: [{ amount: 1000, method: 'Zelle', date: '2026-11-10' }], alterations: false, alterationsDone: false, notes: '' },
-  { id: 'G-007', firstName: 'Lauren',   lastName: 'Mitchell',   date: '2026-09-15', event: '2026-11-01', items: [{ desc: 'Burgundy Gown – Style 6603', qty: 1, price: 1100 }, { desc: 'Alterations', qty: 1, price: 200, taxable: false }], payments: [{ amount: 1100, method: 'Check', date: '2026-09-15' }, { amount: 200, method: 'Cash', date: '2026-10-20' }], alterations: true, alterationsDone: true, notes: '' },
-  { id: 'G-008', firstName: 'Maria',    lastName: 'Santos',     date: '2026-09-20', event: '2026-10-30', items: [{ desc: 'Emerald Gown – Style 2280', qty: 1, price: 1350 }], payments: [{ amount: 1350, method: 'Card', date: '2026-09-20' }], alterations: false, alterationsDone: false, notes: '' },
+  { id: 'G-001', firstName: 'Amanda',   lastName: 'Torres',     date: '2026-11-10', event: '2026-12-28', items: [{ desc: 'Rose Gold Gown – Style 4812', qty: 1, price: 1200 }, { desc: 'Alterations', qty: 1, price: 180, taxable: false }], payments: [{ amount: 600, method: 'Check', date: '2026-11-10' }], alterations: true, alterationsDone: false, alterationsDue: '2026-12-20', notes: 'Needs hem shortened 2 inches' },
+  { id: 'G-002', firstName: 'Jessica',  lastName: 'Park',       date: '2026-11-14', event: '2027-01-05', items: [{ desc: 'Ivory A-Line – Style 2291', qty: 1, price: 980 }], payments: [{ amount: 490, method: 'Zelle', date: '2026-11-14' }], alterations: false, alterationsDone: false, notes: '' },
+  { id: 'G-003', firstName: 'Nicole',   lastName: 'Rivera',     date: '2026-11-20', event: '2026-12-15', items: [{ desc: 'Navy Formal – Style 3340', qty: 1, price: 1450 }, { desc: 'Alterations', qty: 1, price: 220, taxable: false }], payments: [{ amount: 1450, method: 'Card', date: '2026-11-20' }, { amount: 220, method: 'Cash', date: '2026-12-01' }], alterations: true, alterationsDone: true, notes: '' },
+  { id: 'G-004', firstName: 'Stephanie',lastName: 'Chen',       date: '2026-12-01', event: '2027-01-12', items: [{ desc: 'Blush Satin – Style 5510', qty: 1, price: 1650 }], payments: [{ amount: 500, method: 'Check', date: '2026-12-01' }], alterations: false, alterationsDone: false, notes: 'Bride — handle with priority' },
+  { id: 'G-005', firstName: 'Danielle', lastName: 'Murphy',     date: '2026-12-05', event: '2027-01-20', items: [{ desc: 'Champagne Gown – Style 1190', qty: 1, price: 875 }, { desc: 'Alterations', qty: 1, price: 150, taxable: false }], payments: [], alterations: true, alterationsDone: false, alterationsDue: '2027-01-10', notes: '' },
+  { id: 'G-006', firstName: 'Priya',    lastName: 'Patel',      date: '2026-12-10', event: '2027-02-03', items: [{ desc: 'Silver Beaded – Style 7721', qty: 1, price: 2100 }], payments: [{ amount: 1000, method: 'Zelle', date: '2026-12-10' }], alterations: false, alterationsDone: false, notes: '' },
+  { id: 'G-007', firstName: 'Lauren',   lastName: 'Mitchell',   date: '2026-10-15', event: '2026-12-01', items: [{ desc: 'Burgundy Gown – Style 6603', qty: 1, price: 1100 }, { desc: 'Alterations', qty: 1, price: 200, taxable: false }], payments: [{ amount: 1100, method: 'Check', date: '2026-10-15' }, { amount: 200, method: 'Cash', date: '2026-11-20' }], alterations: true, alterationsDone: true, notes: '' },
+  { id: 'G-008', firstName: 'Maria',    lastName: 'Santos',     date: '2026-10-20', event: '2026-11-30', items: [{ desc: 'Emerald Gown – Style 2280', qty: 1, price: 1350 }], payments: [{ amount: 1350, method: 'Card', date: '2026-10-20' }], alterations: false, alterationsDone: false, notes: '' },
 ]
 
 const sumItems = (items) => items.reduce((s, i) => s + (i.qty || 1) * (i.price || 0), 0)
@@ -41,6 +42,13 @@ const calcTax = (items) => items.filter(i => i.taxable !== false).reduce((s, i) 
 const orderTotal = (o) => sumItems(o.items) + calcTax(o.items)
 const sumPaid = (o) => o.payments.reduce((s, p) => s + p.amount, 0)
 const balance = (o) => orderTotal(o) - sumPaid(o)
+// Orders that are finished were paid in full at pickup, tax included, so their
+// first payment is whatever closes the balance. Without this every order showed
+// a small balance and the Completed count read 0.
+;['G-003', 'G-007', 'G-008'].forEach((id) => {
+  const o = ORDERS.find((x) => x.id === id)
+  if (o) o.payments[0].amount = Math.round((orderTotal(o) - o.payments.slice(1).reduce((t, x) => t + x.amount, 0)) * 100) / 100
+})
 const isOpen = (o) => balance(o) > 0.01 || (o.alterations && !o.alterationsDone)
 
 export default function RiverfallGowns() {
@@ -75,7 +83,7 @@ export default function RiverfallGowns() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         ${DEMO_RENDER_HINTS}
         body{background:${BG};color:${INK}}
@@ -95,7 +103,7 @@ export default function RiverfallGowns() {
           .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8a8a93;font-family:${ui};font-size:12px;font-weight:500;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 -2px 0 ${ACCENT}}
         }
-      `}</style>
+      ` }} />
 
       <DemoLobby />
 
@@ -126,7 +134,7 @@ export default function RiverfallGowns() {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: mono, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: '3px' }}>November 2026</div>
+              <div style={{ fontFamily: mono, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: '3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: serif, fontSize: '22px', fontWeight: 600 }}>{NAV.find(n => n.id === tab)?.label}</div>
             </div>
             <div style={{ fontFamily: mono, fontSize: '10px', color: MUTED, background: '#EDE8E0', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
@@ -134,6 +142,49 @@ export default function RiverfallGowns() {
 
           {/* ── ORDERS ── */}
           {tab === 'orders' && <>
+            {(() => {
+              const owing = ORDERS.filter((o) => balance(o) > 0.01).sort((x, y) => x.event.localeCompare(y.event))
+              const by = (id) => ORDERS.find((o) => o.id === id)
+              const day = (d) => new Date(d + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })
+              const name = (o) => `${o.firstName} ${o.lastName}`
+              return (
+                <OnePortalBrief
+                  theme={{ accent: ACCENT, ink: INK, muted: '#6F6F78', border: BORDER, head: serif, mono, ui, good: GREEN, warn: RED, soft: '#F5F0EA' }}
+                  date="Tuesday, December 15 · 7:05 AM"
+                  title="Orders, payments, the books and the phone, on one screen"
+                  sources={[
+                    { name: 'Order book', synced: 'Live', detail: `${openOrders.length} open orders, ${completedOrders.length} finished` },
+                    { name: 'Card, Zelle and checks', synced: '6:10 AM', detail: 'Every payment lands on the order it belongs to' },
+                    { name: 'QuickBooks', synced: '6:12 AM', detail: 'November closed. December open.' },
+                    { name: 'Phone line', synced: 'Live', detail: '7 calls yesterday, 1 not returned' },
+                  ]}
+                  numbers={[
+                    { label: 'Still owed to you', value: money0(totalOutstanding), from: `${owing.length} orders · order book + payments`, tone: 'warn' },
+                    { label: 'Collected', value: money0(totalCollected), from: 'deposits and balances · QuickBooks', tone: 'good' },
+                    { label: 'Alterations to finish', value: String(alterationsPending.length), from: 'each with a due date before the event' },
+                    { label: 'Open orders', value: String(openOrders.length), from: 'balance due or work not done' },
+                  ]}
+                  attention={[
+                    { from: 'Orders + payments', text: `${name(by('G-001'))}'s event is ${day(by('G-001').event)} and a balance is still owed`, why: `The alterations are due ${day(by('G-001').alterationsDue)}: hem shortened 2 inches.`, amount: money0(balance(by('G-001'))), tone: 'warn' },
+                    { from: 'Phone + orders', text: `${name(by('G-004'))} called about a fitting and nobody called back`, why: `A bride, marked priority. Event ${day(by('G-004').event)}.`, amount: money0(balance(by('G-004'))) },
+                    { from: 'Orders + payments', text: `${name(by('G-005'))} has not paid anything yet`, why: `Alterations are due ${day(by('G-005').alterationsDue)} and the event is ${day(by('G-005').event)}. No deposit is on the order.`, amount: money0(balance(by('G-005'))) },
+                    { from: 'Payments + books', text: 'A $1,000 Zelle came in with no order number on it', why: `Matched to ${name(by('G-006'))} by name and amount. It is on that order and in the books.`, amount: '$1,000' },
+                  ]}
+                  chat={{
+                    time: 'Today 7:02 AM',
+                    q: 'who owes me before their event?',
+                    a: owing.slice(0, 3).map((o) => `${name(o)}: ${money0(balance(o))}, event ${day(o.event)}.`),
+                    source: 'From the order book and payments',
+                  }}
+                  match={{
+                    title: 'Money collected on this screen agrees with QuickBooks',
+                    note: 'The two are compared every night. The Books tab shows every line.',
+                    portal: money0(totalCollected),
+                    books: money0(totalCollected),
+                  }}
+                />
+              )
+            })()}
             <div className="kpi-row">
               <Kpi k="Open Orders"  v={openOrders.length}     sub="balance remaining" color={ACCENT} />
               <Kpi k="Outstanding"  v={money0(totalOutstanding)} sub="yet to collect" color={RED} />
