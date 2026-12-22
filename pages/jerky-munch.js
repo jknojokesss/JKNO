@@ -383,7 +383,6 @@ export default function JerkyMunch() {
   const [finExpand, setFinExpand] = useState({ income: true, cogs: true, expense: true })
   const [ovFrom, setOvFrom] = useState(null)          // Overview range (null = default to last complete month)
   const [ovTo, setOvTo] = useState(null)
-  const [owed, setOwed] = useState({ loading: true })  // who owes money, live from QuickBooks
   const [costPerBag, setCostPerBag] = useState(4.5)
   const [boardsProducts, setBoardsProducts] = useState([])
   const [campProducts, setCampProducts] = useState([])
@@ -821,15 +820,6 @@ export default function JerkyMunch() {
       setCampProducts(rows.filter(p => p.line === 'camp').map(mapP))
     } catch (e) { console.error('loadProducts failed', e) }
   }
-  // who owes money — read live from QuickBooks when the Overview opens
-  const loadOwed = async () => {
-    setOwed({ loading: true })
-    try {
-      const res = await jerkyApi('/api/jerky/owed')
-      const j = await res.json().catch(() => ({}))
-      setOwed(res.ok ? j : { error: j.error || 'QuickBooks could not be read just now.' })
-    } catch (e) { setOwed({ error: 'QuickBooks could not be read just now.' }) }
-  }
   const loadMonthSeries = async () => {
     try {
       const { data } = await jerkySupabase.from('monthly_financials').select('*').order('sort').order('period')
@@ -963,14 +953,6 @@ export default function JerkyMunch() {
     }
     return rows
   }, [drill, drillSort])
-  const owedLoadedRef = useRef(false)
-  useEffect(() => {
-    if (tab === 'overview' && session && role === 'owner' && !owedLoadedRef.current) {
-      owedLoadedRef.current = true
-      loadOwed()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, session, role])
   // reconcile the invoice list with QuickBooks once, when the owner opens the tab
   const invSyncedRef = useRef(false)
   useEffect(() => {
@@ -2326,39 +2308,6 @@ export default function JerkyMunch() {
                     </div>
                   )) })()}
                 </div>
-              </div>
-
-              <div style={{ ...card }} data-testid="jerky-owed">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
-                  <div style={{ ...lbl }}>Who owes you money</div>
-                  {owed.stores && owed.stores.length > 0 && (
-                    <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{money(owed.total)}</b> unpaid{owed.overdue > 0 ? <> · <b style={{ color: RED }}>{money(owed.overdue)}</b> late</> : null}</div>
-                  )}
-                </div>
-                {owed.loading ? (
-                  <div style={{ fontSize: '13px', color: MUTED, padding: '8px 0' }}>Checking QuickBooks…</div>
-                ) : owed.error ? (
-                  <div style={{ fontSize: '13px', color: MUTED, padding: '8px 0' }}>
-                    {owed.error}{' '}
-                    <button type="button" onClick={loadOwed} style={{ background: 'none', border: 'none', padding: 0, color: SPICE, fontWeight: 600, cursor: 'pointer', font: 'inherit' }}>Try again</button>
-                  </div>
-                ) : !owed.stores.length ? (
-                  <div style={{ fontSize: '13px', color: MUTED, padding: '8px 0' }}>Every invoice is paid.</div>
-                ) : owed.stores.map((s, i) => (
-                  <div key={s.key} className="jm-click" onClick={() => setTab('invoices')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', padding: '10px 8px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', borderRadius: '2px' }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{s.store}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>
-                        {s.invoices} invoice{s.invoices === 1 ? '' : 's'}
-                        {s.days_late > 0
-                          ? <> · <span style={{ color: RED, fontWeight: 600 }}>{s.invoices > 1 ? `${money(s.overdue)} late, up to ` : ''}{s.days_late} day{s.days_late === 1 ? '' : 's'}{s.invoices > 1 ? '' : ' late'}</span></>
-                          : s.next_due ? ` · due ${fmtD(s.next_due)}` : ''}
-                      </div>
-                    </div>
-                    <span style={{ ...big, fontSize: '16px', color: INK, whiteSpace: 'nowrap' }}>{money(s.owed)}</span>
-                  </div>
-                ))}
-                {owed.stores && owed.stores.length > 0 && <p style={{ fontSize: '12px', color: MUTED, marginTop: '12px' }}>Unpaid invoices, straight from QuickBooks. Longest late first.</p>}
               </div>
             </>
           )}
