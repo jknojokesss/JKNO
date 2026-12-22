@@ -14,7 +14,7 @@ export default function LegalDoc({ title, sections }) {
             <p className="m-legal-doc__meta">
               <strong>JK No Jokes Financials</strong>
               <br />
-              Last updated: May 31, 2026
+              Last updated: December 21, 2026
             </p>
           </header>
 
