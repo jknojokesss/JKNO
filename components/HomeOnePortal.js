@@ -19,16 +19,17 @@ export default function HomeOnePortal() {
         want to look at it.
       </p>
       <p className="m-jk-story__body m-jk-one__second">
-        This is the sample snack company that sells through stores on consignment. For every store it shows how
-        many pieces you dropped off, how many they paid for, what is still on the shelf and what is missing. At the
-        top is what you are owed, store by store, and the checks that came in.
+        This is the sample snack company that sells through stores on consignment. It shows what is out on the
+        shelves, what the stores sold and have not paid for yet, which invoice is late and which check is due. Pieces
+        that are gone from a shelf with nobody paying are listed by store. Every store has its own card with a
+        statement, a WhatsApp message and, when the store owes you, a bill in QuickBooks.
       </p>
       <a href="/demo" className="m-jk-one__shot">
         <Image
-          src="/marketing/one-portal-consignment-stores.png"
-          alt="Consignment screen from the sample portal: nine stores, pieces out on shelves, checks collected, pieces missing, and what each store still owes"
+          src="/marketing/one-portal-consignment-sold.png"
+          alt="Consignment screen from the sample portal: 95 pieces out on shelves, $436 sold and not paid yet across four stores, 10 pieces missing, and a card for each store"
           width={1600}
-          height={1346}
+          height={1720}
           sizes="(max-width: 900px) 100vw, 780px"
         />
       </a>
