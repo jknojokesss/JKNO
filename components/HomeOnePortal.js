@@ -21,15 +21,15 @@ export default function HomeOnePortal() {
       <p className="m-jk-story__body m-jk-one__second">
         This is the sample snack company that sells through stores on consignment. It shows what is out on the
         shelves, what the stores sold and have not paid for yet, which invoice is late and which check is due. Pieces
-        that are gone from a shelf with nobody paying are listed by store. Every store has its own card with a
+        that are gone from a shelf with nobody paying are counted and flagged. Every store has its own card with a
         statement, a WhatsApp message and, when the store owes you, a bill in QuickBooks.
       </p>
       <a href="/demo" className="m-jk-one__shot">
         <Image
-          src="/marketing/one-portal-consignment-sold.png"
-          alt="Consignment screen from the sample portal: 95 pieces out on shelves, $436 sold and not paid yet across four stores, 10 pieces missing, and a card for each store"
+          src="/marketing/one-portal-consignment-cards.png"
+          alt="Consignment screen from the sample portal: 95 pieces out on shelves, $436 sold and not paid yet across four stores, 10 pieces missing, and a card for each store with what is on the shelf, sold and paid"
           width={1600}
-          height={1720}
+          height={1640}
           sizes="(max-width: 900px) 100vw, 780px"
         />
       </a>
