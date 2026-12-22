@@ -313,18 +313,6 @@ const PNL_ROWS = [
   { label: 'Net profit / loss', key: 'net', kind: 'total', cost: false },
 ]
 
-// per-period sales for the front-page leaderboards (week vs month)
-const Bag = ({ color }) => (
-  <svg width="58" height="58" viewBox="0 0 64 64" style={{ display: 'block', margin: '0 auto' }}>
-    <rect x="13" y="8" width="38" height="9" rx="2" fill={color} opacity="0.5" />
-    <rect x="14" y="14" width="36" height="44" rx="6" fill={color} />
-    <rect x="14" y="14" width="36" height="11" rx="6" fill="#000" opacity="0.08" />
-    <rect x="20" y="28" width="24" height="20" rx="3" fill="#FFFDF9" opacity="0.95" />
-    <rect x="23" y="33" width="18" height="3" rx="1.5" fill={color} />
-    <rect x="23" y="39" width="12" height="3" rx="1.5" fill={color} opacity="0.55" />
-  </svg>
-)
-
 const MONO = "'IBM Plex Mono', monospace"
 
 // Month choices for "Payment is for": the payment's month and the 11 before it.
@@ -395,7 +383,6 @@ export default function JerkyMunch() {
   const [finExpand, setFinExpand] = useState({ income: true, cogs: true, expense: true })
   const [ovFrom, setOvFrom] = useState(null)          // Overview range (null = default to last complete month)
   const [ovTo, setOvTo] = useState(null)
-  const [period, setPeriod] = useState('month')
   const [costPerBag, setCostPerBag] = useState(4.5)
   const [boardsProducts, setBoardsProducts] = useState([])
   const [campProducts, setCampProducts] = useState([])
@@ -1708,7 +1695,7 @@ export default function JerkyMunch() {
   const grossProfit = revenue - cogs
   const totalOpex = opexNonAd + adSpend
   const netProfit = grossProfit - totalOpex
-  const bagsPeriod = PRODUCTS.reduce((s, p) => s + p[period], 0)
+  const bagsMonth = PRODUCTS.reduce((s, p) => s + (p.month || 0), 0)
   const onShelfPiecesTotal = R.reduce((s, c) => s + safeOnShelf(c.expected), 0)
   const bagsOut = onShelfPiecesTotal
 
@@ -1722,13 +1709,10 @@ export default function JerkyMunch() {
   const campCogsM = campUnitsM * campCost
   const bcRevM = boardsRevM + campRevM
   const bcCogsM = boardsCogsM + campCogsM
-  // period-aware unit counts for the overview product grid header/cards
-  const boardsUnitsP = boardsProducts.reduce((s, p) => s + (p[period] || 0), 0)
-  const campUnitsP = campProducts.reduce((s, p) => s + (p[period] || 0), 0)
 
   // Revenue by product line: bags (live) + premium boards + camp packages
   const productMix = [
-    { line: 'Jerky bags', units: bagsPeriod, unit: 'bags', rev: revenue, color: KRAFT, to: 'direct' },
+    { line: 'Jerky bags', units: bagsMonth, unit: 'bags', rev: revenue, color: KRAFT, to: 'direct' },
     { line: 'Jerky boards', units: boardsUnitsM, unit: 'boards', rev: boardsRevM, color: SPICE, to: 'direct' },
     { line: 'Camp packages', units: campUnitsM, unit: 'packages', rev: campRevM, color: '#8A5A2B', to: 'direct' },
   ]
@@ -2324,28 +2308,6 @@ export default function JerkyMunch() {
                     </div>
                   )) })()}
                 </div>
-              </div>
-
-              <div style={{ ...card }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
-                  <div style={{ ...lbl }}>Sold this {period}, by product</div>
-                  <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{bagsPeriod}</b> bags · <b style={{ color: INK }}>{boardsUnitsP + campUnitsP}</b> boards &amp; camp</div>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '12px' }}>
-                  {[
-                    ...PRODUCTS.map(p => ({ ...p, unit: 'bags' })),
-                    ...(boardsProducts.length ? [{ name: 'Jerky Boards', color: '#8A2E14', week: boardsProducts.reduce((s, p) => s + (p.week || 0), 0), month: boardsUnitsM, unit: 'boards' }] : []),
-                    ...(campProducts.length ? [{ name: 'Camp Packages', color: '#8A5A2B', week: campProducts.reduce((s, p) => s + (p.week || 0), 0), month: campUnitsM, unit: 'orders' }] : []),
-                  ].sort((a, b) => b[period] - a[period]).map(p => (
-                    <div key={p.name} style={{ border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '16px 12px 14px', textAlign: 'center', background: CREAM }}>
-                      <Bag color={p.color} />
-                      <div style={{ fontWeight: 600, color: INK, marginTop: '8px', fontSize: '14px' }}>{p.name}</div>
-                      <div style={{ ...big, fontSize: '26px', color: INK, marginTop: '4px' }}>{p[period]}</div>
-                      <div style={{ fontSize: '11px', color: MUTED }}>{p.unit} this {period}</div>
-                    </div>
-                  ))}
-                </div>
-                <p style={{ fontSize: '12px', color: MUTED, marginTop: '14px' }}>Bag counts by flavor — swap in product photos when you have them.</p>
               </div>
             </>
           )}

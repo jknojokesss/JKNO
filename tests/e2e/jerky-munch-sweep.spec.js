@@ -60,6 +60,9 @@ async function runViewport(browser, viewport, tag) {
     await assertTabHealthy(page, tag, label)
   }
 
+  await openTab(page, 'Overview')
+  check(`${tag}: no by-product counts on Overview`, !/by product/i.test(await page.locator('.jm-main').innerText()))
+
   await openTab(page, 'Consignment')
   check(`${tag}: invoice-type store not on consignment tab`, await page.locator('.jm-consign').getByText('E2E Invoice Store').count() === 0)
   const partnersKpi = page.locator('.jm-consign').getByText('Partners', { exact: true }).locator('xpath=..')
