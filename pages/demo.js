@@ -27,25 +27,59 @@ const fmtD = (s) => s ? new Date(s + 'T00:00:00').toLocaleDateString([], { month
 const daysSince = (s) => s ? Math.round((demoNowMs() - new Date(s + 'T00:00:00').getTime()) / 86400000) : null
 
 // consignment reconciliation
+// A store's position is built from its dated visits, the way the live app's
+// ledger works: a drop adds to the shelf, "sold" moves pieces from the shelf to
+// what the store owes, a payment clears what is owed first, a pickup comes back,
+// and a count is checked against what the books say should be there.
+const price2 = (n) => '$' + Number(n).toFixed(2)
+const piecesFor = (amt, price) => (price > 0 ? Math.round(amt / price) : 0)
+const walkVisits = (visits, price) => {
+  let shelf = 0, owed = 0, paid = 0, sent = 0, returned = 0, counted = null, countedDate = ''
+  const rows = []
+  for (const v of visits) {
+    let label = ''
+    if (v.type === 'drop') { shelf += v.pieces; sent += v.pieces; label = v.note || `Dropped off ${v.pieces}` }
+    else if (v.type === 'sold') { shelf -= v.pieces; owed += v.pieces; label = `Store sold ${v.pieces}, not paid yet` }
+    else if (v.type === 'pay') { const n = piecesFor(v.amount, price); const fromOwed = Math.min(owed, n); owed -= fromOwed; shelf -= (n - fromOwed); paid += v.amount; label = `Check ${money(v.amount)}, pays for ${n}` }
+    else if (v.type === 'pickup') { shelf -= v.pieces; returned += v.pieces; label = `Picked up ${v.pieces}` }
+    else if (v.type === 'count') { counted = v.pieces; countedDate = v.date; const gap = shelf - v.pieces; label = gap === 0 ? `Counted ${v.pieces}, matches the books` : gap > 0 ? `Counted ${v.pieces}, ${gap} short` : `Counted ${v.pieces}, ${-gap} over` }
+    rows.push({ ...v, label, shelf, owed, paid })
+  }
+  return { rows, sent, returned, paid, soldUnpaid: owed, counted, countedDate }
+}
+const withVisits = (c) => { const { rows, ...sum } = walkVisits(c.visits, c.price); return { ...c, ...sum } }
 const recon = (c) => {
-  const paidUnits = c.price > 0 ? Math.round(c.paid / c.price) : 0
-  const expected = c.sent - c.returned - paidUnits      // should still be on the shelf
-  const variance = expected - c.counted                 // + = missing / shrinkage
-  return { paidUnits, expected, variance, varVal: variance * c.price,
+  const paidUnits = piecesFor(c.paid, c.price)
+  const soldUnpaid = c.soldUnpaid || 0
+  const expected = c.sent - c.returned - paidUnits - soldUnpaid   // should still be on the shelf
+  const variance = c.counted == null ? 0 : expected - c.counted    // + = missing / shrinkage
+  return { paidUnits, soldUnpaid, owedVal: soldUnpaid * c.price, expected, variance, varVal: variance * c.price,
     status: c.counted == null ? 'uncounted' : variance === 0 ? 'reconciled' : variance > 0 ? 'short' : 'over' }
 }
 
+const V = (date, type, n) => (type === 'pay' ? { date, type, amount: n } : { date, type, pieces: n })
 const SEED_CONSIGN = [
-  { id: 'c-midtown', store: 'Midtown Market', price: 8.5, sent: 60, returned: 0, paid: 425, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-15', restock: 'now', notes: 'Reorders every ~2 weeks. Wants more of the Original.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 6', t: 'Check received $425' }] },
-  { id: 'c-hillside', store: 'Hillside Grocery', price: 8.5, sent: 48, returned: 0, paid: 340, counted: 6, countedDate: '2026-11-15', diagnosis: '', cycle: 1, lastContact: '2026-11-12', restock: 'now', notes: 'Light on shelf after a strong week — promised a delivery this week.', log: [{ at: 'Nov 15', t: 'Counted 6 on shelf' }, { at: 'Nov 5', t: 'Check received $340' }] },
-  { id: 'c-parkway', store: 'Parkway Foods', price: 9, sent: 54, returned: 0, paid: 360, counted: 14, countedDate: '2026-11-14', diagnosis: '', cycle: 1, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Strong seller.', log: [{ at: 'Nov 14', t: 'Counted 14, matches' }, { at: 'Nov 4', t: 'Check received $360' }] },
-  { id: 'c-cedar', store: 'Cedar Market', price: 8, sent: 40, returned: 0, paid: 200, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-10-30', restock: 'soon', notes: 'About three weeks since you spoke — check in and ask about the missing items.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 2', t: 'Check received $200' }] },
-  { id: 'c-sunrise', store: 'Sunrise Grocers', price: 8.5, sent: 36, returned: 0, paid: 255, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact — trial going well so far.', log: [{ at: 'Nov 13', t: 'Counted 4 on shelf' }, { at: 'Nov 3', t: 'Check received $255' }] },
-  { id: 'c-harbor', store: 'Harbor Foods', price: 8.5, sent: 44, returned: 0, paid: 340, counted: 4, countedDate: '2026-11-13', diagnosis: '', cycle: 1, lastContact: '2026-11-13', restock: 'good', notes: 'Clean account, always pays on time.', log: [{ at: 'Nov 13', t: 'Counted 4, matches' }, { at: 'Nov 3', t: 'Check received $340' }] },
-  { id: 'c-greenfield', store: 'Greenfield Grocery', price: 8, sent: 30, returned: 0, paid: 160, counted: 9, countedDate: '2026-11-12', diagnosis: '', cycle: 1, lastContact: '2026-11-05', restock: 'soon', notes: 'Slower mover — try a sampler display by the register.', log: [{ at: 'Nov 12', t: 'Counted 9 on shelf' }, { at: 'Nov 1', t: 'Check received $160' }] },
-  { id: 'c-mainst', store: 'Main St. Market', price: 8, sent: 36, returned: 0, paid: 0, counted: 36, countedDate: '2026-11-10', diagnosis: '', cycle: 1, lastContact: '2026-11-10', restock: 'good', notes: 'First delivery just landed — follow up in 2 weeks.', log: [{ at: 'Nov 10', t: 'Shipped 36 units — first delivery' }] },
-  { id: 'c-lakeside', store: 'Lakeside Market', price: 9, sent: 40, returned: 0, paid: 270, counted: 8, countedDate: '2026-11-16', diagnosis: '', cycle: 1, lastContact: '2026-11-16', restock: 'now', notes: 'Reorders fast — strong location, push more here.', log: [{ at: 'Nov 16', t: 'Counted 8 on shelf' }, { at: 'Nov 5', t: 'Check received $270' }] },
-]
+  { id: 'c-midtown', store: 'Midtown Market', region: 'North route', price: 8.5, lastContact: '2026-11-15', restock: 'now', notes: 'Reorders about every two weeks. Wants more of the Original.',
+    visits: [V('2026-10-19', 'drop', 36), V('2026-11-02', 'drop', 36), V('2026-11-06', 'pay', 425), V('2026-11-15', 'sold', 16), V('2026-11-15', 'count', 6)] },
+  { id: 'c-hillside', store: 'Hillside Grocery', region: 'North route', price: 8.5, lastContact: '2026-11-12', restock: 'now', notes: 'Light on the shelf after a strong week. Promised a delivery this week.',
+    billed: { kind: 'invoice', no: '1042', date: '2026-11-16' },
+    visits: [V('2026-10-20', 'drop', 30), V('2026-11-03', 'drop', 28), V('2026-11-05', 'pay', 340), V('2026-11-15', 'sold', 12), V('2026-11-15', 'count', 6)] },
+  { id: 'c-parkway', store: 'Parkway Foods', region: 'North route', price: 9, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Pays by post-dated check.',
+    billed: { kind: 'check', no: '2231', date: '2026-12-04' },
+    visits: [V('2026-10-19', 'drop', 34), V('2026-11-02', 'drop', 30), V('2026-11-04', 'pay', 360), V('2026-11-14', 'sold', 10), V('2026-11-14', 'count', 14)] },
+  { id: 'c-cedar', store: 'Cedar Market', region: 'North route', price: 8, lastContact: '2026-10-30', restock: 'soon', notes: 'A month since you spoke. Check in and ask about the missing pieces.',
+    visits: [V('2026-10-12', 'drop', 20), V('2026-10-30', 'drop', 20), V('2026-11-02', 'pay', 200), V('2026-11-16', 'count', 8)] },
+  { id: 'c-sunrise', store: 'Sunrise Grocers', region: 'North route', price: 8.5, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact. The trial is going well so far.',
+    visits: [V('2026-10-21', 'drop', 36), V('2026-11-03', 'pay', 255), V('2026-11-13', 'count', 4)] },
+  { id: 'c-harbor', store: 'Harbor Foods', region: 'South route', price: 8.5, lastContact: '2026-11-13', restock: 'good', notes: 'Clean account, always pays on time.',
+    visits: [V('2026-10-14', 'drop', 24), V('2026-10-28', 'drop', 20), V('2026-11-03', 'pay', 340), V('2026-11-13', 'count', 4)] },
+  { id: 'c-greenfield', store: 'Greenfield Grocery', region: 'South route', price: 8, lastContact: '2026-11-05', restock: 'soon', notes: 'Slower mover. Try a sampler display by the register.',
+    visits: [V('2026-10-22', 'drop', 30), V('2026-11-01', 'pay', 160), V('2026-11-12', 'count', 9)] },
+  { id: 'c-mainst', store: 'Main St. Market', region: 'South route', price: 8, lastContact: '2026-11-10', restock: 'good', notes: 'First delivery just landed. Follow up in two weeks.',
+    visits: [V('2026-11-10', 'drop', 36), V('2026-11-10', 'count', 36)] },
+  { id: 'c-lakeside', store: 'Lakeside Market', region: 'South route', price: 9, lastContact: '2026-11-16', restock: 'now', notes: 'Reorders fast. Strong location, push more here.',
+    visits: [V('2026-10-15', 'drop', 26), V('2026-11-01', 'drop', 24), V('2026-11-05', 'pay', 270), V('2026-11-16', 'sold', 12), V('2026-11-16', 'count', 8)] },
+].map(c => withVisits({ diagnosis: '', cycle: 1, ...c }))
 
 const SEED_DIRECT = [
   { id: 'd-shopify', who: 'Online store (Shopify)', source: 'Shopify / online', units: 120, rev: 1560 },
@@ -224,6 +258,11 @@ export default function Demo({ demoEmbed = false }) {
   const [expanded, setExpanded] = useState(null)
   const [draft, setDraft] = useState({})
   const [adding, setAdding] = useState(false)
+  const [consignSearch, setConsignSearch] = useState('')
+  const [statementFor, setStatementFor] = useState(null)
+  const [waFor, setWaFor] = useState(null)
+  const [waCopied, setWaCopied] = useState(false)
+  const [invNo, setInvNo] = useState(1043)
   const [cf, setCf] = useState({ store: '', price: '', sent: '' })
   const expenses = SEED_EXPENSES
   const [addingD, setAddingD] = useState(false)
@@ -286,23 +325,30 @@ export default function Demo({ demoEmbed = false }) {
 
   const dv = (k) => draft[k] || ''
   const setDv = (k, v) => setDraft({ ...draft, [k]: v })
-  const upd = (id, patch, logEntry) => setConsign(consign.map(c => c.id === id
-    ? { ...c, ...patch, log: logEntry ? [{ at: demoLogStamp(), t: logEntry }, ...(c.log || [])] : c.log } : c))
+  const upd = (id, patch) => setConsign(consign.map(c => c.id === id ? { ...c, ...patch } : c))
 
-  const logCheck = (id) => { const a = Number(dv(id + '_chk')); if (a > 0) { const c = consign.find(x => x.id === id); upd(id, { paid: c.paid + a }, `Check received ${m0(a)}`); setDv(id + '_chk', '') } }
-  const logCount = (id) => { const n = dv(id + '_cnt'); if (n !== '') { upd(id, { counted: Number(n), countedDate: todayStr }, `Counted ${n} on shelf`); setDv(id + '_cnt', '') } }
-  const shipMore = (id) => { const n = Number(dv(id + '_shp')); if (n > 0) { const c = consign.find(x => x.id === id); upd(id, { sent: c.sent + n }, `Shipped ${n} more units`); setDv(id + '_shp', '') } }
-  const addPartner = () => { if (!cf.store.trim()) return; setConsign([{ id: uid(), store: cf.store.trim(), price: Number(cf.price) || 0, sent: Number(cf.sent) || 0, returned: 0, paid: 0, counted: null, countedDate: '', diagnosis: '', cycle: 1, log: [{ at: demoLogStamp(), t: 'Added consignment partner' }] }, ...consign]); setCf({ store: '', price: '', sent: '' }); setAdding(false) }
+  const logVisit = (id) => {
+    const act = dv(id + '_act') || 'drop', raw = dv(id + '_val'), n = Number(raw), date = dv(id + '_date') || todayStr
+    if (raw === '' || (act === 'count' ? n < 0 : !(n > 0))) return
+    setConsign(consign.map(c => c.id !== id ? c : withVisits({ ...c, visits: [...c.visits, V(date, act, n)], billed: act === 'pay' ? null : c.billed, lastContact: date > (c.lastContact || '') ? date : c.lastContact })))
+    setDraft({ ...draft, [id + '_val']: '' })
+  }
+  const billStore = (id) => {
+    const c = consign.find(x => x.id === id); if (!c) return
+    upd(id, { billed: { kind: 'invoice', no: String(invNo), date: todayStr, fresh: true } })
+    setInvNo(invNo + 1)
+  }
+  const addPartner = () => {
+    if (!cf.store.trim()) return
+    const sent = Number(cf.sent) || 0
+    setConsign([withVisits({ id: uid(), store: cf.store.trim(), region: 'New stores', price: Number(cf.price) || 0, diagnosis: '', cycle: 1, lastContact: todayStr, restock: 'good', notes: '', visits: sent > 0 ? [V(todayStr, 'drop', sent)] : [] }), ...consign])
+    setCf({ store: '', price: '', sent: '' }); setAdding(false)
+  }
   const closeOut = (id) => {
     const c = consign.find(x => x.id === id); if (!c) return
-    const { variance, varVal } = recon(c)
     const shelf = c.counted == null ? 0 : c.counted
-    let note
-    if (variance > 0) note = c.diagnosis === 'Sold but not reported (store owes me)'
-      ? `Closed cycle — invoiced ${money(varVal)} for ${variance} sold-not-reported items. New cycle opens at ${shelf} on the shelf.`
-      : `Closed cycle — wrote off ${variance} items (${money(varVal)})${c.diagnosis ? ` as ${c.diagnosis.toLowerCase()}` : ''}. New cycle opens at ${shelf} on the shelf.`
-    else note = `Closed cycle, all counts match. New cycle opens at ${shelf} on the shelf.`
-    upd(id, { sent: shelf, paid: 0, returned: 0, counted: shelf, diagnosis: '', cycle: (c.cycle || 1) + 1 }, note)
+    setConsign(consign.map(x => x.id !== id ? x : withVisits({ ...x, diagnosis: '', billed: null, cycle: (x.cycle || 1) + 1,
+      visits: [{ date: todayStr, type: 'drop', pieces: shelf, note: `Cycle ${(x.cycle || 1) + 1} opens with ${shelf} on the shelf` }, V(todayStr, 'count', shelf)] })))
     setExpanded(null)
   }
   const addDirect = () => { if (!df.who.trim()) return; setDirect([{ id: uid(), who: df.who.trim(), source: df.source, units: Number(df.units) || 0, rev: Number(df.rev) || 0 }, ...direct]); setDf({ who: '', source: 'Shopify / online', units: '', rev: '' }); setAddingD(false) }
@@ -318,6 +364,26 @@ export default function Demo({ demoEmbed = false }) {
   const onShelfVal = R.reduce((s, c) => s + shelfUnits(c) * c.price, 0)
   const missUnits = R.reduce((s, c) => s + (c.variance > 0 ? c.variance : 0), 0)
   const missVal = R.reduce((s, c) => s + (c.variance > 0 ? c.varVal : 0), 0)
+  const owedUnits = R.reduce((s, c) => s + c.soldUnpaid, 0)
+  const owedVal = R.reduce((s, c) => s + c.owedVal, 0)
+  const owedStatus = (c) => {
+    const b = c.billed
+    if (!b) return { text: 'Not billed yet', late: false }
+    if (b.kind === 'check') return { text: `Check #${b.no} for ${money(c.owedVal)}, dated ${fmtD(b.date)}. Deposit that day.`, late: false }
+    const age = Math.round((new Date(`${DEMO_AS_OF}T00:00:00`) - new Date(`${b.date}T00:00:00`)) / 86400000)
+    if (b.fresh) return { text: `QuickBooks invoice #${b.no} · ${money(c.owedVal)} for ${c.soldUnpaid} pieces`, late: false }
+    return { text: `Invoice #${b.no} sent ${fmtD(b.date)}, ${age} days ago${age > 10 ? '. Late.' : ''}`, late: age > 10 }
+  }
+  const waMessage = (c) => {
+    const lastPay = c.visits.filter(v => v.type === 'pay').slice(-1)[0]
+    const lines = [`Hi ${c.store}, this is ${BIZ.replace(' Co.', '')}.`, `At the last count (${fmtD(c.countedDate)}) you had ${c.counted == null ? 0 : c.counted} on the shelf.`]
+    if (c.soldUnpaid) lines.push(`${c.soldUnpaid} pieces sold and not paid yet: ${money(c.owedVal)}.`)
+    if (lastPay) lines.push(`Last payment: ${money(lastPay.amount)} on ${fmtD(lastPay.date)}. Thank you.`)
+    if (c.variance > 0) lines.push(`We are also ${c.variance} short against what was delivered. Can you check the back?`)
+    lines.push(c.restock === 'now' ? 'I can bring a restock this week. What day works?' : 'Let me know when you want the next delivery.')
+    return lines.join('\n')
+  }
+  const consignVisible = R.filter(c => !consignSearch.trim() || c.store.toLowerCase().includes(consignSearch.trim().toLowerCase()))
   const worst = R.filter(c => c.variance > 0).sort((a, b) => b.variance - a.variance)[0]
   const directRev = direct.reduce((s, d) => s + d.rev, 0)
   const directUnits = direct.reduce((s, d) => s + d.units, 0)
@@ -615,8 +681,8 @@ export default function Demo({ demoEmbed = false }) {
               {(() => {
                 const needNow = consign.filter(c => c.restock === 'now')
                 const fb = ads.slice().sort((a, b) => a.rev / a.spend - b.rev / b.spend)[0]
-                const personal = expenses.filter(e => e.pay === 'personal')
-                const personalAmt = personal.reduce((s, e) => s + e.amt, 0)
+                const lateStore = R.find(c => c.soldUnpaid > 0 && c.billed && owedStatus(c).late)
+                const owing = R.filter(c => c.soldUnpaid > 0).sort((a, b) => b.owedVal - a.owedVal)
                 const top = R.slice().sort((a, b) => b.paid - a.paid)[0]
                 return (
                   <OnePortalBrief
@@ -631,23 +697,22 @@ export default function Demo({ demoEmbed = false }) {
                     ]}
                     numbers={[
                       { label: 'Sales this month', value: m0(revenue), from: 'stores + online + markets · QuickBooks' },
-                      { label: 'Sitting in stores', value: m0(onShelfVal), from: `${bagsOut} items not paid for yet · store counts` },
+                      { label: 'Stores owe you', value: m0(owedVal), from: `${owedUnits} sold, not paid yet · store counts` },
                       { label: 'Missing pieces', value: String(missUnits), from: `${m0(missVal)} sent, not paid, not on the shelf`, tone: missUnits ? 'warn' : 'good' },
                       { label: 'Profit this month', value: sgn(netProfit), from: 'after product, ads and expenses', tone: netProfit >= 0 ? 'good' : 'warn' },
                     ]}
                     attention={[
                       ...(worst ? [{ from: 'Counts + payments', text: `${worst.store} is short ${worst.variance} pieces`, why: `You sent ${worst.sent}, they paid for ${worst.paidUnits}, and the last count found ${worst.counted} on the shelf. Nobody has spoken to them since ${fmtD(worst.lastContact)}.`, amount: m0(worst.varVal), tone: 'warn' }] : []),
-                      { from: 'Counts + sales', text: `${needNow.length} stores are nearly out`, why: `${needNow.map(c => c.store).join(', ')}. They sell fastest, and an empty shelf earns nothing until the next drop-off.`, amount: `${needNow.reduce((s, c) => s + shelfUnits(c), 0)} left` },
+                      { from: 'Counts + sales', text: `${needNow.length} stores are nearly out`, why: `${needNow.map(c => c.store).join(', ')}. They sell fastest, and an empty shelf earns nothing until the next drop-off.`, amount: `${needNow.reduce((s, c) => s + (c.counted || 0), 0)} left` },
                       ...(fb ? [{ from: 'Ads + online shop', text: `${fb.channel} brought back less than it cost`, why: `${m0(fb.spend)} spent this month, ${m0(fb.rev)} in orders traced to it.`, amount: m0(fb.spend), tone: 'warn' }] : []),
-                      { from: 'Books', text: `${personal.length} business expenses went on a personal card`, why: 'They are in the books as owed back to you, so they still count against profit and you still get repaid.', amount: m0(personalAmt) },
+                      ...(lateStore ? [{ from: 'Invoices + QuickBooks', text: `${lateStore.store} has not paid invoice #${lateStore.billed.no}`, why: `Sent ${fmtD(lateStore.billed.date)} for ${lateStore.soldUnpaid} pieces the store already sold. QuickBooks still shows it open.`, amount: m0(lateStore.owedVal), tone: 'warn' }] : []),
                     ]}
                     chat={{
                       time: 'Today 7:02 AM',
-                      q: 'who should I visit first today?',
-                      a: [
-                        needNow.length ? `${needNow[0].store}. ${shelfUnits(needNow[0])} left on the shelf and they reorder about every two weeks.` : 'Every store is stocked.',
-                        worst ? `Then ${worst.store}: ${worst.variance} pieces are unaccounted for, ${m0(worst.varVal)}.` : `Best store this month is ${top.store} at ${m0(top.paid)}.`,
-                      ],
+                      q: 'who owes me?',
+                      a: owing.length
+                        ? [`${owing.length} stores, ${m0(owedVal)} in all.`, owing.slice(0, 3).map(c => `${c.store} ${m0(c.owedVal)}`).join(', ') + (owing.length > 3 ? ', and more.' : '.'), lateStore ? `${lateStore.store} is the late one.` : 'Nobody is late.']
+                        : ['Nobody. Every store is paid up.'],
                       source: 'From store counts and payments',
                     }}
                     match={{
@@ -884,33 +949,57 @@ export default function Demo({ demoEmbed = false }) {
           {tab === 'consign' && (
             <>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <KPI k="Partners" v={consign.length} sub="stores carrying you" />
-                <KPI k="Out on shelves" v={bagsOut} sub={`${m0(onShelfVal)} of product`} accent={KRAFT} />
+                <KPI k="Out on shelves" v={bagsOut} sub={`${m0(onShelfVal)} of product in ${consign.length} stores`} accent={KRAFT} />
                 <KPI k="Collected" v={m0(cashCollected)} sub="checks in the door" accent={GREEN} />
+                <KPI k="Stores owe you" v={m0(owedVal)} sub={`${owedUnits} sold, not paid yet`} accent={owedUnits ? SPICE : GREEN} />
                 <KPI k="Missing" v={missUnits} sub={`${m0(missVal)} to chase`} accent={missUnits ? RED : GREEN} />
               </div>
 
-              {R.some(c => c.variance > 0) && (
+              {owedUnits > 0 && (
                 <div style={{ ...card, marginBottom: '16px' }}>
-                  <h3 style={{ ...big, fontSize: '20px', color: INK, marginBottom: '4px', display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ color: RED }}>{m0(missVal)}</span> you haven&rsquo;t been paid for <TieMark />
-                  </h3>
-                  <p style={{ fontSize: '12px', color: MUTED, marginBottom: '12px', lineHeight: 1.5 }}>
-                    Across {R.filter(c => c.variance > 0).length} stores · Open a row to see the account.
-                  </p>
-                  {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
-                    <div key={c.id} onClick={() => { setExpanded(c.id); setScrollConsignId(c.id) }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(c.id); setScrollConsignId(c.id) } }} className="sm-click sm-tap-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 4px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap', minHeight: '40px', borderRadius: '8px' }}>
-                      <div>
-                        <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
-                        <span style={{ fontSize: '12px', color: MUTED }}> · {c.variance} {c.variance === 1 ? 'item' : 'items'}{c.diagnosis ? ` · ${c.diagnosis}` : ''}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                    <div style={{ ...lbl, color: SPICE }}>Sold, not paid yet</div>
+                    <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{m0(owedVal)}</b> across {R.filter(c => c.soldUnpaid > 0).length} stores</div>
+                  </div>
+                  {R.filter(c => c.soldUnpaid > 0).sort((a, b) => b.owedVal - a.owedVal).map((c, i) => {
+                    const st = owedStatus(c)
+                    return (
+                      <div key={c.id} onClick={() => { setExpanded(c.id); setScrollConsignId(c.id) }} onKeyDown={tapKey(() => { setExpanded(c.id); setScrollConsignId(c.id) })} role="button" tabIndex={0} className="sm-click sm-tap-row"
+                        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 6px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', gap: '8px 14px', flexWrap: 'wrap', borderRadius: '8px', minHeight: '40px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
+                          <span style={{ fontSize: '12px', color: MUTED }}> · {c.soldUnpaid} pieces</span>
+                          <div style={{ fontSize: '12px', color: st.late ? RED : MUTED, marginTop: '2px', fontWeight: st.late ? 600 : 400 }}>{st.text}</div>
+                        </div>
+                        <span style={{ ...big, fontSize: '15px', color: INK }}>{money(c.owedVal)}</span>
                       </div>
-                      <span style={{ ...big, fontSize: '15px', color: RED }}>{money(c.varVal)} →</span>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
 
-              <p style={{ fontSize: '13px', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Cycle 1. Close a store&apos;s cycle to start a new count.</p>
+              {R.some(c => c.variance > 0) && (
+                <div style={{ ...card, marginBottom: '16px', background: '#FBEDE9', borderColor: '#E7C3B8' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                    <div style={{ ...lbl, color: RED }}>Missing from shelves</div>
+                    <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: RED }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
+                  </div>
+                  {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
+                    <div key={c.id} onClick={() => { setExpanded(c.id); setScrollConsignId(c.id) }} onKeyDown={tapKey(() => { setExpanded(c.id); setScrollConsignId(c.id) })} role="button" tabIndex={0}
+                      style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderTop: i ? '1px solid #F2D2CB' : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap', minHeight: '40px' }}>
+                      <div>
+                        <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
+                        <span style={{ fontSize: '12px', color: MUTED }}> · {c.variance} {c.variance === 1 ? 'piece' : 'pieces'} · {c.diagnosis ? c.diagnosis : 'needs a reason'}</span>
+                      </div>
+                      <span style={{ ...big, fontSize: '15px', color: RED }}>{money(c.varVal)}</span>
+                    </div>
+                  ))}
+                  <p style={{ fontSize: '12px', color: MUTED, marginTop: '10px', lineHeight: 1.5 }}>Pieces gone from the shelf that nobody paid for. Open a store, pick the reason, then bill the ones the store sold and write off the rest when you close the cycle.</p>
+                </div>
+              )}
+
+              <input value={consignSearch} onChange={e => setConsignSearch(e.target.value)} placeholder="Find a store…" aria-label="Find a store"
+                style={{ ...inp, width: '100%', boxSizing: 'border-box', fontSize: '16px', marginBottom: '12px', background: CARDBG }} />
 
               {!adding ? (
                 <button onClick={() => setAdding(true)} style={{ width: '100%', background: CHAR, color: CREAM, border: 'none', borderRadius: '11px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a consignment partner</button>
@@ -919,8 +1008,8 @@ export default function Demo({ demoEmbed = false }) {
                   <div style={{ ...lbl, marginBottom: '12px' }}>New consignment partner</div>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <input value={cf.store} onChange={e => setCf({ ...cf, store: e.target.value })} placeholder="Store name *" style={{ ...inp, flex: 2, minWidth: '160px' }} />
-                    <input value={cf.price} onChange={e => setCf({ ...cf, price: e.target.value })} type="number" placeholder="$ / unit" style={{ ...inp, flex: 1, minWidth: '90px' }} />
-                    <input value={cf.sent} onChange={e => setCf({ ...cf, sent: e.target.value })} type="number" placeholder="Units sent" style={{ ...inp, flex: 1, minWidth: '100px' }} />
+                    <input value={cf.price} onChange={e => setCf({ ...cf, price: e.target.value })} type="number" placeholder="$ / piece" style={{ ...inp, flex: 1, minWidth: '90px' }} />
+                    <input value={cf.sent} onChange={e => setCf({ ...cf, sent: e.target.value })} type="number" placeholder="Pieces dropped off" style={{ ...inp, flex: 1, minWidth: '100px' }} />
                   </div>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                     <button onClick={() => setAdding(false)} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '9px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
@@ -929,126 +1018,244 @@ export default function Demo({ demoEmbed = false }) {
                 </div>
               )}
 
-              {R.map(c => {
+              {consignVisible.length === 0 && <div style={{ fontSize: '13px', color: MUTED, padding: '8px 2px 16px' }}>No store matches “{consignSearch}”.</div>}
+
+              {consignVisible.map((c, idx) => {
                 const open = expanded === c.id
-                const newPartner = c.paid === 0 && c.sent > 0 && (c.cycle || 1) === 1
+                const showHeader = idx === 0 || consignVisible[idx - 1].region !== c.region
+                const newPartner = c.paid === 0 && c.sent > 0 && (c.cycle || 1) === 1 && !c.soldUnpaid
                 const badge = newPartner
-                  ? { c: AMBER, t: 'New — not due yet' }
+                  ? { c: AMBER, t: 'New, not due yet' }
                   : c.status === 'reconciled'
-                    ? { c: GREEN, t: 'Matches' }
+                    ? { c: GREEN, t: 'Count matches' }
                     : c.status === 'short'
                       ? { c: RED, t: `${c.variance} missing` }
                       : c.status === 'over'
                         ? { c: AMBER, t: `${-c.variance} over` }
                         : { c: MUTED, t: 'Not counted' }
                 const onShelf = shelfUnits(c)
+                const act = dv(c.id + '_act') || 'drop'
+                const val = dv(c.id + '_val')
+                const ledger = walkVisits(c.visits, c.price).rows
+                const drops = ledger.filter(r => r.type === 'drop')
+                const st = owedStatus(c)
+                const ACTS = { drop: ['Drop', 'Dropped off product', 'Pieces you left at the store today.', 'Pieces dropped off', 'e.g. 36'], sold: ['Sold', 'Sold, not paid yet', 'Pieces the store says it sold and has not paid for. They come off the shelf and go on what the store owes.', 'Pieces sold', 'e.g. 12'], pay: ['Pay', 'Got paid', 'The check amount. Pieces are worked out from the price per piece.', 'Check amount $', 'e.g. 255'], pickup: ['Pickup', 'Picked up product', 'Pieces the store gave back to you.', 'Pieces picked up', 'e.g. 5'], count: ['Count', 'Shelf count', 'What is physically on the shelf. It is checked against what the books say should be there.', 'Pieces on the shelf', 'e.g. 8'] }
+                const payPieces = act === 'pay' && Number(val) > 0 ? piecesFor(Number(val), c.price) : null
+                const canSave = val !== '' && (act === 'count' ? Number(val) >= 0 : Number(val) > 0)
+                const mini = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '9px', padding: '9px 13px', ...btn, fontSize: '12.5px', color: INK, minHeight: '40px' }
+                const Metric = ({ k, v, sub, color }) => (
+                  <div style={{ background: CREAM, borderRadius: '10px', padding: '10px 12px', minWidth: 0 }}>
+                    <div style={{ ...lbl, fontSize: '10px' }}>{k}</div>
+                    <div style={{ ...big, fontSize: '20px', color: color || INK, marginTop: '2px' }}>{v}</div>
+                    <div style={{ fontSize: '11px', color: MUTED, marginTop: '1px' }}>{sub}</div>
+                  </div>
+                )
                 return (
-                  <div key={c.id} id={`consign-store-${c.id}`} style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? CHAR : (c.status === 'short' ? '#E7C3B8' : BORDER) }}>
-                    <div onClick={() => setExpanded(open ? null : c.id)} style={{ padding: '15px 18px', cursor: 'pointer' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
-                        <div>
-                          <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
-                          <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>
-                            {money(c.price)}/unit · sent {c.sent} · paid for {c.paidUnits} · {money(c.paid)} collected
+                  <div key={c.id}>
+                    {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
+                    <div id={`consign-store-${c.id}`} style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? CHAR : (c.status === 'short' ? '#E7C3B8' : BORDER) }}>
+                      <div onClick={() => setExpanded(open ? null : c.id)} style={{ padding: '15px 18px', cursor: 'pointer' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+                          <div>
+                            <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
+                            <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{price2(c.price)}/piece · last spoke {fmtD(c.lastContact)}</div>
                           </div>
-                          <div style={{ fontSize: '12px', color: INK, marginTop: '5px', fontWeight: 500 }}>
-                            {onShelf} on shelf{c.variance > 0 ? ` · ${c.variance} unaccounted` : c.variance === 0 && c.counted != null ? ' · counts match' : ''}
+                          <div className="jm-store-chips" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+                            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#fff', background: badge.c, padding: '5px 11px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{badge.t}</span>
+                            {c.restock && c.restock !== 'good' && <span style={{ fontSize: '11px', fontWeight: 600, color: RM[c.restock].color, background: RM[c.restock].color + '1A', padding: '3px 10px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
                           </div>
                         </div>
-                        <div className="jm-store-chips" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-                          <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#fff', background: badge.c, padding: '5px 11px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{badge.t}</span>
-                          {c.restock && c.restock !== 'good' && <span style={{ fontSize: '11px', fontWeight: 600, color: RM[c.restock].color, background: RM[c.restock].color + '1A', padding: '3px 10px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginTop: '12px' }}>
+                          <Metric k="On shelf" v={onShelf} sub={`${m0(onShelf * c.price)} of product`} />
+                          <Metric k="Sold, not paid" v={c.soldUnpaid} sub={c.soldUnpaid ? `owes ${money(c.owedVal)}` : 'nothing owed'} color={c.soldUnpaid ? SPICE : INK} />
+                          <Metric k="Paid" v={c.paidUnits} sub={`${m0(c.paid)} collected`} color={GREEN} />
                         </div>
-                      </div>
-                      {c.variance > 0 && c.diagnosis && (
-                        <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? '#FBEDE9' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#E7C3B8' : BORDER}`, borderRadius: '8px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
-                          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: c.diagnosis.includes('owes') ? RED : KRAFT, flexShrink: 0 }} />
-                          <span>Diagnosed: <b>{c.diagnosis}</b></span>
+                        <div onClick={e => e.stopPropagation()} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'center' }}>
+                          <button type="button" style={mini} onClick={() => setStatementFor(c.id)}>Store statement</button>
+                          <button type="button" style={{ ...mini, color: '#0B7A4B', borderColor: '#BFE3D0' }} onClick={() => { setWaCopied(false); setWaFor(c.id) }}>WhatsApp message</button>
+                          {c.soldUnpaid > 0 && (
+                            c.billed
+                              ? <span style={{ fontSize: '12.5px', color: st.late ? RED : GREEN, fontWeight: 600 }}>{st.text}</span>
+                              : <button type="button" style={{ ...mini, background: SPICE, color: '#fff', borderColor: SPICE }} onClick={() => billStore(c.id)}>Bill {money(c.owedVal)} in QuickBooks</button>
+                          )}
                         </div>
-                      )}
-                    </div>
-
-                    {open && (
-                      <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}` }}>
-                        <div style={{ ...lbl, margin: '14px 0 6px' }}>How the count matches up</div>
-                        <div style={{ background: CREAM, borderRadius: '10px', padding: '14px 16px' }}>
-                          <Row l="Units sent out" v={c.sent} />
-                          <Row l={`− Paid by checks (${money(c.paid)} ÷ ${money(c.price)})`} v={`−${c.paidUnits}`} />
-                          <Row l="− Returned to you" v={`−${c.returned}`} />
-                          <Row l="Should still be on the shelf" v={Math.max(c.expected, 0)} bold top />
-                          <Row l={`Actually counted (${fmtD(c.countedDate)})`} v={c.counted == null ? '— not counted' : c.counted} />
-                          <Row
-                            l={c.variance > 0 ? 'Missing — unaccounted for' : c.variance < 0 ? 'Overage — recount' : 'Matches perfectly'}
-                            v={c.variance > 0 ? `${c.variance}  (${money(c.varVal)})` : c.variance < 0 ? `${-c.variance}` : '0'}
-                            neg={c.variance > 0} bold top />
-                        </div>
-
-                        {c.variance > 0 && (
-                          <div style={{ marginTop: '14px' }}>
-                            <div style={{ ...lbl, marginBottom: '6px' }}>Why are {c.variance} missing? (diagnose it)</div>
-                            <select value={c.diagnosis} onChange={e => upd(c.id, { diagnosis: e.target.value }, `Diagnosed missing units: ${e.target.value || 'cleared'}`)} style={{ ...inp, width: '100%', cursor: 'pointer' }}>
-                              {DIAGNOSES.map(d => <option key={d} value={d}>{d || 'Pick a reason…'}</option>)}
-                            </select>
-                            {c.diagnosis === 'Sold but not reported (store owes me)' && (
-                              <div style={{ marginTop: '8px', fontSize: '13px', color: RED, background: '#FBEDE9', borderRadius: '8px', padding: '9px 12px' }}>
-                                Then <b>{c.store}</b> owes you <b>{money(c.varVal)}</b>. Send them an invoice for the {c.variance} units.
-                              </div>
-                            )}
+                        {c.variance > 0 && c.diagnosis && (
+                          <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? '#FBEDE9' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#E7C3B8' : BORDER}`, borderRadius: '8px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: c.diagnosis.includes('owes') ? RED : KRAFT, flexShrink: 0 }} />
+                            <span>Reason: <b>{c.diagnosis}</b></span>
                           </div>
                         )}
+                      </div>
 
-                        <div style={{ ...lbl, margin: '16px 0 8px' }}>Update this account</div>
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                          <div style={{ flex: 1, minWidth: '150px', display: 'flex', gap: '6px' }}>
-                            <input value={dv(c.id + '_chk')} onChange={e => setDv(c.id + '_chk', e.target.value)} type="number" placeholder="Check $" style={{ ...inp, flex: 1, minWidth: 0 }} />
-                            <button onClick={() => logCheck(c.id)} style={{ background: GREEN, color: '#fff', border: 'none', borderRadius: '9px', padding: '0 14px', ...btn, fontSize: '12px' }}>Log</button>
+                      {open && (
+                        <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}` }}>
+                          <div style={{ ...lbl, margin: '14px 0 8px' }}>Log a visit</div>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {Object.entries(ACTS).map(([id, a]) => (
+                              <button key={id} type="button" onClick={() => setDraft({ ...draft, [c.id + '_act']: id, [c.id + '_val']: '' })}
+                                style={{ padding: '9px 16px', borderRadius: '20px', border: `1px solid ${act === id ? CHAR : BORDER}`, background: act === id ? CHAR : CARDBG, color: act === id ? CREAM : MUTED, ...btn, minHeight: '40px' }}>{a[0]}</button>
+                            ))}
                           </div>
-                          <div style={{ flex: 1, minWidth: '150px', display: 'flex', gap: '6px' }}>
-                            <input value={dv(c.id + '_cnt')} onChange={e => setDv(c.id + '_cnt', e.target.value)} type="number" placeholder="Count on shelf" style={{ ...inp, flex: 1, minWidth: 0 }} />
-                            <button onClick={() => logCount(c.id)} style={{ background: KRAFT, color: '#fff', border: 'none', borderRadius: '9px', padding: '0 14px', ...btn, fontSize: '12px' }}>Log</button>
+                          <div style={{ fontSize: '14px', fontWeight: 700, color: INK, margin: '14px 0 4px' }}>{ACTS[act][1]}</div>
+                          <p style={{ fontSize: '12.5px', color: MUTED, margin: '0 0 8px', lineHeight: 1.45 }}>{ACTS[act][2]}</p>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                            <label style={{ fontSize: '12px', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>Visit date
+                              <input type="date" value={dv(c.id + '_date') || todayStr} onChange={e => setDv(c.id + '_date', e.target.value)} style={{ ...inp, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px' }} />
+                            </label>
+                            <label style={{ fontSize: '12px', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>{ACTS[act][3]}
+                              <input type="number" inputMode="decimal" value={val} onChange={e => setDv(c.id + '_val', e.target.value)} placeholder={ACTS[act][4]} style={{ ...inp, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px' }} />
+                            </label>
+                            <button type="button" disabled={!canSave} onClick={() => logVisit(c.id)} style={{ flex: '1 1 150px', background: SPICE, color: '#fff', border: 'none', borderRadius: '9px', padding: '12px 14px', ...btn, opacity: canSave ? 1 : 0.45, minHeight: '42px' }}>{act === 'pay' ? 'Log payment' : 'Log this visit'}</button>
                           </div>
-                          <div style={{ flex: 1, minWidth: '150px', display: 'flex', gap: '6px' }}>
-                            <input value={dv(c.id + '_shp')} onChange={e => setDv(c.id + '_shp', e.target.value)} type="number" placeholder="Ship more" style={{ ...inp, flex: 1, minWidth: 0 }} />
-                            <button onClick={() => shipMore(c.id)} style={{ background: CHAR, color: CREAM, border: 'none', borderRadius: '9px', padding: '0 14px', ...btn, fontSize: '12px' }}>Ship</button>
+                          {payPieces != null && <div style={{ fontSize: '12.5px', color: MUTED, marginTop: '8px' }}>Covers {payPieces} pieces at {price2(c.price)} each.</div>}
+
+                          <div style={{ ...lbl, margin: '18px 0 6px' }}>Count against the books</div>
+                          <div style={{ background: CREAM, borderRadius: '10px', padding: '14px 16px' }}>
+                            <Row l="Dropped off" v={c.sent} />
+                            <Row l={`− Paid for (${money(c.paid)} ÷ ${price2(c.price)})`} v={`−${c.paidUnits}`} />
+                            <Row l="− Sold, not paid yet" v={c.soldUnpaid ? `−${c.soldUnpaid}` : '0'} />
+                            <Row l="− Picked up" v={c.returned ? `−${c.returned}` : '0'} />
+                            <Row l="Books say on the shelf" v={Math.max(c.expected, 0)} bold top />
+                            <Row l={`Your count (${fmtD(c.countedDate)})`} v={c.counted == null ? 'not counted' : c.counted} />
+                            <Row
+                              l={c.variance > 0 ? 'Missing' : c.variance < 0 ? 'Over, recount' : 'Count matches the books'}
+                              v={c.variance > 0 ? `${c.variance}  (${money(c.varVal)})` : c.variance < 0 ? `${-c.variance}` : '0'}
+                              neg={c.variance > 0} bold top />
                           </div>
-                        </div>
 
-                        <div style={{ ...lbl, margin: '18px 0 8px' }}>Store relationship</div>
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-                          <span style={{ fontSize: '13px', color: MUTED }}>Last spoke: <b style={{ color: INK }}>{fmtD(c.lastContact)}</b>{c.lastContact ? ` · ${daysSince(c.lastContact)}d ago` : ''}</span>
-                          <button type="button" onClick={() => upd(c.id, { lastContact: todayStr }, 'Spoke with the store')} style={{ background: KRAFT, color: '#fff', border: '2px solid #a67a2e', borderRadius: '8px', padding: '6px 14px', ...btn, fontSize: '12px', fontWeight: 600 }}>Log a call today</button>
-                        </div>
-                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-                          <span style={{ fontSize: '13px', color: MUTED }}>Do they need more?</span>
-                          <select value={c.restock || 'good'} onChange={e => upd(c.id, { restock: e.target.value })} style={{ ...inp, cursor: 'pointer', maxWidth: '200px' }}>
-                            {RESTOCK.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
-                          </select>
-                        </div>
-                        <textarea value={c.notes || ''} onChange={e => upd(c.id, { notes: e.target.value })} rows={2} placeholder="Notes — who you talk to, what they like, what they said…" style={{ ...inp, width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
+                          {c.variance > 0 && (
+                            <div style={{ marginTop: '14px' }}>
+                              <div style={{ ...lbl, marginBottom: '6px' }}>Why are {c.variance} missing?</div>
+                              <select value={c.diagnosis} onChange={e => upd(c.id, { diagnosis: e.target.value })} style={{ ...inp, width: '100%', cursor: 'pointer' }}>
+                                {DIAGNOSES.map(d => <option key={d} value={d}>{d || 'Pick a reason…'}</option>)}
+                              </select>
+                              {c.diagnosis === 'Sold but not reported (store owes me)' && (
+                                <div style={{ marginTop: '8px', fontSize: '13px', color: RED, background: '#FBEDE9', borderRadius: '8px', padding: '9px 12px' }}>
+                                  Then <b>{c.store}</b> owes you <b>{money(c.varVal)}</b>. Closing the cycle bills them for the {c.variance} pieces.
+                                </div>
+                              )}
+                            </div>
+                          )}
 
-                        <div style={{ ...lbl, margin: '18px 0 6px' }}>End of cycle</div>
-                        <button onClick={() => { if (window.confirm(`Close out cycle ${c.cycle || 1} for ${c.store}? This settles the ${c.variance > 0 ? c.variance + ' missing items' : 'count'} and starts a fresh cycle from the ${c.counted == null ? 0 : c.counted} items on the shelf now.`)) closeOut(c.id) }} style={{ width: '100%', background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '10px', padding: '12px', ...btn }}>Close out this cycle →</button>
-                        <p style={{ fontSize: '12px', color: MUTED, marginTop: '7px', lineHeight: 1.5 }}>
-                          {c.variance > 0
-                            ? <>Settles the <b>{c.variance} missing</b> {c.diagnosis === 'Sold but not reported (store owes me)' ? <>by <b style={{ color: RED }}>invoicing the store {money(c.varVal)}</b></> : <>as a <b>write-off</b> (you stop chasing those units as product loss)</>}, then starts cycle {(c.cycle || 1) + 1} from what&rsquo;s on the shelf now.</>
-                            : <>Matches and starts cycle {(c.cycle || 1) + 1} from what&rsquo;s on the shelf now — old gaps don&rsquo;t carry forward.</>}
-                        </p>
+                          {drops.length > 0 && (
+                            <>
+                              <div style={{ ...lbl, margin: '18px 0 8px' }}>Drop-offs</div>
+                              <div style={{ border: `1px solid ${BORDER}`, borderRadius: '10px', overflow: 'hidden' }}>
+                                {drops.map((r, i) => (
+                                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none', fontSize: '13px' }}>
+                                    <span style={{ fontFamily: MONO, color: INK }}>{fmtD(r.date)}</span>
+                                    <span style={{ color: MUTED, flex: 1 }}>{r.label}</span>
+                                    <span style={{ fontFamily: MONO, fontWeight: 600, color: KRAFT }}>{r.pieces}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </>
+                          )}
 
-                        {(c.log || []).length > 0 && (
-                          <div style={{ marginTop: '16px', borderTop: `1px solid ${CREAM}`, paddingTop: '12px' }}>
-                            <div style={{ ...lbl, marginBottom: '8px' }}>History</div>
-                            {c.log.map((e, i) => (
-                              <div key={i} style={{ fontSize: '12px', color: MUTED, padding: '3px 0' }}>
-                                <span style={{ color: '#BFB096', fontFamily: MONO, marginRight: '8px' }}>{e.at}</span>{e.t}
+                          <div style={{ ...lbl, margin: '18px 0 8px' }}>Activity</div>
+                          <div style={{ border: `1px solid ${BORDER}`, borderRadius: '10px', overflow: 'hidden' }}>
+                            {ledger.slice().reverse().map((r, i) => (
+                              <div key={i} style={{ padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none' }}>
+                                <div style={{ display: 'flex', gap: '10px', fontSize: '13px' }}>
+                                  <span style={{ fontFamily: MONO, color: MUTED, flexShrink: 0, width: '52px' }}>{fmtD(r.date)}</span>
+                                  <span style={{ color: INK, fontWeight: 500 }}>{r.label}</span>
+                                </div>
+                                <div style={{ fontFamily: MONO, fontSize: '11.5px', color: MUTED, marginTop: '3px', paddingLeft: '62px' }}>Shelf {r.shelf} · Owed {money(r.owed * c.price)} · Paid {money(r.paid)}</div>
                               </div>
                             ))}
                           </div>
-                        )}
-                      </div>
-                    )}
+
+                          <div style={{ ...lbl, margin: '18px 0 8px' }}>Store relationship</div>
+                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+                            <span style={{ fontSize: '13px', color: MUTED }}>Last spoke: <b style={{ color: INK }}>{fmtD(c.lastContact)}</b>{c.lastContact ? ` · ${daysSince(c.lastContact)}d ago` : ''}</span>
+                            <button type="button" onClick={() => upd(c.id, { lastContact: todayStr })} style={{ background: KRAFT, color: '#fff', border: '2px solid #a67a2e', borderRadius: '8px', padding: '6px 14px', ...btn, fontSize: '12px', fontWeight: 600 }}>Log a call today</button>
+                          </div>
+                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+                            <span style={{ fontSize: '13px', color: MUTED }}>Do they need more?</span>
+                            <select value={c.restock || 'good'} onChange={e => upd(c.id, { restock: e.target.value })} style={{ ...inp, cursor: 'pointer', maxWidth: '200px' }}>
+                              {RESTOCK.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+                            </select>
+                          </div>
+                          <textarea value={c.notes || ''} onChange={e => upd(c.id, { notes: e.target.value })} rows={2} placeholder="Notes: who you talk to, what they like, what they said…" style={{ ...inp, width: '100%', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }} />
+
+                          <div style={{ ...lbl, margin: '18px 0 6px' }}>End of cycle</div>
+                          <button onClick={() => closeOut(c.id)} style={{ width: '100%', background: 'none', border: `1px solid ${CHAR}`, color: CHAR, borderRadius: '9px', padding: '12px', ...btn }}>Close cycle {c.cycle || 1} and start a fresh count</button>
+                          <p style={{ fontSize: '12px', color: MUTED, marginTop: '7px', lineHeight: 1.5 }}>
+                            {c.variance > 0
+                              ? <>Settles the <b>{c.variance} missing</b> {c.diagnosis === 'Sold but not reported (store owes me)' ? <>by <b style={{ color: RED }}>billing the store {money(c.varVal)}</b></> : <>as a <b>write-off</b></>}, then starts cycle {(c.cycle || 1) + 1} from what is on the shelf now.</>
+                              : <>Starts cycle {(c.cycle || 1) + 1} from what is on the shelf now. Old gaps do not carry forward.</>}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )
               })}
+
+              {(() => {
+                const c = R.find(x => x.id === statementFor)
+                if (!c) return null
+                const rows = walkVisits(c.visits, c.price).rows
+                return (
+                  <div onClick={() => setStatementFor(null)} role="presentation" style={{ position: 'fixed', inset: 0, background: 'rgba(30,42,58,.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 16px 24px', zIndex: 80, overflowY: 'auto' }}>
+                    <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" style={{ background: '#fff', borderRadius: '14px', maxWidth: '560px', width: '100%', padding: '22px 22px 18px', boxShadow: '0 12px 44px rgba(0,0,0,.22)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                        <div>
+                          <div style={{ ...lbl, color: SPICE }}>{BIZ} · Consignment statement</div>
+                          <div style={{ ...big, fontSize: '22px', color: INK, marginTop: '4px' }}>{c.store}</div>
+                          <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>As of {fmtAsOfLong(DEMO_AS_OF)} · {price2(c.price)} per piece</div>
+                        </div>
+                        <button type="button" onClick={() => setStatementFor(null)} aria-label="Close" style={{ background: 'none', border: 'none', fontSize: '24px', color: MUTED, cursor: 'pointer', lineHeight: 1, minHeight: '40px' }}>×</button>
+                      </div>
+                      <div style={{ margin: '16px 0 6px', borderTop: `1px solid ${BORDER}` }}>
+                        {rows.map((r, i) => (
+                          <div key={i} style={{ display: 'flex', gap: '10px', padding: '9px 0', borderBottom: `1px solid ${CREAM}`, fontSize: '13px' }}>
+                            <span style={{ fontFamily: MONO, color: MUTED, width: '52px', flexShrink: 0 }}>{fmtD(r.date)}</span>
+                            <span style={{ color: INK, flex: 1 }}>{r.label}</span>
+                            <span style={{ fontFamily: MONO, color: MUTED, whiteSpace: 'nowrap' }}>shelf {r.shelf}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <Row l="Dropped off" v={c.sent} />
+                      <Row l="Paid for" v={`${c.paidUnits}  (${money(c.paid)})`} />
+                      <Row l="Picked up" v={c.returned} />
+                      <Row l="On the shelf at last count" v={c.counted == null ? 'not counted' : c.counted} />
+                      {c.variance > 0 && <Row l="Not on the shelf and not paid for" v={`${c.variance}  (${money(c.varVal)})`} neg />}
+                      <Row l="Sold and due now" v={`${c.soldUnpaid} pieces · ${money(c.owedVal)}`} bold top />
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
+                        <button type="button" onClick={() => window.print()} style={{ flex: 1, background: CHAR, color: CREAM, border: 'none', borderRadius: '9px', padding: '12px', ...btn }}>Print or save as PDF</button>
+                        <button type="button" onClick={() => { setStatementFor(null); setWaCopied(false); setWaFor(c.id) }} style={{ flex: 1, background: '#0B7A4B', color: '#fff', border: 'none', borderRadius: '9px', padding: '12px', ...btn }}>Send on WhatsApp</button>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })()}
+
+              {(() => {
+                const c = R.find(x => x.id === waFor)
+                if (!c) return null
+                const text = waMessage(c)
+                return (
+                  <div onClick={() => setWaFor(null)} role="presentation" style={{ position: 'fixed', inset: 0, background: 'rgba(30,42,58,.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'max(24px, env(safe-area-inset-top)) 16px 24px', zIndex: 80, overflowY: 'auto' }}>
+                    <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" style={{ background: '#fff', borderRadius: '14px', maxWidth: '440px', width: '100%', overflow: 'hidden', boxShadow: '0 12px 44px rgba(0,0,0,.22)' }}>
+                      <div style={{ background: '#0B7A4B', color: '#fff', padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '15px' }}>{c.store}</div>
+                          <div style={{ fontSize: '12px', opacity: 0.85 }}>WhatsApp message, ready to send</div>
+                        </div>
+                        <button type="button" onClick={() => setWaFor(null)} aria-label="Close" style={{ background: 'none', border: 'none', fontSize: '24px', color: '#fff', cursor: 'pointer', lineHeight: 1, minHeight: '40px' }}>×</button>
+                      </div>
+                      <div style={{ background: '#EFE9E1', padding: '18px' }}>
+                        <div style={{ background: '#DCF8C6', borderRadius: '12px 12px 2px 12px', padding: '11px 13px', fontSize: '14px', color: '#1B1B1B', lineHeight: 1.5, whiteSpace: 'pre-wrap', marginLeft: '28px' }}>{text}</div>
+                      </div>
+                      <div style={{ padding: '14px 18px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <button type="button" onClick={() => { try { navigator.clipboard && navigator.clipboard.writeText(text) } catch (e) {} setWaCopied(true) }} style={{ flex: 1, background: '#0B7A4B', color: '#fff', border: 'none', borderRadius: '9px', padding: '12px', ...btn }}>{waCopied ? 'Copied' : 'Copy message'}</button>
+                        <span style={{ fontSize: '12px', color: MUTED, flex: 1, lineHeight: 1.4 }}>Written from this store&rsquo;s counts and payments.</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })()}
             </>
           )}
 
