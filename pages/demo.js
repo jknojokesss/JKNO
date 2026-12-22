@@ -34,7 +34,7 @@ const daysSince = (s) => s ? Math.round((demoNowMs() - new Date(s + 'T00:00:00')
 const price2 = (n) => '$' + Number(n).toFixed(2)
 const piecesFor = (amt, price) => (price > 0 ? Math.round(amt / price) : 0)
 const walkVisits = (visits, price) => {
-  let shelf = 0, owed = 0, paid = 0, sent = 0, returned = 0, counted = null, countedDate = ''
+  let shelf = 0, owed = 0, paid = 0, sent = 0, returned = 0, writtenOff = 0, counted = null, countedDate = ''
   const rows = []
   for (const v of visits) {
     let label = ''
@@ -42,16 +42,17 @@ const walkVisits = (visits, price) => {
     else if (v.type === 'sold') { shelf -= v.pieces; owed += v.pieces; label = `Store sold ${v.pieces}, not paid yet` }
     else if (v.type === 'pay') { const n = piecesFor(v.amount, price); const fromOwed = Math.min(owed, n); owed -= fromOwed; shelf -= (n - fromOwed); paid += v.amount; label = `Check ${money(v.amount)}, pays for ${n}` }
     else if (v.type === 'pickup') { shelf -= v.pieces; returned += v.pieces; label = `Picked up ${v.pieces}` }
+    else if (v.type === 'writeoff') { shelf -= v.pieces; writtenOff += v.pieces; label = `Wrote off ${v.pieces} missing` }
     else if (v.type === 'count') { counted = v.pieces; countedDate = v.date; const gap = shelf - v.pieces; label = gap === 0 ? `Counted ${v.pieces}, matches the books` : gap > 0 ? `Counted ${v.pieces}, ${gap} short` : `Counted ${v.pieces}, ${-gap} over` }
     rows.push({ ...v, label, shelf, owed, paid })
   }
-  return { rows, sent, returned, paid, soldUnpaid: owed, counted, countedDate }
+  return { rows, sent, returned, paid, soldUnpaid: owed, writtenOff, counted, countedDate }
 }
 const withVisits = (c) => { const { rows, ...sum } = walkVisits(c.visits, c.price); return { ...c, ...sum } }
 const recon = (c) => {
   const paidUnits = piecesFor(c.paid, c.price)
   const soldUnpaid = c.soldUnpaid || 0
-  const expected = c.sent - c.returned - paidUnits - soldUnpaid   // should still be on the shelf
+  const expected = c.sent - c.returned - paidUnits - soldUnpaid - (c.writtenOff || 0)   // should still be on the shelf
   const variance = c.counted == null ? 0 : expected - c.counted    // + = missing / shrinkage
   return { paidUnits, soldUnpaid, owedVal: soldUnpaid * c.price, expected, variance, varVal: variance * c.price,
     status: c.counted == null ? 'uncounted' : variance === 0 ? 'reconciled' : variance > 0 ? 'short' : 'over' }
@@ -346,10 +347,11 @@ export default function Demo({ demoEmbed = false }) {
   }
   const closeOut = (id) => {
     const c = consign.find(x => x.id === id); if (!c) return
+    const { variance } = recon(c)
+    const settle = variance > 0 ? [V(todayStr, c.diagnosis === 'Sold but not reported (store owes me)' ? 'sold' : 'writeoff', variance)] : []
     const shelf = c.counted == null ? 0 : c.counted
-    setConsign(consign.map(x => x.id !== id ? x : withVisits({ ...x, diagnosis: '', billed: null, cycle: (x.cycle || 1) + 1,
-      visits: [{ date: todayStr, type: 'drop', pieces: shelf, note: `Cycle ${(x.cycle || 1) + 1} opens with ${shelf} on the shelf` }, V(todayStr, 'count', shelf)] })))
-    setExpanded(null)
+    setConsign(consign.map(x => x.id !== id ? x : withVisits({ ...x, diagnosis: '', cycle: (x.cycle || 1) + 1,
+      visits: [...x.visits, ...settle, { date: todayStr, type: 'count', pieces: shelf }] })))
   }
   const addDirect = () => { if (!df.who.trim()) return; setDirect([{ id: uid(), who: df.who.trim(), source: df.source, units: Number(df.units) || 0, rev: Number(df.rev) || 0 }, ...direct]); setDf({ who: '', source: 'Shopify / online', units: '', rev: '' }); setAddingD(false) }
   const removeDirect = (id) => setDirect(direct.filter(d => d.id !== id))
@@ -360,7 +362,7 @@ export default function Demo({ demoEmbed = false }) {
   // aggregates
   const R = consign.map(c => ({ ...c, ...recon(c) }))
   const cashCollected = consign.reduce((s, c) => s + c.paid, 0)
-  const shelfUnits = (c) => (c.counted == null ? 0 : c.counted)
+  const shelfUnits = (c) => (c.counted == null ? Math.max(recon(c).expected, 0) : c.counted)
   const onShelfVal = R.reduce((s, c) => s + shelfUnits(c) * c.price, 0)
   const missUnits = R.reduce((s, c) => s + (c.variance > 0 ? c.variance : 0), 0)
   const missVal = R.reduce((s, c) => s + (c.variance > 0 ? c.varVal : 0), 0)
@@ -703,7 +705,7 @@ export default function Demo({ demoEmbed = false }) {
                     ]}
                     attention={[
                       ...(worst ? [{ from: 'Counts + payments', text: `${worst.store} is short ${worst.variance} pieces`, why: `You sent ${worst.sent}, they paid for ${worst.paidUnits}, and the last count found ${worst.counted} on the shelf. Nobody has spoken to them since ${fmtD(worst.lastContact)}.`, amount: m0(worst.varVal), tone: 'warn' }] : []),
-                      { from: 'Counts + sales', text: `${needNow.length} stores are nearly out`, why: `${needNow.map(c => c.store).join(', ')}. They sell fastest, and an empty shelf earns nothing until the next drop-off.`, amount: `${needNow.reduce((s, c) => s + (c.counted || 0), 0)} left` },
+                      { from: 'Counts + sales', text: `${needNow.length} stores are nearly out`, why: `${needNow.map(c => c.store).join(', ')}. They sell fastest, and an empty shelf earns nothing until the next drop-off.`, amount: `${needNow.reduce((s, c) => s + shelfUnits(c), 0)} left` },
                       ...(fb ? [{ from: 'Ads + online shop', text: `${fb.channel} brought back less than it cost`, why: `${m0(fb.spend)} spent this month, ${m0(fb.rev)} in orders traced to it.`, amount: m0(fb.spend), tone: 'warn' }] : []),
                       ...(lateStore ? [{ from: 'Invoices + QuickBooks', text: `${lateStore.store} has not paid invoice #${lateStore.billed.no}`, why: `Sent ${fmtD(lateStore.billed.date)} for ${lateStore.soldUnpaid} pieces the store already sold. QuickBooks still shows it open.`, amount: m0(lateStore.owedVal), tone: 'warn' }] : []),
                     ]}
