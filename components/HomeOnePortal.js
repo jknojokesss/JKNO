@@ -1,8 +1,8 @@
 // Homepage section: the tools a business already runs, brought into one
 // portal. It shows a real screen from the consignment sample instead of a
-// diagram, and says in plain sentences where the numbers come from. (It first
-// showed the tire shop's Orders screen; the owner said consignment is the
-// stronger one.) An
+// diagram: the Consignment tab itself (stores, pieces out, paid, missing, owed),
+// because the owner wants the homepage to show the consignment function, not
+// the tire shop and not the sample's Overview. An
 // earlier version drew boxes feeding a card with three blurb columns under
 // it; the owner called it AI slop, so keep this one to a heading, a few
 // sentences and the screenshot. No claims about what other companies offer.
@@ -19,16 +19,16 @@ export default function HomeOnePortal() {
         want to look at it.
       </p>
       <p className="m-jk-story__body m-jk-one__second">
-        This is the sample snack company that sells through stores on consignment. The store counts, the online
-        shop, QuickBooks and the phone line all land on one screen. Matching them against each other is how it finds
-        the store that is short 7 pieces, and you can ask it the same thing on WhatsApp.
+        This is the sample snack company that sells through stores on consignment. For every store it shows how
+        many pieces you dropped off, how many they paid for, what is still on the shelf and what is missing. At the
+        top is what you are owed, store by store, and the checks that came in.
       </p>
       <a href="/demo" className="m-jk-one__shot">
         <Image
-          src="/marketing/one-portal-consignment.png"
-          alt="Overview screen from the sample consignment portal: store counts, online shop, QuickBooks and phone line on one screen, with what needs attention today and a WhatsApp answer"
+          src="/marketing/one-portal-consignment-stores.png"
+          alt="Consignment screen from the sample portal: nine stores, pieces out on shelves, checks collected, pieces missing, and what each store still owes"
           width={1600}
-          height={1093}
+          height={1346}
           sizes="(max-width: 900px) 100vw, 780px"
         />
       </a>
