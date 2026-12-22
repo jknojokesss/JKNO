@@ -77,7 +77,7 @@ const SECTIONS = [
   },
   {
     heading: '11. Termination',
-    body: 'Either party may terminate services with 30 days written notice. Upon termination you will have 30 days to export your data before it is permanently deleted from our systems, including your WhatsApp message history. Your QuickBooks company stays yours, and records already entered in it are not removed.',
+    body: 'Either party may terminate services with 30 days written notice. Upon termination you will have 30 days to export your data. After that, when you ask us in writing, we delete your portal data and your WhatsApp message history from our systems, except records we are required by law to keep. Your QuickBooks company stays yours, and records already entered in it are not removed.',
   },
   {
     heading: '12. Governing Law',
