@@ -51,6 +51,31 @@ async function assertTabHealthy(page, tag, label) {
   check(`${tag} ${label}: no horizontal overflow`, !overflow)
 }
 
+// "Who owes you money" reads QuickBooks through /api/jerky/owed; stand in for it.
+const OWED = {
+  total: 450, overdue: 50,
+  stores: [
+    { key: 'a', store: 'E2E Late Store', owed: 150, overdue: 50, invoices: 2, days_late: 12, next_due: '2027-01-09' },
+    { key: 'b', store: 'E2E Current Store', owed: 300, overdue: 0, invoices: 1, days_late: 0, next_due: '2027-01-09' },
+  ],
+}
+async function checkOwed(browser, viewport, tag) {
+  const cases = [
+    ['stores', 200, OWED, /\$450\.00 unpaid · \$50\.00 late[\s\S]*E2E Late Store[\s\S]*\$50\.00 late, up to 12 days[\s\S]*E2E Current Store/],
+    ['nobody owes', 200, { total: 0, overdue: 0, stores: [] }, /Every invoice is paid/],
+    ['QuickBooks down', 500, { error: 'QuickBooks could not be read just now.' }, /could not be read[\s\S]*Try again/],
+  ]
+  for (const [name, status, body, want] of cases) {
+    const page = await browser.newPage({ viewport })
+    await page.route('**/api/jerky/owed', (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }))
+    await waitReady(page)
+    await openTab(page, 'Overview')
+    check(`${tag} owed card: ${name}`, want.test(await page.locator('[data-testid=jerky-owed]').innerText()))
+    await assertTabHealthy(page, tag, `Overview (${name})`)
+    await page.close()
+  }
+}
+
 async function runViewport(browser, viewport, tag) {
   const page = await browser.newPage({ viewport })
   await waitReady(page)
@@ -78,6 +103,7 @@ async function main() {
   const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {})
   await runViewport(browser, { width: 1280, height: 900 }, 'Desktop')
   await runViewport(browser, { width: 390, height: 844 }, 'Mobile')
+  await checkOwed(browser, { width: 1280, height: 900 }, 'Desktop')
   await browser.close()
 
   console.log(`\n${passed} passed, ${failed.length} failed`)
