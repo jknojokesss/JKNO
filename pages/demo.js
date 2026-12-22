@@ -260,6 +260,7 @@ export default function Demo({ demoEmbed = false }) {
   const [draft, setDraft] = useState({})
   const [adding, setAdding] = useState(false)
   const [consignSearch, setConsignSearch] = useState('')
+  const [alertOpen, setAlertOpen] = useState(null)
   const [statementFor, setStatementFor] = useState(null)
   const [waFor, setWaFor] = useState(null)
   const [waCopied, setWaCopied] = useState(false)
@@ -957,7 +958,26 @@ export default function Demo({ demoEmbed = false }) {
                 <KPI k="Missing" v={missUnits} sub={`${m0(missVal)} to chase`} accent={missUnits ? RED : GREEN} />
               </div>
 
-              {owedUnits > 0 && (
+              {(owedUnits > 0 || missUnits > 0) && (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                  {owedUnits > 0 && (
+                    <button type="button" onClick={() => setAlertOpen(alertOpen === 'owed' ? null : 'owed')} aria-expanded={alertOpen === 'owed'}
+                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'owed' ? SPICE : BORDER}`, borderRadius: '10px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
+                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span style={{ color: RED, fontWeight: 600 }}> · 1 late</span> : null}</span>
+                      <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'owed' ? 'Hide' : 'Show'}</span>
+                    </button>
+                  )}
+                  {missUnits > 0 && (
+                    <button type="button" onClick={() => setAlertOpen(alertOpen === 'miss' ? null : 'miss')} aria-expanded={alertOpen === 'miss'}
+                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'miss' ? RED : BORDER}`, borderRadius: '10px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
+                      <span><b style={{ color: INK }}>{missUnits} pieces</b> missing ({m0(missVal)}) · {R.filter(c => c.variance > 0).length} stores</span>
+                      <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'miss' ? 'Hide' : 'Show'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {alertOpen === 'owed' && owedUnits > 0 && (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ ...lbl, color: SPICE }}>Sold, not paid yet</div>
@@ -980,7 +1000,7 @@ export default function Demo({ demoEmbed = false }) {
                 </div>
               )}
 
-              {R.some(c => c.variance > 0) && (
+              {alertOpen === 'miss' && R.some(c => c.variance > 0) && (
                 <div style={{ ...card, marginBottom: '16px', background: '#FBEDE9', borderColor: '#E7C3B8' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ ...lbl, color: RED }}>Missing from shelves</div>
