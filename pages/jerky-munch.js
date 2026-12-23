@@ -375,13 +375,13 @@ export default function JerkyMunch() {
   const [rangeEnd, setRangeEnd] = useState(99)
   // Financials tab (real books): which statement + P&L view mode + month pickers
   const [finView, setFinView] = useState('pnl')       // 'pnl' | 'bs' | 'cf'
-  const [finFrom, setFinFrom] = useState(null)        // P&L range: first month index (null = last complete month)
-  const [finTo, setFinTo] = useState(null)            // P&L range: last month index (null = last complete month)
+  const [finFrom, setFinFrom] = useState(null)        // P&L range: first month index (null = newest booked month)
+  const [finTo, setFinTo] = useState(null)            // P&L range: last month index (null = newest booked month)
   const [finCmpOn, setFinCmpOn] = useState(false)     // comparison on/off
   const [finCmpFrom, setFinCmpFrom] = useState(0)     // comparison range start
   const [finCmpTo, setFinCmpTo] = useState(99)        // comparison range end
   const [finExpand, setFinExpand] = useState({ income: true, cogs: true, expense: true })
-  const [ovFrom, setOvFrom] = useState(null)          // Overview range (null = default to last complete month)
+  const [ovFrom, setOvFrom] = useState(null)          // Overview range (null = newest booked month)
   const [ovTo, setOvTo] = useState(null)
   const [costPerBag, setCostPerBag] = useState(4.5)
   const [boardsProducts, setBoardsProducts] = useState([])
@@ -915,6 +915,16 @@ export default function JerkyMunch() {
       setExpenses([{ id: 'e2e-exp1', vendor: 'Restaurant depot', amt: 86.5, cat: 'Ingredients', pay: 'personal' }])
       setPRODUCTS([{ name: 'Original', color: '#8A2E14', week: 8, month: 32 }])
       setStoreInvoices([])
+      // Invented ledger: last month plus the current, half-filled month.
+      const etMonth = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7)
+      const [ey, em] = etMonth.split('-').map(Number)
+      const prevMonth = em === 1 ? `${ey - 1}-12` : `${ey}-${String(em - 1).padStart(2, '0')}`
+      setGlTx([
+        { txn_date: `${prevMonth}-10`, account: 'Sales', amount: 1000 },
+        { txn_date: `${prevMonth}-11`, account: 'Supplies', amount: 400 },
+        { txn_date: `${etMonth}-01`, account: 'Sales', amount: 700 },
+        { txn_date: `${etMonth}-01`, account: 'Supplies', amount: 200 },
+      ])
       setDataLoaded(true)
       return
     }
@@ -1773,22 +1783,19 @@ export default function JerkyMunch() {
   const finM = glPnl ? glPnl.months : []
   const finN = finM.length
   const finClamp = (i) => Math.min(Math.max(i, 0), Math.max(finN - 1, 0))
-  // default period = the latest COMPLETE month (skip the current, still-filling month)
-  const nowKey = new Date().toISOString().slice(0, 7)
-  let lastCompleteIdx = Math.max(finN - 1, 0)
-  for (let i = finN - 1; i >= 0; i--) { if (finM[i].key < nowKey) { lastCompleteIdx = i; break } }
-  const lastCompleteLabel = finM[lastCompleteIdx] ? finM[lastCompleteIdx].label : ''
-  const aFrom = finClamp(finFrom == null ? lastCompleteIdx : finFrom), aTo = finClamp(finTo == null ? lastCompleteIdx : finTo)
+  // Default period for Overview AND Financials: the newest month with booked entries,
+  // including the current, still-filling month. They must match: Financials used to open
+  // on the last complete month, so clicking through from Overview jumped back a month.
+  const nowKeyET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7)
+  let latestBookedIdx = Math.max(finN - 1, 0)
+  for (let i = finN - 1; i >= 0; i--) { if (finM[i].key <= nowKeyET) { latestBookedIdx = i; break } }
+  const aFrom = finClamp(finFrom == null ? latestBookedIdx : finFrom), aTo = finClamp(finTo == null ? latestBookedIdx : finTo)
   const bFrom = finClamp(finCmpFrom), bTo = finClamp(finCmpTo)
   const finKeys = (i, j) => { const lo = Math.min(i, j), hi = Math.max(i, j); return [finM[lo] && finM[lo].key, finM[hi] && finM[hi].key] }
   const finRangeLabel = (i, j) => { if (!finN) return ''; const lo = Math.min(i, j), hi = Math.max(i, j); return lo === hi ? finM[lo].label : `${finM[lo].label} – ${finM[hi].label}` }
   const cmpOn = finCmpOn && finN > 0
   const stmtA = glPnl ? periodPnl(glTx, coaTx, ...finKeys(aFrom, aTo)) : null
   const stmtB = (glPnl && cmpOn) ? periodPnl(glTx, coaTx, ...finKeys(bFrom, bTo)) : null
-  // Overview range — defaults to the newest month that has booked entries (including the current, still-filling month)
-  const nowKeyET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7)
-  let latestBookedIdx = Math.max(finN - 1, 0)
-  for (let i = finN - 1; i >= 0; i--) { if (finM[i].key <= nowKeyET) { latestBookedIdx = i; break } }
   const ovDefault = latestBookedIdx
   const ovF = finClamp(ovFrom == null ? ovDefault : ovFrom)
   const ovT = finClamp(ovTo == null ? ovDefault : ovTo)
