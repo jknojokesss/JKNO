@@ -2,7 +2,7 @@ import { useRouter } from 'next/router'
 import MarketingShell, { PageHero } from '../components/MarketingShell'
 import { BOOKING_URL } from '../lib/marketing'
 
-// Kept short on purpose: four things, a few plain lines each, then the samples.
+// Kept short on purpose: five things, a line or two each, then the samples.
 const PARTS = [
   {
     title: 'One screen',
@@ -32,12 +32,16 @@ const PARTS = [
       'It shows you what it will save, and waits for your yes.',
     ],
   },
+  {
+    title: 'A CRM for your leads',
+    lines: ['Every lead and client, where they stand and who to call next.'],
+  },
 ]
 
 export default function WhatWeDo() {
   const router = useRouter()
   return (
-    <MarketingShell title="What You Get | JK No Jokes Financials" description="One portal for the software you already run, your books kept in QuickBooks, and answers by text.">
+    <MarketingShell title="What You Get | JK No Jokes Financials" description="One portal for the software you already run, your books kept in QuickBooks, answers by text, and a CRM for your leads.">
       <PageHero
         kicker="What we build"
         title="What you get."
