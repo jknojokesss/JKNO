@@ -111,3 +111,18 @@ assert.equal(db.T.ad_channels.length, 1); assert.ok((await setAdChannel(db, { ch
 const down = makeDb({}, { failAll: true })
 for (const fn of [() => lateStores(down), () => payTimeStats(down), () => matchStore(down, 'x'), () => checksDue(down, {}), () => dailyBrief(down), () => logCheck(down, { store: 'a', amount: 1, check_date: T }), () => addExpense(down, { vendor: 'a', amount: 1 })]) await assert.rejects(fn)
 console.log('checks, late stores, profiles, reminders, sales/expenses/ads ok')
+
+// ── brief: payment notices waiting for him to confirm ──
+{
+  const t = todayET()
+  const db3 = makeDb({ consignment_partners: [{ id: 'kw', store: 'Kosher West', type: 'consignment', price: 11.5, sent: 0, paid: 0, returned: 0, counted: null, restock: 'good' }, { id: 'nm', store: 'Nutmeg Supermarket', type: 'consignment', price: 11.5, sent: 0, paid: 0, returned: 0, counted: null, restock: 'good' }],
+    consignment_log: [
+      { id: 'a', partner_id: 'kw', note: 'Payment notice $3,208.50 — came into Chase', at: t, created_at: t + 'T08:00:00Z' },
+      { id: 'b', partner_id: 'nm', note: 'Payment notice $908.50 — check deposited', at: t, created_at: t + 'T08:00:01Z' },
+      { id: 'c', partner_id: 'nm', note: `Paid ${t}: $908.50 for 79 pieces`, at: t, created_at: t + 'T09:00:00Z' },
+    ], store_checks: [], store_profiles: [], store_invoices: [], connector_prefs: [] })
+  const b = await dailyBrief(db3, { invoices: [] })
+  assert.equal(b.waiting_to_confirm.items.length, 1, 'only the notice with no payment after it')
+  assert.equal(b.waiting_to_confirm.items[0].store, 'Kosher West')
+  console.log('checks: brief shows notices waiting ok')
+}
