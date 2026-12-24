@@ -25,7 +25,7 @@ export default function About() {
             </div>
           </div>
           <p className="m-about-p">
-            I build the connections and the screens you ask for. It updates every night, you get one login, and it
+            I build the connections and the screens you ask for. QuickBooks updates every night. You get one login, and it
             shows your company only.
           </p>
           <p className="m-about-p">

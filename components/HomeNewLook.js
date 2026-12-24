@@ -9,24 +9,26 @@
 // in QuickBooks, month closed, portal updated from QuickBooks every night.
 import { useEffect, useState } from 'react'
 import Head from 'next/head'
+import Link from 'next/link'
 import SiteIcon from './SiteIcon'
 import { useRouter } from 'next/router'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import { Mark, SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
 import { HOME_CSS } from './home/homeStyles'
+import { SAMPLE_COUNT } from '../lib/sampleList'
 import { startHomeSample } from './home/homeSample'
 import { PEOPLE, STATUSES } from './samples/riverpoint/riverpointData'
 
 const TRADES = [
-  ['/riverside-tires', 'Tires and auto repair', 'Profit on every ticket'],
-  ['/riverlight-hall', 'Event venues and catering', 'Every event, deposit and balance'],
+  ['/hobart-tire', 'Tires and auto repair', 'Profit on every ticket'],
+  ['/hall-on-fulton', 'Event venues and catering', 'Every event, deposit and balance'],
   ['/demo', 'Consignment and store accounts', 'What sold on every shelf'],
-  ['/riverpoint-staffing', 'Staffing and recruiting', 'Who fits the job that just opened'],
-  ['/northline-global', 'Import and distribution', 'In transit or ready to sell'],
-  ['/riverstone-roofing', 'Roofing and contracting', 'Profit on every job'],
-  ['/harborfield-properties', 'Real estate and property', 'Rent collected, unit by unit'],
-  ['/riverfall-gowns', 'Gowns and custom orders', 'Every order, fitting and deposit'],
-  ['/westview-auto', 'Car sales and leasing', 'Every deal and its commission'],
+  ['/pruitt-staffing', 'Staffing and recruiting', 'Who fits the job that just opened'],
+  ['/odell-imports', 'Import and distribution', 'In transit or ready to sell'],
+  ['/stroud-roofing', 'Roofing and contracting', 'Profit on every job'],
+  ['/quimby-property-management', 'Real estate and property', 'Rent collected, unit by unit'],
+  ['/gowns-on-third', 'Gowns and custom orders', 'Every order, fitting and deposit'],
+  ['/colfax-auto-leasing', 'Car sales and leasing', 'Every deal and its commission'],
   ['/operations-portal', 'More than one business', 'All of them on one screen'],
 ]
 
@@ -150,6 +152,7 @@ export default function HomeNewLook({ title, description }) {
         <meta property="og:description" content={description} />
         <meta property="og:title" content={title} />
         <meta property="og:type" content="website" />
+        <link rel="canonical" href="https://www.jknojokes.com/" key="canonical" />
         <meta property="og:url" content="https://www.jknojokes.com" />
         <meta property="og:site_name" content="JK No Jokes Financials" />
         <meta property="og:image" content="https://www.jknojokes.com/marketing/share-card.png" />
@@ -247,7 +250,7 @@ export default function HomeNewLook({ title, description }) {
           </div>
           <div className="cap">
             <span>Sample. Made-up businesses, names and numbers.</span>
-            <a href="#trades">All ten samples</a>
+            <Link href="/demos">All {SAMPLE_COUNT} samples</Link>
           </div>
         </div>
 
@@ -259,6 +262,7 @@ export default function HomeNewLook({ title, description }) {
           </div>
           <div className="chat" aria-live="polite">
             <div className="bq" id="bq" />
+            <p className="from"><b>No Jokes</b> <span id="bt" /></p>
             <div className="ba" id="ba" />
             <p className="note">Sample answers.</p>
           </div>
@@ -288,7 +292,7 @@ export default function HomeNewLook({ title, description }) {
             ))}
           </ol>
           <p className="more">
-            <a href="/riverpoint-staffing">Open the CRM sample</a>
+            <a href="/pruitt-staffing">Open the CRM sample</a>
           </p>
         </section>
 

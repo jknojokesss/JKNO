@@ -1,4 +1,4 @@
-// Sample CRM for a staffing agency at /riverpoint-staffing.
+// Sample CRM for a staffing agency at /pruitt-staffing.
 //
 // Invented agency, candidates, client companies and numbers (see
 // riverpointData.js). The screens are a working office CRM: candidates, open
@@ -99,7 +99,7 @@ const pairState = (p, sentNow) => {
   return { tone: 'hot', text: 'Not sent yet', open: true }
 }
 const matchText = (t, u) =>
-  `Hi ${first(t.name)}, this is Riverpoint Staffing. ${u.co} in ${u.town} needs ${aRole(u)}, ${u.shift.toLowerCase()} shift, ${hr(u.pay)}. Want to interview this week?`
+  `Hi ${first(t.name)}, this is Pruitt Staffing. ${u.co} in ${u.town} needs ${aRole(u)}, ${u.shift.toLowerCase()} shift, ${hr(u.pay)}. Want to interview this week?`
 
 /* ---------- small pieces ---------- */
 
@@ -268,7 +268,7 @@ function TodayTab({ open, go, sentNow }) {
       <section className="rp-wa-strip">
         <div>
           <h2>Out at a client? Ask on WhatsApp.</h2>
-          <p>Who to call, what just opened, who fits it and which fees are late, answered from this same board.</p>
+          <p>Who to call, what just opened, who fits it and which fees can be collected, answered from this same board.</p>
         </div>
         <button type="button" className="rp-btn rp-btn--wa" onClick={() => go('whatsapp')}>See it answer</button>
       </section>
@@ -588,8 +588,8 @@ function WhatsAppTab() {
       <div className="rp-wa">
         <div className="rp-phone">
           <div className="rp-phone__bar">
-            <span className="rp-phone__av">R</span>
-            <span><b>Riverpoint office</b><small>Your office’s assistant</small></span>
+            <span className="rp-phone__av">P</span>
+            <span><b>Pruitt office</b><small>Your office’s assistant</small></span>
           </div>
           <div className="rp-phone__msgs" ref={scroller} aria-live="polite">
             {msgs.map((m, i) => (
@@ -1082,9 +1082,9 @@ export default function RiverpointStaffingPortal() {
   return (
     <>
       <SampleHead
-        title="Riverpoint Staffing | CRM sample"
+        title="Pruitt Staffing | CRM sample"
         description="Sample CRM for a staffing agency: every candidate, every open job, who fits which one and who to call back, with answers on WhatsApp. Made-up business."
-        path="/riverpoint-staffing"
+        path="/pruitt-staffing"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1101,7 +1101,7 @@ export default function RiverpointStaffingPortal() {
         </div>
         <aside className="rp-side jk-rail">
           <div className="rp-brand jk-rail-brand">
-            <b>Riverpoint</b>
+            <b>Pruitt</b>
             <span>Staffing</span>
           </div>
           <nav className="rp-nav">

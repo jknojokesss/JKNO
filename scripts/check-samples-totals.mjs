@@ -218,7 +218,7 @@ function checkStoreAgingRules(prefix, rows) {
     return round2(inc - cogs - exp)
   }
   ok('RT P&L net = profit by month', buildPlNet(months.map((m) => m.month)) === profitTotal)
-  console.log('riverside-tires', { ytd, profitTotal, plNet: buildPlNet(months.map((m) => m.month)), sepRev: sep.revenue, sepProfit: sep.profit })
+  console.log('hobart-tire', { ytd, profitTotal, plNet: buildPlNet(months.map((m) => m.month)), sepRev: sep.revenue, sepProfit: sep.profit })
 }
 
 if (failures.length) {

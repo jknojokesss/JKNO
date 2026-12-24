@@ -12,7 +12,7 @@ const scanRoots = [
   'pages/mr-dipz.js',
   'pages/popinsanity.js',
   'pages/primal-krisp.js',
-  'pages/riverside-tires.js',
+  'pages/hobart-tire.js',
   'pages/closeout-explosion.js',
   'components/samples/aufschnitt',
   'components/samples/mrDipz',

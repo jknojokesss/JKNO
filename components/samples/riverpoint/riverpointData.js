@@ -1,4 +1,4 @@
-// Sample data for /riverpoint-staffing, a staffing agency's CRM.
+// Sample data for /pruitt-staffing, a staffing agency's CRM.
 //
 // Everything here is invented: the agency, the candidates, the client
 // companies, the phone numbers and the dollar amounts. Never paste a real

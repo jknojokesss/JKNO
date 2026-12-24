@@ -18,7 +18,7 @@ const DARK = '#050F1C', BLUE = '#8DB8FF', ORANGE = '#E5B96A', BG = '#081627'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', FAINT = '#94A2B8'
 const GREEN = '#5FD39A', RED = '#F0A08C', CARD = '#0E2138'
 const BOOK = 'https://calendly.com/jk-jknojokes/30min'
-const BIZ = 'Riverside Appliance Repair'
+const BIZ = 'Marv’s Appliance Repair'
 const TECHS = ['Mike', 'Luis', 'Unassigned']
 const LABOR_RATE = 90
 
@@ -110,7 +110,7 @@ export default function ApplianceRepair() {
   return (
     <>
       <SampleHead
-        title="Riverside Appliance Repair | Repair shop sample"
+        title="Marv’s Appliance Repair | Repair shop sample"
         description="Sample portal for a repair shop: every job, its parts, its tech and its profit. Made-up business."
         path="/appliance-repair"
       />
@@ -143,7 +143,7 @@ export default function ApplianceRepair() {
 
       <div className={`ar-shell ${DEMO_PORTAL_ROOT_CLASS}`} style={{ ['--demo-lobby-h']: '56px' }}>
         <aside className="ar-side jk-rail">
-          <div className="jk-rail-brand"><b>Riverside Appliance</b><span>Repair</span></div>
+          <div className="jk-rail-brand"><b>Marv’s</b><span>Appliance repair</span></div>
           <nav style={{ flex: 1 }}>
             {tabs.map(t => (
               <button key={t.id} className={`ar-nav-btn${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>
@@ -179,7 +179,7 @@ export default function ApplianceRepair() {
                 <OnePortalBrief
                   theme={{ accent: ORANGE, ink: INK, muted: MUTED, border: '#1D3350', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
                   date="Tuesday, December 15 · 7:05 AM"
-                  title={`${open.length} jobs open. ${usd0(billed)} billed this month.`}
+                  title={`${open.length} jobs open. ${usd0(billed)} in jobs this month.`}
                   pictureFirst
                   picture={
                     <Stages
@@ -198,7 +198,7 @@ export default function ApplianceRepair() {
                     { name: 'Phone line', synced: 'Live', detail: '14 calls yesterday, 4 missed' },
                   ]}
                   numbers={[
-                    { label: 'Billed this month', value: usd0(billed), from: 'across all jobs · QuickBooks' },
+                    { label: 'Jobs this month', value: usd0(billed), from: 'across all jobs · QuickBooks' },
                     { label: 'Open jobs', value: String(open.length), from: 'on the job board' },
                     { label: 'Waiting on parts', value: String(waiting.length), from: `${usd0(stuck)} to bill once they land · parts invoices` },
                     { label: 'Profit this month', value: usd0(totalProfit), from: 'after parts and tech hours', tone: 'good' },
@@ -216,7 +216,7 @@ export default function ApplianceRepair() {
                     source: 'From the job board and parts invoices',
                   }}
                   match={{
-                    title: 'Billed this month on this screen agrees with QuickBooks',
+                    title: 'Jobs on this screen agree with QuickBooks',
                     note: 'The two are compared every night. The Financials tab shows every line.',
                     portal: usd0(billed),
                     books: usd0(billed),
@@ -332,7 +332,7 @@ export default function ApplianceRepair() {
             <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '12px' }}>Tap a tech to see the jobs they're on</div>
             <div className="table-scroll" style={{ overflowX: 'auto' }}>
               <table className="ph-list ph-2" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
-                <thead><tr>{['Tech', 'Open jobs', 'Billed', 'Profit'].map((h, i) => <th key={h} style={{ ...th, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Tech', 'Open jobs', 'Charged', 'Profit'].map((h, i) => <th key={h} style={{ ...th, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
                 <tbody>
                   {TECHS.filter((t) => t !== 'Unassigned').map((t) => {
                     const tj = jobs.filter((j) => j.tech === t)
@@ -396,7 +396,7 @@ export default function ApplianceRepair() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={card}>
                 <div style={{ ...lbl, marginBottom: '6px' }}>This month</div>
-                <Row k="Revenue (jobs billed)" v={billed} bold />
+                <Row k="Jobs this month" v={billed} bold />
                 <Row k="Parts" v={parts} neg />
                 <Row k="Labor paid to techs" v={labor} neg />
                 <Row k="Gross Profit" v={gross} bold />

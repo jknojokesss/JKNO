@@ -11,7 +11,7 @@ import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoF
 const CHAR = '#050F1C', SPICE = '#C6D1E2', KRAFT = '#A6B5CA', CREAM = '#081627'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', BORDER = '#1D3350', AMBER = '#E5B96A', RED = '#F0A08C'
 const CARDBG = '#0E2138'
-const BIZ = 'Summit Snacks Co.'
+const BIZ = 'Zelnick Snack Co.'
 
 const money = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 const m0 = (n) => '$' + Math.round(n).toLocaleString()
@@ -93,12 +93,12 @@ const SEED_DIRECT = [
 const DIRECT_SOURCES = ['Shopify / online', 'Farmers market', 'Pop-up event', 'Wholesale / bulk', 'Other']
 
 const SEED_ADS = [
-  { id: 'a-ig', channel: 'Instagram Ads', spend: 600, rev: 1260, track: 'Meta pixel + code IG10', tracked: true },
-  { id: 'a-inf', channel: 'Influencer, @njfoodie', spend: 400, rev: 840, track: 'Promo code NJFOODIE', tracked: true },
-  { id: 'a-goog', channel: 'Google Search', spend: 300, rev: 390, track: 'Google conversion tag', tracked: true },
-  { id: 'a-fb', channel: 'Facebook Ads', spend: 450, rev: 180, track: 'Meta pixel', tracked: true },
-  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 250, rev: 150, track: 'Needs a promo code to track it', tracked: false },
-  { id: 'a-fly', channel: 'Flyers / print', spend: 120, rev: 90, track: 'Needs a promo code to track it', tracked: false },
+  { id: 'a-ig', channel: 'Instagram Ads', spend: 300, rev: 630, track: 'Meta pixel + code IG10', tracked: true },
+  { id: 'a-inf', channel: 'Influencer, @njfoodie', spend: 200, rev: 420, track: 'Promo code NJFOODIE', tracked: true },
+  { id: 'a-goog', channel: 'Google Search', spend: 150, rev: 195, track: 'Google conversion tag', tracked: true },
+  { id: 'a-fb', channel: 'Facebook Ads', spend: 225, rev: 90, track: 'Meta pixel', tracked: true },
+  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 125, rev: 75, track: 'Needs a promo code to track it', tracked: false },
+  { id: 'a-fly', channel: 'Flyers / print', spend: 60, rev: 45, track: 'Needs a promo code to track it', tracked: false },
 ]
 const COGS_CATS = ['Ingredients', 'Packaging']
 const EXP_CATS = ['Ingredients', 'Packaging', 'Marketing', 'Fees', 'Equipment', 'Travel', 'Other']
@@ -420,7 +420,7 @@ export default function Demo({ demoEmbed = false }) {
   const closeIncome = cashCollected + offlineDirectRev
   const closeUnits = consignUnits + offlineDirectUnits
   const closeCogs = closeUnits * costPerBag
-  const closeAR = R.filter(c => c.variance > 0 && c.diagnosis === 'Sold but not reported (store owes me)').reduce((s, c) => s + c.varVal, 0)
+  const closeAR = R.filter(c => c.soldUnpaid > 0 && !c.billed).reduce((s, c) => s + c.owedVal, 0)
 
   // multi-month series — current month appended live so interactivity flows through
   const monthsAll = [...MONTH_SERIES, { m: DEMO_MONTH_SHORT, directRev, consignRev: cashCollected, cogs, adSpend, opexNonAd }]
@@ -496,7 +496,7 @@ export default function Demo({ demoEmbed = false }) {
     { l: 'Offline direct units', sub: `${offlineDirectUnits} × ${money(costPerBag)}`, n: offlineDirectUnits * costPerBag, v: `−${m0(offlineDirectUnits * costPerBag)}` },
   ]
   const drillShopifyRows = () => direct.filter(d => d.source === 'Shopify / online').map(d => ({ l: d.who, sub: d.source, n: d.rev, v: m0(d.rev) }))
-  const drillARRows = () => R.filter(c => c.variance > 0 && c.diagnosis === 'Sold but not reported (store owes me)').map(c => ({ l: c.store, sub: `${c.variance} items`, n: c.varVal, v: money(c.varVal) }))
+  const drillARRows = () => R.filter(c => c.soldUnpaid > 0 && !c.billed).map(c => ({ l: c.store, sub: `${c.soldUnpaid} items sold, not billed yet`, n: c.owedVal, v: money(c.owedVal) }))
 
   const card = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '20px' }
   const lbl = { fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: 0, textTransform: 'none', color: '#94A2B8' }
@@ -610,7 +610,7 @@ export default function Demo({ demoEmbed = false }) {
   return (
     <>
       <SampleHead
-        title="Summit Snacks Co. | Consignment sample"
+        title="Zelnick Snack Co. | Consignment sample"
         description="Sample portal for a snack brand: what sold on every shelf, direct sales, and month-end tied to QuickBooks. Made-up business."
         path="/demo"
       />
@@ -637,7 +637,7 @@ export default function Demo({ demoEmbed = false }) {
       <div className={`jm-shell ${DEMO_PORTAL_ROOT_CLASS}`} id={demoEmbed ? 'jk-embed-app' : undefined}>
         {/* Sidebar */}
         <aside className="jm-side jk-rail">
-          <div className="jk-rail-brand"><b>Summit Snacks</b><span>Consignment</span></div>
+          <div className="jk-rail-brand"><b>Zelnick Snack Co.</b><span>Consignment</span></div>
           <nav className="jm-nav jm-nav--tabs" aria-label="Dashboard sections">
             {TABS.map(([id, label]) => {
               const active = tab === id
@@ -709,7 +709,7 @@ export default function Demo({ demoEmbed = false }) {
                       time: 'Today 7:02 AM',
                       q: 'what sold in the stores?',
                       a: owing.length
-                        ? [`${owing.length} stores, ${m0(owedVal)} in all.`, owing.slice(0, 3).map(c => `${c.store} ${m0(c.owedVal)}`).join(', ') + (owing.length > 3 ? ', and more.' : '.'), 'Every count matches the payments on file.']
+                        ? [`${owing.length} stores, ${m0(owedVal)} in all.`, owing.slice(0, 3).map(c => `${c.store} ${m0(c.owedVal)}`).join(', ') + (owing.length > 3 ? ', and more.' : '.'), 'From the last count in each store.']
                         : ['Every store is paid up.'],
                       source: 'From store counts and payments',
                     }}
@@ -1273,7 +1273,7 @@ export default function Demo({ demoEmbed = false }) {
                 <KPI k="Direct revenue" v={m0(directRev)} sub="cash in hand" accent={GREEN} />
                 <KPI k="Direct profit" v={m0(directProfit)} sub={`after $${costPerBag}/item cost`} accent={SPICE} />
                 <KPI k="Units sold" v={directUnits} sub="direct channel" />
-                <KPI k="Avg $ / unit" v={directUnits ? money(directRev / directUnits) : '—'} sub="$13 retail vs ~$8.5 consignment" accent={KRAFT} />
+                <KPI k="Avg $ / unit" v={directUnits ? money(directRev / directUnits) : '—'} sub="$13 retail vs about $8.50 on consignment" accent={KRAFT} />
               </div>
               {!addingD ? (
                 <button onClick={() => setAddingD(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Log a direct sale</button>
@@ -1392,8 +1392,8 @@ export default function Demo({ demoEmbed = false }) {
                   onClick={() => openDrill({ title: 'Income to post', period: demoMonthLabel, rows: drillCloseIncomeRows(), totalN: closeIncome, totalV: m0(closeIncome) })} />
                 <KPI k="Cost of goods to book" v={m0(closeCogs)} sub={`${closeUnits} items × ${money(costPerBag)}`} accent={KRAFT}
                   onClick={() => openDrill({ title: 'Cost of goods to book', period: demoMonthLabel, rows: drillCloseCogsRows(), totalN: closeCogs, totalV: m0(closeCogs) })} />
-                <KPI k="AR to invoice" v={m0(closeAR)} sub="sold in stores, ready to bill" accent={closeAR ? RED : MUTED}
-                  onClick={closeAR > 0 ? () => openDrill({ title: 'AR to invoice', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) }) : undefined} />
+                <KPI k="Ready to bill" v={m0(closeAR)} sub="sold in stores, no invoice yet" accent={closeAR ? RED : MUTED}
+                  onClick={closeAR > 0 ? () => openDrill({ title: 'Ready to bill', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) }) : undefined} />
               </div>
 
               <div style={{ ...card }}>
@@ -1409,10 +1409,10 @@ export default function Demo({ demoEmbed = false }) {
 
                 <div style={{ ...lbl, color: KRAFT, margin: '16px 0 4px' }}>Accounts receivable</div>
                 {closeAR > 0 ? (
-                  <DrillLine l="Invoice stores for sold-not-reported items" v={m0(closeAR)} muted={false}
-                    onDrill={() => openDrill({ title: 'AR to invoice', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) })} />
+                  <DrillLine l="Stores to invoice for pieces sold" v={m0(closeAR)} muted={false}
+                    onDrill={() => openDrill({ title: 'Ready to bill', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) })} />
                 ) : (
-                  <Row l="Invoice stores for sold-not-reported items" v={m0(closeAR)} bold top />
+                  <Row l="Stores to invoice for pieces sold" v={m0(closeAR)} bold top />
                 )}
 
                 <div style={{ marginTop: '16px', padding: '12px 14px', background: CREAM, borderRadius: '4px', border: `1px dashed ${BORDER}` }}>
@@ -1425,7 +1425,7 @@ export default function Demo({ demoEmbed = false }) {
                 {[
                   { memo: 'Consignment + offline direct income', debit: 'Bank / clearing', credit: 'Sales income', amount: closeIncome },
                   { memo: 'Cost of goods sold', debit: 'COGS', credit: 'Inventory', amount: closeCogs },
-                  ...(closeAR > 0 ? [{ memo: 'Sold not reported — AR', debit: 'Accounts receivable', credit: 'Sales income', amount: closeAR }] : []),
+                  ...(closeAR > 0 ? [{ memo: 'Sold in stores, to be invoiced', debit: 'Accounts receivable', credit: 'Sales income', amount: closeAR }] : []),
                 ].map((je, i) => (
                   <div key={i} style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, padding: '6px 0', borderTop: i ? `1px solid ${CREAM}` : 'none' }}>
                     <span style={{ color: INK, fontWeight: 600 }}>{je.memo}</span> · Dr {je.debit} / Cr {je.credit} · {money(je.amount)}
@@ -1439,9 +1439,9 @@ export default function Demo({ demoEmbed = false }) {
           {tab === 'askai' && (
             <>
               {[
-                { q: 'Which store should I bill first?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 pieces sold and not reported yet</b> (~$56). Across all stores that comes to about <b>{m0(missVal)}</b>, ready to bill.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
-                { q: 'Which ads are not paying off?', a: <>Three cost more than they bring in: <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
-                { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and billing the <b>{m0(missVal)}</b> sold on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
+                { q: 'Which store should I bill first?', a: <><b>Midtown Market</b>: 16 pieces sold since the last payment, <b>$136</b>. Then <b>Lakeside Market</b>, 12 pieces, <b>$108</b>. Neither has an invoice yet.</>, go: () => { const c = consign.find(x => x.store === 'Midtown Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
+                { q: 'Which ads are not paying off?', a: <>Three cost more than they bring in: <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}</b> this month and brought back <b>{m0(wastedReturn)}</b>. Instagram and the influencer each brought back about twice what they cost.</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
+                { q: 'Did I actually make money this month?', a: <>Yes, <b>{m0(netProfit)}</b> on revenue of <b>{m0(revenue)}</b>, after product, ads and expenses. Another <b>{m0(closeAR)}</b> sold in stores is ready to bill.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
               ].map((m, i) => (
                 <div key={i} style={{ marginBottom: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>

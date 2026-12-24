@@ -10,9 +10,9 @@ export default function DemoGallery() {
       description="Pick your industry and open a sample owner portal built for a business like yours. Made-up names, no sign-in."
     >
       <PageHero
-        kicker={`${SAMPLE_COUNT} kinds of business · no sign-in`}
+        kicker={`${SAMPLE_COUNT} kinds of business, no sign-in`}
         title="Pick your business."
-        lead="Each opens a sample portal for that kind of business. Made-up names, no sign-in."
+        lead="These are examples of what I build, with made-up names and numbers. Yours is built around your software."
         align="center"
       />
 

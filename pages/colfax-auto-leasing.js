@@ -11,11 +11,11 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..
 const sans = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 
 // ─────────────────────────────────────────────────────────────────────────
-// Westview Auto Group — fictitious NJ store. Lease-heavy sales desk sample.
-// Share clean: /westview-auto?embed=1
+// Colfax Auto Leasing — fictitious NJ store. Lease-heavy sales desk sample.
+// Share clean: /colfax-auto-leasing?embed=1
 // ─────────────────────────────────────────────────────────────────────────
 
-const BIZ = 'Westview Auto Group'
+const BIZ = 'Colfax Auto Leasing'
 const AS_OF = '2026-12-10'
 
 // Fictitious store — warm neutral desk UI (not a copy of any one dealer site)
@@ -354,9 +354,9 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
   return (
     <>
       <SampleHead
-        title="Westview Auto Group | Car sales and leasing sample"
+        title="Colfax Auto Leasing | Car sales and leasing sample"
         description="Sample portal for a car sales desk: every deal, its paperwork and its commission, checked against QuickBooks. Made-up business."
-        path="/westview-auto"
+        path="/colfax-auto-leasing"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -652,7 +652,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                 </div>
                 <div style={{ flex: 1, minWidth: '150px' }}>
                   <div style={lbl}>Cars sold</div>
-                  <div style={{ fontSize: '26px', fontWeight: 600, color: INK, ...tabNums }}>{M.unitsMtd} / 18</div>
+                  <div style={{ fontSize: '26px', fontWeight: 600, color: INK, ...tabNums }}>{M.unitsMtd} / 12</div>
                   <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginTop: '4px' }}>On pace for unit goal</div>
                 </div>
               </div>

@@ -8,7 +8,7 @@ import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { Stages } from '../components/samples/TradePictures'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 
-const BIZ = 'Northline Global'
+const BIZ = 'Odell Imports'
 const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', RED = '#F0A08C', AMBER = '#E5B96A'
 
@@ -93,9 +93,9 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
   return (
     <>
       <SampleHead
-        title="Northline Global | Import and distribution sample"
+        title="Odell Imports | Import and distribution sample"
         description="Sample portal for an importer: every order from factory to shelf, with what it really cost landed. Made-up business."
-        path="/northline-global"
+        path="/odell-imports"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -141,7 +141,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`} id={demoEmbed ? 'jk-embed-app' : undefined}>
         <aside className="side jk-rail">
-          <div className="jk-rail-brand"><b>Northline Global</b><span>Import and distribution</span></div>
+          <div className="jk-rail-brand"><b>Odell Imports</b><span>Import and distribution</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>

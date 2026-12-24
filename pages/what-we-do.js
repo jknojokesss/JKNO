@@ -8,14 +8,14 @@ const PARTS = [
     title: 'One screen',
     lines: [
       'Profit on each ticket, job or order. What is on the shelf. What came in this week.',
-      'Built around how you run, with your own login.',
+      'Set up for your business, with your own login.',
     ],
   },
   {
     title: 'Your software, connected',
     lines: [
       'QuickBooks, your register, your supplier\u2019s site. You keep all of it.',
-      'It updates every night. I never move money or touch your bank logins.',
+      'QuickBooks updates every night. I never move money or touch your bank logins.',
     ],
   },
   {

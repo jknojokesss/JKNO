@@ -1,27 +1,14 @@
-import dynamic from 'next/dynamic'
 import SampleHead from '../components/SampleHead'
+import OperationsPortalSample from '../components/OperationsPortalSample'
 
-/** Client-only — avoids hydration crash when opening the cash desk (React #425 on marketing shell). */
-const OperationsPortalSample = dynamic(() => import('../components/OperationsPortalSample'), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#081627',
-        color: '#A6B5CA',
-        fontFamily: "'Inter', system-ui, sans-serif",
-      }}
-    >
-      Loading sample…
-    </div>
-  ),
-})
+// Rendered on the server, including which screen was asked for. It used to load
+// only in the browser, so a first visit sat on "Loading sample" before anything
+// appeared, and a link to the Operations Center flashed the wrong screen.
+export function getServerSideProps({ query }) {
+  return { props: { desk: query.desk === 'operations' ? 'operations' : 'hub' } }
+}
 
-export default function OperationsPortalPage() {
+export default function OperationsPortalPage({ desk }) {
   return (
     <>
       <SampleHead
@@ -29,7 +16,7 @@ export default function OperationsPortalPage() {
         description="Sample portal for an owner with several businesses: a tire shop, a property manager and a roofer, plus one cash picture across all of them. Made-up names."
         path="/operations-portal"
       />
-      <OperationsPortalSample />
+      <OperationsPortalSample desk={desk} />
     </>
   )
 }

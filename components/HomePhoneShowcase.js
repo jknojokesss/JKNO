@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { phoneDemoEmbedSrc } from '../lib/demoEmbed'
 import { postPhoneDemo } from '../lib/phoneDemoPostMessage'
 
-const DEMO_SRC = phoneDemoEmbedSrc('/riverside-tires')
+const DEMO_SRC = phoneDemoEmbedSrc('/hobart-tire')
 const FRAME_W = 390
 const FRAME_H = 844
 
@@ -21,7 +21,7 @@ const HOME_ROWS = [
     { label: 'Camera', glyph: '📷', hue: '#64748b' },
   ],
   [
-    { label: 'Riverside Tires', glyph: 'RT', hue: '#B0281C', rt: true },
+    { label: 'Hobart Tire', glyph: 'RT', hue: '#B0281C', rt: true },
     { label: 'Mail', glyph: 'M', hue: '#3b82f6' },
     { label: 'Notes', glyph: '≡', hue: '#fbbf24' },
     { label: 'Reminders', glyph: '☑', hue: '#fff' },
@@ -106,7 +106,7 @@ export default function HomePhoneShowcase() {
   }, [])
 
   return (
-    <div className="m-phone-stage" aria-label="Tap Riverside Tires on the home screen to open the shop portal">
+    <div className="m-phone-stage" aria-label="Tap Hobart Tire on the home screen to open the shop portal">
       <div className="m-phone">
         <div className="m-phone__bezel">
           <div className="m-phone__island" aria-hidden="true" />
@@ -148,7 +148,7 @@ export default function HomePhoneShowcase() {
                 <div ref={iframeHostRef} className="m-phone__iframe-host">
                   <iframe
                     ref={iframeRef}
-                    title="Riverside Tires demo"
+                    title="Hobart Tire demo"
                     src={DEMO_SRC}
                     className="m-phone__iframe"
                     loading="eager"
@@ -170,12 +170,12 @@ export default function HomePhoneShowcase() {
       <p className="m-phone-stage__cap">
         {portalVisible ? (
           <>
-            <strong>Riverside Tires</strong> portal —{' '}
-            <a href="/riverside-tires">open full demo</a>
+            <strong>Hobart Tire</strong> portal —{' '}
+            <a href="/hobart-tire">open full demo</a>
           </>
         ) : (
           <>
-            Tap <strong>Riverside Tires</strong> (red <strong>RT</strong> icon, second row)
+            Tap <strong>Hobart Tire</strong> (red <strong>RT</strong> icon, second row)
           </>
         )}
       </p>

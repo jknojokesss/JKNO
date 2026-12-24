@@ -1,4 +1,4 @@
-// Sample consignment tracker shared by a grocery and its brands, at /rivermill-market.
+// Sample consignment tracker shared by a grocery and its brands, at /lipkins-market.
 //
 // One record, two sides. The store sees every brand on its shelves; a brand
 // sees only its own goods, at every store that linked it. Sales come in from
@@ -178,6 +178,7 @@ function BrandsTab({ list, pending, links, open, go, confirm, invite }) {
               <dl className="rm-nums">
                 <div><dt>Received</dt><dd>{p.received}</dd></div>
                 <div><dt>Sold</dt><dd>{p.sold}</dd></div>
+                {p.back > 0 ? <div><dt>Sent back</dt><dd>{p.back}</dd></div> : null}
                 <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
                 <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
               </dl>
@@ -265,7 +266,7 @@ function CheckRow({ b, p, add }) {
     <div className="rm-countrow">
       <div className="rm-countrow__who">
         <b>{b.name}</b>
-        <small>{b.aisle} · last checked {!p.lastCount ? 'never' : p.lastCount === AS_OF ? 'today' : mdAbs(p.lastCount)}</small>
+        <small>{b.aisle} · {!p.lastCount ? 'not checked yet' : `last checked ${p.lastCount === AS_OF ? 'today' : mdAbs(p.lastCount)}`}</small>
       </div>
       <div className="rm-countrow__exp">
         <span>Register says</span>
@@ -465,8 +466,8 @@ function WhatsAppTab({ list, pending, add, confirm }) {
       <div className="rm-wa">
         <div className="rm-phone">
           <div className="rm-phone__bar">
-            <span className="rm-phone__av">R</span>
-            <span><b>Rivermill consignment</b><small>Your store’s assistant</small></span>
+            <span className="rm-phone__av">L</span>
+            <span><b>Lipkin’s consignment</b><small>Your store’s assistant</small></span>
           </div>
           <div className="rm-phone__msgs" ref={scroller} aria-live="polite">
             {msgs.map((m, i) => (
@@ -556,7 +557,8 @@ function Sheet({ b, p, link, add, invite, onClose }) {
         <dl className="rm-nums rm-nums--sheet">
           <div><dt>Received</dt><dd>{p.received}</dd></div>
           <div><dt>Sold</dt><dd>{p.sold}</dd></div>
-          <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
+          {p.back > 0 ? <div><dt>Sent back</dt><dd>{p.back}</dd></div> : null}
+                <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
           <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
         </dl>
         <p className="rm-sheet__owe">
@@ -659,7 +661,8 @@ function BrandSide({ x, link, pending, join, sendDrop }) {
       <dl className="rm-nums rm-nums--sheet rm-nums--wide">
         <div><dt>You dropped off</dt><dd>{p.received}</dd></div>
         <div><dt>Sold</dt><dd>{p.sold}</dd></div>
-        <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
+        {p.back > 0 ? <div><dt>Sent back</dt><dd>{p.back}</dd></div> : null}
+                <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
         <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
       </dl>
       <p className="rm-sheet__owe">
@@ -745,7 +748,7 @@ html,body{margin:0;background:${C.paper}}
 .rm-card__top small{color:${C.sub};font-size:var(--fs-s2,12.5px)}
 .rm-tag{flex:none;font-size:var(--fs-s,12px);font-weight:700;border-radius:99px;padding:2px 8px;background:#0B1B2F;color:${C.sub};white-space:nowrap}
 .rm-tag--hot{background:${C.wash};color:${C.hot}}
-.rm-nums{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:6px 16px 12px;gap:4px}
+.rm-nums{display:grid;grid-template-columns:repeat(auto-fit, minmax(54px, 1fr));margin:0;padding:6px 16px 12px;gap:4px}
 .rm-nums div{display:flex;flex-direction:column-reverse}
 .rm-nums dt{font-size:var(--fs-s,12px);color:${C.muted};font-weight:600}
 .rm-nums dd{margin:0;font-family:${head};font-size:18px;font-weight:600}
@@ -984,9 +987,9 @@ export default function RivermillMarketPortal() {
   return (
     <>
       <SampleHead
-        title="Rivermill Market | Store consignment sample"
+        title="Lipkin’s Market | Store consignment sample"
         description="Sample consignment tracker shared by a grocery and its brands: the register says what sold and both sides see the same numbers. Made-up business."
-        path="/rivermill-market"
+        path="/lipkins-market"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1019,7 +1022,7 @@ export default function RivermillMarketPortal() {
         <aside className="rm-side jk-rail">
           {side === 'store' ? (
             <>
-              <div className="rm-brand jk-rail-brand"><b>Rivermill</b><span>Market</span></div>
+              <div className="rm-brand jk-rail-brand"><b>Lipkin’s</b><span>Market</span></div>
               <nav className="rm-nav">
                 {NAV.map((n) => (
                   <button key={n.id} type="button" className={tab === n.id ? 'on' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => go(n.id)}>

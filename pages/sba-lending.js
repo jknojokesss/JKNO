@@ -18,14 +18,14 @@ import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_U
 const DARK = '#050F1C', NAVY = '#050F1C', GREEN = '#5FD39A', BG = '#081627'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', FAINT = '#94A2B8', RED = '#F0A08C', CARD = '#0E2138'
 const BOOK = 'https://calendly.com/jk-jknojokes/30min'
-const BIZ = 'Riverbank Funding'
+const BIZ = 'Trask Business Loans'
 
 const usd0 = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US')
 const fmtDate = (s) => { if (!s) return '—'; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString([], { month: 'short', year: 'numeric' }) }
 
 const SEED_LEADS = [
   { id: 1, name: 'Maria Gonzalez', business: 'Gonzalez Auto Body', contact: '(732) 555-0142', stage: 'followup', last: '3 days ago', note: 'Wants $350k for a 2nd location, sending docs' },
-  { id: 2, name: 'Dave Kim', business: "Kim's Hardware", contact: 'dave@kimhardware.com', stage: 'followup', last: '1 week ago', note: 'Refi existing debt, ~$180k' },
+  { id: 2, name: 'Dave Kim', business: "Kim's Hardware", contact: 'dave@kimhardware.example', stage: 'followup', last: '1 week ago', note: 'Refi existing debt, ~$180k' },
   { id: 3, name: 'Priya Patel', business: 'Sunrise Daycare', contact: '(908) 555-0193', stage: 'followup', last: '2 days ago', note: 'Equipment + buildout, $220k' },
   { id: 4, name: 'Tom Russo', business: 'Russo Landscaping', contact: '(201) 555-0177', stage: 'tocall', note: 'Referral from his bookkeeper, expanding fleet' },
   { id: 5, name: 'Aisha Bell', business: 'Bell Boutique', contact: '(848) 555-0163', stage: 'tocall', note: 'Website form, startup loan' },
@@ -33,7 +33,7 @@ const SEED_LEADS = [
 ]
 const SEED_DEALS = [
   { id: 1, client: 'Hometown Pizza', contact: '(732) 555-0188', amount: 425000, rate: 10.5, maturity: '2034-03-01' },
-  { id: 2, client: 'Apex Auto Repair', contact: 'mike@apexauto.com', amount: 180000, rate: 11.25, maturity: '2031-06-15' },
+  { id: 2, client: 'Apex Auto Repair', contact: 'mike@apexauto.example', amount: 180000, rate: 11.25, maturity: '2031-06-15' },
   { id: 3, client: 'Bright Dental', contact: '(908) 555-0166', amount: 610000, rate: 9.75, maturity: '2039-09-01' },
 ]
 const SEED_FEES = [
@@ -88,7 +88,7 @@ export default function SbaLending() {
   return (
     <>
       <SampleHead
-        title="Riverbank Funding | Business lending sample"
+        title="Trask Business Loans | Business lending sample"
         description="Sample portal for a loan broker: new leads, follow-ups, funded loans and fees. Made-up business."
         path="/sba-lending"
       />
@@ -121,7 +121,7 @@ export default function SbaLending() {
 
       <div className={`sb-shell ${DEMO_PORTAL_ROOT_CLASS}`} style={{ ['--demo-lobby-h']: '56px' }}>
         <aside className="sb-side jk-rail">
-          <div className="jk-rail-brand"><b>Riverbank Funding</b><span>Loans</span></div>
+          <div className="jk-rail-brand"><b>Trask Business Loans</b><span>Loans</span></div>
           <nav style={{ flex: 1 }}>
             {tabs.map(t => (
               <button key={t.id} className={`sb-nav-btn${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>
@@ -261,7 +261,7 @@ export default function SbaLending() {
             <div className="sb-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Kpi k="Loans disbursed" v={deals.length} sub="Active" />
               <Kpi k="Total disbursed" v={usd0(disbursed)} sub="Across all deals" />
-              <Kpi k="Avg rate" v={weightedAvgRate} />
+              <Kpi k="Avg rate" v={weightedAvgRate} sub="Weighted by loan size" />
             </div>
             <div style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>

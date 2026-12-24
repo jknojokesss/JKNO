@@ -12,7 +12,7 @@ const ink = '#1A1A2E', muted = '#5A6070', faint = '#A0AEC0'
 const usd0 = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US')
 const usd2 = (n) => '$' + Math.abs(n).toFixed(2)
 
-const BIZ = 'Riverside Tire & Auto'
+const BIZ = 'Hobart Tire & Auto'
 
 const MONTHLY = [
   { m: 'JAN', rev: 38200, net: 9400 },

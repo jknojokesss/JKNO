@@ -48,6 +48,12 @@ function statusColor(status) {
   return { color: C.ink }
 }
 
+/** "$8.15 over": the cash counted against what the register says was taken. Not an error in the sums. */
+function drawerText(day) {
+  if (day.status === 'Balanced') return 'Balanced'
+  return `${fmtC(Math.abs(day.overShort))} ${day.status.toLowerCase()}`
+}
+
 export function DailyCloseSection({ model, onSelectDay }) {
   if (!model?.days?.length) return null
   return (
@@ -55,16 +61,20 @@ export function DailyCloseSection({ model, onSelectDay }) {
       <div style={{ fontFamily: head, fontSize: 'var(--fs-m,13px)', fontWeight: 700, color: C.ink, letterSpacing: '0', textTransform: 'none', marginBottom: 12 }}>
         Daily close
       </div>
+      <p style={{ fontFamily: ui, fontSize: 'var(--fs-m,13px)', color: C.sub, lineHeight: 1.5, margin: '-6px 0 14px', maxWidth: 620 }}>
+        Each night the cash in the drawer is counted and the card total is read. Over or short is the difference between
+        that count and what the register rang up.
+      </p>
       <div className="rt-dclose-table-wrap">
         <table className="rt-dclose-table">
           <thead>
             <tr>
               <th style={hcell()}>Date</th>
-              <th style={hcell('right')}>Register</th>
-              <th style={hcell('right')}>Cash</th>
-              <th style={hcell('right')}>Card sales</th>
-              <th style={hcell('right')}>Over / short</th>
-              <th style={hcell()}>Status</th>
+              <th style={hcell('right')}>Sales</th>
+              <th style={hcell('right')}>Sales tax</th>
+              <th style={hcell('right')}>Rung up</th>
+              <th style={hcell('right')}>Cash and card taken in</th>
+              <th style={hcell('right')}>Drawer</th>
             </tr>
           </thead>
           <tbody>
@@ -78,11 +88,11 @@ export function DailyCloseSection({ model, onSelectDay }) {
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectDay(day))}
               >
                 <td style={cell('left')}>{fmtDate(day.date).replace(/, \d{4}$/, '')}</td>
+                <td style={cell('right')}>{fmtC(day.sales)}</td>
+                <td style={cell('right')}>{fmtC(day.salesSplit.tax)}</td>
                 <td style={cell('right')}>{fmtC(day.registerSales)}</td>
-                <td style={cell('right')}>{fmtC(day.cashDrawer.cashToDeposit)}</td>
-                <td style={cell('right')}>{fmtC(day.cardBatch.batchTotal)}</td>
-                <td style={cell('right')}>{fmtC(day.overShort)}</td>
-                <td style={cell('left', statusColor(day.status))}>{day.status}</td>
+                <td style={cell('right')}>{fmtC(day.takenIn)}</td>
+                <td style={cell('right', statusColor(day.status))}>{drawerText(day)}</td>
               </tr>
             ))}
           </tbody>
@@ -92,17 +102,13 @@ export function DailyCloseSection({ model, onSelectDay }) {
             <button key={day.date} type="button" className="rt-dclose-card" onClick={() => onSelectDay(day)}>
               <div className="rt-dclose-card-top">
                 <span>{fmtDate(day.date).replace(/, \d{4}$/, '')}</span>
-                <span style={statusColor(day.status)}>{day.status}</span>
+                <span style={statusColor(day.status)}>{day.status === 'Balanced' ? 'Balanced' : drawerText(day)}</span>
               </div>
               <div className="rt-dclose-card-grid">
-                <span>Register</span>
+                <span>Rung up, with sales tax</span>
                 <span>{fmtC(day.registerSales)}</span>
-                <span>Cash</span>
-                <span>{fmtC(day.cashDrawer.cashToDeposit)}</span>
-                <span>Card sales</span>
-                <span>{fmtC(day.cardBatch.batchTotal)}</span>
-                <span>Over / short</span>
-                <span>{fmtC(day.overShort)}</span>
+                <span>Cash and card taken in</span>
+                <span>{fmtC(day.takenIn)}</span>
               </div>
             </button>
           ))}
@@ -116,33 +122,35 @@ export function DailyCloseDayDetail({ day, onBack, onPreviewJe }) {
   if (!day) return null
   return (
     <Sheet title="Daily close" subtitle={fmtDate(day.date)} onBack={onBack}>
-      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', marginBottom: 8 }}>Register sales</div>
+      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', marginBottom: 8 }}>Register</div>
       <DetailRow label="Tires" value={fmtC(day.salesSplit.tires)} />
       <DetailRow label="Service" value={fmtC(day.salesSplit.service)} />
       <DetailRow label="Other" value={fmtC(day.salesSplit.other)} />
-      <DetailRow label="Sales tax collected" value={fmtC(day.salesSplit.tax)} />
-      <DetailRow label="Total register sales" value={fmtC(day.registerSales)} valueStyle={{ fontWeight: 600 }} />
+      <DetailRow label="Sales tax" value={fmtC(day.salesSplit.tax)} />
+      <DetailRow label="Rung up" value={fmtC(day.registerSales)} valueStyle={{ fontWeight: 600 }} />
 
-      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Payments</div>
+      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>How it was paid</div>
       <DetailRow label="Cash" value={fmtC(day.payments.cash)} />
       <DetailRow label="Card" value={fmtC(day.payments.card)} />
 
       <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Cash drawer</div>
       <DetailRow label="Starting cash" value={fmtC(day.cashDrawer.startingCash)} />
-      <DetailRow label="Cash sales" value={fmtC(day.cashDrawer.cashSales)} />
+      <DetailRow label="Cash taken for sales" value={fmtC(day.cashDrawer.cashSales)} />
       <DetailRow label="Cash counted" value={fmtC(day.cashDrawer.cashCounted)} />
       <DetailRow label="Cash to deposit" value={fmtC(day.cashDrawer.cashToDeposit)} />
 
       <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Card batch</div>
       <DetailRow label="Card sales" value={fmtC(day.cardBatch.batchTotal)} />
       <DetailRow label="Processing fee" value={fmtC(day.cardBatch.processingFee)} />
-      <DetailRow label="Net deposit" value={fmtC(day.cardBatch.netDeposit)} />
+      <DetailRow label="Goes to the bank" value={fmtC(day.cardBatch.netDeposit)} />
 
-      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Over / short</div>
-      <DetailRow label="Variance" value={fmtC(day.overShort)} valueStyle={statusColor(day.status)} />
+      <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Counted against the register</div>
+      <DetailRow label="Cash and card taken in" value={fmtC(day.takenIn)} />
+      <DetailRow label="Less what was rung up" value={fmtC(day.registerSales)} />
+      <DetailRow label="Drawer" value={drawerText(day)} valueStyle={statusColor(day.status)} />
 
       <button type="button" className="rt-pill on" style={{ marginTop: 20 }} onClick={() => onPreviewJe(day)}>
-        Post to QuickBooks
+        See the QuickBooks entry
       </button>
     </Sheet>
   )
@@ -214,7 +222,6 @@ export const DAILY_CLOSE_CSS = `
     .rt-dclose-card:hover{background:#0B1B2F}
     .rt-dclose-card-top{display:flex;justify-content:space-between;font-size:var(--fs-m,13px);font-weight:600;margin-bottom:4px}
     .rt-dclose-card-grid{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:var(--fs-s,12px);color:${C.sub}}
-    .rt-dclose-card-grid span:nth-child(n+3){display:none}
     .rt-dclose-card-grid span:nth-child(2n){color:${C.ink};font-variant-numeric:tabular-nums;text-align:right}
   }
 `

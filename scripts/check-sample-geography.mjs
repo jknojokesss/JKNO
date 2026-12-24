@@ -14,7 +14,7 @@ const FILES = [
   'pages/popinsanity.js',
   'pages/closeout-explosion.js',
   'pages/aufschnitt.js',
-  'pages/riverside-tires.js',
+  'pages/hobart-tire.js',
   'data/primal-krisp.json',
   'components/samples/mrDipz',
   'components/samples/popinsanity',

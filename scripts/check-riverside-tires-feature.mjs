@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Riverside /riverside-tires — daily close + open-period ties.
+ * Riverside /hobart-tire — daily close + open-period ties.
  */
 import fs from 'fs'
 import path from 'path'
@@ -266,7 +266,7 @@ if (failures.length) {
   console.error('FAILED:', failures)
   process.exit(1)
 }
-console.log('riverside-tires feature checks passed.', {
+console.log('hobart-tire feature checks passed.', {
   days: model.days.length,
   register: model.totalRegister,
   tickets: model.totalTickets,
