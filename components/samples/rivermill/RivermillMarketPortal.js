@@ -748,7 +748,7 @@ html,body{margin:0;background:${C.paper}}
 .rm-card__top small{color:${C.sub};font-size:var(--fs-s2,12.5px)}
 .rm-tag{flex:none;font-size:var(--fs-s,12px);font-weight:700;border-radius:99px;padding:2px 8px;background:#0B1B2F;color:${C.sub};white-space:nowrap}
 .rm-tag--hot{background:${C.wash};color:${C.hot}}
-.rm-nums{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:6px 16px 12px;gap:4px}
+.rm-nums{display:grid;grid-template-columns:repeat(auto-fit, minmax(54px, 1fr));margin:0;padding:6px 16px 12px;gap:4px}
 .rm-nums div{display:flex;flex-direction:column-reverse}
 .rm-nums dt{font-size:var(--fs-s,12px);color:${C.muted};font-weight:600}
 .rm-nums dd{margin:0;font-family:${head};font-size:18px;font-weight:600}
