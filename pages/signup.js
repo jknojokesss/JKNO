@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import SiteIcon from '../components/SiteIcon'
 
 export default function Signup() {
   const router = useRouter()
@@ -24,6 +25,7 @@ export default function Signup() {
 
   return (
     <>
+      <SiteIcon />
       <Head><title>Setup Account — JK No Jokes</title></Head>
       <div style={{ minHeight: '100vh', background: '#F7F4EF',
         display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

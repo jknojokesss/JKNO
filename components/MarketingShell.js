@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import SiteIcon from './SiteIcon'
 import { HOME_CSS } from './home/homeStyles'
 import { SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
 
@@ -35,6 +36,7 @@ export default function MarketingShell({ title, description, children }) {
   const router = useRouter()
   return (
     <div className="marketing-site marketing-site--jk">
+      <SiteIcon />
       <Head>
         {title && <title>{title}</title>}
         {description && <meta name="description" content={description} />}

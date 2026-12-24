@@ -31,6 +31,7 @@
 
 import { useState } from 'react'
 import Head from 'next/head'
+import SiteIcon from '../../components/SiteIcon'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
 
@@ -125,6 +126,7 @@ const card = {
 
 const Shell = ({ children }) => (
   <>
+    <SiteIcon />
     <Head>
       <title>Pay your invoice — JK No Jokes</title>
       <meta name="viewport" content="width=device-width, initial-scale=1" />

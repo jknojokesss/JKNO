@@ -9,6 +9,7 @@
 // in QuickBooks, month closed, portal updated from QuickBooks every night.
 import { useEffect, useState } from 'react'
 import Head from 'next/head'
+import SiteIcon from './SiteIcon'
 import { useRouter } from 'next/router'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import { Mark, SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
@@ -142,6 +143,7 @@ export default function HomeNewLook({ title, description }) {
 
   return (
     <div className="nj">
+      <SiteIcon />
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
