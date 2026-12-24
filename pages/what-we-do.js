@@ -10,8 +10,8 @@ export default function WhatWeDo() {
     <MarketingShell title="What You Get | JK No Jokes Financials">
       <PageHero
         kicker="What we build"
-        title="Tailor-made, built around how you actually sell."
-        lead="Not off-the-shelf software and not a template. You say what belongs on screen; I wire QuickBooks, your register, and vendors into it."
+        title="What you get."
+        lead="A portal made for how you work, wired to QuickBooks, your register and your suppliers. And your books kept, if you want that."
         align="center"
       />
 
@@ -19,7 +19,7 @@ export default function WhatWeDo() {
         <div className="m-wrap">
           <h2 className="m-h2" style={{ marginBottom: '12px' }}>Common builds</h2>
           <p className="m-lead" style={{ maxWidth: '58ch', marginBottom: '24px' }}>
-            Own several businesses? Start with the multi-business hub. Everyone else starts from their trade. Every portal is built around one owner&apos;s way of working, with QuickBooks underneath and your own login on top.
+            Own more than one business? Start with the multi-business sample. Everyone else starts from their trade. QuickBooks sits underneath, and you get your own login.
           </p>
           <div className="m-demo-grid m-demo-grid--starters">
             {SERVICE_PACKAGES.map((p) => (

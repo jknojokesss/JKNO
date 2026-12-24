@@ -8,8 +8,8 @@ const HOW = [
     body: 'Thirty minutes. How you work, what you wish was on one screen, and what off-the-shelf tools never did for you. We decide portal-only vs. books included.',
   },
   {
-    title: 'Wire-up',
-    body: 'QuickBooks, register, vendors, bank: whatever you run on. I write the connections; they sync every night.',
+    title: 'Connecting',
+    body: 'QuickBooks, your register, your suppliers: whatever you run on. I write the connections, and they update every night.',
   },
   {
     title: 'Go live',
@@ -27,8 +27,8 @@ export default function HowItWorks() {
     <MarketingShell title="How It Works | JK No Jokes Financials">
       <PageHero
         kicker="How it works"
-        title="You tell me what you want. I build around how you work."
-        lead="Thirty minutes to hear how you run the shop and what software never got right. Then a portal on your real data, tuned until you trust the numbers."
+        title="How it works."
+        lead="A 30-minute call. Then a portal on your real numbers, adjusted until you trust it."
         align="center"
       />
 

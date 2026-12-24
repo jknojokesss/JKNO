@@ -8,8 +8,8 @@ export default function About() {
     <MarketingShell title="About | JK No Jokes Financials">
       <PageHero
         kicker="About"
-        title="Tailor-made portals. I ask what you want, then build it."
-        lead="Off-the-shelf software never matched how I ran things. I build the opposite: your QuickBooks and real tools, one login shaped around how you sell."
+        title="One person builds it and keeps it."
+        lead="Off-the-shelf software never matched how I ran things. So I build the opposite: your QuickBooks and your tools on one screen, made for how you work."
         align="center"
       />
 
@@ -25,11 +25,11 @@ export default function About() {
             </div>
           </div>
           <p className="m-about-p">
-            I build the connections and the screens you asked for, not a shared dashboard with your logo pasted on.
-            Nightly sync, one login, your company only on the server.
+            I build the connections and the screens you ask for. It updates every night, you get one login, and it
+            shows your company only.
           </p>
           <p className="m-about-p">
-            You get me, not a ticket queue. Nothing goes live until it matches QuickBooks.
+            You deal with me. Nothing goes live until it matches QuickBooks.
           </p>
           <p className="m-about-p">
             My background is finance in healthcare, real estate and e-commerce, wired to QuickBooks Online for real

@@ -11,8 +11,8 @@ export default function DemoGallery() {
     >
       <PageHero
         kicker={`${SAMPLE_COUNT} kinds of business · no sign-in`}
-        title={<>Pick your industry.</>}
-        lead="Tap yours to open a sample portal built for that kind of business: the software you already run, brought into one screen. Made-up names, real layouts."
+        title="Pick your business."
+        lead="Each opens a sample portal for that kind of business. Made-up names, no sign-in."
         align="center"
       />
 
