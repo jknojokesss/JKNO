@@ -4,6 +4,7 @@ import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Dates } from '../components/samples/TradePictures'
 import DemoBooksPanel from '../components/DemoBooksPanel'
 
 const BIZ = 'Riverfall Gowns'
@@ -151,7 +152,19 @@ export default function RiverfallGowns() {
                 <OnePortalBrief
                   theme={{ accent: ACCENT, ink: INK, muted: '#A6B5CA', border: BORDER, head: serif, mono, ui, good: GREEN, warn: RED, soft: '#0B1B2F' }}
                   date="Tuesday, December 15 · 7:05 AM"
-                  title="Orders, payments, the books and the phone, on one screen"
+                  title={`${openOrders.length} gowns in work. ${money0(totalCollected)} collected so far.`}
+                  pictureFirst
+                  picture={
+                    <Dates
+                      title="Events coming up"
+                      note="From the order book. Each gown has to be ready before its date."
+                      dates={[...openOrders].sort((x, y) => x.event.localeCompare(y.event)).slice(0, 5).map((o) => ({
+                        when: day(o.event),
+                        name: name(o),
+                        note: `${o.items[0].desc.split(' – ')[0]}${o.alterations ? ', alterations' : ''} · ${balance(o) > 0.01 ? `${money0(balance(o))} to come` : 'paid'}`,
+                      }))}
+                    />
+                  }
                   sources={[
                     { name: 'Order book', synced: 'Live', detail: `${openOrders.length} open orders, ${completedOrders.length} finished` },
                     { name: 'Card, Zelle and checks', synced: '6:10 AM', detail: 'Every payment lands on the order it belongs to' },

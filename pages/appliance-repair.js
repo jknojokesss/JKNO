@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Stages } from '../components/samples/TradePictures'
 import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -182,7 +183,18 @@ export default function ApplianceRepair() {
                 <OnePortalBrief
                   theme={{ accent: ORANGE, ink: INK, muted: MUTED, border: '#1D3350', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
                   date="Tuesday, December 15 · 7:05 AM"
-                  title="Service calls, parts, the books and the phone, on one screen"
+                  title={`${open.length} jobs open. ${usd0(billed)} billed this month.`}
+                  pictureFirst
+                  picture={
+                    <Stages
+                      title="The job board"
+                      note="Each job with its tech, from the job board and the parts invoices"
+                      stages={STATUS_OPTS.map((s) => {
+                        const list = jobs.filter((j) => j.status === s.v)
+                        return { name: s.l, sub: `${list.length} ${list.length === 1 ? 'job' : 'jobs'}`, on: s.v === 'done', items: list.slice(0, 3).map((j) => ({ a: j.customer, b: `${j.tech} · ${usd0(j.charged)}` })) }
+                      })}
+                    />
+                  }
                   sources={[
                     { name: 'Job board', synced: 'Live', detail: `${open.length} open jobs, ${jobs.length - open.length} finished this month` },
                     { name: 'Parts supplier invoices', synced: '6:10 AM', detail: 'Each part lands on the job it was bought for' },

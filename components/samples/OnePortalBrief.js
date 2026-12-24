@@ -19,7 +19,7 @@ const CSS = `
 .opb{display:flex;flex-direction:column;gap:30px;margin-bottom:34px;color:#F3F6FB;font-feature-settings:'cv01','ss03','cv11';max-width:1080px}
 .opb *{box-sizing:border-box}
 .opb-date{font-size:13px;color:#8492A8}
-.opb h2{font-size:27px;font-weight:590;letter-spacing:-.025em;line-height:1.15;margin-top:6px;max-width:26ch}
+.opb h2{font-size:27px;font-weight:590;letter-spacing:-.025em;line-height:1.15;margin-top:6px;max-width:30ch}
 .opb-src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;border-top:1px solid #1D3350;border-bottom:1px solid #1D3350;padding:14px 0}
 .opb-src b{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:560}
 .opb-src i{width:6px;height:6px;border-radius:50%;background:#5FD39A;flex:none}
@@ -67,7 +67,7 @@ const CSS = `
 }
 `
 
-export default function OnePortalBrief({ theme, date, title, sources, numbers, attention, chat, match }) {
+export default function OnePortalBrief({ theme, date, title, sources, numbers, attention, chat, match, picture, pictureFirst }) {
   const ui = (theme && theme.ui) || "'Inter', system-ui, sans-serif"
   const [first, ...rest] = numbers
 
@@ -93,6 +93,8 @@ export default function OnePortalBrief({ theme, date, title, sources, numbers, a
         ))}
       </div>
 
+      {picture && pictureFirst ? <div>{picture}</div> : null}
+
       <div className="opb-nums">
         <div className="opb-big">
           <small>{first.label}</small>
@@ -109,6 +111,8 @@ export default function OnePortalBrief({ theme, date, title, sources, numbers, a
           ))}
         </dl>
       </div>
+
+      {picture && !pictureFirst ? <div>{picture}</div> : null}
 
       <div className="opb-two">
         <div>

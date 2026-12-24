@@ -4,6 +4,7 @@ import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Stages } from '../components/samples/TradePictures'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 
 const BIZ = 'Northline Global'
@@ -165,7 +166,20 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <OnePortalBrief
               theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
               date="Tuesday, December 15 · 7:05 AM"
-              title="Orders, shipments, the books and the phone, on one screen"
+              title={`${LANDING.length} shipments on the way. ${SHIPPED.length} orders shipped this month.`}
+              pictureFirst
+              picture={
+                <Stages
+                  title="Where the goods are"
+                  note="From purchase orders, freight bills and the warehouse count"
+                  stages={[
+                    { name: 'On the water', sub: 'at landed cost', items: PIPELINE.filter((p) => p.status === 'In transit').map((p) => ({ a: `${p.id} · ${p.vendor}`, b: `${money(p.value + p.freight + p.duty)} · lands ${p.eta.slice(5).replace('-', '/')}` })) },
+                    { name: 'At port', sub: 'clearing customs', items: PIPELINE.filter((p) => p.stage === 4).map((p) => ({ a: `${p.id} · ${p.vendor}`, b: `${money(p.value + p.freight + p.duty)} · ${p.status.toLowerCase()}` })) },
+                    { name: 'In the warehouse', sub: money(inventoryVal), on: true, items: INVENTORY.slice(0, 3).map((i) => ({ a: i.name, b: `${i.onHand.toLocaleString()} on hand, ${i.allocated.toLocaleString()} promised` })) },
+                    { name: 'Shipped this month', sub: money(shippedTotal), on: true, items: SHIPPED.slice(0, 3).map((o) => ({ a: `${o.id} · ${o.customer}`, b: money(o.total) })) },
+                  ]}
+                />
+              }
               sources={[
                 { name: 'Order system', synced: '6:10 AM', detail: `${ORDERS.length} orders this month, ${OPEN_ORDERS.length} still open` },
                 { name: 'Freight and customs bills', synced: '6:10 AM', detail: `${LANDING.length} shipments landing, costs added as bills arrive` },

@@ -737,8 +737,8 @@ html,body{margin:0;background:${C.paper}}
 .rm-link{background:none;border:0;padding:0;color:${C.hot};font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
 .rm-link--name{color:${C.ink};text-decoration:none;font-weight:600}
 .rm-link--name:hover{text-decoration:underline}
-.rm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
-.rm-card{background:${C.card};border:1px solid ${C.hair};border-radius:4px;display:flex;flex-direction:column}
+.rm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:26px 44px}
+.rm-card{background:none;border:0;border-top:1px solid #2B4567;border-radius:0;display:flex;flex-direction:column}
 .rm-card__top{background:none;border:0;text-align:left;padding:14px 16px 8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;color:inherit;width:100%}
 .rm-card__top b{display:block;font-size:16.5px;font-weight:700}
 .rm-card__top small{color:${C.sub};font-size:12.5px}
@@ -850,9 +850,9 @@ html,body{margin:0;background:${C.paper}}
 .rm-dim{color:${C.muted}}
 .rm-sub{color:${C.sub};margin:-6px 0 12px}
 .rm-look{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 30px;background:#0E2138;border-top:1px solid ${C.hair};border-bottom:1px solid ${C.hair};font-family:${ui};font-size:14px;color:${C.sub};position:sticky;top:0;z-index:20}
-.rm-look__seg{display:inline-flex;border:1px solid ${C.ink};border-radius:99px;overflow:hidden}
-.rm-look__seg button{background:#0E2138;border:0;padding:7px 16px;font:inherit;font-weight:700;color:${C.ink};cursor:pointer}
-.rm-look__seg button.on{background:${C.ink};color:#fff}
+.rm-look__seg{display:inline-flex;border:1px solid #2B4567;border-radius:4px;overflow:hidden}
+.rm-look__seg button{background:none;border:0;padding:7px 16px;font:inherit;font-weight:500;color:#A6B5CA;cursor:pointer}
+.rm-look__seg button.on{background:#F3F6FB;color:#07142A;font-weight:600}
 .rm-look select{font:inherit;font-weight:600;padding:6px 8px;border:1px solid ${C.hair};border-radius:4px;background:#0E2138;color:${C.ink}}
 .rm-shell--brand .rm-side{background:#050F1C}
 .rm-side{top:47px;height:calc(100vh - 47px)}

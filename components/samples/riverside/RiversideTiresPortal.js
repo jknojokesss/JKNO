@@ -7,6 +7,7 @@ import { PHONE_DEMO_MSG, isPhoneDemoUrl } from '../../../lib/phoneDemoPostMessag
 import { DEMO_PORTAL_ROOT_CLASS } from '../../../lib/demoFonts'
 import SampleJkLogoLink from '../SampleJkLogoLink'
 import OnePortalBrief from '../OnePortalBrief'
+import { Rack } from '../TradePictures'
 import {
   THEME,
   C,
@@ -1276,7 +1277,11 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
       <OnePortalBrief
         theme={{ accent: THEME.accent, ink: C.ink, muted: '#A6B5CA', border: C.line, head, mono, ui, good: C.green, warn: THEME.accent, soft: '#0B1B2F' }}
         date="Saturday, December 12 · after close"
-        title="The register, the tire invoices, the books and the phone, on one screen"
+        title={`${fmtInt(today.tickets)} tickets today. ${fmt0(todayProfit)} profit on ${fmt0(today.sale)} in sales.`}
+        picture={(() => {
+          const rack = stockRowsFor(STOCK_LIVE_ID).filter((r) => r.onHand > 0).sort((a, b) => b.onHand - a.onHand).slice(0, 5)
+          return <Rack title="On the rack" note="One ring per tire, from the distributor invoices less what the register sold" rows={rack.map((r) => ({ label: r.size, n: r.onHand, note: `${fmtInt(r.onHand)} in stock` }))} />
+        })()}
         sources={[
           { name: 'Register', synced: '6:40 PM', detail: `${fmtInt(today.tickets)} tickets today, ${fmt0(today.sale)} rung up` },
           { name: 'Tire distributor invoices', synced: '6:40 PM', detail: `${matchedToday} of today's tire sales matched to what the tires cost` },

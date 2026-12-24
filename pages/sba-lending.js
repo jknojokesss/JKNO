@@ -4,6 +4,7 @@ import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import DemoBooksPanel from '../components/DemoBooksPanel'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Stages } from '../components/samples/TradePictures'
 import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -154,7 +155,19 @@ export default function SbaLending() {
             <OnePortalBrief
               theme={{ accent: NAVY, ink: INK, muted: MUTED, border: '#1D3350', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
               date="Tuesday, December 15 · 7:05 AM"
-              title="Leads, loans, the books and the phone, on one screen"
+              title={`${deals.length} loans funded. ${toCall.length} new leads to call.`}
+              pictureFirst
+              picture={
+                <Stages
+                  title="From lead to funded"
+                  note="From the website form, referrals and the loan files"
+                  stages={[
+                    { name: 'New leads', sub: `${toCall.length} to call`, items: toCall.slice(0, 3).map((l) => ({ a: l.name, b: l.business })) },
+                    { name: 'Following up', sub: `${followUp.length} in talks`, items: followUp.slice(0, 3).map((l) => ({ a: l.name, b: `${l.business} · spoke ${l.last}` })) },
+                    { name: 'Funded', sub: usd0(disbursed), on: true, items: deals.slice(0, 3).map((d) => ({ a: d.client, b: `${usd0(d.amount)} at ${d.rate}%` })) },
+                  ]}
+                />
+              }
               sources={[
                 { name: 'Website and referrals', synced: 'Live', detail: `${toCall.length} new leads nobody has called yet` },
                 { name: 'Loan files', synced: '6:10 AM', detail: `${deals.length} loans funded, ${usd0(disbursed)}` },

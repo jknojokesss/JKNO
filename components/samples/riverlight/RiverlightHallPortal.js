@@ -135,8 +135,8 @@ function WeekTab({ open, go }) {
         </h1>
         <p className="rl-tonight__sub">
           {$(balance(MAIN_TONIGHT))} of the balance is open. Two reminders went out.{' '}
-          <EventLink e={MAIN_TONIGHT} open={open}>Open the event</EventLink>
-          {TONIGHT.length > 1 ? ` Also tonight: ${TONIGHT.slice(1).map((e) => `${title(e)} in the ${ROOMS[e.room]}`).join(', ')}, ${guestsTonight} guests in the building.` : ''}
+          <EventLink e={MAIN_TONIGHT} open={open}>Open the event</EventLink>.{' '}
+          {TONIGHT.length > 1 ? `Also tonight: ${TONIGHT.slice(1).map((e) => `${title(e)} in the ${ROOMS[e.room]}`).join(', ')}, ${guestsTonight} guests in the building.` : ''}
         </p>
       </header>
 

@@ -5,6 +5,7 @@ import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MON
 import DemoLobby from '../components/DemoLobby'
 import DemoBooksPanel from '../components/DemoBooksPanel'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Buildings } from '../components/samples/TradePictures'
 
 const BIZ = 'Harborfield Residential'
 const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
@@ -148,7 +149,22 @@ export default function HarborfieldProperties() {
             <OnePortalBrief
               theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
               date="Tuesday, December 15 · 7:05 AM"
-              title="Rent, repairs, the books and the phone, on one screen"
+              title={`${money(totalRoll - totalDelinquent)} of December rent is in, from ${totalDoors - totalVacant - DELINQUENT.length} of ${totalDoors - totalVacant} tenants.`}
+              pictureFirst
+              picture={
+                <Buildings
+                  title="Your buildings"
+                  note="One square per unit, from the rent payments"
+                  keys={['Paid for December', 'Rent still to come', 'Empty']}
+                  list={PROPERTIES.map((p) => ({
+                    name: p.name,
+                    sub: `${p.units} units · ${money(p.rentRoll - p.delinquent)} in`,
+                    units: p.units,
+                    vacant: p.vacancy,
+                    open: DELINQUENT.filter((d) => d.unit.startsWith(p.name.split(' ').slice(0, 2).join(' '))).length,
+                  }))}
+                />
+              }
               sources={[
                 { name: 'Rent payments', synced: '6:10 AM', detail: `${totalDoors - totalVacant - DELINQUENT.length} of ${totalDoors - totalVacant} tenants paid for December` },
                 { name: 'Repair bills', synced: '6:10 AM', detail: `14 bills this month, ${money(REPAIRS_TOTAL)}, each tied to a unit` },

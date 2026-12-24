@@ -435,15 +435,15 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
               <p style={{ fontSize: '13px', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 700, color: INK, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-              {tab === 'funding' && 'When do you get paid?'}
+              {tab === 'funding' && `${money0(M.commissionMtd)} in your check this month.`}
               {tab === 'desk' && 'Where each deal stands'}
               {tab === 'gross' && 'Cars sold vs money you earn'}
               {tab === 'books' && 'What QuickBooks shows'}
             </h1>
             {tab === 'funding' && (
               <p style={{ marginTop: '8px', fontSize: '15px', color: MUTED, maxWidth: '40rem', lineHeight: 1.5 }}>
-                If the bank takes too long to pay the store, your commission gets cut. Right now that is{' '}
-                <span style={{ color: SIGNAL, fontWeight: 700 }}>{money0(M.commissionAtRisk)}</span> riding on deals the bank has not paid yet.
+                {M.fundedThisMonth.length} deals paid. {money0(M.pendingCommission)} more comes in when the bank pays the store on {M.openCit.length} open deals.
+                The sooner the paperwork is complete, the more of each commission you keep.
               </p>
             )}
             {tab === 'gross' && (
@@ -456,17 +456,16 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
           {tab === 'funding' && (
             <>
-              <div className="bl-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
+              <div className="bl-kpi-row" style={{ display: 'flex', gap: '12px 44px', flexWrap: 'wrap', marginBottom: '24px', borderBottom: '1px solid rgba(170,200,255,.10)' }}>
                 {[
-                  { id: 'all', k: 'Waiting on bank', v: M.openCit.length, sub: money0(M.pendingCommission) + ' commission pending' },
-                  { id: 'missing', k: 'Lender still needs', v: M.withStips.length, sub: 'Paperwork missing', color: RED },
-                  { id: 'slow', k: 'Slow (6+ days)', v: M.tierRisk.length, sub: 'Commission reduced', color: AMBER },
+                  { id: 'all', k: 'With the bank', v: M.openCit.length, sub: money0(M.pendingCommission) + ' commission coming' },
+                  { id: 'missing', k: 'Paperwork to finish', v: M.withStips.length, sub: 'The lender asked for it' },
+                  { id: 'slow', k: '6 days or more', v: M.tierRisk.length, sub: 'Worth a push today' },
                   {
                     id: 'paid',
                     k: 'Paid this month',
                     v: M.fundedThisMonth.length,
                     sub: money0(M.commissionMtd) + ' in your check',
-                    color: GREEN,
                   },
                 ].map((x) => {
                   const active = x.id === 'paid' ? false : fundingFilter === x.id
@@ -489,8 +488,11 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                         minWidth: '0',
                         textAlign: 'left',
                         cursor: 'pointer',
-                        border: active ? `2px solid ${SIGNAL}` : `1px solid ${RULE}`,
-                        background: active ? '#0E2138' : WHITE,
+                        border: 'none',
+                        borderBottom: active ? '2px solid #F3F6FB' : '2px solid transparent',
+                        borderRadius: 0,
+                        padding: '4px 0 12px',
+                        background: 'none',
                         fontFamily: sans,
                       }}
                     >

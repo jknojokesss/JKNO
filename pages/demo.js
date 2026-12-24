@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Shelves } from '../components/samples/TradePictures'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
@@ -627,7 +628,7 @@ export default function Demo({ demoEmbed = false }) {
 .jm-side{width:236px;flex-shrink:0;background:${CHAR};color:#F3F6FB;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
 .jm-nav{display:flex;flex-direction:column;gap:3px}.jm-nav--tabs{flex:1}
 .jm-navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
-.jm-navbtn:hover{background:rgba(255,255,255,.08);color:${CREAM}}
+.jm-navbtn:hover{background:rgba(255,255,255,.08);color:#fff}
 .jm-main{flex:1;min-width:0;max-width:1180px;padding:24px 30px 60px;overflow-x:hidden}
 .jm-pnl-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .sm-click{transition:box-shadow .12s}.sm-click:hover,.sm-click:active{box-shadow:inset 0 0 0 1.5px ${SPICE}}
@@ -651,7 +652,7 @@ export default function Demo({ demoEmbed = false }) {
               const active = tab === id
               return (
                 <button key={id} className="jm-navbtn" onClick={() => { setTab(id); setExpanded(null); setOverviewBack(false) }}
-                  style={active ? { background: 'rgba(255,255,255,.12)', color: CREAM } : undefined}>
+                  style={active ? { background: 'rgba(255,255,255,.09)', color: '#fff' } : undefined}>
                   {label}
                 </button>
               )
@@ -691,7 +692,15 @@ export default function Demo({ demoEmbed = false }) {
                   <OnePortalBrief
                     theme={{ accent: SPICE, ink: INK, muted: MUTED, border: BORDER, head: "'Inter', sans-serif", mono: MONO, ui: "'Inter', sans-serif", good: GREEN, warn: RED, soft: CREAM }}
                     date="Monday, November 30 · 7:05 AM"
-                    title="Store counts, the online shop, the books and the phone, on one screen"
+                    title={`${m0(revenue)} in sales this month. ${R.length} stores carry you.`}
+                    pictureFirst
+                    picture={
+                      <Shelves
+                        title="On the shelf right now"
+                        note="One bar per piece, from your last count in each store"
+                        stores={R.map((c) => ({ name: c.store, left: shelfUnits(c), room: 4, note: `${shelfUnits(c)} left · ${c.paidUnits + c.soldUnpaid} sold` }))}
+                      />
+                    }
                     sources={[
                       { name: 'Store counts', synced: 'Live', detail: `${consign.length} stores, ${bagsOut} items on their shelves` },
                       { name: 'Online shop', synced: '6:10 AM', detail: 'Every order and payout, no retyping' },
