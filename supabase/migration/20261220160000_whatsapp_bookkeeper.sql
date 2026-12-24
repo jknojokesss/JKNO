@@ -43,3 +43,9 @@ insert into storage.buckets (id, name, public) values ('wa-out', 'wa-out', false
 alter table public.wa_authorized_numbers add column if not exists books_clients text[];
 -- 'whatsapp' or 'sms': how this number last wrote in, so the morning text goes out the same way.
 alter table public.wa_authorized_numbers add column if not exists channel text not null default 'whatsapp';
+
+-- The handler column only allowed the three read-only bots. Without this a
+-- number can't be switched to the bookkeeper at all.
+alter table wa_authorized_numbers drop constraint if exists wa_authorized_numbers_handler_check;
+alter table wa_authorized_numbers add constraint wa_authorized_numbers_handler_check
+  check (handler = any (array['reydel','mne','adar','books']));
