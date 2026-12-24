@@ -17,7 +17,7 @@ const fmtPct = (n) => n.toFixed(1) + '%'
 const NAV = [
   { id: 'today', label: 'Today' },
   { id: 'portfolio', label: 'Portfolio' },
-  { id: 'delinquent', label: 'Delinquency' },
+  { id: 'delinquent', label: 'Rent to collect' },
   { id: 'owners', label: 'Owner statements' },
   { id: 'financials', label: 'Books' },
 ]
@@ -69,14 +69,14 @@ export default function HarborfieldProperties() {
   const [tab, setTab] = useState('today')
   const [expanded, setExpanded] = useState(null)
 
-  const hcell = { padding: '7px 12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13px', fontFamily: DEMO_UI, ...extra })
+  const hcell = { textAlign: 'left', padding: '7px 12px', fontSize: 'var(--fs-s,12px)', color: MUTED, fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
+  const cell = (extra = {}) => ({ padding: '10px 12px', color: INK, fontSize: 'var(--fs-m,13px)', fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
-      <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: color || INK, lineHeight: 1 }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
+      <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
+      <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: INK, lineHeight: 1 }}>{v}</div>
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
@@ -96,7 +96,7 @@ export default function HarborfieldProperties() {
         .main{flex:1;min-width:0;max-width:100%;padding:28px 32px 60px;overflow-y:auto;overflow-x:visible}
         .table-card{background:#0E2138;border:1px solid ${BORDER};border-radius:4px;max-width:100%;min-width:0}
         .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-m,13px);font-weight:500;cursor:pointer;margin-bottom:2px}
         .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
         .nbtn.on{background:rgba(255,255,255,.09);color:#fff}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -107,7 +107,7 @@ export default function HarborfieldProperties() {
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
           .mobilenav::after{content:"";flex:0 0 8px}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-s,12px);font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
@@ -121,28 +121,21 @@ export default function HarborfieldProperties() {
       </div>
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`}>
-        <aside className="side">
-          <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
-            <div style={{ fontFamily: DEMO_HEAD, fontSize: '17px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Harborfield<br />Residential</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Property management</div>
-          </div>
+        <aside className="side jk-rail">
+          <div className="jk-rail-brand"><b>Harborfield Residential</b><span>Property management</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>
-            SAMPLE PORTAL<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
-          </div>
         </aside>
 
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>Sample. Every number is made up.</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
@@ -202,19 +195,19 @@ export default function HarborfieldProperties() {
             <>
               <div className="kpi-row">
                 <Kpi k="Rent due" v={money(totalRoll)} sub="December 2026" />
-                <Kpi k="Collected" v={money(totalRoll - totalDelinquent)} sub={`${fmtPct(collectedPct)} of rent due`} color={GREEN} />
-                <Kpi k="Late" v={money(totalDelinquent)} sub={`${DELINQUENT.length} tenants`} color={RED} />
+                <Kpi k="Collected" v={money(totalRoll - totalDelinquent)} sub={`${fmtPct(collectedPct)} of rent due`} />
+                <Kpi k="Still to come in" v={money(totalDelinquent)} sub={`${DELINQUENT.length} tenants`} />
                 <Kpi k="Vacancy" v={fmtPct((totalVacant / totalDoors) * 100)} sub={`${totalVacant} of ${totalDoors} doors`} />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
+                <table className="ph-list ph-2 ph-3 ph-6 ph-7" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                   <thead><tr>
                     <th style={hcell}>Property</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Units</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Rent due</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Collected</th>
-                    <th style={{ ...hcell, textAlign: 'right' }}>Late</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>To collect</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Vacant</th>
                     <th style={hcell}>Owner</th>
                   </tr></thead>
@@ -224,9 +217,9 @@ export default function HarborfieldProperties() {
                         <td style={cell({ fontWeight: 600 })}>{p.name}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{p.units}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{money(p.rentRoll)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: GREEN })}>{money(p.rentRoll - p.delinquent)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: p.delinquent > 3000 ? RED : INK, fontWeight: p.delinquent > 3000 ? 600 : 400 })}>{money(p.delinquent)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: p.vacancy ? AMBER : MUTED })}>{p.vacancy || '0'}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{money(p.rentRoll - p.delinquent)}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK, fontWeight: p.delinquent > 3000 ? 600 : 400 })}>{money(p.delinquent)}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{p.vacancy || '0'}</td>
                         <td style={cell({ color: MUTED })}>{p.owner}</td>
                       </tr>
                     ))}
@@ -249,19 +242,19 @@ export default function HarborfieldProperties() {
           {tab === 'delinquent' && (
             <>
               <p style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginBottom: '16px', maxWidth: '560px' }}>
-                {money(totalDelinquent)} is late across {DELINQUENT.length} tenants, and {money(baysideDelinquent)} of it is at Bayside Court. Each one shows the next step and the last time anyone reached them.
+                {money(totalDelinquent)} of December rent is still to come in from {DELINQUENT.length} tenants, and {money(baysideDelinquent)} of it is at Bayside Court. Each one shows the next step and the last time anyone reached them.
               </p>
               <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>
                 {DELINQUENT.map((d) => (
                   <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #1D3350`, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>{d.unit}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days late</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days past the 1st</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, fontSize: '15px' }}>{money(d.owed)}</div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: d.days > 30 ? RED : AMBER, marginTop: '2px' }}>{d.step}</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: MUTED, marginTop: '2px' }}>{d.step}</div>
                     </div>
                   </div>
                 ))}
@@ -284,13 +277,13 @@ export default function HarborfieldProperties() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
                         <div>
                           <div style={{ fontWeight: 600, fontSize: '15px' }}>{o.name}</div>
-                          <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{o.props}</div>
+                          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{o.props}</div>
                         </div>
-                        <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, color: GREEN }}>{money(net)} net</div>
+                        <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, color: INK }}>{money(net)}</div>
                       </div>
                     </button>
                     {open && (
-                      <div style={{ padding: '0 16px 14px', fontSize: '13px', color: MUTED, borderTop: `1px solid #1D3350` }}>
+                      <div style={{ padding: '0 16px 14px', fontSize: 'var(--fs-m,13px)', color: MUTED, borderTop: `1px solid #1D3350` }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Collected</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>{money(o.collected)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Repairs</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(o.repairs)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Management fee ({o.feePct}%)</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(fee)}</span></div>
@@ -308,7 +301,7 @@ export default function HarborfieldProperties() {
               <div className="kpi-row">
                 <Kpi k="Your fees this month" v={money(BOOKS_REV)} sub="management + leasing" />
                 <Kpi k="Expenses" v={money(BOOKS_EXP)} sub="payroll + maintenance" />
-                <Kpi k="Profit" v={money(BOOKS_NET)} sub={`${Math.round(BOOKS_NET / BOOKS_REV * 100)}% margin`} color={GREEN} />
+                <Kpi k="Profit" v={money(BOOKS_NET)} sub={`${Math.round(BOOKS_NET / BOOKS_REV * 100)}% margin`} />
               </div>
               <DemoBooksPanel
                 headFont={DEMO_HEAD}

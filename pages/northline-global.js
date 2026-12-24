@@ -70,22 +70,19 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
   const [tab, setTab] = useState('today')
   const [binSearch, setBinSearch] = useState('')
 
-  const hcell = { padding: '8px 12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13.5px', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
+  const hcell = { textAlign: 'left', padding: '8px 12px', fontSize: 'var(--fs-s,12px)', color: MUTED, fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
+  const cell = (extra = {}) => ({ padding: '10px 12px', color: INK, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
-      <div style={{ fontFamily: DEMO_HEAD, fontSize: '28px', fontWeight: 700, color: color || INK, lineHeight: 1, letterSpacing: '0.02em' }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
+      <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
+      <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: INK, lineHeight: 1.15 }}>{v}</div>
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
   const stageColor = (stage) => {
-    if (stage >= 5) return GREEN
-    if (stage === 4) return AMBER
-    if (stage >= 2) return ACCENT
-    return MUTED
+    return stage >= 5 || stage < 2 ? MUTED : INK
   }
 
   const filteredInv = binSearch
@@ -109,7 +106,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         .main{flex:1;min-width:0;max-width:100%;padding:28px 32px 60px;overflow-y:auto;overflow-x:visible}
         .table-card{background:#0E2138;border:1px solid ${BORDER};border-radius:4px;max-width:100%;min-width:0}
         .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:2px}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-m2,13.5px);font-weight:500;cursor:pointer;margin-bottom:2px}
         .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
         .nbtn.on{background:rgba(255,255,255,.08);color:#fff}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -117,14 +114,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         .stage-dot{flex:1;height:4px;border-radius:2px;background:#0B1B2F}
         .stage-dot.on{background:${ACCENT}}
         .mobilenav{display:none}
-        input.bin-search{width:100%;max-width:280px;padding:9px 12px;border:1px solid ${BORDER};border-radius:4px;font-family:${DEMO_UI};font-size:13px;background:#0E2138;margin-bottom:14px}
+        input.bin-search{width:100%;max-width:280px;padding:9px 12px;border:1px solid ${BORDER};border-radius:4px;font-family:${DEMO_UI};font-size:var(--fs-m,13px);background:#0E2138;margin-bottom:14px}
         @media(max-width:700px){
           .side{display:none}
           .main{padding:16px 14px 48px}
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
           .mobilenav::after{content:"";flex:0 0 8px}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-s,12px);font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
@@ -138,28 +135,21 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
       </div>
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`} id={demoEmbed ? 'jk-embed-app' : undefined}>
-        <aside className="side">
-          <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
-            <div style={{ fontFamily: DEMO_HEAD, fontSize: '17px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Northline<br />Global</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Import & distribution</div>
-          </div>
+        <aside className="side jk-rail">
+          <div className="jk-rail-brand"><b>Northline Global</b><span>Import and distribution</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>
-            SAMPLE PORTAL<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
-          </div>
         </aside>
 
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>Sample. Every number is made up.</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
@@ -216,19 +206,19 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'pipeline' && (
             <>
               <div className="kpi-row">
-                <Kpi k="On the water and at port" v={money(inTransit)} sub={`${LANDING.length} shipments · landed cost`} color={ACCENT} />
+                <Kpi k="On the water and at port" v={money(inTransit)} sub={`${LANDING.length} shipments · landed cost`} />
                 <Kpi k="Open POs" v={String(OPEN_POS.length)} sub={`${money(openLanded)} landed`} />
-                <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" color={RED} />
+                <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" />
               </div>
               {PIPELINE.map((p) => (
                 <div key={p.id} style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '14px 16px', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '15px' }}>{p.id} · {p.vendor}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{p.eta === "—" ? "Not ordered yet" : p.stage >= 5 ? `Received ${fmtD(p.eta)}` : p.status === "Customs hold" ? `Held since ${fmtD(p.eta)}` : `ETA ${fmtD(p.eta)}`}</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '3px' }}>{p.eta === "—" ? "Not ordered yet" : p.stage >= 5 ? `Received ${fmtD(p.eta)}` : p.status === "Customs hold" ? `Held since ${fmtD(p.eta)}` : `ETA ${fmtD(p.eta)}`}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: stageColor(p.stage), fontWeight: 600 }}>{p.status}</div>
+                      <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: stageColor(p.stage), fontWeight: 600 }}>{p.status}</div>
                       <div style={{ fontFamily: DEMO_MONO, fontSize: '14px', fontWeight: 600, marginTop: '4px' }}>{money(p.landed)} landed</div>
                     </div>
                   </div>
@@ -237,7 +227,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                       <div key={i} className={`stage-dot${i < p.stage ? ' on' : ''}`} />
                     ))}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED }}>
                     <span>Draft</span><span>Received</span>
                   </div>
                 </div>
@@ -249,11 +239,11 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <>
               <div className="kpi-row">
                 <Kpi k="Open POs at factory price" v={money(openFactory)} sub={`${OPEN_POS.length} purchase orders`} />
-                <Kpi k="What they really cost landed" v={money(openLanded)} sub={`+${((openLanded / openFactory - 1) * 100).toFixed(1)}% freight and duty`} color={ACCENT} />
+                <Kpi k="What they really cost landed" v={money(openLanded)} sub={`+${((openLanded / openFactory - 1) * 100).toFixed(1)}% freight and duty`} />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
+                <table className="ph-list ph-nw ph-3 ph-4 ph-5" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                   <thead><tr>
                     <th style={hcell}>PO</th>
                     <th style={hcell}>Vendor</th>
@@ -272,7 +262,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: MUTED })}>{money(p.freight)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: MUTED })}>{money(p.duty)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(p.landed)}</td>
-                        <td style={cell({ color: stageColor(p.stage), fontWeight: 600, fontSize: '12px' })}>{p.status}</td>
+                        <td style={cell({ color: stageColor(p.stage), fontWeight: 600, fontSize: 'var(--fs-s,12px)' })}>{p.status}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -287,7 +277,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               <div className="kpi-row">
                 <Kpi k="In the warehouse" v={money(inventoryVal)} sub={`${INVENTORY.length} products · landed cost`} />
                 <Kpi k="Promised to orders" v={unitsAllocated.toLocaleString()} sub="units already sold, not shipped" />
-                <Kpi k="Free to sell" v={(unitsOnHand - unitsAllocated).toLocaleString()} sub={`of ${unitsOnHand.toLocaleString()} units on hand`} color={GREEN} />
+                <Kpi k="Free to sell" v={(unitsOnHand - unitsAllocated).toLocaleString()} sub={`of ${unitsOnHand.toLocaleString()} units on hand`} />
               </div>
               <input
                 className="bin-search"
@@ -298,7 +288,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               />
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
+                <table className="ph-list ph-1 ph-4 ph-5 ph-7" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
                   <thead><tr>
                     <th style={hcell}>SKU</th>
                     <th style={hcell}>Product</th>
@@ -314,7 +304,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontFamily: DEMO_MONO, fontWeight: 600 })}>{i.sku}</td>
                         <td style={cell()}>{i.name}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{i.onHand.toLocaleString()}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: i.allocated ? AMBER : MUTED })}>{i.allocated || '—'}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{i.allocated || '—'}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>${i.unit.toFixed(2)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(i.value)}</td>
                         <td style={cell({ fontFamily: DEMO_MONO, color: MUTED })}>{i.bin}</td>
@@ -331,12 +321,12 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <>
               <div className="kpi-row">
                 <Kpi k="Open orders" v={String(OPEN_ORDERS.length)} sub={`${money(sum(OPEN_ORDERS, 'total'))} · picking and packing`} />
-                <Kpi k="Shipped this month" v={money(shippedTotal)} sub={`${SHIPPED.length} orders`} color={GREEN} />
-                <Kpi k="Margin on shipped" v={shippedMargin} sub="after factory, freight and duty" color={ACCENT} />
+                <Kpi k="Shipped this month" v={money(shippedTotal)} sub={`${SHIPPED.length} orders`} />
+                <Kpi k="Margin on shipped" v={shippedMargin} sub="after factory, freight and duty" />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
+                <table className="ph-list ph-1 ph-3 ph-5" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
                   <thead><tr>
                     <th style={hcell}>Order</th>
                     <th style={hcell}>Customer</th>
@@ -352,8 +342,8 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontWeight: 500 })}>{o.customer}</td>
                         <td style={cell({ color: MUTED })}>{fmtD(o.date)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(o.total)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: o.margin >= 28 ? GREEN : o.margin < 22 ? RED : INK })}>{o.margin}%</td>
-                        <td style={cell({ fontWeight: 600, fontSize: '12px', color: o.status === 'Paid' ? GREEN : o.status === 'Picking' || o.status === 'Packing' ? AMBER : MUTED })}>{o.status}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{o.margin}%</td>
+                        <td style={cell({ fontWeight: 600, fontSize: 'var(--fs-s,12px)', color: INK })}>{o.status}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -366,10 +356,10 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'books' && (
             <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '20px 22px', maxWidth: '640px' }}>
               <div style={{ fontFamily: DEMO_HEAD, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '8px' }}>December so far, checked against QuickBooks</div>
-              <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.6, margin: '0 0 16px' }}>
+              <p style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, lineHeight: 1.6, margin: '0 0 16px' }}>
                 Freight and duty are added into each product's cost as the bills arrive, so a sale shows what you really made on it. Each line below is compared with QuickBooks every night.
               </p>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-m,13px)' }}>
                 <thead>
                   <tr>
                     <th style={hcell}>Line</th>
@@ -387,7 +377,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                     <tr key={label}>
                       <td style={cell()}>{label}</td>
                       <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{a}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: GREEN })}>{b} ✓</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{b} ✓</td>
                     </tr>
                   ))}
                 </tbody>

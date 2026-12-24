@@ -31,6 +31,7 @@ export const HOME_CSS = `
 .nj .btn:hover{background:#fff}
 .nj .btn.ghost{background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line2)}
 .nj .btn.ghost:hover{box-shadow:inset 0 0 0 1px rgba(170,200,255,.34)}
+.nj header .menu-btn,.nj header .menu{display:none}
 .nj header .btn{height:36px;padding:0 14px;font-size:14px;color:#07142A}
 .nj .hero{padding-top:clamp(48px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:72px;align-items:end}
 .nj h1{font-weight:590;font-size:clamp(38px,4.7vw,66px);line-height:1.04;letter-spacing:-.03em;max-width:10.5em}
@@ -130,6 +131,22 @@ export const HOME_CSS = `
 .nj .ask,.nj .bh{grid-template-columns:1fr;row-gap:16px}
 .nj .end{grid-template-columns:1fr;row-gap:40px}
 .nj header nav a:not(.btn){display:none}
+.nj header nav{gap:10px}
+.nj header .mark{white-space:nowrap;gap:8px;font-size:13.5px}
+.nj header .w{padding-left:16px;padding-right:16px}
+.nj header .menu-btn,.nj header .btn{padding:0 11px}
+.nj header .menu-btn{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--t1);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.nj header .menu{display:flex;flex-direction:column;padding:6px 20px 14px;border-top:1px solid var(--line);background:#07142A}
+.nj header .menu a{padding:13px 0;font-size:16px;color:var(--t1);border-bottom:1px solid var(--line)}
+.nj header .menu a:last-child{border-bottom:0}
+.nj footer nav{gap:0}
+.nj .doc{font-size:13px}
+.nj .doc div{white-space:normal}
+.nj .doc div span:first-child{overflow:visible}
+.nj .doc div span:last-child{white-space:nowrap}
+.nj .src h3 em{font-size:13px}
+.nj footer nav a{padding:9px 0;font-size:15px}
+.nj footer .foot p a{display:inline-block;padding:6px 0;font-size:15px}
 }
 @media (max-width:760px){
 .nj .srcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

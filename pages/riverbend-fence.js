@@ -23,12 +23,12 @@ import DemoLobby from '../components/DemoLobby'
 const BIZ = 'Riverbend Fence Co.'
 
 // neutral shell — brand colors drop in here once their site is sampled
-const INK = '#16181C', BG = '#F4F5F7', CARD = '#FFFFFF', BORDER = '#E3E5E9'
-const MUTED = '#6B7280', FAINT = '#9AA1AC', SOFT = '#F8F9FB'
+const INK = '#F3F6FB', BG = '#081627', CARD = '#0E2138', BORDER = '#1D3350'
+const MUTED = '#A6B5CA', FAINT = '#94A2B8', SOFT = '#0B1B2F'
 // the one accent family: money flags only
-const GREEN = '#1E7A3A', AMBER = '#C2761E', RED = '#C0392B'
+const GREEN = '#5FD39A', AMBER = '#E5B96A', RED = '#F0A08C'
 // the other system — Intuit green, and QuickBooks' own charcoal nav
-const QB = '#2CA01C', QBDARK = '#0D6B0D', QBINK = '#393A3D', QBLINE = '#D4D7DC'
+const QB = '#5FD39A', QBDARK = '#5FD39A', QBINK = '#F3F6FB', QBLINE = '#0B1B2F'
 
 const head = DEMO_HEAD
 const ui = DEMO_UI
@@ -186,7 +186,7 @@ const SEED_JOBS = [
     payments: [{ id: 'y1', date: '2026-12-01', amount: 3000, method: 'Check 2214' }],
   },
   {
-    id: 'j2', name: 'Northview Townhomes — phase 1', customer: 'Northview Townhomes HOA',
+    id: 'j2', name: 'Northview Townhomes, phase 1', customer: 'Northview Townhomes HOA',
     address: '1900 Northview Dr', status: 'Working on it',
     assemblies: [
       { assemblyId: 'chain4', qty: 420, price: 28 },
@@ -263,7 +263,7 @@ const SEED_JOBS = [
     ],
   },
   {
-    id: 'j4', kind: 'wholesale', name: 'Marchetti Fencing — counter sale', customer: 'Peter Marchetti',
+    id: 'j4', kind: 'wholesale', name: 'Marchetti Fencing, counter sale', customer: 'Peter Marchetti',
     address: 'Picked up at the yard', status: 'Picked up',
     assemblies: [],
     saleLines: [
@@ -386,7 +386,7 @@ function jobFlag(job, stock) {
   if (over > 0.02) return 'amber'
   return 'green'
 }
-const FLAG_COLOR = { green: GREEN, amber: AMBER, red: RED }
+const FLAG_COLOR = { green: '#4F6C93', amber: '#4F6C93', red: RED }
 
 // Everything the open jobs need that the yard cannot cover. Drives the
 // "stock came in" prefill, so buying closes the loop the crew opened.
@@ -425,6 +425,8 @@ let QID = 100
 const nextQid = () => String(++QID)
 
 function seedQbo(jobs, stock) {
+  // Start the ids over each time, or the server's count drifts from the browser's.
+  QID = 100
   const out = []
   const parents = {}
   const invIds = {}
@@ -487,7 +489,7 @@ function seedQbo(jobs, stock) {
       const cid = nextQid()
       out.push({
         key: 'est-' + cid, type: 'Estimate', qid: cid, status: 'synced', date: '2026-11-20',
-        title: job.name + ' — extra work', sub: c.desc, amount: c.amount,
+        title: job.name + ', extra work', sub: c.desc, amount: c.amount,
         payload: {
           Estimate: {
             Id: cid, SyncToken: '0', CustomerRef: { value: jid, name: job.name }, TotalAmt: c.amount,
@@ -546,7 +548,7 @@ function billEntity(bid, r) {
       Bill: {
         Id: bid, SyncToken: '0', TxnDate: r.date, DocNumber: r.ref,
         VendorRef: { name: r.vendor }, TotalAmt: total,
-        PrivateNote: 'Stock received into inventory — not assigned to a job',
+        PrivateNote: 'Stock received into inventory, not assigned to a job',
         Line: r.lines.map((l) => ({
           DetailType: 'ItemBasedExpenseLineDetail', Amount: l.qty * l.cost, Description: l.name,
           ItemBasedExpenseLineDetail: {
@@ -591,7 +593,7 @@ function jeEntity(gid, pull, jobName, jid) {
 function purchaseEntity(pid, d, jobName, jid) {
   return {
     key: 'pur-' + pid, type: 'Purchase', qid: pid, date: d.date,
-    title: d.vendor, sub: d.desc + ' — ' + jobName, amount: d.amount,
+    title: d.vendor, sub: d.desc + ', ' + jobName, amount: d.amount,
     payload: {
       Purchase: {
         Id: pid, SyncToken: '0', PaymentType: 'CreditCard', TxnDate: d.date,
@@ -696,12 +698,12 @@ const qbItem = (id) => QB_ITEMS.find((i) => i.id === id) || QB_ITEMS[0]
 
 // QBO shows a status, not a sync state. These are the real ones.
 function qbStatus(r) {
-  if (r.type === 'Invoice') return r.sub && r.sub.includes('paid in full') ? { t: 'Paid', c: QB } : { t: 'Open', c: '#6B6C72' }
+  if (r.type === 'Invoice') return r.sub && r.sub.includes('paid in full') ? { t: 'Paid', c: QB } : { t: 'Open', c: '#A6B5CA' }
   if (r.type === 'Payment') return { t: 'Deposited', c: QB }
-  if (r.type === 'Estimate') return { t: 'Pending', c: '#8A6D1F' }
+  if (r.type === 'Estimate') return { t: 'Pending', c: '#E5B96A' }
   if (r.type === 'Purchase') return { t: 'Paid', c: QB }
-  if (r.type === 'Bill') return { t: 'Open', c: '#6B6C72' }
-  if (r.type === 'TimeActivity') return { t: 'Billable', c: '#1B6AC9' }
+  if (r.type === 'Bill') return { t: 'Open', c: '#A6B5CA' }
+  if (r.type === 'TimeActivity') return { t: 'Billable', c: '#8DB8FF' }
   if (r.type === 'JournalEntry') return { t: 'Posted', c: QB }
   return { t: 'Active', c: QB }
 }
@@ -710,8 +712,8 @@ function qbStatus(r) {
 
 const Btn = ({ children, onClick, kind = 'primary', full, disabled, small }) => {
   const kinds = {
-    primary: { background: INK, color: '#fff' },
-    ghost: { background: '#fff', color: INK, border: `1px solid ${BORDER}` },
+    primary: { background: INK, color: '#07142A' },
+    ghost: { background: '#0E2138', color: INK, border: `1px solid ${BORDER}` },
     quiet: { background: 'transparent', color: MUTED, padding: small ? '6px 8px' : '10px 12px' },
   }
   return (
@@ -719,7 +721,7 @@ const Btn = ({ children, onClick, kind = 'primary', full, disabled, small }) => 
       onClick={disabled ? undefined : onClick} disabled={disabled}
       style={{
         fontFamily: ui, fontWeight: 600, fontSize: small ? 13 : 16, cursor: disabled ? 'not-allowed' : 'pointer',
-        borderRadius: 11, padding: small ? '8px 14px' : '17px 20px', width: full ? '100%' : 'auto',
+        borderRadius: 4, padding: small ? '8px 14px' : '17px 20px', width: full ? '100%' : 'auto',
         border: '1px solid transparent', opacity: disabled ? 0.35 : 1, ...kinds[kind],
       }}
     >{children}</button>
@@ -727,8 +729,8 @@ const Btn = ({ children, onClick, kind = 'primary', full, disabled, small }) => 
 }
 
 const inputStyle = {
-  width: '100%', fontFamily: ui, fontSize: 17, padding: '15px 14px', borderRadius: 11,
-  border: `1px solid ${BORDER}`, background: '#fff', color: INK, outline: 'none',
+  width: '100%', fontFamily: ui, fontSize: 17, padding: '15px 14px', borderRadius: 4,
+  border: `1px solid ${BORDER}`, background: '#0E2138', color: INK, outline: 'none',
 }
 
 const Ask = ({ children }) => (
@@ -737,13 +739,13 @@ const Ask = ({ children }) => (
 
 const Chip = ({ on, children, onClick }) => (
   <button onClick={onClick} style={{
-    fontFamily: ui, fontSize: 16, fontWeight: on ? 600 : 500, padding: '15px 16px', borderRadius: 11, cursor: 'pointer',
-    border: `1.5px solid ${on ? INK : BORDER}`, background: on ? INK : '#fff', color: on ? '#fff' : INK, width: '100%',
+    fontFamily: ui, fontSize: 16, fontWeight: on ? 600 : 500, padding: '15px 16px', borderRadius: 4, cursor: 'pointer',
+    border: `1.5px solid ${on ? INK : BORDER}`, background: on ? INK : '#0E2138', color: on ? '#fff' : INK, width: '100%',
   }}>{children}</button>
 )
 
 const Card = ({ children, style }) => (
-  <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 13, padding: 16, ...style }}>{children}</div>
+  <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: 16, ...style }}>{children}</div>
 )
 
 const Line = ({ label, value, color, bold, sub }) => (
@@ -752,7 +754,7 @@ const Line = ({ label, value, color, bold, sub }) => (
       <span style={{ fontSize: 14.5, color: bold ? INK : MUTED, fontWeight: bold ? 600 : 400 }}>{label}</span>
       <span className="num" style={{ fontSize: bold ? 17 : 15, fontWeight: bold ? 700 : 600, color: color || INK }}>{value}</span>
     </div>
-    {sub && <div style={{ fontSize: 12.5, color: FAINT, marginTop: 2 }}>{sub}</div>}
+    {sub && <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, marginTop: 2 }}>{sub}</div>}
   </div>
 )
 
@@ -895,7 +897,7 @@ export default function RiverbendFenceDemo() {
   const sellFromYard = ({ customer, lines }) => {
     const id = uid('job')
     rememberCustomer(customer)
-    const label = `${customer.split(' ')[0]} — counter sale`
+    const label = `${customer.split(' ')[0]}, counter sale`
     const revenue = lines.reduce((s, l) => s + l.qty * l.price, 0)
     const sale = {
       id, kind: 'wholesale', name: label, customer, address: 'Picked up at the yard',
@@ -990,7 +992,7 @@ export default function RiverbendFenceDemo() {
       const eid = nextQid()
       push([{
         key: 'est-' + eid, type: 'Estimate', qid: eid, date: today,
-        title: job.name + ' — extra work', sub: entry.desc, amount: entry.amount,
+        title: job.name + ', extra work', sub: entry.desc, amount: entry.amount,
         payload: {
           Estimate: {
             Id: eid, SyncToken: '0', CustomerRef: { value: parents.current[job.name], name: job.name }, TotalAmt: entry.amount,
@@ -1033,20 +1035,20 @@ export default function RiverbendFenceDemo() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         ${DEMO_RENDER_HINTS}
-        body{background:${BG};color:${INK}}
+        html body{background:${BG};color:${INK}}
         input,select,textarea,button{font-family:${ui}}
         input:focus,select:focus,textarea:focus{border-color:${INK}!important}
         .num{font-variant-numeric:tabular-nums}
         .split{display:flex;min-height:100vh}
         .paneL{flex:0 0 520px;border-right:1px solid ${BORDER};background:${BG};display:flex;flex-direction:column}
-        .paneR{flex:1;background:#fff;display:flex;flex-direction:column;min-width:0}
+        .paneR{flex:1;background:#0E2138;display:flex;flex-direction:column;min-width:0}
         .switcher{display:none}
         .fresh{animation:pop 1.6s ease}
-        @keyframes pop{0%{background:#DCF2D6}70%{background:#EAF7E6}100%{background:transparent}}
-        .qbrow:hover{background:#F4F5F8}
+        @keyframes pop{0%{background:rgba(95,211,154,.10)}70%{background:rgba(95,211,154,.10)}100%{background:transparent}}
+        .qbrow:hover{background:#0B1B2F}
         @media (max-width:940px){
           .split{display:block}
           .paneL,.paneR{flex:none;width:100%;border-right:none}
@@ -1055,21 +1057,22 @@ export default function RiverbendFenceDemo() {
           .split.show-qbo .paneL{display:none}
         }
         @media (max-width:620px){ .qbnav{display:none} }
-      `}</style>
+        @media (max-width:940px){ .fx-tag{display:none} }
+      ` }} />
 
       <DemoLobby />
 
       <div className={`split show-${pane} ${DEMO_PORTAL_ROOT_CLASS}`}>
         <div className="paneL">
-          <div style={{ padding: '14px 18px', borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff' }}>
+          <div style={{ padding: '14px 18px', borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0E2138' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
               <div style={{ fontFamily: head, fontSize: 20, fontWeight: 700, letterSpacing: '-.01em' }}>{BIZ}</div>
-              {!embedded && <span style={{ color: MUTED, fontSize: 12.5, maxWidth: 220, lineHeight: 1.45 }}>QuickBooks can do job costing. Nothing feeds it right. This does.</span>}
+              {!embedded && <span className="fx-tag" style={{ color: MUTED, fontSize: 'var(--fs-s2,12.5px)', maxWidth: 220, lineHeight: 1.45 }}>Log the job here. It lands in QuickBooks, on the right.</span>}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 12, color: queued ? AMBER : MUTED, fontWeight: 600 }}>{queued ? `${queued} sending…` : 'All sent'}</span>
+              <span style={{ fontSize: 'var(--fs-s,12px)', color: queued ? AMBER : MUTED, fontWeight: 600 }}>{queued ? `${queued} sending…` : 'All sent'}</span>
               <div className="switcher">
-                <button onClick={() => setPane('qbo')} style={{ fontSize: 12, fontWeight: 600, padding: '7px 11px', borderRadius: 8, border: `1px solid ${BORDER}`, background: '#fff', color: INK, cursor: 'pointer' }}>QuickBooks →</button>
+                <button onClick={() => setPane('qbo')} style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, padding: '7px 11px', borderRadius: 4, border: `1px solid ${BORDER}`, background: '#0E2138', color: INK, cursor: 'pointer' }}>QuickBooks →</button>
               </div>
             </div>
           </div>
@@ -1102,43 +1105,43 @@ export default function RiverbendFenceDemo() {
 
         <div className="paneR">
           {/* QBO top bar */}
-          <div style={{ background: QBINK, color: '#fff', padding: '0 16px', height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <div style={{ background: '#050F1C', color: '#fff', padding: '0 16px', height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-.01em' }}>
                 <span style={{ color: QB }}>quickbooks</span>
               </span>
               <span style={{ width: 1, height: 20, background: 'rgba(255,255,255,.22)' }} />
-              <span style={{ fontSize: 13.5 }}>Riverbend Fence Co.</span>
-              <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', border: '1px solid rgba(255,255,255,.35)', borderRadius: 4, padding: '2px 6px', opacity: .85 }}>Sample company</span>
+              <span style={{ fontSize: 'var(--fs-m2,13.5px)' }}>Riverbend Fence Co.</span>
+              <span style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', border: '1px solid rgba(255,255,255,.35)', borderRadius: 4, padding: '2px 6px', opacity: .85 }}>Sample company</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <span style={{ fontSize: 15, opacity: .75 }}>⚙</span>
               <span style={{ fontSize: 15, opacity: .75 }}>?</span>
-              <div style={{ width: 26, height: 26, borderRadius: 13, background: QB, fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>QF</div>
+              <div style={{ width: 26, height: 26, borderRadius: 4, background: QB, color: '#07142A', fontSize: 'var(--fs-s,12px)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>QF</div>
               <div className="switcher">
-                <button onClick={() => setPane('portal')} style={{ fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#fff', cursor: 'pointer' }}>← Portal</button>
+                <button onClick={() => setPane('portal')} style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, padding: '6px 10px', borderRadius: 4, border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#fff', cursor: 'pointer' }}>← Portal</button>
               </div>
             </div>
           </div>
 
           <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
             {/* QBO left nav */}
-            <nav className="qbnav" style={{ width: 176, flexShrink: 0, background: QBINK, padding: '14px 0 30px', overflowY: 'auto' }}>
+            <nav className="qbnav" style={{ width: 176, flexShrink: 0, background: '#050F1C', borderRight: '1px solid #1D3350', padding: '14px 0 30px', overflowY: 'auto' }}>
               <div style={{ padding: '0 12px 14px' }}>
-                <div style={{ background: QB, color: '#fff', fontWeight: 700, fontSize: 13.5, textAlign: 'center', padding: '9px 0', borderRadius: 4 }}>+ New</div>
+                <div style={{ background: QB, color: '#07142A', fontWeight: 700, fontSize: 'var(--fs-m2,13.5px)', textAlign: 'center', padding: '9px 0', borderRadius: 4 }}>+ New</div>
               </div>
               {QB_NAV.map((g) => (
                 <div key={g.group} style={{ marginBottom: 2 }}>
-                  <div style={{ color: 'rgba(255,255,255,.55)', fontSize: 12.5, padding: '9px 16px 5px', fontWeight: 500 }}>{g.group}</div>
+                  <div style={{ color: 'rgba(255,255,255,.55)', fontSize: 'var(--fs-s2,12.5px)', padding: '9px 16px 5px', fontWeight: 500 }}>{g.group}</div>
                   {g.items.map((it) => {
                     const on = qtab === it.id
                     return (
                       <button key={it.id} onClick={() => setQtab(it.id)} style={{
                         display: 'block', width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer',
-                        padding: '8px 16px 8px 26px', fontSize: 13.5, fontWeight: on ? 700 : 400,
+                        padding: '8px 16px 8px 26px', fontSize: 'var(--fs-m2,13.5px)', fontWeight: on ? 700 : 400,
                         color: on ? '#fff' : 'rgba(255,255,255,.82)',
                         background: on ? 'rgba(255,255,255,.13)' : 'transparent',
-                        boxShadow: on ? `inset 3px 0 0 ${QB}` : 'none',
+                        
                       }}>{it.label}</button>
                     )
                   })}
@@ -1147,15 +1150,15 @@ export default function RiverbendFenceDemo() {
             </nav>
 
             {/* QBO content */}
-            <div style={{ flex: 1, minWidth: 0, background: '#F4F5F8', overflowY: 'auto' }}>
+            <div style={{ flex: 1, minWidth: 0, background: '#0B1B2F', overflowY: 'auto' }}>
               <div style={{ padding: '20px 24px 40px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
                   <div>
                     <h1 style={{ fontSize: 25, fontWeight: 400, color: QBINK, letterSpacing: '-.01em' }}>{qbItem(qtab).title}</h1>
-                    {qbItem(qtab).sub && <div style={{ fontSize: 13, color: '#6B6C72', marginTop: 2 }}>{qbItem(qtab).sub}</div>}
+                    {qbItem(qtab).sub && <div style={{ fontSize: 'var(--fs-m,13px)', color: '#A6B5CA', marginTop: 2 }}>{qbItem(qtab).sub}</div>}
                   </div>
                   {qtab !== 'report' && (
-                    <div style={{ background: QB, color: '#fff', fontWeight: 600, fontSize: 13.5, padding: '9px 16px', borderRadius: 4, whiteSpace: 'nowrap' }}>
+                    <div style={{ background: QB, color: '#07142A', fontWeight: 600, fontSize: 'var(--fs-m2,13.5px)', padding: '9px 16px', borderRadius: 4, whiteSpace: 'nowrap' }}>
                       New {qtab === 'Customer' ? 'customer' : qtab === 'money' ? 'invoice' : 'transaction'}
                     </div>
                   )}
@@ -1174,8 +1177,8 @@ export default function RiverbendFenceDemo() {
       {toast && (
         <div style={{
           position: 'fixed', bottom: 22, left: '50%', transform: 'translateX(-50%)', zIndex: 60,
-          background: INK, color: '#fff', padding: '13px 22px', borderRadius: 11, fontSize: 14.5, fontWeight: 500,
-          boxShadow: '0 8px 28px rgba(0,0,0,.22)', maxWidth: '92vw', textAlign: 'center',
+          background: INK, color: '#07142A', padding: '13px 22px', borderRadius: 4, fontSize: 14.5, fontWeight: 500,
+          boxShadow: 'none', maxWidth: '92vw', textAlign: 'center',
         }}>{toast}</div>
       )}
     </>
@@ -1198,25 +1201,25 @@ function Intro({ jobs, stock, onClose }) {
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(16,24,40,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, overflowY: 'auto' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: CARD, borderRadius: 14, maxWidth: 580, width: '100%', padding: 28, boxShadow: '0 20px 60px rgba(16,24,40,.28)' }}>
-        <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: MUTED, marginBottom: 8 }}>Riverbend Fence · job entry portal</div>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: CARD, borderRadius: 4, maxWidth: 580, width: '100%', padding: 28, boxShadow: 'none' }}>
+        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>Riverbend Fence · job entry portal</div>
         <h2 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, lineHeight: 1.22, letterSpacing: '-.015em', marginBottom: 10 }}>
           QuickBooks has always been able to do job costing. Nothing has ever fed it correctly.
         </h2>
         <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, marginBottom: 16 }}>
           This is the funnel that makes correct data the only kind that gets in. There is no screen here
-          that exists outside a job, so a cost cannot land on the wrong one — or on none at all.
+          that exists outside a job, so a cost cannot land on the wrong one.
         </p>
-        <Q q="What did we take out of the yard for this job?" a="Materials come off the shelf, not off a receipt — stock drops and the job gets charged, same tap" />
-        <Q q="What have we billed, and what came back?" a={`${fmt(toBill)} of sold work not billed yet · ${fmt(owed)} billed and still owed`} />
+        <Q q="What did we take out of the yard for this job?" a="Materials come off the shelf, not off a receipt. Stock drops and the job gets charged, same tap" />
+        <Q q="What have we billed, and what came back?" a={`${fmt(toBill)} of sold work to bill, ${fmt(owed)} billed and on its way`} />
         <Q q="What did we do and never charge for?" a={`${fmt(unbilled)} in approved extra work sitting unbilled`} />
         <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, margin: '18px 0 16px', paddingTop: 16, borderTop: `1px solid ${BORDER}` }}>
-          The left side has no accounting words in it anywhere — it is built for the guy in the truck.
+          The left side has no accounting words in it. It is built for the guy in the truck.
           The right side is QuickBooks. Your reports, your CPA, your tax return, your bank feeds, unchanged.
           I'm not replacing your QuickBooks reports. I'm making them finally work.
         </p>
         <Btn full onClick={onClose}>Open the portal</Btn>
-        <p style={{ fontSize: 12, color: FAINT, lineHeight: 1.5, marginTop: 14 }}>
+        <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, lineHeight: 1.5, marginTop: 14 }}>
           Sample jobs and numbers, built for this walkthrough. The QuickBooks panel is a simulation of the
           sandbox company, so you can click through it without logging in anywhere.
         </p>
@@ -1241,31 +1244,31 @@ function JobList({ jobs, stock, onOpen, onNew, onReceive }) {
           const used = b.total ? Math.min((a.total / b.total) * 100, 100) : 0
           const unbilled = j.changes.some((c) => c.approved && !c.billed)
           return (
-            <button key={j.id} onClick={() => onOpen(j.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 13, padding: 16, cursor: 'pointer', width: '100%' }}>
+            <button key={j.id} onClick={() => onOpen(j.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: 16, cursor: 'pointer', width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 16.5, fontWeight: 600, marginBottom: 2 }}>
                     {j.name}
                     {j.kind === 'wholesale' && (
-                      <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 600, letterSpacing: '.04em', textTransform: 'uppercase', color: MUTED, border: `1px solid ${BORDER}`, borderRadius: 5, padding: '2px 6px', verticalAlign: 'middle' }}>
+                      <span style={{ marginLeft: 8, fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '2px 6px', verticalAlign: 'middle' }}>
                         Off the shelf
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: 13.5, color: MUTED }}>{j.customer} · {j.status}</div>
+                  <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>{j.customer} · {j.status}</div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div className="num" style={{ fontSize: 15.5, fontWeight: 700 }}>{fmt(m.contract)}</div>
-                  <div style={{ fontSize: 12, color: FAINT }}>{j.kind === 'wholesale' ? 'sale' : 'job price'}</div>
+                  <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{j.kind === 'wholesale' ? 'sale' : 'job price'}</div>
                 </div>
               </div>
-              <div style={{ marginTop: 13, height: 5, background: '#EDEFF2', borderRadius: 3, overflow: 'hidden' }}>
+              <div style={{ marginTop: 13, height: 5, background: '#0B1B2F', borderRadius: 3, overflow: 'hidden' }}>
                 <div style={{ width: used + '%', height: '100%', background: FLAG_COLOR[flag] }} />
               </div>
-              <div className="num" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 12.5, color: MUTED }}>
+              <div className="num" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>
                 <span>{fmt(a.total)} spent of {fmt(b.total)}</span>
-                {m.owed > 0 && <span style={{ color: RED, fontWeight: 600 }}>{fmt(m.owed)} owed to you</span>}
-                {unbilled && <span style={{ color: RED, fontWeight: 600 }}>extra work not billed</span>}
+                {m.owed > 0 && <span style={{ color: INK, fontWeight: 600 }}>{fmt(m.owed)} to collect</span>}
+                {unbilled && <span style={{ color: INK, fontWeight: 600 }}>extra work to bill</span>}
               </div>
             </button>
           )
@@ -1275,13 +1278,13 @@ function JobList({ jobs, stock, onOpen, onNew, onReceive }) {
 
       <div style={{ marginTop: 10 }}>
         <button onClick={onReceive} style={{
-          width: '100%', textAlign: 'left', background: shortCount > 0 ? '#FDF1EF' : CARD,
-          border: `1px solid ${shortCount > 0 ? '#F3CFC9' : BORDER}`, borderRadius: 13,
+          width: '100%', textAlign: 'left', background: shortCount > 0 ? '#0B1B2F' : CARD,
+          border: `1px solid ${shortCount > 0 ? '#1D3350' : BORDER}`, borderRadius: 4,
           padding: '15px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,
         }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 2, color: shortCount > 0 ? RED : INK }}>Stock came in</div>
-            <div style={{ fontSize: 13, color: shortCount > 0 ? '#8C4438' : MUTED }}>
+            <div style={{ fontSize: 'var(--fs-m,13px)', color: shortCount > 0 ? '#F0A08C' : MUTED }}>
               {shortCount > 0
                 ? `Jobs are waiting on ${shortCount} ${shortCount === 1 ? 'thing' : 'things'} you don't have`
                 : 'Material you bought for the yard'}
@@ -1333,11 +1336,11 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
         <div style={{ display: 'grid', gap: 10 }}>
           <button onClick={() => setKind('install')} style={bigChoice}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>We're building a fence</div>
-            <div style={{ fontSize: 13.5, color: MUTED }}>Crew goes out, materials get used, you bill the homeowner.</div>
+            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Crew goes out, materials get used, you bill the homeowner.</div>
           </button>
           <button onClick={() => setKind('wholesale')} style={bigChoice}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>Somebody's buying material from us</div>
-            <div style={{ fontSize: 13.5, color: MUTED }}>Another contractor picks it up at the yard. No crew, no install.</div>
+            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Another contractor picks it up at the yard. No crew, no install.</div>
           </button>
         </div>
       </div>
@@ -1351,7 +1354,7 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
   return (
     <div>
       <Btn kind="quiet" small onClick={step === 1 ? () => setKind(null) : () => setStep(step - 1)}>← Back</Btn>
-      <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: FAINT, margin: '10px 0 6px' }}>Step {step} of 2</div>
+      <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: FAINT, margin: '10px 0 6px' }}>Step {step} of 2</div>
 
       {step === 1 && (
         <div>
@@ -1384,9 +1387,9 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
           {!asm && (
             <div style={{ display: 'grid', gap: 8, marginBottom: 16 }}>
               {ASSEMBLIES.map((a) => (
-                <button key={a.id} onClick={() => pickAsm(a.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 11, padding: '15px 16px', cursor: 'pointer', width: '100%' }}>
+                <button key={a.id} onClick={() => pickAsm(a.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '15px 16px', cursor: 'pointer', width: '100%' }}>
                   <div style={{ fontSize: 15.5, fontWeight: 600 }}>{a.name}</div>
-                  <div className="num" style={{ fontSize: 13, color: MUTED }}>{fmt(a.price)} per {a.unit === 'LF' ? 'foot' : 'one'}</div>
+                  <div className="num" style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{fmt(a.price)} per {a.unit === 'LF' ? 'foot' : 'one'}</div>
                 </button>
               ))}
             </div>
@@ -1399,7 +1402,7 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
               <input className="num" style={{ ...inputStyle, fontSize: 24, fontWeight: 700, marginBottom: 14 }} inputMode="decimal" placeholder="0" value={qty} onChange={(e) => setQty(e.target.value)} autoFocus />
               <Ask>Price {asm.unit === 'LF' ? 'per foot' : 'each'}</Ask>
               <input className="num" style={{ ...inputStyle, marginBottom: 8 }} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
-              <p style={{ fontSize: 12.5, color: FAINT, marginBottom: 14 }}>Already filled in. Change it only if you quoted something else.</p>
+              <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, marginBottom: 14 }}>Already filled in. Change it only if you quoted something else.</p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}><Btn kind="ghost" full onClick={() => setAsmId(null)}>Cancel</Btn></div>
                 <div style={{ flex: 2 }}><Btn full disabled={!parseFloat(qty)} onClick={add}>Add it</Btn></div>
@@ -1428,20 +1431,20 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
               <Line label="Materials it takes" value={fmt(preview.materials)} />
               <Line label="Crew time it takes" value={`${preview.laborHours.toFixed(0)} hours`} sub={fmt(preview.labor)} />
               <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-                <Line label="What you keep if it goes to plan" value={fmt(preview.contract - preview.total)} bold color={GREEN} />
+                <Line label="What you keep if it goes to plan" value={fmt(preview.contract - preview.total)} bold color={INK} />
               </div>
-              <button onClick={() => setShowLines(!showLines)} style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={() => setShowLines(!showLines)} style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 600, cursor: 'pointer' }}>
                 {showLines ? '▾' : '▸'} Everything this needs
               </button>
               {showLines && (
                 <div style={{ marginTop: 9, borderTop: `1px solid ${BORDER}`, paddingTop: 9 }}>
                   {preview.need.map((l, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: MUTED, padding: '3px 0' }}>
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-m2,13.5px)', color: MUTED, padding: '3px 0' }}>
                       <span><span className="num">{l.whole ? Math.ceil(l.qty) : l.qty.toFixed(1)} {l.unit}</span> · {l.name}</span>
                       <span className="num">{fmt(l.cost)}</span>
                     </div>
                   ))}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: MUTED, padding: '3px 0' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-m2,13.5px)', color: MUTED, padding: '3px 0' }}>
                     <span><span className="num">{preview.laborHours.toFixed(0)} hr</span> · Crew time</span>
                     <span className="num">{fmt(preview.labor)}</span>
                   </div>
@@ -1489,16 +1492,16 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
       <Btn kind="quiet" small onClick={onBack}>← All jobs</Btn>
       <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', margin: '10px 0 4px' }}>Stock came in</h1>
       <p style={{ color: MUTED, fontSize: 14.5, marginBottom: 18 }}>
-        Material you bought for the yard. This isn't charged to any job — it sits on the shelf until
+        Material you bought for the yard. This isn't charged to any job. It sits on the shelf until
         somebody uses it.
       </p>
 
       {shortCount > 0 && (
-        <div style={{ background: '#FDF1EF', border: '1px solid #F3CFC9', borderRadius: 11, padding: 14, marginBottom: 16 }}>
+        <div style={{ background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 14, marginBottom: 16 }}>
           <div style={{ fontSize: 14.5, fontWeight: 700, color: RED, marginBottom: 4 }}>
             Jobs are waiting on {shortCount === 1 ? 'one thing' : `${shortCount} things`}
           </div>
-          <div style={{ fontSize: 13.5, color: '#8C4438' }}>Already filled in below. Change it if you bought more.</div>
+          <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>Already filled in below. Change it if you bought more.</div>
         </div>
       )}
 
@@ -1528,8 +1531,8 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
-                  <div className="num" style={{ fontSize: 12.5, color: wanted > 0 ? RED : FAINT, fontWeight: wanted > 0 ? 600 : 400 }}>
-                    {wanted > 0 ? `${s.onHand} on the shelf — jobs need ${wanted} more` : `${s.onHand} ${s.unit} on the shelf`}
+                  <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: wanted > 0 ? RED : FAINT, fontWeight: wanted > 0 ? 600 : 400 }}>
+                    {wanted > 0 ? `${s.onHand} on the shelf, jobs need ${wanted} more` : `${s.onHand} ${s.unit} on the shelf`}
                   </div>
                 </div>
                 <button onClick={() => bump(s, -1)} style={miniBtn}>−</button>
@@ -1538,7 +1541,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
               </div>
               {q > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-                  <span style={{ fontSize: 13, color: MUTED, flex: 1 }}>What you paid each</span>
+                  <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, flex: 1 }}>What you paid each</span>
                   <input className="num" inputMode="decimal" value={costs[s.name]} onChange={(e) => setCosts((c) => ({ ...c, [s.name]: e.target.value }))}
                     style={{ ...inputStyle, width: 110, fontSize: 15, padding: '9px 10px', textAlign: 'right' }} />
                 </div>
@@ -1553,7 +1556,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
         )}
       </div>
 
-      <button onClick={() => setShowAll(!showAll)} style={{ border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
+      <button onClick={() => setShowAll(!showAll)} style={{ border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
         {showAll ? '▾ Just what jobs are waiting on' : '▸ Show everything in the yard'}
       </button>
 
@@ -1572,9 +1575,9 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
       )}
 
       <Btn full disabled={!vend || !lines.length} onClick={() => onSave({ vendor: vend, ref: ref.trim() || 'No ref', date: today, lines })}>
-        {lines.length ? `Put it on the shelf — ${fmt(total)}` : 'Pick what came in'}
+        {lines.length ? `Put it on the shelf, ${fmt(total)}` : 'Pick what came in'}
       </Btn>
-      <p style={{ fontSize: 12.5, color: FAINT, textAlign: 'center', marginTop: 10 }}>
+      <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
         Goes to QuickBooks as a bill from the supplier and lands in inventory, not on a job.
       </p>
     </div>
@@ -1621,7 +1624,7 @@ function CounterSale({ stock, customers, onBack, onSave }) {
 
       <div style={{ height: 14 }} />
       <Ask>What are they taking?</Ask>
-      <p style={{ fontSize: 13.5, color: MUTED, marginBottom: 10 }}>
+      <p style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED, marginBottom: 10 }}>
         Only what's on the shelf shows up here, and you can't go past what's there.
       </p>
       <input style={{ ...inputStyle, marginBottom: 10 }} placeholder="Search the yard…" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -1635,7 +1638,7 @@ function CounterSale({ stock, customers, onBack, onSave }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
-                  <div className="num" style={{ fontSize: 12.5, color: FAINT }}>
+                  <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT }}>
                     {fmt2(s.price)} each · {s.onHand} {s.unit} on the shelf
                   </div>
                 </div>
@@ -1644,7 +1647,7 @@ function CounterSale({ stock, customers, onBack, onSave }) {
                 <button onClick={() => bump(s, 1)} disabled={maxed}
                   style={{ ...miniBtn, opacity: maxed ? 0.3 : 1, cursor: maxed ? 'not-allowed' : 'pointer' }}>+</button>
               </div>
-              {maxed && <div style={{ fontSize: 12, color: AMBER, fontWeight: 600, marginTop: 6 }}>That's all of them</div>}
+              {maxed && <div style={{ fontSize: 'var(--fs-s,12px)', color: AMBER, fontWeight: 600, marginTop: 6 }}>That's all of them</div>}
             </Card>
           )
         })}
@@ -1661,15 +1664,15 @@ function CounterSale({ stock, customers, onBack, onSave }) {
           ))}
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 8, paddingTop: 4 }}>
             <Line label="They pay" value={fmt(revenue)} bold />
-            <Line label="What you keep" value={fmt(revenue - cost)} color={GREEN} bold />
+            <Line label="What you keep" value={fmt(revenue - cost)} color={INK} bold />
           </div>
         </Card>
       )}
 
       <Btn full disabled={!cust || !lines.length} onClick={() => onSave({ customer: cust, lines })}>
-        {lines.length ? `Ring it up — ${fmt(revenue)}` : 'Pick what they’re taking'}
+        {lines.length ? `Ring it up, ${fmt(revenue)}` : 'Pick what they’re taking'}
       </Btn>
-      <p style={{ fontSize: 12.5, color: FAINT, textAlign: 'center', marginTop: 10 }}>
+      <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
         Stock comes down and the bill goes out, same tap.
       </p>
     </div>
@@ -1693,26 +1696,26 @@ function JobShell({ job, stock, screen, go, onBack, children }) {
         {screen === 'job' ? '← All jobs' : '← ' + job.name}
       </Btn>
 
-      <div style={{ position: 'sticky', top: 0, zIndex: 5, marginTop: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 13, padding: '14px 16px', boxShadow: '0 2px 10px rgba(16,24,40,.05)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 5, marginTop: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '14px 16px', boxShadow: 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: head, fontSize: 19, fontWeight: 700, letterSpacing: '-.01em' }}>{job.name}</div>
-            <div style={{ fontSize: 13, color: MUTED }}>{job.customer}{job.address ? ' · ' + job.address : ''}</div>
+            <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{job.customer}{job.address ? ' · ' + job.address : ''}</div>
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div className="num" style={{ fontSize: 15.5, fontWeight: 700 }}>{fmt(m.contract)}</div>
-            <div style={{ fontSize: 11.5, color: FAINT }}>{job.kind === 'wholesale' ? 'sale' : 'job price'}</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{job.kind === 'wholesale' ? 'sale' : 'job price'}</div>
           </div>
         </div>
-        <div style={{ marginTop: 11, height: 6, background: '#EDEFF2', borderRadius: 3, overflow: 'hidden' }}>
+        <div style={{ marginTop: 11, height: 6, background: '#0B1B2F', borderRadius: 3, overflow: 'hidden' }}>
           <div style={{ width: used + '%', height: '100%', background: FLAG_COLOR[flag], transition: 'width .4s' }} />
         </div>
-        <div className="num" style={{ marginTop: 7, fontSize: 12.5, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+        <div className="num" style={{ marginTop: 7, fontSize: 'var(--fs-s2,12.5px)', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
           <span style={{ color: MUTED }}>
             {job.kind === 'wholesale' ? `${fmt(a.total)} of stock went out` : `${fmt(a.total)} spent of ${fmt(b.total)}`}
           </span>
           <span style={{ color: m.owed > 0 ? RED : MUTED, fontWeight: m.owed > 0 ? 600 : 400 }}>
-            {m.owed > 0 ? `${fmt(m.owed)} owed to you` : 'nothing owed'}
+            {m.owed > 0 ? `${fmt(m.owed)} to collect` : 'paid in full'}
           </span>
         </div>
       </div>
@@ -1736,10 +1739,10 @@ function JobHome({ job, stock, go }) {
   const keeping = m.contract - a.total
 
   const Action = ({ title, note, onClick }) => (
-    <button onClick={onClick} style={{ textAlign: 'left', width: '100%', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 13, padding: '17px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
+    <button onClick={onClick} style={{ textAlign: 'left', width: '100%', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '17px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 16.5, fontWeight: 600, marginBottom: 2 }}>{title}</div>
-        <div style={{ fontSize: 13, color: MUTED }}>{note}</div>
+        <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{note}</div>
       </div>
       <span style={{ color: FAINT, fontSize: 20, lineHeight: 1 }}>›</span>
     </button>
@@ -1749,7 +1752,7 @@ function JobHome({ job, stock, go }) {
     return (
       <div>
         <Card style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 8 }}>What they took</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>What they took</div>
           {job.saleLines.map((l) => (
             <div key={l.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14.5, padding: '4px 0' }}>
               <span><span className="num" style={{ fontWeight: 600 }}>{l.qty}</span> · {l.name}</span>
@@ -1759,15 +1762,15 @@ function JobHome({ job, stock, go }) {
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 8, paddingTop: 4 }}>
             <Line label="They pay" value={fmt(m.contract)} bold />
             <Line label="Cost off the shelf" value={fmt(a.fromStock)} />
-            <Line label="What you keep" value={fmt(keeping)} bold color={GREEN} />
+            <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
           </div>
         </Card>
 
         <Card style={{ marginBottom: 12 }}>
           <Line label="Billed" value={fmt(m.billed)} />
-          <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+          <Line label="They've paid" value={fmt(m.paid)} color={INK} />
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-            <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+            <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
           </div>
         </Card>
 
@@ -1779,27 +1782,27 @@ function JobHome({ job, stock, go }) {
   return (
     <div>
       {unbilled.length > 0 && (
-        <button onClick={() => go('billing')} style={{ width: '100%', textAlign: 'left', background: '#FDF1EF', border: '1px solid #F3CFC9', borderRadius: 13, padding: 15, marginBottom: 12, cursor: 'pointer' }}>
+        <button onClick={() => go('billing')} style={{ width: '100%', textAlign: 'left', background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 15, marginBottom: 12, cursor: 'pointer' }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: RED, marginBottom: 3 }}>You haven't charged for the extra work</div>
-          <div className="num" style={{ fontSize: 13.5, color: '#8C4438' }}>
+          <div className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>
             {fmt(unbilled.reduce((s, c) => s + c.amount, 0))} the customer approved and nobody billed. Tap to bill it.
           </div>
         </button>
       )}
 
       <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 6 }}>The customer</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 6 }}>The customer</div>
         <Line label="Job price" value={fmt(m.contract)} bold />
         <Line label="Billed so far" value={fmt(m.billed)} />
-        <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+        <Line label="They've paid" value={fmt(m.paid)} color={INK} />
         <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+          <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
           <Line label="Not billed yet" value={fmt(m.toBill)} sub={m.toBill > 0 ? 'work you sold and can still bill for' : 'everything sold has been billed'} />
         </div>
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 6 }}>The job</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 6 }}>The job</div>
         <Line label="Should cost" value={fmt(b.total)} />
         <Line label="Spent so far" value={fmt(a.total)} bold
           color={over > b.total * 0.10 ? RED : over > b.total * 0.02 ? AMBER : GREEN}
@@ -1810,7 +1813,7 @@ function JobHome({ job, stock, go }) {
           <Line label={`Crew time · ${a.laborHours.toFixed(0)} hours`} value={fmt(a.labor)} />
         </div>
         <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="What you keep" value={fmt(keeping)} bold color={keeping > 0 ? GREEN : RED} />
+          <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
         </div>
       </Card>
 
@@ -1838,7 +1841,7 @@ function LaborScreen({ job, today, onSave }) {
   return (
     <div>
       {last && crew.length > 0 && (
-        <p style={{ fontSize: 13.5, color: MUTED, marginBottom: 14 }}>Same crew as last time is already picked. Change it if it's different.</p>
+        <p style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED, marginBottom: 14 }}>Same crew as last time is already picked. Change it if it's different.</p>
       )}
 
       <div style={{ display: 'grid', gap: 8, marginBottom: 20 }}>
@@ -1848,42 +1851,42 @@ function LaborScreen({ job, today, onSave }) {
       <Ask>How long were they out there?</Ask>
       <div style={{ display: 'flex', gap: 8, marginBottom: 9 }}>
         <button onClick={() => setHours((h) => Math.max(0.5, +(h - 0.5).toFixed(1)))} style={stepBtn}>−</button>
-        <div className="num" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: `1px solid ${BORDER}`, borderRadius: 11, background: '#fff', padding: '10px 0' }}>
+        <div className="num" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: `1px solid ${BORDER}`, borderRadius: 4, background: '#0E2138', padding: '10px 0' }}>
           <span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>{hours}</span>
-          <span style={{ fontSize: 12, color: FAINT }}>hours each</span>
+          <span style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>hours each</span>
         </div>
         <button onClick={() => setHours((h) => +(h + 0.5).toFixed(1))} style={stepBtn}>+</button>
       </div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         {[4, 6, 8, 10].map((h) => (
           <button key={h} onClick={() => setHours(h)} style={{
-            flex: 1, padding: '11px 0', borderRadius: 9, cursor: 'pointer', fontSize: 15, fontWeight: 600,
-            border: `1px solid ${hours === h ? INK : BORDER}`, background: hours === h ? '#EDEFF2' : '#fff', color: INK,
+            flex: 1, padding: '11px 0', borderRadius: 4, cursor: 'pointer', fontSize: 15, fontWeight: 600,
+            border: `1px solid ${hours === h ? INK : BORDER}`, background: hours === h ? '#0B1B2F' : '#0E2138', color: INK,
           }}>{h}</button>
         ))}
       </div>
 
       <details style={{ marginBottom: 20 }}>
-        <summary style={{ fontSize: 13.5, color: MUTED, cursor: 'pointer' }}>Not today? Pick the day</summary>
+        <summary style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED, cursor: 'pointer' }}>Not today? Pick the day</summary>
         <input type="date" style={{ ...inputStyle, marginTop: 9 }} value={date} onChange={(e) => setDate(e.target.value)} />
       </details>
 
       <Btn full disabled={!crew.length} onClick={() => onSave({ date, crew, hours })}>
-        {crew.length ? `Save — ${crew.length} ${crew.length === 1 ? 'guy' : 'guys'}, ${crew.length * hours} hours` : 'Pick who worked'}
+        {crew.length ? `Save, ${crew.length} ${crew.length === 1 ? 'guy' : 'guys'}, ${crew.length * hours} hours` : 'Pick who worked'}
       </Btn>
 
       {job.labor.length > 0 && (
         <div style={{ marginTop: 24 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 9 }}>Already logged</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 9 }}>Already logged</div>
           {[...job.labor].reverse().map((l) => (
-            <div key={l.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
+            <div key={l.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14.5, fontWeight: 600 }}>{dshort(l.date)}</div>
-                <div style={{ fontSize: 13, color: MUTED }}>{l.crew.join(', ')}</div>
+                <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{l.crew.join(', ')}</div>
               </div>
               <div className="num" style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 14.5, fontWeight: 600 }}>{l.crew.length * l.hours} hr</div>
-                <div style={{ fontSize: 12, color: FAINT }}>{fmt(l.crew.length * l.hours * LABOR_RATE)}</div>
+                <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{fmt(l.crew.length * l.hours * LABOR_RATE)}</div>
               </div>
             </div>
           ))}
@@ -1893,7 +1896,7 @@ function LaborScreen({ job, today, onSave }) {
   )
 }
 
-const stepBtn = { width: 66, border: `1px solid ${BORDER}`, background: '#fff', borderRadius: 11, fontSize: 28, color: INK, cursor: 'pointer', lineHeight: 1 }
+const stepBtn = { width: 66, border: `1px solid ${BORDER}`, background: '#0E2138', borderRadius: 4, fontSize: 28, color: INK, cursor: 'pointer', lineHeight: 1 }
 
 /* ─── Materials: off the shelf, or delivered ──────────────────────────── */
 
@@ -1930,40 +1933,40 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
         <div style={{ display: 'grid', gap: 10 }}>
           <button onClick={() => setMode('stock')} style={bigChoice}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>We took it from the yard</div>
-            <div style={{ fontSize: 13.5, color: MUTED }}>Off our own shelf. We already know what this job needs.</div>
+            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Off our own shelf. We already know what this job needs.</div>
           </button>
           <button onClick={() => setMode('delivery')} style={bigChoice}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>A truck dropped it off</div>
-            <div style={{ fontSize: 13.5, color: MUTED }}>Ordered straight to the job. Snap the ticket.</div>
+            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Ordered straight to the job. Snap the ticket.</div>
           </button>
         </div>
 
         {(job.pulls.length > 0 || job.deliveries.length > 0) && (
           <div style={{ marginTop: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 9 }}>Already on this job</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 9 }}>Already on this job</div>
             {job.pulls.map((p) => (
-              <div key={p.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '11px 14px', marginBottom: 7 }}>
+              <div key={p.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '11px 14px', marginBottom: 7 }}>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600 }}>Taken from the yard</div>
-                    <div style={{ fontSize: 12.5, color: MUTED }}>{p.lines.map((l) => `${l.qty} ${l.name}`).join(' · ')}</div>
+                    <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{p.lines.map((l) => `${l.qty} ${l.name}`).join(' · ')}</div>
                   </div>
                   <div className="num" style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600 }}>{fmt(pullTotal(p))}</div>
-                    <div style={{ fontSize: 12, color: FAINT }}>{dshort(p.date)}</div>
+                    <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{dshort(p.date)}</div>
                   </div>
                 </div>
               </div>
             ))}
             {job.deliveries.map((d) => (
-              <div key={d.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
+              <div key={d.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14.5, fontWeight: 600 }}>{d.vendor}</div>
-                  <div style={{ fontSize: 12.5, color: MUTED }}>{d.desc}</div>
+                  <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{d.desc}</div>
                 </div>
                 <div className="num" style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 14.5, fontWeight: 600 }}>{fmt2(d.amount)}</div>
-                  <div style={{ fontSize: 12, color: FAINT }}>{dshort(d.date)}</div>
+                  <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{dshort(d.date)}</div>
                 </div>
               </div>
             ))}
@@ -1986,13 +1989,13 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
             const q = qtys[n.name] || 0
             const maxed = q >= n.onHand
             return (
-              <Card key={n.name} style={{ padding: '12px 14px', borderColor: n.short > 0 ? '#F3CFC9' : BORDER }}>
+              <Card key={n.name} style={{ padding: '12px 14px', borderColor: n.short > 0 ? '#1D3350' : BORDER }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 15, fontWeight: 600 }}>{n.name}</div>
-                    <div className="num" style={{ fontSize: 12.5, color: n.short > 0 ? RED : FAINT, fontWeight: n.short > 0 ? 600 : 400 }}>
+                    <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: n.short > 0 ? RED : FAINT, fontWeight: n.short > 0 ? 600 : 400 }}>
                       {n.short > 0
-                        ? `job needs ${n.wanted} — only ${n.onHand} on the shelf`
+                        ? `job needs ${n.wanted}, only ${n.onHand} on the shelf`
                         : `${n.onHand} ${n.unit} on the shelf`}
                     </div>
                   </div>
@@ -2006,21 +2009,21 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
           })}
         </div>
 
-        <button onClick={() => setShowAll(!showAll)} style={{ border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
+        <button onClick={() => setShowAll(!showAll)} style={{ border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 600, cursor: 'pointer', marginBottom: 16 }}>
           {showAll ? '▾ Just what this job needs' : '▸ Show everything on the shelf for this job'}
         </button>
 
         {short.length > 0 && (
-          <div style={{ background: '#FDF1EF', border: '1px solid #F3CFC9', borderRadius: 11, padding: 14, marginBottom: 14 }}>
+          <div style={{ background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 14, marginBottom: 14 }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, color: RED, marginBottom: 4 }}>
               The yard is short on {short.length === 1 ? 'one thing' : `${short.length} things`}
             </div>
             {short.map((n) => (
-              <div key={n.name} className="num" style={{ fontSize: 13.5, color: '#8C4438' }}>
-                {n.name} — {n.short} more {n.unit} needed
+              <div key={n.name} className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>
+                {n.name}: {n.short} more {n.unit} needed
               </div>
             ))}
-            <div style={{ fontSize: 13.5, color: '#8C4438', marginTop: 5 }}>
+            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C', marginTop: 5 }}>
               Take what's there. Log the rest as a delivery when it shows up.
             </div>
           </div>
@@ -2028,7 +2031,7 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
 
         <Card style={{ marginBottom: 16 }}>
           <Line label="Coming off the shelf" value={fmt(total)} bold />
-          <div style={{ fontSize: 12.5, color: FAINT, marginTop: 2 }}>Charged straight to this job.</div>
+          <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, marginTop: 2 }}>Charged straight to this job.</div>
         </Card>
 
         <Btn full disabled={!lines.length} onClick={() => onPull(lines)}>Take it out of stock</Btn>
@@ -2060,14 +2063,14 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
       <input className="num" style={{ ...inputStyle, fontSize: 26, fontWeight: 700, marginBottom: 18 }} inputMode="decimal" placeholder="$0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
 
       <Ask>Snap the ticket</Ask>
-      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', border: `1.5px dashed ${BORDER}`, borderRadius: 11, padding: photoUrl ? 10 : '24px 14px', background: '#fff', marginBottom: 20 }}>
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', border: `1.5px dashed ${BORDER}`, borderRadius: 4, padding: photoUrl ? 10 : '24px 14px', background: '#0E2138', marginBottom: 20 }}>
         <input type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={(e) => {
           const f = e.target.files && e.target.files[0]
           if (!f) return
           setPhoto(f.name); setPhotoUrl(URL.createObjectURL(f))
         }} />
         {photoUrl
-          ? <><img src={photoUrl} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }} /><span style={{ fontSize: 14, color: MUTED, flex: 1 }}>{photo}</span></>
+          ? <><img src={photoUrl} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 4 }} /><span style={{ fontSize: 14, color: MUTED, flex: 1 }}>{photo}</span></>
           : <span style={{ fontSize: 15, color: MUTED, fontWeight: 500 }}>Take a picture</span>}
       </label>
 
@@ -2076,8 +2079,8 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
   )
 }
 
-const bigChoice = { textAlign: 'left', width: '100%', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 13, padding: '20px 18px', cursor: 'pointer' }
-const miniBtn = { width: 44, height: 44, flexShrink: 0, border: `1px solid ${BORDER}`, background: '#fff', borderRadius: 9, fontSize: 22, color: INK, cursor: 'pointer', lineHeight: 1 }
+const bigChoice = { textAlign: 'left', width: '100%', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '20px 18px', cursor: 'pointer' }
+const miniBtn = { width: 44, height: 44, flexShrink: 0, border: `1px solid ${BORDER}`, background: '#0E2138', borderRadius: 4, fontSize: 22, color: INK, cursor: 'pointer', lineHeight: 1 }
 
 /* ─── Extra work ──────────────────────────────────────────────────────── */
 
@@ -2109,13 +2112,13 @@ function ExtraWork({ job, onSave }) {
 
       {job.changes.length > 0 && (
         <div style={{ marginTop: 24 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 9 }}>On this job already</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 9 }}>On this job already</div>
           {[...job.changes].reverse().map((c) => (
-            <div key={c.id} style={{ background: CARD, borderRadius: 10, padding: '12px 14px', marginBottom: 7, display: 'flex', alignItems: 'center', gap: 10, border: `1px solid ${c.approved && !c.billed ? '#F3CFC9' : BORDER}` }}>
+            <div key={c.id} style={{ background: CARD, borderRadius: 4, padding: '12px 14px', marginBottom: 7, display: 'flex', alignItems: 'center', gap: 10, border: `1px solid ${c.approved && !c.billed ? '#1D3350' : BORDER}` }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14.5 }}>{c.desc}</div>
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: c.billed ? GREEN : c.approved ? RED : FAINT }}>
-                  {!c.approved ? 'Waiting on them' : c.billed ? 'Billed' : 'They said yes — not billed'}
+                <div style={{ fontSize: 'var(--fs-s2,12.5px)', fontWeight: 600, color: c.billed ? GREEN : c.approved ? RED : FAINT }}>
+                  {!c.approved ? 'Waiting on them' : c.billed ? 'Billed' : 'They said yes, ready to bill'}
                 </div>
               </div>
               <span className="num" style={{ fontWeight: 600, fontSize: 14.5 }}>{fmt(c.amount)}</span>
@@ -2146,18 +2149,18 @@ function Billing({ job, stock, onInvoice, onPayment }) {
         <Card style={{ marginBottom: 14 }}>
           <Line label="Job price" value={fmt(m.contract)} bold />
           <Line label="Billed so far" value={fmt(m.billed)} />
-          <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+          <Line label="They've paid" value={fmt(m.paid)} color={INK} />
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-            <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+            <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
             <Line label="Not billed yet" value={fmt(m.toBill)} />
           </div>
         </Card>
 
         {unbilled.length > 0 && (
-          <div style={{ background: '#FDF1EF', border: '1px solid #F3CFC9', borderRadius: 11, padding: 14, marginBottom: 14 }}>
+          <div style={{ background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 14, marginBottom: 14 }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, color: RED, marginBottom: 4 }}>Extra work in that number</div>
             {unbilled.map((c) => (
-              <div key={c.id} className="num" style={{ fontSize: 13.5, color: '#8C4438', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+              <div key={c.id} className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                 <span>{c.desc}</span><span>{fmt(c.amount)}</span>
               </div>
             ))}
@@ -2167,26 +2170,26 @@ function Billing({ job, stock, onInvoice, onPayment }) {
         <div style={{ display: 'grid', gap: 10 }}>
           <button onClick={startBill} disabled={m.toBill <= 0} style={{ ...bigChoice, opacity: m.toBill <= 0 ? 0.4 : 1, cursor: m.toBill <= 0 ? 'not-allowed' : 'pointer' }}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>Send them a bill</div>
-            <div className="num" style={{ fontSize: 13.5, color: MUTED }}>{m.toBill > 0 ? `Up to ${fmt(m.toBill)} is billable right now` : 'Everything sold is already billed'}</div>
+            <div className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>{m.toBill > 0 ? `Up to ${fmt(m.toBill)} is billable right now` : 'Everything sold is already billed'}</div>
           </button>
           <button onClick={startPay} disabled={m.owed <= 0} style={{ ...bigChoice, opacity: m.owed <= 0 ? 0.4 : 1, cursor: m.owed <= 0 ? 'not-allowed' : 'pointer' }}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>They paid me</div>
-            <div className="num" style={{ fontSize: 13.5, color: MUTED }}>{m.owed > 0 ? `${fmt(m.owed)} is still open` : 'Nothing is open'}</div>
+            <div className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>{m.owed > 0 ? `${fmt(m.owed)} is still open` : 'Nothing is open'}</div>
           </button>
         </div>
 
         {(job.invoices.length > 0 || job.payments.length > 0) && (
           <div style={{ marginTop: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: MUTED, marginBottom: 9 }}>History</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 9 }}>History</div>
             {[...job.invoices.map((i) => ({ ...i, kind: 'bill' })), ...job.payments.map((p) => ({ ...p, kind: 'paid' }))]
               .sort((a, b) => (a.date < b.date ? 1 : -1))
               .map((r) => (
-                <div key={r.kind + r.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
+                <div key={r.kind + r.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '11px 14px', marginBottom: 7, display: 'flex', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600 }}>{r.kind === 'bill' ? 'You billed them' : 'They paid'}</div>
-                    <div style={{ fontSize: 12.5, color: MUTED }}>{r.memo || r.method} · {dshort(r.date)}</div>
+                    <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{r.memo || r.method} · {dshort(r.date)}</div>
                   </div>
-                  <span className="num" style={{ fontSize: 15, fontWeight: 600, color: r.kind === 'paid' ? GREEN : INK }}>
+                  <span className="num" style={{ fontSize: 15, fontWeight: 600, color: INK }}>
                     {r.kind === 'paid' ? '+' : ''}{fmt(r.amount)}
                   </span>
                 </div>
@@ -2205,7 +2208,7 @@ function Billing({ job, stock, onInvoice, onPayment }) {
       <div style={{ height: 14 }} />
       <Ask>{mode === 'bill' ? 'How much are you billing them?' : 'How much did they pay?'}</Ask>
       <input className="num" style={{ ...inputStyle, fontSize: 30, fontWeight: 700, marginBottom: 8 }} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-      <p style={{ fontSize: 13, color: FAINT, marginBottom: 18 }}>
+      <p style={{ fontSize: 'var(--fs-m,13px)', color: FAINT, marginBottom: 18 }}>
         {mode === 'bill' ? `Filled in with everything you can bill right now. Lower it for a partial bill.` : `Filled in with what's still open.`}
       </p>
 
@@ -2241,7 +2244,7 @@ const TYPE_LABEL = {
 function QboList({ rows, type, open, setOpen }) {
   if (rows.length === 0) {
     return (
-      <div style={{ background: '#fff', border: `1px solid ${QBLINE}`, borderRadius: 3, padding: 40, textAlign: 'center', color: '#6B6C72', fontSize: 14 }}>
+      <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3, padding: 40, textAlign: 'center', color: '#A6B5CA', fontSize: 14 }}>
         No transactions yet.
       </div>
     )
@@ -2249,16 +2252,16 @@ function QboList({ rows, type, open, setOpen }) {
   const nameCol = type === 'Vendor' ? 'Vendor' : type === 'Purchase' || type === 'Bill' ? 'Payee'
     : type === 'TimeActivity' ? 'Employee' : 'Customer'
   const idCol = type === 'Customer' || type === 'Vendor'
-  const th = { fontSize: 11, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: '#6B6C72' }
+  const th = { fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', color: '#A6B5CA' }
 
   return (
-    <div style={{ background: '#fff', border: `1px solid ${QBLINE}`, borderRadius: 3 }}>
+    <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderBottom: `1px solid ${QBLINE}` }}>
-        <div style={{ flex: 1, border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '6px 10px', fontSize: 13, color: '#9096A0', maxWidth: 240 }}>Search…</div>
-        <span className="num" style={{ fontSize: 12.5, color: '#6B6C72' }}>{rows.length} of {rows.length}</span>
+        <div style={{ flex: 1, border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '6px 10px', fontSize: 'var(--fs-m,13px)', color: '#94A2B8', maxWidth: 240 }}>Search…</div>
+        <span className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: '#A6B5CA' }}>{rows.length} of {rows.length}</span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 10, padding: '9px 16px', borderBottom: `1px solid ${QBLINE}`, background: '#FAFAFB' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 10, padding: '9px 16px', borderBottom: `1px solid ${QBLINE}`, background: '#0E2138' }}>
         <span style={th}>{idCol ? 'Id' : 'Date'}</span>
         <span style={th}>Type</span>
         <span style={th}>{nameCol}</span>
@@ -2269,25 +2272,25 @@ function QboList({ rows, type, open, setOpen }) {
       {rows.map((r) => {
         const st = qbStatus(r)
         return (
-          <div key={r.key} className={r.fresh ? 'fresh qbrow' : 'qbrow'} style={{ borderBottom: `1px solid #EDEEF1` }}>
+          <div key={r.key} className={r.fresh ? 'fresh qbrow' : 'qbrow'} style={{ borderBottom: `1px solid #1D3350` }}>
             <div style={{ display: 'grid', gridTemplateColumns: COLS, gap: 10, padding: '12px 16px', alignItems: 'center' }}>
-              <span className="num" style={{ fontSize: 13, color: '#393A3D' }}>
+              <span className="num" style={{ fontSize: 'var(--fs-m,13px)', color: '#F3F6FB' }}>
                 {idCol ? r.qid : dshort(r.date)}
               </span>
-              <span style={{ fontSize: 13, color: '#6B6C72' }}>{TYPE_LABEL[r.type]}</span>
+              <span style={{ fontSize: 'var(--fs-m,13px)', color: '#A6B5CA' }}>{TYPE_LABEL[r.type]}</span>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, color: '#0077C5', fontWeight: r.isJob ? 600 : 400, paddingLeft: r.isJob ? 16 : 0 }}>
-                  {r.isJob && <span style={{ color: '#9096A0', marginLeft: -16, marginRight: 5 }}>└</span>}{r.title}
+                <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#8DB8FF', fontWeight: r.isJob ? 600 : 400, paddingLeft: r.isJob ? 16 : 0 }}>
+                  {r.isJob && <span style={{ color: '#94A2B8', marginLeft: -16, marginRight: 5 }}>└</span>}{r.title}
                 </div>
-                {r.sub && <div style={{ fontSize: 12, color: '#6B6C72', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingLeft: r.isJob ? 16 : 0 }}>{r.sub}</div>}
+                {r.sub && <div style={{ fontSize: 'var(--fs-s,12px)', color: '#A6B5CA', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingLeft: r.isJob ? 16 : 0 }}>{r.sub}</div>}
               </div>
-              <span className="num" style={{ fontSize: 13.5, textAlign: 'right', color: '#393A3D' }}>
+              <span className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', textAlign: 'right', color: '#F3F6FB' }}>
                 {r.type === 'TimeActivity' ? r.hours + ':00' : r.amount != null ? fmt2(r.amount) : ''}
               </span>
               <span style={{ textAlign: 'right' }}>
                 {r.status === 'queued'
-                  ? <span style={{ fontSize: 11.5, fontWeight: 600, color: '#8A6D1F' }}>Saving…</span>
-                  : <span style={{ fontSize: 11.5, fontWeight: 700, color: st.c }}>{st.t}</span>}
+                  ? <span style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: '#E5B96A' }}>Saving…</span>
+                  : <span style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 700, color: st.c }}>{st.t}</span>}
               </span>
             </div>
           </div>
@@ -2302,16 +2305,16 @@ function QboList({ rows, type, open, setOpen }) {
    come down here too — that is what the journal entry and the inventory
    invoice are actually doing. */
 function QboInventory({ stock, touched }) {
-  const th = { fontSize: 11, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: '#6B6C72', padding: '9px 12px' }
-  const td = { fontSize: 13, color: QBINK, padding: '11px 12px' }
+  const th = { fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', color: '#A6B5CA', padding: '9px 12px' }
+  const td = { fontSize: 'var(--fs-m,13px)', color: QBINK, padding: '11px 12px' }
   const value = stock.reduce((s, i) => s + i.onHand * i.cost, 0)
 
   return (
     <div>
-      <div style={{ background: '#fff', border: `1px solid ${QBLINE}`, borderRadius: 3, marginBottom: 14, overflow: 'auto' }}>
+      <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3, marginBottom: 14, overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
           <thead>
-            <tr style={{ background: '#FAFAFB', borderBottom: `1px solid ${QBLINE}` }}>
+            <tr style={{ background: '#0E2138', borderBottom: `1px solid ${QBLINE}` }}>
               <th style={{ ...th, textAlign: 'left' }}>Name</th>
               <th style={{ ...th, textAlign: 'left' }}>Type</th>
               <th style={{ ...th, textAlign: 'right' }}>Qty on hand</th>
@@ -2322,14 +2325,14 @@ function QboInventory({ stock, touched }) {
           </thead>
           <tbody>
             {stock.map((i) => (
-              <tr key={i.name} className={touched.includes(i.name) ? 'fresh qbrow' : 'qbrow'} style={{ borderBottom: '1px solid #EDEEF1' }}>
-                <td style={{ ...td, color: '#0077C5' }}>{i.name}</td>
-                <td style={{ ...td, color: '#6B6C72' }}>Inventory</td>
+              <tr key={i.name} className={touched.includes(i.name) ? 'fresh qbrow' : 'qbrow'} style={{ borderBottom: '1px solid #1D3350' }}>
+                <td style={{ ...td, color: '#8DB8FF' }}>{i.name}</td>
+                <td style={{ ...td, color: '#A6B5CA' }}>Inventory</td>
                 <td className="num" style={{ ...td, textAlign: 'right', fontWeight: touched.includes(i.name) ? 700 : 400 }}>
-                  {i.onHand} <span style={{ color: '#9096A0', fontSize: 11.5 }}>{i.unit}</span>
+                  {i.onHand} <span style={{ color: '#94A2B8', fontSize: 'var(--fs-s,12px)' }}>{i.unit}</span>
                 </td>
                 <td className="num" style={{ ...td, textAlign: 'right' }}>{fmt2(i.cost)}</td>
-                <td className="num" style={{ ...td, textAlign: 'right', color: i.sell ? QBINK : '#B0B4BB' }}>{i.sell ? fmt2(i.price) : '—'}</td>
+                <td className="num" style={{ ...td, textAlign: 'right', color: i.sell ? QBINK : '#94A2B8' }}>{i.sell ? fmt2(i.price) : '—'}</td>
                 <td className="num" style={{ ...td, textAlign: 'right' }}>{fmt2(i.onHand * i.cost)}</td>
               </tr>
             ))}
@@ -2340,7 +2343,7 @@ function QboInventory({ stock, touched }) {
           </tbody>
         </table>
       </div>
-      <p style={{ fontSize: 12, color: '#6B6C72' }}>
+      <p style={{ fontSize: 'var(--fs-s,12px)', color: '#A6B5CA' }}>
         Quantities come down here when the crew pulls stock onto a job (the journal entry credits this
         account) or when material is sold over the counter (the invoice carries these items, so
         QuickBooks relieves them itself). Inventory tracking requires QuickBooks Online Plus or Advanced.
@@ -2350,8 +2353,8 @@ function QboInventory({ stock, touched }) {
 }
 
 function Profitability({ jobs, stock }) {
-  const cell = { padding: '10px 12px', fontSize: 13, textAlign: 'right', color: QBINK }
-  const th = { ...cell, fontSize: 11, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: '#6B6C72' }
+  const cell = { padding: '10px 12px', fontSize: 'var(--fs-m,13px)', textAlign: 'right', color: QBINK }
+  const th = { ...cell, fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', color: '#A6B5CA' }
   const t = jobs.reduce((s, j) => {
     const a = jobActual(j), m = jobMoney(j, stock)
     s.contract += m.contract; s.billed += m.billed; s.paid += m.paid
@@ -2360,11 +2363,11 @@ function Profitability({ jobs, stock }) {
   }, { contract: 0, billed: 0, paid: 0, mat: 0, lab: 0 })
 
   return (
-    <div style={{ background: '#fff', border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '22px 20px' }}>
+    <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '22px 20px' }}>
       <div style={{ textAlign: 'center', marginBottom: 18 }}>
         <div style={{ fontSize: 17, fontWeight: 700, color: QBINK }}>Riverbend Fence Co.</div>
         <div style={{ fontSize: 15, color: QBINK }}>Job Profitability Summary</div>
-        <div style={{ fontSize: 12.5, color: '#6B6C72' }}>All Dates</div>
+        <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: '#A6B5CA' }}>All Dates</div>
       </div>
       <div style={{ overflow: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800 }}>
@@ -2381,9 +2384,9 @@ function Profitability({ jobs, stock }) {
               const gp = m.contract - a.total
               const mg = m.contract ? (gp / m.contract) * 100 : 0
               return (
-                <tr key={j.id} style={{ borderBottom: `1px solid #EDEEF1` }}>
+                <tr key={j.id} style={{ borderBottom: `1px solid #1D3350` }}>
                   <td style={{ ...cell, textAlign: 'left' }}>
-                    <div style={{ color: '#6B6C72', fontSize: 12 }}>{j.customer}</div>
+                    <div style={{ color: '#A6B5CA', fontSize: 'var(--fs-s,12px)' }}>{j.customer}</div>
                     <div style={{ fontWeight: 600 }}>{j.name}</div>
                   </td>
                   <td className="num" style={cell}>{fmt(m.contract)}</td>
@@ -2392,7 +2395,7 @@ function Profitability({ jobs, stock }) {
                   <td className="num" style={cell}>{fmt(a.materials)}</td>
                   <td className="num" style={cell}>{fmt(a.labor)}</td>
                   <td className="num" style={{ ...cell, fontWeight: 600 }}>{fmt(gp)}</td>
-                  <td className="num" style={{ ...cell, fontWeight: 600, color: mg < 25 ? RED : mg < 35 ? AMBER : GREEN }}>{mg.toFixed(0)}%</td>
+                  <td className="num" style={{ ...cell, fontWeight: 600, color: mg < 25 ? RED : INK }}>{mg.toFixed(0)}%</td>
                 </tr>
               )
             })}
@@ -2411,7 +2414,7 @@ function Profitability({ jobs, stock }) {
           </tbody>
         </table>
       </div>
-      <p style={{ fontSize: 12, color: '#6B6C72', marginTop: 14, textAlign: 'center' }}>
+      <p style={{ fontSize: 'var(--fs-s,12px)', color: '#A6B5CA', marginTop: 14, textAlign: 'center' }}>
         Materials are inventory relieved to the job plus what was delivered to it.
         Nobody in the office decided which job a cost belonged to.
       </p>

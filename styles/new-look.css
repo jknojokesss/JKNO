@@ -213,3 +213,55 @@ html:has(.marketing-site--jk) { background: #07142A; }
     display: none;
   }
 }
+
+/* One side menu for every sample portal: same sizes, weights and colours as the homepage portal. */
+@media(min-width:861px){
+.jk-rail{background:#050F1C!important;border-right:1px solid #1D3350!important;font-family:Inter,system-ui,sans-serif!important;font-feature-settings:"cv01","ss03","cv11"}
+.jk-rail .jk-rail-brand{padding:2px 10px 18px!important;margin:0 0 12px!important;border-bottom:1px solid rgba(170,200,255,.1)!important}
+.jk-rail .jk-rail-brand b{display:block!important;font-family:inherit!important;font-size:17px!important;font-weight:590!important;letter-spacing:-.015em!important;line-height:1.25!important;color:#fff!important}
+.jk-rail .jk-rail-brand span{display:block!important;font-family:inherit!important;font-size:13px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#A6B5CA!important;margin-top:4px!important}
+.jk-rail nav button,.jk-rail>button{display:flex!important;align-items:center;gap:8px;width:100%!important;text-align:left!important;font-family:inherit!important;font-size:14.5px!important;font-weight:450!important;letter-spacing:0!important;text-transform:none!important;line-height:1.3!important;color:#C6D1E2!important;background:transparent!important;border:0!important;border-radius:4px!important;padding:9px 10px!important;margin:0!important;cursor:pointer}
+.jk-rail nav button:hover,.jk-rail>button:hover{color:#fff!important;background:rgba(190,215,255,.06)!important}
+.jk-rail nav button.on,.jk-rail>button.on,.jk-rail nav button[aria-current="page"]{color:#fff!important;font-weight:590!important;background:rgba(190,215,255,.11)!important}
+.jk-rail .jk-rail-foot{font-family:inherit!important;font-size:12.5px!important;line-height:1.5!important;letter-spacing:0!important;text-transform:none!important;color:#8E9CB3!important;margin:14px 0 0!important;padding:14px 10px 0!important;border-top:1px solid rgba(170,200,255,.1)!important}
+.jk-rail nav button+button,.jk-rail>button+button{margin-top:2px!important}
+}
+
+/* Phones: the small print in the sample portals steps up a size. The samples read these variables. */
+@media(max-width:760px){:root{--fs-xs:13px;--fs-s:13.5px;--fs-s2:14px;--fs-m:14.5px;--fs-m2:15px}}
+.jk-rail .jk-rail-brand b{display:block;font-weight:590;color:#fff}
+.jk-rail .jk-rail-brand span{display:block;color:#A6B5CA;font-size:13px}
+/* Phones: a row of tabs that runs off the edge fades out on the right, so it reads as "there is more". */
+@media(max-width:860px){
+.mobilenav,.bl-mtabs,.jm-nav--tabs,.rl-mobilenav,.rm-mobilenav,.rp-mobilenav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);scrollbar-width:none}
+.mobilenav::after,.bl-mtabs::after,.jm-nav--tabs::after,.rl-mobilenav::after,.rm-mobilenav::after,.rp-mobilenav::after{content:"";flex:0 0 40px}
+.mobilenav button,.bl-mtabs button,.jm-nav--tabs button,.rl-mobilenav button,.rm-mobilenav button,.rp-mobilenav button,.rt-mobilenav button{min-height:40px;font-size:14px!important}
+}
+/* Phones: a table too wide for the screen scrolls sideways; the right edge fades so that is visible. */
+@media(max-width:760px){
+.roof-hscroll,.rt-scroll,.jm-pnl-scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25))}
+}
+/* What we build: heading on the left, two plain lines on the right. */
+.wwd-part{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:8px 40px;padding:0 0 40px}
+.wwd-part h2{font-size:21px;font-weight:590;letter-spacing:-.015em;color:#F3F6FB;margin:0}
+.wwd-part p,.wwd-more{font-size:17px;line-height:1.6;color:#B9C6D9;margin:0 0 8px;max-width:56ch}
+.wwd-more a{color:#F3F6FB;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.wwd-part{grid-template-columns:minmax(0,1fr);padding-bottom:30px}}
+/* Wide sample tables on a phone: keep the columns that matter, no sideways scroll. */
+@media(max-width:760px){
+  .ph-list{min-width:0!important}
+  .ph-1>thead>tr>:nth-child(1),.ph-1>tbody>tr>:nth-child(1){display:none}
+  .ph-2>thead>tr>:nth-child(2),.ph-2>tbody>tr>:nth-child(2){display:none}
+  .ph-3>thead>tr>:nth-child(3),.ph-3>tbody>tr>:nth-child(3){display:none}
+  .ph-4>thead>tr>:nth-child(4),.ph-4>tbody>tr>:nth-child(4){display:none}
+  .ph-5>thead>tr>:nth-child(5),.ph-5>tbody>tr>:nth-child(5){display:none}
+  .ph-6>thead>tr>:nth-child(6),.ph-6>tbody>tr>:nth-child(6){display:none}
+  .ph-7>thead>tr>:nth-child(7),.ph-7>tbody>tr>:nth-child(7){display:none}
+  .ph-list>thead>tr>th,.ph-list>tbody>tr>td{padding-left:8px!important;padding-right:8px!important}
+}
+/* Phone tab rows on the repair, lending and leasing samples: same squared tabs as the rest. */
+.bl-mtabs{margin-bottom:30px;background:#050F1C!important;border-bottom:0!important;padding:6px 8px!important;gap:2px!important}
+.bl-mtab{border:0!important;border-radius:4px!important;background:none!important;color:#A6B5CA!important}
+.bl-mtab.on{background:rgba(190,215,255,.13)!important;color:#fff!important}
+@media(max-width:760px){.ph-call>tbody>tr>td:nth-child(2){white-space:nowrap}}
+.ph-nw>tbody>tr>td:first-child{white-space:nowrap}

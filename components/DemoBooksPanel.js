@@ -21,8 +21,8 @@ export default function DemoBooksPanel({
   title = 'QuickBooks at month-end',
   intro,
   rows,
-  footnote = 'Nightly sync on P&L, balance sheet, and GL — month-end journal entries post when you approve.',
-  statementColumnLabel = 'QBO statement',
+  footnote = 'Compared with QuickBooks every night.',
+  statementColumnLabel = 'QuickBooks',
   bullets,
   headFont = "'Inter', sans-serif",
   monoFont = "'IBM Plex Mono', monospace",
@@ -41,19 +41,17 @@ export default function DemoBooksPanel({
   }
   const th = {
     fontFamily: monoFont,
-    fontSize: '12px',
+    fontSize: 'var(--fs-s,12px)',
     letterSpacing: '0',
     textTransform: 'none',
     color: muted,
     textAlign: 'left',
-    padding: '8px 10px',
-    borderBottom: `1px solid ${border}`,
+    padding: '6px 10px 6px 0',
   }
   const td = {
-    fontSize: '13px',
+    fontSize: 'var(--fs-m,13px)',
     color: ink,
-    padding: '10px',
-    borderBottom: `1px solid ${border}`,
+    padding: '8px 10px 8px 0',
     verticalAlign: 'middle',
   }
 
@@ -61,14 +59,14 @@ export default function DemoBooksPanel({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={card}>
         <div style={{ fontFamily: headFont, fontSize: '20px', fontWeight: 600, color: ink, marginBottom: '8px' }}>{title}</div>
-        <div style={{ fontSize: '13px', color: muted, lineHeight: 1.6, marginBottom: '16px' }}>{intro}</div>
+        <div style={{ fontSize: 'var(--fs-m,13px)', color: muted, lineHeight: 1.6, marginBottom: '16px' }}>{intro}</div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th style={th}>Line</th>
               <th style={{ ...th, textAlign: 'right' }}>Portal</th>
               <th style={{ ...th, textAlign: 'right' }}>{statementColumnLabel}</th>
-              <th style={{ ...th, textAlign: 'right' }}>Status</th>
+              <th style={{ ...th, textAlign: 'right' }}></th>
             </tr>
           </thead>
           <tbody>
@@ -82,25 +80,24 @@ export default function DemoBooksPanel({
                     ...td,
                     textAlign: 'right',
                     fontFamily: monoFont,
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    color: inSync ? green : warn,
+                    fontSize: 'var(--fs-s,12px)',
+                    color: inSync ? muted : warn,
                   }}
                 >
-                  {inSync ? 'In sync' : 'Review'}
+                  {inSync ? 'Match' : 'Look at this'}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
         {footnote && (
-          <p style={{ fontSize: '12px', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
+          <p style={{ fontSize: 'var(--fs-s,12px)', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
         )}
       </div>
       {bullets?.length ? (
         <div style={{ ...card, borderLeft: '1px solid #1D3350', maxWidth: '720px' }}>
-          <div style={{ fontFamily: monoFont, fontSize: '12px', letterSpacing: '0', color: muted, marginBottom: '8px' }}>Month-end (when you close)</div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: ink, lineHeight: 1.6 }}>
+          <div style={{ fontFamily: monoFont, fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: muted, marginBottom: '8px' }}>Month-end (when you close)</div>
+          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: 'var(--fs-m,13px)', color: ink, lineHeight: 1.6 }}>
             {bullets.map((b) => (
               <li key={b}>{b}</li>
             ))}

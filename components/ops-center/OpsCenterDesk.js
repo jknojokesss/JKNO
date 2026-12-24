@@ -119,7 +119,7 @@ export default function OpsCenterDesk() {
         }
         .ops-center-root .ops-td {
           padding: 0.5rem 0.75rem;
-          font-size: 11px;
+          font-size:var(--fs-xs,11px);
           border-bottom: 1px solid rgba(47,64,73,0.07);
           color: var(--ops-ink);
         }

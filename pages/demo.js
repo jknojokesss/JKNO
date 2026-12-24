@@ -7,7 +7,7 @@ import { Shelves } from '../components/samples/TradePictures'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
-const CHAR = '#050F1C', SPICE = '#8DB8FF', KRAFT = '#E5B96A', CREAM = '#081627'
+const CHAR = '#050F1C', SPICE = '#C6D1E2', KRAFT = '#A6B5CA', CREAM = '#081627'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', BORDER = '#1D3350', AMBER = '#E5B96A', RED = '#F0A08C'
 const CARDBG = '#0E2138'
 const BIZ = 'Summit Snacks Co.'
@@ -19,7 +19,7 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 // Sample "as of" date — keeps relationship nudges aligned with the fictitious November dataset.
 const DEMO_AS_OF = '2026-11-30'
 const fmtAsOfLong = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const SAMPLE_HEADER = `Sample, made-up numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
+const SAMPLE_HEADER = 'Sample. Every number is made up.'
 const todayStr = DEMO_AS_OF
 const DEMO_MONTH_SHORT = new Date(`${DEMO_AS_OF}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })
 const demoLogStamp = () => fmtD(DEMO_AS_OF)
@@ -69,7 +69,7 @@ const SEED_CONSIGN = [
   { id: 'c-parkway', store: 'Parkway Foods', region: 'North route', price: 9, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Pays by post-dated check.',
     billed: { kind: 'check', no: '2231', date: '2026-12-04' },
     visits: [V('2026-10-19', 'drop', 34), V('2026-11-02', 'drop', 30), V('2026-11-04', 'pay', 360), V('2026-11-14', 'sold', 10), V('2026-11-14', 'count', 14)] },
-  { id: 'c-cedar', store: 'Cedar Market', region: 'North route', price: 8, lastContact: '2026-10-30', restock: 'soon', notes: 'A month since you spoke. Check in and ask about the missing pieces.',
+  { id: 'c-cedar', store: 'Cedar Market', region: 'North route', price: 8, lastContact: '2026-10-30', restock: 'soon', notes: 'A month since you spoke. Check in and recount the shelf.',
     visits: [V('2026-10-12', 'drop', 20), V('2026-10-30', 'drop', 20), V('2026-11-02', 'pay', 200), V('2026-11-16', 'count', 8)] },
   { id: 'c-sunrise', store: 'Sunrise Grocers', region: 'North route', price: 8.5, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact. The trial is going well so far.',
     visits: [V('2026-10-21', 'drop', 36), V('2026-11-03', 'pay', 255), V('2026-11-13', 'count', 4)] },
@@ -93,18 +93,18 @@ const DIRECT_SOURCES = ['Shopify / online', 'Farmers market', 'Pop-up event', 'W
 
 const SEED_ADS = [
   { id: 'a-ig', channel: 'Instagram Ads', spend: 600, rev: 1260, track: 'Meta pixel + code IG10', tracked: true },
-  { id: 'a-inf', channel: 'Influencer — @njfoodie', spend: 400, rev: 840, track: 'Promo code NJFOODIE', tracked: true },
+  { id: 'a-inf', channel: 'Influencer, @njfoodie', spend: 400, rev: 840, track: 'Promo code NJFOODIE', tracked: true },
   { id: 'a-goog', channel: 'Google Search', spend: 300, rev: 390, track: 'Google conversion tag', tracked: true },
   { id: 'a-fb', channel: 'Facebook Ads', spend: 450, rev: 180, track: 'Meta pixel', tracked: true },
-  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 250, rev: 150, track: 'Estimated — needs a promo code', tracked: false },
-  { id: 'a-fly', channel: 'Flyers / print', spend: 120, rev: 90, track: 'Estimated — needs a promo code', tracked: false },
+  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 250, rev: 150, track: 'Needs a promo code to track it', tracked: false },
+  { id: 'a-fly', channel: 'Flyers / print', spend: 120, rev: 90, track: 'Needs a promo code to track it', tracked: false },
 ]
 const COGS_CATS = ['Ingredients', 'Packaging']
 const EXP_CATS = ['Ingredients', 'Packaging', 'Marketing', 'Fees', 'Equipment', 'Travel', 'Other']
 const DIAGNOSES = ['', 'Sold but not reported (store owes me)', 'Theft / shrinkage', 'Damaged or expired', 'Free samples given out', 'Miscount — recount needed', 'Unknown — investigating']
 const RESTOCK = [{ id: 'good', label: 'Stocked', color: GREEN }, { id: 'soon', label: 'Order soon', color: AMBER }, { id: 'now', label: 'Needs more now', color: RED }]
 const RM = Object.fromEntries(RESTOCK.map(r => [r.id, r]))
-const verdict = (roas) => roas >= 2 ? { c: GREEN, t: 'Scale' } : roas >= 1 ? { c: AMBER, t: 'Watch' } : { c: RED, t: 'Cut' }
+const verdict = (roas) => roas >= 2 ? { c: GREEN, t: 'Worth more' } : roas >= 1 ? { c: AMBER, t: 'Keep an eye on it' } : { c: RED, t: 'Cut back' }
 
 const PAY = [{ id: 'business', label: 'Business acct', color: MUTED }, { id: 'personal', label: 'Personal CC', color: RED }]
 const PAYM = Object.fromEntries(PAY.map(p => [p.id, p]))
@@ -250,7 +250,7 @@ const Item = ({ color, type }) => {
   )
 }
 
-const MONO = "'IBM Plex Mono', monospace"
+const MONO = "'Inter', sans-serif"
 
 export default function Demo({ demoEmbed = false }) {
   const [tab, setTab] = useState('overview')
@@ -357,7 +357,7 @@ export default function Demo({ demoEmbed = false }) {
   }
   const addDirect = () => { if (!df.who.trim()) return; setDirect([{ id: uid(), who: df.who.trim(), source: df.source, units: Number(df.units) || 0, rev: Number(df.rev) || 0 }, ...direct]); setDf({ who: '', source: 'Shopify / online', units: '', rev: '' }); setAddingD(false) }
   const removeDirect = (id) => setDirect(direct.filter(d => d.id !== id))
-  const addAd = () => { if (!af.channel.trim()) return; const tr = af.track.trim(); setAds([{ id: uid(), channel: af.channel.trim(), spend: Number(af.spend) || 0, rev: Number(af.rev) || 0, track: tr || 'Estimated — needs a promo code', tracked: !!tr }, ...ads]); setAf({ channel: '', spend: '', rev: '', track: '' }); setAddingA(false) }
+  const addAd = () => { if (!af.channel.trim()) return; const tr = af.track.trim(); setAds([{ id: uid(), channel: af.channel.trim(), spend: Number(af.spend) || 0, rev: Number(af.rev) || 0, track: tr || 'Needs a promo code to track it', tracked: !!tr }, ...ads]); setAf({ channel: '', spend: '', rev: '', track: '' }); setAddingA(false) }
   const removeAd = (id) => setAds(ads.filter(a => a.id !== id))
   const setAdField = (id, f, v) => setAds(ads.map(a => a.id !== id ? a : (f === 'track' ? { ...a, track: v, tracked: v.trim().length > 0 } : { ...a, [f]: Number(v) || 0 })))
 
@@ -376,7 +376,7 @@ export default function Demo({ demoEmbed = false }) {
     if (b.kind === 'check') return { text: `Check #${b.no} for ${money(c.owedVal)}, dated ${fmtD(b.date)}. Deposit that day.`, late: false }
     const age = Math.round((new Date(`${DEMO_AS_OF}T00:00:00`) - new Date(`${b.date}T00:00:00`)) / 86400000)
     if (b.fresh) return { text: `QuickBooks invoice #${b.no} · ${money(c.owedVal)} for ${c.soldUnpaid} pieces`, late: false }
-    return { text: `Invoice #${b.no} sent ${fmtD(b.date)}, ${age} days ago${age > 10 ? '. Late.' : ''}`, late: age > 10 }
+    return { text: `Invoice #${b.no} sent ${fmtD(b.date)}, ${age} days ago${age > 10 ? '. Follow up.' : ''}`, late: age > 10 }
   }
   const waMessage = (c) => {
     const lastPay = c.visits.filter(v => v.type === 'pay').slice(-1)[0]
@@ -488,7 +488,7 @@ export default function Demo({ demoEmbed = false }) {
   })
   const drillCloseIncomeRows = () => [
     { l: 'Consignment collected', sub: '', n: cashCollected, v: m0(cashCollected) },
-    { l: 'Direct sales — non-Shopify', sub: '', n: offlineDirectRev, v: m0(offlineDirectRev) },
+    { l: 'Direct sales outside Shopify', sub: '', n: offlineDirectRev, v: m0(offlineDirectRev) },
   ]
   const drillCloseCogsRows = () => [
     { l: 'Consignment units sold', sub: `${consignUnits} × ${money(costPerBag)}`, n: consignUnits * costPerBag, v: `−${m0(consignUnits * costPerBag)}` },
@@ -498,34 +498,33 @@ export default function Demo({ demoEmbed = false }) {
   const drillARRows = () => R.filter(c => c.variance > 0 && c.diagnosis === 'Sold but not reported (store owes me)').map(c => ({ l: c.store, sub: `${c.variance} items`, n: c.varVal, v: money(c.varVal) }))
 
   const card = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '20px' }
-  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, letterSpacing: '0.7px', textTransform: 'none', color: '#8492A8' }
+  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: 0, textTransform: 'none', color: '#94A2B8' }
   const inp = { padding: '10px 12px', fontSize: '14px', border: `1px solid ${BORDER}`, borderRadius: '4px', background: CREAM, color: INK, outline: 'none', fontFamily: 'inherit' }
   const big = { fontFamily: "'Inter', sans-serif", fontWeight: 700, letterSpacing: '-0.4px' }
-  const btn = { fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: '13px', letterSpacing: '0.1px', cursor: 'pointer' }
+  const btn = { fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: 'var(--fs-m,13px)', letterSpacing: 0, cursor: 'pointer' }
 
   const tapKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e) } }
   const KPI = ({ k, v, sub, accent, onClick }) => (
     <div onClick={onClick} onKeyDown={onClick ? tapKey(onClick) : undefined} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}
       className={onClick ? 'sm-click' : undefined}
-      style={{ ...card, flex: 1, minWidth: '150px', padding: '15px 17px', position: 'relative', ...(onClick ? { cursor: 'pointer' } : {}) }}>
-      <div style={lbl}>{k}</div>
-      <div style={{ ...big, fontSize: '29px', color: accent || INK, lineHeight: 1.15, marginTop: '4px' }}>{v}</div>
-      <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 400, color: '#8492A8', marginTop: '3px' }}>{sub}</div>
-      {onClick ? <span style={{ position: 'absolute', top: '11px', right: '13px', color: '#8492A8', fontSize: '15px', lineHeight: 1 }} aria-hidden="true">›</span> : null}
+      style={{ flex: 1, minWidth: '140px', padding: '2px 0', ...(onClick ? { cursor: 'pointer' } : {}) }}>
+      <div style={{ ...lbl, letterSpacing: 0, fontWeight: 400 }}>{k}</div>
+      <div style={{ ...big, fontSize: '26px', color: INK, lineHeight: 1.15, marginTop: '4px' }}>{v}</div>
+      <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 400, color: '#94A2B8', marginTop: '3px' }}>{sub}</div>
     </div>
   )
   const MiniToggle = ({ value, onChange }) => (
     <div style={{ display: 'inline-flex', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden', flexShrink: 0 }}>
       {[['week', 'Week'], ['month', 'Month']].map(([p, l]) => (
-        <button key={p} onClick={() => onChange(p)} style={{ padding: '4px 11px', border: 'none', background: value === p ? '#F3F6FB' : 'transparent', color: value === p ? '#07142A' : MUTED, fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>{l}</button>
+        <button key={p} onClick={() => onChange(p)} style={{ padding: '4px 11px', border: 'none', background: value === p ? '#F3F6FB' : 'transparent', color: value === p ? '#07142A' : MUTED, fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, cursor: 'pointer' }}>{l}</button>
       ))}
     </div>
   )
-  const TieMark = () => <span style={{ color: '#8492A8', fontSize: '12px', lineHeight: 1 }} aria-hidden="true">✓</span>
+  const TieMark = () => <span style={{ color: '#94A2B8', fontSize: 'var(--fs-s,12px)', lineHeight: 1 }} aria-hidden="true">✓</span>
   const Row = ({ l, v, neg, bold, top, tie }) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderTop: top ? `1px solid ${BORDER}` : 'none' }}>
-      <span style={{ fontSize: '13px', color: bold ? INK : MUTED, fontWeight: bold ? 600 : 400 }}>{l}</span>
-      <span style={{ fontFamily: MONO, fontSize: '13px', color: neg ? RED : (bold ? INK : MUTED), fontWeight: bold ? 600 : 400, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+      <span style={{ fontSize: 'var(--fs-m,13px)', color: bold ? INK : MUTED, fontWeight: bold ? 600 : 400 }}>{l}</span>
+      <span style={{ fontFamily: MONO, fontSize: 'var(--fs-m,13px)', color: neg ? RED : (bold ? INK : MUTED), fontWeight: bold ? 600 : 400, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         {tie ? <TieMark /> : null}{v}
       </span>
     </div>
@@ -533,9 +532,9 @@ export default function Demo({ demoEmbed = false }) {
   const DrillLine = ({ l, v, onDrill, muted = true }) => (
     <div onClick={onDrill} onKeyDown={tapKey(onDrill)} role="button" tabIndex={0} className="sm-click sm-tap-row"
       style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '10px 4px', minHeight: '40px', cursor: 'pointer', borderRadius: '4px' }}>
-      <span style={{ fontSize: '13px', color: muted ? MUTED : INK, fontWeight: muted ? 400 : 600 }}>{l}</span>
-      <span style={{ fontFamily: MONO, fontSize: '13px', color: muted ? MUTED : INK, display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-        {v}<span style={{ color: '#8492A8', fontSize: '14px' }} aria-hidden="true">›</span>
+      <span style={{ fontSize: 'var(--fs-m,13px)', color: muted ? MUTED : INK, fontWeight: muted ? 400 : 600 }}>{l}</span>
+      <span style={{ fontFamily: MONO, fontSize: 'var(--fs-m,13px)', color: muted ? MUTED : INK, display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+        {v}<span style={{ color: '#94A2B8', fontSize: '14px' }} aria-hidden="true">›</span>
       </span>
     </div>
   )
@@ -543,7 +542,7 @@ export default function Demo({ demoEmbed = false }) {
     <div onClick={() => setPnlSections(s => ({ ...s, [sectionKey]: !s[sectionKey] }))} onKeyDown={tapKey(() => setPnlSections(s => ({ ...s, [sectionKey]: !s[sectionKey] })))}
       role="button" tabIndex={0} className="sm-click sm-tap-row"
       style={{ ...lbl, color: KRAFT, margin: sectionKey === 'revenue' ? '4px 0' : '16px 0 6px', display: 'flex', alignItems: 'center', gap: '7px', cursor: 'pointer', padding: '6px 4px', minHeight: '40px', borderRadius: '4px' }}>
-      <span style={{ fontSize: '12px', color: SPICE }} aria-hidden="true">{pnlSections[sectionKey] ? '▼' : '▶'}</span>
+      <span style={{ fontSize: 'var(--fs-s,12px)', color: SPICE }} aria-hidden="true">{pnlSections[sectionKey] ? '▼' : '▶'}</span>
       {title}
     </div>
   )
@@ -562,7 +561,7 @@ export default function Demo({ demoEmbed = false }) {
             <button type="button" onClick={() => setDrill(null)} aria-label="Close"
               style={{ background: 'none', border: 'none', fontSize: '24px', color: MUTED, cursor: 'pointer', lineHeight: 1, padding: '0 4px', minHeight: '40px' }}>×</button>
           </div>
-          <div style={{ fontSize: '12px', color: MUTED, margin: '6px 0 12px', flexShrink: 0, display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, margin: '6px 0 12px', flexShrink: 0, display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
             <span>{drill.period}</span>
             <span>·</span>
             <span>{drill.rows.length} {drill.rows.length === 1 ? 'entry' : 'entries'}</span>
@@ -576,10 +575,10 @@ export default function Demo({ demoEmbed = false }) {
             {drill.rows.map((r, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px 0', borderTop: i ? `1px solid ${BORDER}` : 'none', minHeight: '40px', alignItems: 'center' }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', color: INK }}>{r.l}</div>
-                  {r.sub ? <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{r.sub}</div> : null}
+                  <div style={{ fontSize: 'var(--fs-m,13px)', color: INK }}>{r.l}</div>
+                  {r.sub ? <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{r.sub}</div> : null}
                 </div>
-                <div style={{ fontFamily: MONO, fontSize: '13px', whiteSpace: 'nowrap', color: INK, flexShrink: 0 }}>{r.v}</div>
+                <div style={{ fontFamily: MONO, fontSize: 'var(--fs-m,13px)', whiteSpace: 'nowrap', color: INK, flexShrink: 0 }}>{r.v}</div>
               </div>
             ))}
           </div>
@@ -590,7 +589,7 @@ export default function Demo({ demoEmbed = false }) {
   const Pill = ({ value, opts, map, onChange }) => (
     <select value={value} onClick={(e) => e.stopPropagation()} onChange={(e) => { e.stopPropagation(); onChange(e.target.value) }}
       style={{ appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', padding: '6px 26px 6px 12px', borderRadius: '20px', border: 'none',
-        fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, letterSpacing: '0.1px', color: '#fff',
+        fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: 0, color: '#fff',
         background: `${map[value].color} url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 3.5L5 6.5L8 3.5' stroke='white' stroke-width='1.4' fill='none'/></svg>") no-repeat right 9px center` }}>
       {opts.map(o => <option key={o.id} value={o.id} style={{ color: INK, background: '#0E2138' }}>{o.label}</option>)}
     </select>
@@ -623,16 +622,16 @@ export default function Demo({ demoEmbed = false }) {
         <meta name="theme-color" content="#F3F6FB" />
         <DemoFontLinks />
         {demoEmbed ? <style>{DEMO_EMBED_HIDE_LOBBY_CSS}</style> : null}
-        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html,body{overflow-x:hidden;max-width:100vw}html body{background:${CREAM};color:${INK}}::placeholder{color:#8492A8}
+        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html,body{overflow-x:hidden;max-width:100vw}html body{background:${CREAM};color:${INK}}::placeholder{color:#94A2B8}
 .jm-shell{display:flex;min-height:100vh;align-items:stretch;max-width:100vw;overflow-x:hidden}
 .jm-side{width:236px;flex-shrink:0;background:${CHAR};color:#F3F6FB;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
 .jm-nav{display:flex;flex-direction:column;gap:3px}.jm-nav--tabs{flex:1}
-.jm-navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
+.jm-navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:4px;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
 .jm-navbtn:hover{background:rgba(255,255,255,.08);color:#fff}
 .jm-main{flex:1;min-width:0;max-width:1180px;padding:24px 30px 60px;overflow-x:hidden}
 .jm-pnl-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .sm-click{transition:box-shadow .12s}.sm-click:hover,.sm-click:active{box-shadow:inset 0 0 0 1.5px ${SPICE}}
-@media(max-width:860px){.jm-shell{flex-direction:column}.jm-side{width:auto;height:auto;position:static;flex-direction:column;padding:14px 12px 10px}.jm-nav--tabs{flex-direction:row;overflow-x:auto;gap:6px;padding:4px 4px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding-inline-end:20px}.jm-nav--tabs::after{content:'';flex:0 0 16px}.jm-nav::-webkit-scrollbar{display:none}.jm-navbtn{width:auto;padding:8px 14px;border-radius:4px;background:rgba(255,255,255,.07);flex-shrink:0;font-size:13px}.jm-store-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px!important}.jm-main{padding:18px 16px 52px;max-width:100%}}
+@media(max-width:860px){.jm-shell{flex-direction:column}.jm-side{width:auto;height:auto;position:static;flex-direction:column;padding:14px 12px 10px}.jm-nav--tabs{flex-direction:row;overflow-x:auto;gap:6px;padding:4px 4px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding-inline-end:20px}.jm-nav--tabs::after{content:'';flex:0 0 16px}.jm-nav::-webkit-scrollbar{display:none}.jm-navbtn{width:auto;padding:8px 14px;border-radius:4px;background:rgba(255,255,255,.07);flex-shrink:0;font-size:var(--fs-m,13px)}.jm-store-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px!important}.jm-main{padding:18px 16px 52px;max-width:100%}}
 @media(max-width:600px){button,.sm-tap-row{min-height:40px}}`}</style>
       </Head>
 
@@ -640,41 +639,31 @@ export default function Demo({ demoEmbed = false }) {
 
       <div className={`jm-shell ${DEMO_PORTAL_ROOT_CLASS}`} id={demoEmbed ? 'jk-embed-app' : undefined}>
         {/* Sidebar */}
-        <aside className="jm-side">
-          <div style={{ padding: '2px 8px 16px' }}>
-            <div style={{ ...big, fontSize: '25px', letterSpacing: '-0.5px', lineHeight: 1 }}>
-              <span style={{ color: SPICE }}>Summit</span> <span style={{ color: KRAFT }}>Snacks</span>
-            </div>
-            <div style={{ ...lbl, color: '#8492A8', marginTop: '7px' }}>Dashboard</div>
-          </div>
+        <aside className="jm-side jk-rail">
+          <div className="jk-rail-brand"><b>Summit Snacks</b><span>Consignment</span></div>
           <nav className="jm-nav jm-nav--tabs" aria-label="Dashboard sections">
             {TABS.map(([id, label]) => {
               const active = tab === id
               return (
-                <button key={id} className="jm-navbtn" onClick={() => { setTab(id); setExpanded(null); setOverviewBack(false) }}
-                  style={active ? { background: 'rgba(255,255,255,.09)', color: '#fff' } : undefined}>
+                <button key={id} className={`jm-navbtn${active ? ' on' : ''}`} onClick={() => { setTab(id); setExpanded(null); setOverviewBack(false) }}>
                   {label}
                 </button>
               )
             })}
           </nav>
-          <div style={{ padding: '12px 10px 0', borderTop: '1px solid rgba(255,255,255,.1)', marginTop: '16px' }}>
-            <div style={{ fontFamily: MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>Sample dashboard<br /><span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
-          </div>
         </aside>
 
         {/* Main */}
         <main className="jm-main">
           {/* Top bar */}
           <div style={{ marginBottom: '22px' }}>
-            <div style={{ ...lbl, color: SPICE }}>{BIZ}</div>
-            <h1 style={{ ...big, fontSize: '28px', color: INK, letterSpacing: '0.3px', lineHeight: 1.1, marginTop: '4px' }}>{currentLabel}</h1>
-            <div style={{ fontSize: '12px', color: MUTED, marginTop: '6px' }}>{SAMPLE_HEADER}</div>
+            {tab !== 'overview' && <h1 style={{ ...big, fontSize: '26px', color: INK, letterSpacing: 0, lineHeight: 1.1, marginTop: '4px' }}>{currentLabel}</h1>}
+            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '6px' }}>{SAMPLE_HEADER}</div>
           </div>
 
           {overviewBack && tab !== 'overview' && (
             <button type="button" onClick={() => { setTab('overview'); setOverviewBack(false) }}
-              style={{ background: 'none', border: 'none', padding: '0 0 14px', margin: '-6px 0 4px', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, cursor: 'pointer', textAlign: 'left', minHeight: '40px' }}>
+              style={{ background: 'none', border: 'none', padding: '0 0 14px', margin: '-6px 0 4px', fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-m,13px)', color: MUTED, cursor: 'pointer', textAlign: 'left', minHeight: '40px' }}>
               ‹ Overview
             </button>
           )}
@@ -692,7 +681,7 @@ export default function Demo({ demoEmbed = false }) {
                   <OnePortalBrief
                     theme={{ accent: SPICE, ink: INK, muted: MUTED, border: BORDER, head: "'Inter', sans-serif", mono: MONO, ui: "'Inter', sans-serif", good: GREEN, warn: RED, soft: CREAM }}
                     date="Monday, November 30 · 7:05 AM"
-                    title={`${m0(revenue)} in sales this month. ${R.length} stores carry you.`}
+                    title={`${m0(revenue)} in sales this month. Your product is in ${R.length} stores.`}
                     pictureFirst
                     picture={
                       <Shelves
@@ -738,16 +727,10 @@ export default function Demo({ demoEmbed = false }) {
               })()}
               <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
                 {[['week', 'This week'], ['month', 'This month']].map(([v, l]) => (
-                  <button key={v} onClick={() => setPeriod(v)} style={{ padding: '8px 16px', borderRadius: '4px', border: `1px solid ${period === v ? '#8492A8' : BORDER}`, background: period === v ? '#F3F6FB' : CARDBG, color: period === v ? '#07142A' : MUTED, ...btn }}>{l}</button>
+                  <button key={v} onClick={() => setPeriod(v)} style={{ padding: '8px 16px', borderRadius: '4px', border: `1px solid ${period === v ? '#94A2B8' : BORDER}`, background: period === v ? '#F3F6FB' : CARDBG, color: period === v ? '#07142A' : MUTED, ...btn }}>{l}</button>
                 ))}
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <KPI k={`Items sold this ${period}`} v={bagsPeriod} sub="across all products" accent={INK} onClick={goOverviewPnl} />
-                <KPI k={period === 'week' ? 'Revenue / wk' : 'Revenue / mo'} v={m0(overviewRevenue)} sub={`${bagsPeriod} items this ${period}`} accent={SPICE} onClick={goOverviewPnl} />
-                <KPI k="Out on consignment" v={m0(onShelfVal)} sub={`${bagsOut} items sitting in stores`} accent={KRAFT} onClick={() => navFromOverview('consign')} />
-                <KPI k="Missing pieces" v={`${missUnits}`} sub={`${m0(missVal)} to investigate`} accent={missUnits ? RED : GREEN} onClick={() => navFromOverview('consign')} />
-              </div>
 
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <div style={{ ...card, flex: 1, minWidth: '290px' }}>
@@ -761,9 +744,9 @@ export default function Demo({ demoEmbed = false }) {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ width: `${Math.round(pv(c) / max * 100)}%`, height: '100%', background: KRAFT }} />
+                          <div style={{ width: `${Math.round(pv(c) / max * 100)}%`, height: '100%', background: '#4F6C93' }} />
                         </div>
-                        <span style={{ fontSize: '12px', color: MUTED, whiteSpace: 'nowrap' }}>{pb(c)} items sold</span>
+                        <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, whiteSpace: 'nowrap' }}>{pb(c)} items sold</span>
                       </div>
                     </div>
                   )) })()}
@@ -775,13 +758,13 @@ export default function Demo({ demoEmbed = false }) {
                       style={{ padding: '10px 8px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', borderRadius: '4px', minHeight: '40px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{d.who}</span>
-                        <span style={{ ...big, fontSize: '15px', color: GREEN }}>{m0(pv(d))}</span>
+                        <span style={{ ...big, fontSize: '15px', color: INK }}>{m0(pv(d))}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ width: `${Math.round(pv(d) / max * 100)}%`, height: '100%', background: GREEN }} />
+                          <div style={{ width: `${Math.round(pv(d) / max * 100)}%`, height: '100%', background: '#4F6C93' }} />
                         </div>
-                        <span style={{ fontSize: '12px', color: MUTED, whiteSpace: 'nowrap' }}>{pb(d)} items · {d.source}</span>
+                        <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, whiteSpace: 'nowrap' }}>{pb(d)} items · {d.source}</span>
                       </div>
                     </div>
                   )) })()}
@@ -791,15 +774,13 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ ...card }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
                   <div style={{ ...lbl }}>Sold this {period}, by product</div>
-                  <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{bagsPeriod}</b> items total</div>
+                  <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{bagsPeriod}</b> items total</div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0 40px' }}>
                   {PRODUCTS.slice().sort((a, b) => b[period] - a[period]).map(p => (
-                    <div key={p.name} style={{ border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '16px 12px 14px', textAlign: 'center', background: CREAM }}>
-                      <Item color={p.color} type={p.icon} />
-                      <div style={{ fontWeight: 600, color: INK, marginTop: '8px', fontSize: '14px' }}>{p.name}</div>
-                      <div style={{ ...big, fontSize: '26px', color: INK, marginTop: '4px' }}>{p[period]}</div>
-                      <div style={{ fontSize: '12px', color: MUTED }}>items this {period}</div>
+                    <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '9px 0', fontSize: '15px', color: INK }}>
+                      <span>{p.name}</span>
+                      <b style={{ fontWeight: 600 }}>{p[period]}</b>
                     </div>
                   ))}
                 </div>
@@ -811,7 +792,7 @@ export default function Demo({ demoEmbed = false }) {
           {tab === 'pnl' && (
             <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
               {[['single', 'This month'], ['range', 'Date range'], ['compare', 'Compare months']].map(([v, l]) => (
-                <button key={v} onClick={() => setPnlView(v)} style={{ padding: '8px 16px', borderRadius: '4px', border: `1px solid ${pnlView === v ? '#8492A8' : BORDER}`, background: pnlView === v ? '#F3F6FB' : CARDBG, color: pnlView === v ? '#07142A' : MUTED, ...btn }}>{l}</button>
+                <button key={v} onClick={() => setPnlView(v)} style={{ padding: '8px 16px', borderRadius: '4px', border: `1px solid ${pnlView === v ? '#94A2B8' : BORDER}`, background: pnlView === v ? '#F3F6FB' : CARDBG, color: pnlView === v ? '#07142A' : MUTED, ...btn }}>{l}</button>
               ))}
             </div>
           )}
@@ -825,7 +806,7 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '14px' }}>Profit &amp; loss — this month (cash basis)</div>
+                <div style={{ ...lbl, marginBottom: '14px' }}>This month, cash basis</div>
                 <PnlSectionHead sectionKey="revenue" title="Revenue" />
                 {pnlSections.revenue && <>
                   <DrillLine l="Direct sales" v={m0(directRev)} onDrill={() => openDrill({ title: 'Direct sales', period: demoMonthLabel, rows: drillDirectRows(), totalN: directRev, totalV: m0(directRev) })} />
@@ -835,9 +816,9 @@ export default function Demo({ demoEmbed = false }) {
                 <PnlSectionHead sectionKey="cogs" title="Cost of goods sold" />
                 {pnlSections.cogs && <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '2px 0 8px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '13px', color: MUTED }}>Cost to make one item:</span>
+                    <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>Cost to make one item:</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: MUTED }}>$<input value={costPerBag} onChange={e => setCostPerBag(Number(e.target.value) || 0)} type="number" step="0.25" style={{ ...inp, width: '74px', padding: '6px 9px' }} /></span>
-                    <span style={{ fontSize: '12px', color: '#8492A8' }}>← estimate, set the real number</span>
+                    <span style={{ fontSize: 'var(--fs-s,12px)', color: '#94A2B8' }}>an estimate, type the real one</span>
                   </div>
                   <DrillLine l={`Cost of goods sold (${soldBags} items × ${money(costPerBag)})`} v={`−${m0(cogs)}`}
                     onDrill={() => openDrill({ title: 'Cost of goods sold', period: demoMonthLabel, rows: drillCogsRows(), totalN: cogs, totalV: `−${m0(cogs)}` })} />
@@ -865,7 +846,7 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <span style={{ ...lbl }}>Compare</span>
                 {[2, 3, 6, 12].map(n => (
-                  <button key={n} onClick={() => setPnlMonths(n)} style={{ padding: '7px 15px', borderRadius: '4px', border: `1px solid ${pnlMonths === n ? '#8492A8' : BORDER}`, background: pnlMonths === n ? '#F3F6FB' : CARDBG, color: pnlMonths === n ? '#07142A' : MUTED, ...btn, fontSize: '13px' }}>{n} mo</button>
+                  <button key={n} onClick={() => setPnlMonths(n)} style={{ padding: '7px 15px', borderRadius: '4px', border: `1px solid ${pnlMonths === n ? '#94A2B8' : BORDER}`, background: pnlMonths === n ? '#F3F6FB' : CARDBG, color: pnlMonths === n ? '#07142A' : MUTED, ...btn, fontSize: 'var(--fs-m,13px)' }}>{n} mo</button>
                 ))}
               </div>
 
@@ -882,12 +863,12 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '12px' }}>Profit &amp; loss — {baseL.m} → {lastL.m}</div>
+                <div style={{ ...lbl, marginBottom: '12px' }}>{baseL.m} to {lastL.m}</div>
                 <div className="jm-pnl-scroll">
                   <div style={{ minWidth: 'min(100%, max-content)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', paddingBottom: '8px', borderBottom: `1px solid ${BORDER}` }}>
                       <span style={{ ...lbl, width: '162px', flexShrink: 0, position: 'sticky', left: 0, background: CARDBG }} />
-                      {lines.map((l, i) => <span key={l.m + i} style={{ ...lbl, width: '74px', flexShrink: 0, textAlign: 'right', color: i === lines.length - 1 ? INK : '#8492A8' }}>{l.m}</span>)}
+                      {lines.map((l, i) => <span key={l.m + i} style={{ ...lbl, width: '74px', flexShrink: 0, textAlign: 'right', color: i === lines.length - 1 ? INK : '#94A2B8' }}>{l.m}</span>)}
                       {pnlMonths === 2 && <span style={{ ...lbl, width: '66px', flexShrink: 0, textAlign: 'right' }}>Δ</span>}
                     </div>
                     {PNL_ROWS.map(row => {
@@ -897,21 +878,21 @@ export default function Demo({ demoEmbed = false }) {
                       return (
                         <div key={row.key} style={{ display: 'flex', alignItems: 'center', padding: isNet ? '10px 0 2px' : '6px 0', borderTop: strong ? `1px solid ${BORDER}` : `1px solid ${CREAM}` }}>
                           <span style={{ width: '162px', flexShrink: 0, position: 'sticky', left: 0, background: CARDBG, fontSize: isNet ? '14px' : '13px', color: strong ? INK : MUTED, fontWeight: strong ? 700 : 400 }}>{row.label}</span>
-                          {lines.map((l, i) => { const cv = val(l); return <span key={l.m + i} style={{ width: '74px', flexShrink: 0, textAlign: 'right', fontFamily: MONO, fontSize: '12px', fontWeight: strong ? 600 : 400, color: isNet ? (cv >= 0 ? GREEN : RED) : (strong ? INK : '#F3F6FB') }}>{sgn(cv)}</span> })}
-                          {pnlMonths === 2 && <span style={{ width: '66px', flexShrink: 0, textAlign: 'right', fontFamily: MONO, fontSize: '12px', fontWeight: 600, color: delta === 0 ? '#8492A8' : (delta >= 0 ? GREEN : RED) }}>{delta === 0 ? '—' : (delta > 0 ? '+' : '') + sgn(delta)}</span>}
+                          {lines.map((l, i) => { const cv = val(l); return <span key={l.m + i} style={{ width: '74px', flexShrink: 0, textAlign: 'right', fontFamily: MONO, fontSize: 'var(--fs-s,12px)', fontWeight: strong ? 600 : 400, color: isNet ? (cv >= 0 ? GREEN : RED) : (strong ? INK : '#F3F6FB') }}>{sgn(cv)}</span> })}
+                          {pnlMonths === 2 && <span style={{ width: '66px', flexShrink: 0, textAlign: 'right', fontFamily: MONO, fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: delta === 0 ? '#94A2B8' : (delta >= 0 ? GREEN : RED) }}>{delta === 0 ? '—' : (delta > 0 ? '+' : '') + sgn(delta)}</span>}
                         </div>
                       )
                     })}
                   </div>
                 </div>
-                <p style={{ fontSize: '12px', color: MUTED, marginTop: '12px' }}>Costs shown negative. {pnlMonths === 2 ? 'Δ green = better for profit, red = worse.' : 'Scroll sideways for the full range.'}</p>
+                <p style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '12px' }}>Costs shown negative. {pnlMonths === 2 ? 'Δ green = better for profit, red = worse.' : 'Scroll sideways for the full range.'}</p>
               </div>
 
               <div style={{ ...card, marginTop: '16px', background: CHAR, borderColor: CHAR, color: CREAM, fontSize: '14px', lineHeight: 1.6 }}>
-                <div style={{ ...lbl, color: '#F0A08C', marginBottom: '8px' }}>Why the net moved {tNetDelta >= 0 ? '+' : ''}{sgn(tNetDelta)} ({baseL.m} → {lastL.m})</div>
+                <div style={{ ...lbl, marginBottom: '8px' }}>Why the net moved {tNetDelta >= 0 ? '+' : ''}{sgn(tNetDelta)} from {baseL.m} to {lastL.m}</div>
                 <>Revenue {tRevDelta >= 0 ? 'climbed' : 'fell'} <b>{sgn(Math.abs(tRevDelta))}</b>{tBest && tBest.delta > 0 ? <> (mostly <b>{tBest.label}</b>, {sgn(tBest.delta)})</> : null}. But <b>{tWorst.label}</b> moved <b>{sgn(tWorst.delta)}</b> against you. {tNetDelta >= 0
-                  ? <>Net came out <b>{sgn(tNetDelta)} better</b> — keep pulling the levers that turned green.</>
-                  : <>Net came out <b>{sgn(Math.abs(tNetDelta))} worse</b> — that red line is exactly what ate your gains, and exactly what to fix.</>}</>
+                  ? <>Net came out <b>{sgn(tNetDelta)} better</b>.</>
+                  : <>Net came out <b>{sgn(Math.abs(tNetDelta))} lower</b>.</>}</>
               </div>
             </>
           )}
@@ -927,7 +908,7 @@ export default function Demo({ demoEmbed = false }) {
                 <select value={rngB} onChange={e => { const v = Number(e.target.value); setRangeEnd(v); if (v < rngA) setRangeStart(v) }} style={{ ...inp, padding: '8px 12px', cursor: 'pointer' }}>
                   {monthsAll.map((m, i) => <option key={i} value={i}>{m.m}</option>)}
                 </select>
-                <span style={{ fontSize: '13px', color: MUTED }}>{rngMonthCount} month{rngMonthCount > 1 ? 's' : ''} combined</span>
+                <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{rngMonthCount} month{rngMonthCount > 1 ? 's' : ''} combined</span>
               </div>
 
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -937,7 +918,7 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '14px' }}>Profit &amp; loss — {rngLabel} (combined)</div>
+                <div style={{ ...lbl, marginBottom: '14px' }}>{rngLabel}, added together</div>
                 {PNL_ROWS.map(row => {
                   const strong = row.kind === 'subtotal' || row.kind === 'total', isNet = row.kind === 'total'
                   const v = row.cost ? -rngAgg[row.key] : rngAgg[row.key]
@@ -952,7 +933,7 @@ export default function Demo({ demoEmbed = false }) {
                   }
                   return <Row key={row.key} l={row.label} v={sgn(v)} bold={strong} top={strong} neg={isNet ? rngAgg.net < 0 : false} />
                 })}
-                <p style={{ fontSize: '12px', color: MUTED, marginTop: '12px' }}>Every month from {rngLabel} added together. Costs shown negative.</p>
+                <p style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '12px' }}>Every month from {rngLabel} added together. Costs shown negative.</p>
               </div>
             </>
           )}
@@ -963,23 +944,21 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Out on shelves" v={bagsOut} sub={`${m0(onShelfVal)} of product in ${consign.length} stores`} accent={KRAFT} />
                 <KPI k="Collected" v={m0(cashCollected)} sub="checks in the door" accent={GREEN} />
-                <KPI k="Stores owe you" v={m0(owedVal)} sub={`${owedUnits} sold, not paid yet`} accent={owedUnits ? SPICE : GREEN} />
-                <KPI k="Missing" v={missUnits} sub={`${m0(missVal)} to chase`} accent={missUnits ? RED : GREEN} />
               </div>
 
               {(owedUnits > 0 || missUnits > 0) && (
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
                   {owedUnits > 0 && (
                     <button type="button" onClick={() => setAlertOpen(alertOpen === 'owed' ? null : 'owed')} aria-expanded={alertOpen === 'owed'}
-                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'owed' ? SPICE : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
-                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span style={{ color: RED, fontWeight: 600 }}> · 1 late</span> : null}</span>
+                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'owed' ? SPICE : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-m,13px)', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
+                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span> · 1 to follow up</span> : null}</span>
                       <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'owed' ? 'Hide' : 'Show'}</span>
                     </button>
                   )}
                   {missUnits > 0 && (
                     <button type="button" onClick={() => setAlertOpen(alertOpen === 'miss' ? null : 'miss')} aria-expanded={alertOpen === 'miss'}
-                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'miss' ? RED : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
-                      <span><b style={{ color: INK }}>{missUnits} pieces</b> missing ({m0(missVal)}) · {R.filter(c => c.variance > 0).length} stores</span>
+                      style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'miss' ? RED : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-m,13px)', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
+                      <span><b style={{ color: INK }}>{missUnits} pieces</b> to recount ({m0(missVal)}) · {R.filter(c => c.variance > 0).length} stores</span>
                       <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'miss' ? 'Hide' : 'Show'}</span>
                     </button>
                   )}
@@ -990,7 +969,7 @@ export default function Demo({ demoEmbed = false }) {
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ ...lbl, color: SPICE }}>Sold, not paid yet</div>
-                    <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{m0(owedVal)}</b> across {R.filter(c => c.soldUnpaid > 0).length} stores</div>
+                    <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{m0(owedVal)}</b> across {R.filter(c => c.soldUnpaid > 0).length} stores</div>
                   </div>
                   {R.filter(c => c.soldUnpaid > 0).sort((a, b) => b.owedVal - a.owedVal).map((c, i) => {
                     const st = owedStatus(c)
@@ -999,8 +978,8 @@ export default function Demo({ demoEmbed = false }) {
                         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 6px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', gap: '8px 14px', flexWrap: 'wrap', borderRadius: '4px', minHeight: '40px' }}>
                         <div style={{ minWidth: 0 }}>
                           <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
-                          <span style={{ fontSize: '12px', color: MUTED }}> · {c.soldUnpaid} pieces</span>
-                          <div style={{ fontSize: '12px', color: st.late ? RED : MUTED, marginTop: '2px', fontWeight: st.late ? 600 : 400 }}>{st.text}</div>
+                          <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}> · {c.soldUnpaid} pieces</span>
+                          <div style={{ fontSize: 'var(--fs-s,12px)', color: st.late ? RED : MUTED, marginTop: '2px', fontWeight: st.late ? 600 : 400 }}>{st.text}</div>
                         </div>
                         <span style={{ ...big, fontSize: '15px', color: INK }}>{money(c.owedVal)}</span>
                       </div>
@@ -1012,20 +991,20 @@ export default function Demo({ demoEmbed = false }) {
               {alertOpen === 'miss' && R.some(c => c.variance > 0) && (
                 <div style={{ ...card, marginBottom: '16px', background: 'rgba(240,160,140,.10)', borderColor: '#1D3350' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                    <div style={{ ...lbl, color: RED }}>Missing from shelves</div>
-                    <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: RED }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
+                    <div style={{ ...lbl, color: RED }}>To recount</div>
+                    <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
                   </div>
                   {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
                     <div key={c.id} onClick={() => { setExpanded(c.id); setScrollConsignId(c.id) }} onKeyDown={tapKey(() => { setExpanded(c.id); setScrollConsignId(c.id) })} role="button" tabIndex={0}
                       style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderTop: i ? '1px solid #1D3350' : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap', minHeight: '40px' }}>
                       <div>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
-                        <span style={{ fontSize: '12px', color: MUTED }}> · {c.variance} {c.variance === 1 ? 'piece' : 'pieces'} · {c.diagnosis ? c.diagnosis : 'needs a reason'}</span>
+                        <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}> · {c.variance} {c.variance === 1 ? 'piece' : 'pieces'} · {c.diagnosis ? c.diagnosis : 'needs a reason'}</span>
                       </div>
                       <span style={{ ...big, fontSize: '15px', color: RED }}>{money(c.varVal)}</span>
                     </div>
                   ))}
-                  <p style={{ fontSize: '12px', color: MUTED, marginTop: '10px', lineHeight: 1.5 }}>Pieces gone from the shelf that nobody paid for. Open a store, pick the reason, then bill the ones the store sold and write off the rest when you close the cycle.</p>
+                  <p style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '10px', lineHeight: 1.5 }}>Pieces gone from the shelf that nobody paid for. Open a store, pick the reason, then bill the ones the store sold and write off the rest when you close the cycle.</p>
                 </div>
               )}
 
@@ -1033,7 +1012,7 @@ export default function Demo({ demoEmbed = false }) {
                 style={{ ...inp, width: '100%', boxSizing: 'border-box', fontSize: '16px', marginBottom: '12px', background: CARDBG }} />
 
               {!adding ? (
-                <button onClick={() => setAdding(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a consignment partner</button>
+                <button onClick={() => setAdding(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Add a consignment partner</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New consignment partner</div>
@@ -1049,7 +1028,7 @@ export default function Demo({ demoEmbed = false }) {
                 </div>
               )}
 
-              {consignVisible.length === 0 && <div style={{ fontSize: '13px', color: MUTED, padding: '8px 2px 16px' }}>No store matches “{consignSearch}”.</div>}
+              {consignVisible.length === 0 && <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, padding: '8px 2px 16px' }}>No store matches “{consignSearch}”.</div>}
 
               {consignVisible.map((c, idx) => {
                 const open = expanded === c.id
@@ -1060,7 +1039,7 @@ export default function Demo({ demoEmbed = false }) {
                   : c.status === 'reconciled'
                     ? { c: GREEN, t: 'Count matches' }
                     : c.status === 'short'
-                      ? { c: RED, t: `${c.variance} missing` }
+                      ? { c: RED, t: `${c.variance} to recount` }
                       : c.status === 'over'
                         ? { c: AMBER, t: `${-c.variance} over` }
                         : { c: MUTED, t: 'Not counted' }
@@ -1073,45 +1052,45 @@ export default function Demo({ demoEmbed = false }) {
                 const ACTS = { drop: ['Drop', 'Dropped off product', 'Pieces you left at the store today.', 'Pieces dropped off', 'e.g. 36'], sold: ['Sold', 'Sold, not paid yet', 'Pieces the store says it sold and has not paid for. They come off the shelf and go on what the store owes.', 'Pieces sold', 'e.g. 12'], pay: ['Pay', 'Got paid', 'The check amount. Pieces are worked out from the price per piece.', 'Check amount $', 'e.g. 255'], pickup: ['Pickup', 'Picked up product', 'Pieces the store gave back to you.', 'Pieces picked up', 'e.g. 5'], count: ['Count', 'Shelf count', 'What is physically on the shelf. It is checked against what the books say should be there.', 'Pieces on the shelf', 'e.g. 8'] }
                 const payPieces = act === 'pay' && Number(val) > 0 ? piecesFor(Number(val), c.price) : null
                 const canSave = val !== '' && (act === 'count' ? Number(val) >= 0 : Number(val) > 0)
-                const mini = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '9px 13px', ...btn, fontSize: '12.5px', color: INK, minHeight: '40px' }
+                const mini = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '9px 13px', ...btn, fontSize: 'var(--fs-s2,12.5px)', color: INK, minHeight: '40px' }
                 const Metric = ({ k, v, sub, color }) => (
-                  <div style={{ background: CREAM, borderRadius: '4px', padding: '10px 12px', minWidth: 0 }}>
-                    <div style={{ ...lbl, fontSize: '12px' }}>{k}</div>
-                    <div style={{ ...big, fontSize: '20px', color: color || INK, marginTop: '2px' }}>{v}</div>
-                    <div style={{ fontSize: '12px', color: MUTED, marginTop: '1px' }}>{sub}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ ...lbl, fontSize: 'var(--fs-s,12px)' }}>{k}</div>
+                    <div style={{ ...big, fontSize: '20px', color: INK, marginTop: '2px' }}>{v}</div>
+                    <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '1px' }}>{sub}</div>
                   </div>
                 )
                 return (
                   <div key={c.id}>
-                    {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
+                    {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: 'var(--fs-s,12px)', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
                     <div id={`consign-store-${c.id}`} style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? CHAR : (c.status === 'short' ? '#1D3350' : BORDER) }}>
                       <div onClick={() => setExpanded(open ? null : c.id)} style={{ padding: '15px 18px', cursor: 'pointer' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                           <div>
                             <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
-                            <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{price2(c.price)}/piece · last spoke {fmtD(c.lastContact)}</div>
+                            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '3px' }}>{price2(c.price)}/piece · last spoke {fmtD(c.lastContact)}</div>
                           </div>
                           <div className="jm-store-chips" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-                            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#fff', background: badge.c, padding: '5px 11px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{badge.t}</span>
-                            {c.restock && c.restock !== 'good' && <span style={{ fontSize: '12px', fontWeight: 600, color: RM[c.restock].color, background: RM[c.restock].color + '1A', padding: '3px 10px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
+                            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: badge.c === RED ? RED : MUTED, whiteSpace: 'nowrap' }}>{badge.t}</span>
+                            {c.restock && c.restock !== 'good' && <span style={{ fontSize: 'var(--fs-s,12px)', color: INK, whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
                           </div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginTop: '12px' }}>
                           <Metric k="On shelf" v={onShelf} sub={`${m0(onShelf * c.price)} of product`} />
-                          <Metric k="Sold, not paid" v={c.soldUnpaid} sub={c.soldUnpaid ? `owes ${money(c.owedVal)}` : 'nothing owed'} color={c.soldUnpaid ? SPICE : INK} />
+                          <Metric k="Sold, not paid" v={c.soldUnpaid} sub={c.soldUnpaid ? `${money(c.owedVal)} to collect` : 'all paid'} color={c.soldUnpaid ? SPICE : INK} />
                           <Metric k="Paid" v={c.paidUnits} sub={`${m0(c.paid)} collected`} color={GREEN} />
                         </div>
                         <div onClick={e => e.stopPropagation()} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'center' }}>
                           <button type="button" style={mini} onClick={() => setStatementFor(c.id)}>Store statement</button>
-                          <button type="button" style={{ ...mini, color: '#5FD39A', borderColor: '#1D3350' }} onClick={() => { setWaCopied(false); setWaFor(c.id) }}>WhatsApp message</button>
+                          <button type="button" style={mini} onClick={() => { setWaCopied(false); setWaFor(c.id) }}>WhatsApp message</button>
                           {c.soldUnpaid > 0 && (
                             c.billed
-                              ? <span style={{ fontSize: '12.5px', color: st.late ? RED : GREEN, fontWeight: 600 }}>{st.text}</span>
+                              ? <span style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{st.text}</span>
                               : <button type="button" style={{ ...mini, background: '#F3F6FB', color: '#07142A', borderColor: SPICE }} onClick={() => billStore(c.id)}>Bill {money(c.owedVal)} in QuickBooks</button>
                           )}
                         </div>
                         {c.variance > 0 && c.diagnosis && (
-                          <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? 'rgba(240,160,140,.10)' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#1D3350' : BORDER}`, borderRadius: '4px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                          <div style={{ marginTop: '10px', fontSize: 'var(--fs-s2,12.5px)', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? 'rgba(240,160,140,.10)' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#1D3350' : BORDER}`, borderRadius: '4px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
                             <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: c.diagnosis.includes('owes') ? RED : KRAFT, flexShrink: 0 }} />
                             <span>Reason: <b>{c.diagnosis}</b></span>
                           </div>
@@ -1124,21 +1103,21 @@ export default function Demo({ demoEmbed = false }) {
                           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             {Object.entries(ACTS).map(([id, a]) => (
                               <button key={id} type="button" onClick={() => setDraft({ ...draft, [c.id + '_act']: id, [c.id + '_val']: '' })}
-                                style={{ padding: '9px 16px', borderRadius: '20px', border: `1px solid ${act === id ? '#8492A8' : BORDER}`, background: act === id ? '#F3F6FB' : CARDBG, color: act === id ? '#07142A' : MUTED, ...btn, minHeight: '40px' }}>{a[0]}</button>
+                                style={{ padding: '9px 16px', borderRadius: '20px', border: `1px solid ${act === id ? '#94A2B8' : BORDER}`, background: act === id ? '#F3F6FB' : CARDBG, color: act === id ? '#07142A' : MUTED, ...btn, minHeight: '40px' }}>{a[0]}</button>
                             ))}
                           </div>
                           <div style={{ fontSize: '14px', fontWeight: 700, color: INK, margin: '14px 0 4px' }}>{ACTS[act][1]}</div>
-                          <p style={{ fontSize: '12.5px', color: MUTED, margin: '0 0 8px', lineHeight: 1.45 }}>{ACTS[act][2]}</p>
+                          <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED, margin: '0 0 8px', lineHeight: 1.45 }}>{ACTS[act][2]}</p>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                            <label style={{ fontSize: '12px', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>Visit date
+                            <label style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>Visit date
                               <input type="date" value={dv(c.id + '_date') || todayStr} onChange={e => setDv(c.id + '_date', e.target.value)} style={{ ...inp, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px' }} />
                             </label>
-                            <label style={{ fontSize: '12px', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>{ACTS[act][3]}
+                            <label style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, fontWeight: 600, flex: '1 1 130px' }}>{ACTS[act][3]}
                               <input type="number" inputMode="decimal" value={val} onChange={e => setDv(c.id + '_val', e.target.value)} placeholder={ACTS[act][4]} style={{ ...inp, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px' }} />
                             </label>
                             <button type="button" disabled={!canSave} onClick={() => logVisit(c.id)} style={{ flex: '1 1 150px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '12px 14px', ...btn, opacity: canSave ? 1 : 0.45, minHeight: '42px' }}>{act === 'pay' ? 'Log payment' : 'Log this visit'}</button>
                           </div>
-                          {payPieces != null && <div style={{ fontSize: '12.5px', color: MUTED, marginTop: '8px' }}>Covers {payPieces} pieces at {price2(c.price)} each.</div>}
+                          {payPieces != null && <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED, marginTop: '8px' }}>Covers {payPieces} pieces at {price2(c.price)} each.</div>}
 
                           <div style={{ ...lbl, margin: '18px 0 6px' }}>Count against the books</div>
                           <div style={{ background: CREAM, borderRadius: '4px', padding: '14px 16px' }}>
@@ -1149,20 +1128,20 @@ export default function Demo({ demoEmbed = false }) {
                             <Row l="Books say on the shelf" v={Math.max(c.expected, 0)} bold top />
                             <Row l={`Your count (${fmtD(c.countedDate)})`} v={c.counted == null ? 'not counted' : c.counted} />
                             <Row
-                              l={c.variance > 0 ? 'Missing' : c.variance < 0 ? 'Over, recount' : 'Count matches the books'}
+                              l={c.variance > 0 ? 'To recount' : c.variance < 0 ? 'Over, recount' : 'Count matches the books'}
                               v={c.variance > 0 ? `${c.variance}  (${money(c.varVal)})` : c.variance < 0 ? `${-c.variance}` : '0'}
                               neg={c.variance > 0} bold top />
                           </div>
 
                           {c.variance > 0 && (
                             <div style={{ marginTop: '14px' }}>
-                              <div style={{ ...lbl, marginBottom: '6px' }}>Why are {c.variance} missing?</div>
+                              <div style={{ ...lbl, marginBottom: '6px' }}>Where did {c.variance} go?</div>
                               <select value={c.diagnosis} onChange={e => upd(c.id, { diagnosis: e.target.value })} style={{ ...inp, width: '100%', cursor: 'pointer' }}>
                                 {DIAGNOSES.map(d => <option key={d} value={d}>{d || 'Pick a reason…'}</option>)}
                               </select>
                               {c.diagnosis === 'Sold but not reported (store owes me)' && (
-                                <div style={{ marginTop: '8px', fontSize: '13px', color: RED, background: 'rgba(240,160,140,.10)', borderRadius: '4px', padding: '9px 12px' }}>
-                                  Then <b>{c.store}</b> owes you <b>{money(c.varVal)}</b>. Closing the cycle bills them for the {c.variance} pieces.
+                                <div style={{ marginTop: '8px', fontSize: 'var(--fs-m,13px)', color: RED, background: 'rgba(240,160,140,.10)', borderRadius: '4px', padding: '9px 12px' }}>
+                                  Then <b>{c.store}</b> pays you <b>{money(c.varVal)}</b>. Closing the cycle bills them for the {c.variance} pieces.
                                 </div>
                               )}
                             </div>
@@ -1173,7 +1152,7 @@ export default function Demo({ demoEmbed = false }) {
                               <div style={{ ...lbl, margin: '18px 0 8px' }}>Drop-offs</div>
                               <div style={{ border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>
                                 {drops.map((r, i) => (
-                                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none', fontSize: '13px' }}>
+                                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none', fontSize: 'var(--fs-m,13px)' }}>
                                     <span style={{ fontFamily: MONO, color: INK }}>{fmtD(r.date)}</span>
                                     <span style={{ color: MUTED, flex: 1 }}>{r.label}</span>
                                     <span style={{ fontFamily: MONO, fontWeight: 600, color: KRAFT }}>{r.pieces}</span>
@@ -1187,22 +1166,22 @@ export default function Demo({ demoEmbed = false }) {
                           <div style={{ border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>
                             {ledger.slice().reverse().map((r, i) => (
                               <div key={i} style={{ padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none' }}>
-                                <div style={{ display: 'flex', gap: '10px', fontSize: '13px' }}>
+                                <div style={{ display: 'flex', gap: '10px', fontSize: 'var(--fs-m,13px)' }}>
                                   <span style={{ fontFamily: MONO, color: MUTED, flexShrink: 0, width: '52px' }}>{fmtD(r.date)}</span>
                                   <span style={{ color: INK, fontWeight: 500 }}>{r.label}</span>
                                 </div>
-                                <div style={{ fontFamily: MONO, fontSize: '12px', color: MUTED, marginTop: '3px', paddingLeft: '62px' }}>Shelf {r.shelf} · Owed {money(r.owed * c.price)} · Paid {money(r.paid)}</div>
+                                <div style={{ fontFamily: MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '3px', paddingLeft: '62px' }}>Shelf {r.shelf} · To collect {money(r.owed * c.price)} · Paid {money(r.paid)}</div>
                               </div>
                             ))}
                           </div>
 
                           <div style={{ ...lbl, margin: '18px 0 8px' }}>Store relationship</div>
                           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-                            <span style={{ fontSize: '13px', color: MUTED }}>Last spoke: <b style={{ color: INK }}>{fmtD(c.lastContact)}</b>{c.lastContact ? ` · ${daysSince(c.lastContact)}d ago` : ''}</span>
-                            <button type="button" onClick={() => upd(c.id, { lastContact: todayStr })} style={{ background: KRAFT, color: '#fff', border: '2px solid #E5B96A', borderRadius: '4px', padding: '6px 14px', ...btn, fontSize: '12px', fontWeight: 600 }}>Log a call today</button>
+                            <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>Last spoke: <b style={{ color: INK }}>{fmtD(c.lastContact)}</b>{c.lastContact ? ` · ${daysSince(c.lastContact)}d ago` : ''}</span>
+                            <button type="button" onClick={() => upd(c.id, { lastContact: todayStr })} style={{ background: KRAFT, color: '#fff', border: '2px solid #E5B96A', borderRadius: '4px', padding: '6px 14px', ...btn, fontSize: 'var(--fs-s,12px)', fontWeight: 600 }}>Log a call today</button>
                           </div>
                           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-                            <span style={{ fontSize: '13px', color: MUTED }}>Do they need more?</span>
+                            <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>Do they need more?</span>
                             <select value={c.restock || 'good'} onChange={e => upd(c.id, { restock: e.target.value })} style={{ ...inp, cursor: 'pointer', maxWidth: '200px' }}>
                               {RESTOCK.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
                             </select>
@@ -1211,7 +1190,7 @@ export default function Demo({ demoEmbed = false }) {
 
                           <div style={{ ...lbl, margin: '18px 0 6px' }}>End of cycle</div>
                           <button onClick={() => closeOut(c.id)} style={{ width: '100%', background: 'none', border: `1px solid ${BORDER}`, color: INK, borderRadius: '4px', padding: '12px', ...btn }}>Close cycle {c.cycle || 1} and start a fresh count</button>
-                          <p style={{ fontSize: '12px', color: MUTED, marginTop: '7px', lineHeight: 1.5 }}>
+                          <p style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '7px', lineHeight: 1.5 }}>
                             {c.variance > 0
                               ? <>Settles the <b>{c.variance} missing</b> {c.diagnosis === 'Sold but not reported (store owes me)' ? <>by <b style={{ color: RED }}>billing the store {money(c.varVal)}</b></> : <>as a <b>write-off</b></>}, then starts cycle {(c.cycle || 1) + 1} from what is on the shelf now.</>
                               : <>Starts cycle {(c.cycle || 1) + 1} from what is on the shelf now. Old gaps do not carry forward.</>}
@@ -1234,13 +1213,13 @@ export default function Demo({ demoEmbed = false }) {
                         <div>
                           <div style={{ ...lbl, color: SPICE }}>{BIZ} · Consignment statement</div>
                           <div style={{ ...big, fontSize: '22px', color: INK, marginTop: '4px' }}>{c.store}</div>
-                          <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>As of {fmtAsOfLong(DEMO_AS_OF)} · {price2(c.price)} per piece</div>
+                          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '3px' }}>As of {fmtAsOfLong(DEMO_AS_OF)} · {price2(c.price)} per piece</div>
                         </div>
                         <button type="button" onClick={() => setStatementFor(null)} aria-label="Close" style={{ background: 'none', border: 'none', fontSize: '24px', color: MUTED, cursor: 'pointer', lineHeight: 1, minHeight: '40px' }}>×</button>
                       </div>
                       <div style={{ margin: '16px 0 6px', borderTop: `1px solid ${BORDER}` }}>
                         {rows.map((r, i) => (
-                          <div key={i} style={{ display: 'flex', gap: '10px', padding: '9px 0', borderBottom: `1px solid ${CREAM}`, fontSize: '13px' }}>
+                          <div key={i} style={{ display: 'flex', gap: '10px', padding: '9px 0', borderBottom: `1px solid ${CREAM}`, fontSize: 'var(--fs-m,13px)' }}>
                             <span style={{ fontFamily: MONO, color: MUTED, width: '52px', flexShrink: 0 }}>{fmtD(r.date)}</span>
                             <span style={{ color: INK, flex: 1 }}>{r.label}</span>
                             <span style={{ fontFamily: MONO, color: MUTED, whiteSpace: 'nowrap' }}>shelf {r.shelf}</span>
@@ -1272,7 +1251,7 @@ export default function Demo({ demoEmbed = false }) {
                       <div style={{ background: '#16304F', color: '#fff', padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '15px' }}>{c.store}</div>
-                          <div style={{ fontSize: '12px', opacity: 0.85 }}>WhatsApp message, ready to send</div>
+                          <div style={{ fontSize: 'var(--fs-s,12px)', opacity: 0.85 }}>WhatsApp message, ready to send</div>
                         </div>
                         <button type="button" onClick={() => setWaFor(null)} aria-label="Close" style={{ background: 'none', border: 'none', fontSize: '24px', color: '#fff', cursor: 'pointer', lineHeight: 1, minHeight: '40px' }}>×</button>
                       </div>
@@ -1281,7 +1260,7 @@ export default function Demo({ demoEmbed = false }) {
                       </div>
                       <div style={{ padding: '14px 18px', display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <button type="button" onClick={() => { try { navigator.clipboard && navigator.clipboard.writeText(text) } catch (e) {} setWaCopied(true) }} style={{ flex: 1, background: '#16304F', color: '#fff', border: 'none', borderRadius: '4px', padding: '12px', ...btn }}>{waCopied ? 'Copied' : 'Copy message'}</button>
-                        <span style={{ fontSize: '12px', color: MUTED, flex: 1, lineHeight: 1.4 }}>Written from this store&rsquo;s counts and payments.</span>
+                        <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, flex: 1, lineHeight: 1.4 }}>Written from this store&rsquo;s counts and payments.</span>
                       </div>
                     </div>
                   </div>
@@ -1300,7 +1279,7 @@ export default function Demo({ demoEmbed = false }) {
                 <KPI k="Avg $ / unit" v={directUnits ? money(directRev / directUnits) : '—'} sub="$13 retail vs ~$8.5 consignment" accent={KRAFT} />
               </div>
               {!addingD ? (
-                <button onClick={() => setAddingD(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Log a direct sale</button>
+                <button onClick={() => setAddingD(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Log a direct sale</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New direct sale</div>
@@ -1324,13 +1303,13 @@ export default function Demo({ demoEmbed = false }) {
                 <div key={d.id} id={`direct-sale-${d.id}`} style={{ ...card, marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', ...(highlightDirectId === d.id ? { boxShadow: `inset 0 0 0 2px ${SPICE}`, background: '#0E2138' } : {}) }}>
                   <div>
                     <div style={{ ...big, fontSize: '18px', color: INK }}>{d.who}</div>
-                    <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>
-                      <span style={{ fontWeight: 600, color: KRAFT }}>{d.source}</span> · {d.units} units · {d.units ? money(d.rev / d.units) : '$0'}/unit · <span style={{ color: GREEN, fontWeight: 600 }}>{m0(d.rev - d.units * costPerBag)} profit</span>
+                    <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>
+                      {d.source} · {d.units} units · {d.units ? money(d.rev / d.units) : '$0'}/unit · {m0(d.rev - d.units * costPerBag)} profit
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span style={{ ...big, fontSize: '22px', color: GREEN }}>{m0(d.rev)}</span>
-                    <button onClick={() => removeDirect(d.id)} style={{ background: 'none', border: 'none', color: '#8492A8', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+                    <span style={{ ...big, fontSize: '22px', color: INK }}>{m0(d.rev)}</span>
+                    <button onClick={() => removeDirect(d.id)} style={{ background: 'none', border: 'none', color: '#94A2B8', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}>×</button>
                   </div>
                 </div>
               ))}
@@ -1343,10 +1322,10 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Ad spend / mo" v={m0(adSpend)} sub="all channels" />
                 <KPI k="Return" v={m0(adRev)} sub={`${(adRev / adSpend).toFixed(1)}x overall`} accent={GREEN} />
-                <KPI k="Wasted" v={m0(wastedSpend)} sub="on losing channels" accent={RED} />
+                <KPI k="Not earning back" v={m0(wastedSpend)} sub="on losing channels" accent={RED} />
               </div>
               {!addingA ? (
-                <button onClick={() => setAddingA(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a channel</button>
+                <button onClick={() => setAddingA(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Add a channel</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New ad channel</div>
@@ -1368,18 +1347,18 @@ export default function Demo({ demoEmbed = false }) {
               {ads.slice().sort((a, b) => (b.spend ? b.rev / b.spend : 0) - (a.spend ? a.rev / a.spend : 0)).map(a => {
                 const roas = a.spend ? a.rev / a.spend : 0, vd = verdict(roas), open = expanded === a.id
                 return (
-                  <div key={a.id} style={{ ...card, marginBottom: '10px', padding: 0, overflow: 'hidden', borderColor: open ? '#8492A8' : BORDER }}>
+                  <div key={a.id} style={{ ...card, marginBottom: '10px', padding: 0, overflow: 'hidden', borderColor: open ? '#94A2B8' : BORDER }}>
                     <div onClick={() => setExpanded(open ? null : a.id)} style={{ padding: '16px 18px', cursor: 'pointer' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div>
                           <div style={{ ...big, fontSize: '18px', color: INK }}>{a.channel}</div>
-                          <div style={{ fontSize: '12.5px', color: MUTED, marginTop: '3px' }}>{m0(a.spend)} spent → {m0(a.rev)} back · <b style={{ color: vd.c }}>{roas.toFixed(1)}x{a.tracked ? '' : ' est.'}</b></div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: a.tracked ? KRAFT : AMBER, marginTop: '5px' }}><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: a.tracked ? KRAFT : AMBER, flexShrink: 0 }} />{a.track}</div>
+                          <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED, marginTop: '3px' }}>{m0(a.spend)} spent, {m0(a.rev)} back. {roas.toFixed(1)}x{a.tracked ? '' : ', estimated'}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{a.track}</div>
                         </div>
-                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#fff', background: vd.c, padding: '5px 12px', borderRadius: '20px' }}>{vd.t}</span>
+                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: vd.t === 'Cut back' ? RED : INK }}>{vd.t}</span>
                       </div>
                       <div style={{ marginTop: '12px', height: '8px', background: CREAM, borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
-                        <div style={{ width: `${Math.min(roas / 4 * 100, 100)}%`, background: vd.c }} />
+                        <div style={{ width: `${Math.min(roas / 4 * 100, 100)}%`, background: '#4F6C93' }} />
                       </div>
                     </div>
                     {open && (
@@ -1387,18 +1366,18 @@ export default function Demo({ demoEmbed = false }) {
                         <div style={{ ...lbl, margin: '14px 0 8px' }}>Update this month</div>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <div style={{ flex: 1, minWidth: '130px' }}>
-                            <div style={{ fontSize: '12px', color: MUTED, marginBottom: '4px' }}>$ spent</div>
+                            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '4px' }}>$ spent</div>
                             <input value={a.spend} onChange={e => setAdField(a.id, 'spend', e.target.value)} type="number" style={{ ...inp, width: '100%' }} />
                           </div>
                           <div style={{ flex: 1, minWidth: '130px' }}>
-                            <div style={{ fontSize: '12px', color: MUTED, marginBottom: '4px' }}>$ sales driven</div>
+                            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '4px' }}>$ sales driven</div>
                             <input value={a.rev} onChange={e => setAdField(a.id, 'rev', e.target.value)} type="number" style={{ ...inp, width: '100%' }} />
                           </div>
                         </div>
                         <div style={{ ...lbl, margin: '14px 0 6px' }}>How it's tracked</div>
                         <input value={a.track} onChange={e => setAdField(a.id, 'track', e.target.value)} placeholder="Promo code / pixel — leave blank if untracked" style={{ ...inp, width: '100%' }} />
                         <div style={{ display: 'flex', marginTop: '14px' }}>
-                          <button onClick={() => removeAd(a.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0A08C', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>Delete channel</button>
+                          <button onClick={() => removeAd(a.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0A08C', fontSize: 'var(--fs-m,13px)', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>Delete channel</button>
                         </div>
                       </div>
                     )}
@@ -1416,15 +1395,15 @@ export default function Demo({ demoEmbed = false }) {
                   onClick={() => openDrill({ title: 'Income to post', period: demoMonthLabel, rows: drillCloseIncomeRows(), totalN: closeIncome, totalV: m0(closeIncome) })} />
                 <KPI k="Cost of goods to book" v={m0(closeCogs)} sub={`${closeUnits} items × ${money(costPerBag)}`} accent={KRAFT}
                   onClick={() => openDrill({ title: 'Cost of goods to book', period: demoMonthLabel, rows: drillCloseCogsRows(), totalN: closeCogs, totalV: m0(closeCogs) })} />
-                <KPI k="AR to invoice" v={m0(closeAR)} sub="stores that owe you" accent={closeAR ? RED : MUTED}
+                <KPI k="AR to invoice" v={m0(closeAR)} sub="sold in stores, ready to bill" accent={closeAR ? RED : MUTED}
                   onClick={closeAR > 0 ? () => openDrill({ title: 'AR to invoice', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) }) : undefined} />
               </div>
 
               <div style={{ ...card }}>
                 <div style={{ ...lbl, color: KRAFT, margin: '2px 0 4px' }}>Income to post</div>
                 <DrillLine l="Consignment collected" v={m0(cashCollected)} onDrill={() => openDrill({ title: 'Consignment collected', period: demoMonthLabel, rows: drillConsignRows(), totalN: cashCollected, totalV: m0(cashCollected) })} />
-                <DrillLine l="Direct sales — non-Shopify (market, pop-up, cash, wholesale)" v={m0(offlineDirectRev)}
-                  onDrill={() => openDrill({ title: 'Direct sales — non-Shopify', period: demoMonthLabel, rows: direct.filter(x => x.source !== 'Shopify / online').map(d => ({ l: d.who, sub: d.source, n: d.rev, v: m0(d.rev) })), totalN: offlineDirectRev, totalV: m0(offlineDirectRev) })} />
+                <DrillLine l="Direct sales outside Shopify (market, pop-up, cash, wholesale)" v={m0(offlineDirectRev)}
+                  onDrill={() => openDrill({ title: 'Direct sales outside Shopify', period: demoMonthLabel, rows: direct.filter(x => x.source !== 'Shopify / online').map(d => ({ l: d.who, sub: d.source, n: d.rev, v: m0(d.rev) })), totalN: offlineDirectRev, totalV: m0(offlineDirectRev) })} />
                 <Row l="Total income to post" v={m0(closeIncome)} bold top tie />
 
                 <div style={{ ...lbl, color: KRAFT, margin: '16px 0 4px' }}>Cost of goods sold</div>
@@ -1440,7 +1419,7 @@ export default function Demo({ demoEmbed = false }) {
                 )}
 
                 <div style={{ marginTop: '16px', padding: '12px 14px', background: CREAM, borderRadius: '4px', border: `1px dashed ${BORDER}` }}>
-                  <div style={{ ...lbl, marginBottom: '4px' }}>Booked elsewhere — do NOT re-enter</div>
+                  <div style={{ ...lbl, marginBottom: '4px' }}>Already booked by Shopify</div>
                   <DrillLine l="Shopify online sales" v={m0(shopifyRev)}
                     onDrill={() => openDrill({ title: 'Shopify online sales', period: demoMonthLabel, rows: drillShopifyRows(), totalN: shopifyRev, totalV: m0(shopifyRev) })} />
                 </div>
@@ -1451,7 +1430,7 @@ export default function Demo({ demoEmbed = false }) {
                   { memo: 'Cost of goods sold', debit: 'COGS', credit: 'Inventory', amount: closeCogs },
                   ...(closeAR > 0 ? [{ memo: 'Sold not reported — AR', debit: 'Accounts receivable', credit: 'Sales income', amount: closeAR }] : []),
                 ].map((je, i) => (
-                  <div key={i} style={{ fontSize: '12px', color: MUTED, padding: '6px 0', borderTop: i ? `1px solid ${CREAM}` : 'none' }}>
+                  <div key={i} style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, padding: '6px 0', borderTop: i ? `1px solid ${CREAM}` : 'none' }}>
                     <span style={{ color: INK, fontWeight: 600 }}>{je.memo}</span> · Dr {je.debit} / Cr {je.credit} · {money(je.amount)}
                   </div>
                 ))}
@@ -1463,20 +1442,20 @@ export default function Demo({ demoEmbed = false }) {
           {tab === 'askai' && (
             <>
               {[
-                { q: 'Which store owes me the most right now?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 items missing</b> (~$56), most likely sold-but-unreported. Across all stores you&rsquo;re owed about <b>{m0(missVal)}</b> — invoice the worst offenders.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
-                { q: 'Where am I wasting ad money?', a: <>Three channels are underwater — <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
-                { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and collecting the <b>{m0(missVal)}</b> still owed on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
+                { q: 'Which store should I bill first?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 pieces sold and not reported yet</b> (~$56). Across all stores that comes to about <b>{m0(missVal)}</b>, ready to bill.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
+                { q: 'Which ads are not paying off?', a: <>Three cost more than they bring in: <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
+                { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and billing the <b>{m0(missVal)}</b> sold on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
               ].map((m, i) => (
                 <div key={i} style={{ marginBottom: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
                     <div style={{ background: '#F3F6FB', color: '#07142A', padding: '10px 14px', borderRadius: '14px 14px 4px 14px', maxWidth: '80%', fontSize: '14px' }}>{m.q}</div>
                   </div>
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                    <div style={{ width: '30px', height: '30px', borderRadius: '4px', background: '#F3F6FB', color: '#07142A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...big, fontSize: '12px' }}>JK</div>
+                    <div style={{ width: '30px', height: '30px', borderRadius: '4px', background: '#F3F6FB', color: '#07142A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, ...big, fontSize: 'var(--fs-s,12px)' }}>JK</div>
                     <div onClick={m.go} onKeyDown={tapKey(m.go)} role="button" tabIndex={0} className="sm-click"
                       style={{ ...card, padding: '13px 15px', fontSize: '14px', lineHeight: 1.55, maxWidth: '85%', position: 'relative', cursor: 'pointer', flex: 1 }}>
                       {m.a}
-                      <span style={{ position: 'absolute', top: '11px', right: '12px', color: '#8492A8', fontSize: '15px', lineHeight: 1 }} aria-hidden="true">›</span>
+                      <span style={{ position: 'absolute', top: '11px', right: '12px', color: '#94A2B8', fontSize: '15px', lineHeight: 1 }} aria-hidden="true">›</span>
                     </div>
                   </div>
                 </div>
