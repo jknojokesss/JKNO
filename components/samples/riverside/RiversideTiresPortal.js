@@ -211,7 +211,7 @@ const PL_PERIODS = [
   { id: 'all', label: 'All time', full: ytdSpanLabel(), keys: MONTHS.map((m) => m.month), prior: null },
   ...MONTHS.map((m, i) => ({
     id: m.month,
-    label: m.label,
+    label: monthShort(m.label),
     full: monthYear(m),
     keys: [m.month],
     prior: i > 0 ? [MONTHS[i - 1].month] : null,
@@ -289,14 +289,14 @@ function Kpi({ label, value, sub, color = C.ink, tie, onClick }) {
   const inner = (
     <>
       <div style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0', marginBottom: 6, fontFamily: ui, textTransform: 'none' }}>{label}</div>
-      <div style={{ fontSize: 18, color, fontWeight: 600, fontFamily: ui, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 20, color: C.ink, fontWeight: 600, fontFamily: ui, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
         {value}
         {tie ? <TieMark ok /> : null}
       </div>
       {sub ? <div style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, marginTop: 4, fontFamily: ui }}>{sub}</div> : null}
     </>
   )
-  const box = { flex: '1 1 150px', background: C.card, border: `1px solid ${C.hair}`, padding: '14px 16px' }
+  const box = { flex: '1 1 150px', padding: '4px 0' }
   if (!onClick) return <div className="rt-kpi-tile" style={box}>{inner}</div>
   return (
     <button type="button" className="rt-kpi-tile rt-clickrow" onClick={onClick} style={{ ...box, cursor: 'pointer', textAlign: 'left', font: 'inherit', width: 'auto' }}>
@@ -361,7 +361,7 @@ function BarChart({ items, fmt, label }) {
   )
 }
 
-const MIX_COLORS = ['#F0A08C', '#94A2B8', '#94A2B8', '#94A2B8']
+const MIX_COLORS = ['#8DB8FF', '#5B78A1', '#3F587C', '#2B4567']
 
 function ComboRevExpProfitChart({ months, onFullPl }) {
   const W = 420
@@ -380,9 +380,9 @@ function ComboRevExpProfitChart({ months, onFullPl }) {
     <div>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 10, fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.sub }}>
         {[
-          ['Revenue', '#F0A08C'],
-          ['Expenses', '#94A2B8'],
-          ['Profit', '#5FD39A'],
+          ['Revenue', '#4F6C93'],
+          ['Expenses', '#2B4567'],
+          ['Profit', '#D3DCE9'],
         ].map(([l, c]) => (
           <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 10, height: 10, background: c, display: 'inline-block' }} />
@@ -412,21 +412,21 @@ function ComboRevExpProfitChart({ months, onFullPl }) {
           const exp = m.cogs + m.opex
           return (
             <g key={m.month}>
-              <rect x={cx - bw - 2} y={y(m.revenue)} width={bw} height={padT + innerH - y(m.revenue)} fill="#F0A08C" />
-              <rect x={cx + 2} y={y(exp)} width={bw} height={padT + innerH - y(exp)} fill="#1D3350" />
-              <circle cx={cx} cy={y(m.profit)} r={3} fill="#16304F" />
+              <rect x={cx - bw - 2} y={y(m.revenue)} width={bw} height={padT + innerH - y(m.revenue)} fill="#4F6C93" />
+              <rect x={cx + 2} y={y(exp)} width={bw} height={padT + innerH - y(exp)} fill="#2B4567" />
+              <circle cx={cx} cy={y(m.profit)} r={3} fill="#D3DCE9" />
               {i > 0 ? (
                 <line
                   x1={padL + (i - 1) * slot + slot / 2}
                   y1={y(months[i - 1].profit)}
                   x2={cx}
                   y2={y(m.profit)}
-                  stroke="#5FD39A"
+                  stroke="#D3DCE9"
                   strokeWidth="1.2"
                 />
               ) : null}
               <text x={cx} y={H - 8} textAnchor="middle" fontSize="8" fontFamily={ui} fill={C.muted}>
-                {m.label}
+                {monthShort(m.label)}
               </text>
             </g>
           )
@@ -459,9 +459,8 @@ function StackedMixBar({ segments, onClick }) {
 }
 
 function MarginBadge({ margin }) {
-  const bg = margin >= 38 ? C.green : margin >= 22 ? '#1D3350' : THEME.accent
   return (
-    <span className="rt-margin-badge" style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: '#fff', background: bg, padding: '2px 7px', borderRadius: 2 }}>
+    <span className="rt-margin-badge" style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: margin >= 22 ? C.ink : THEME.accent }}>
       {pct(margin)}
     </span>
   )
@@ -470,12 +469,12 @@ function MarginBadge({ margin }) {
 function SourcePill({ source }) {
   const tone =
     source.includes('Distributor') || source.includes('Inventory')
-      ? { bg: '#0B1B2F', color: '#5FD39A' }
+      ? { color: '#D3DCE9' }
       : source.includes('Service')
-        ? { bg: '#0B1B2F', color: '#A6B5CA' }
-        : { bg: '#0B1B2F', color: '#F0A08C' }
+        ? { color: '#A6B5CA' }
+        : { color: '#D3DCE9' }
   return (
-    <span style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', padding: '3px 7px', background: tone.bg, color: tone.color, whiteSpace: 'nowrap' }}>
+    <span style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: tone.color, whiteSpace: 'nowrap' }}>
       {source.replace(' · matched', '').replace(' · same-day', '')}
     </span>
   )
@@ -683,7 +682,7 @@ function FinPeriodBar({ children, compare, onCompareToggle, compareKey, onCompar
           <span>Compare to</span>
           {MONTHS.map((m) => (
             <Pill key={m.month} on={compareKey === m.month} onClick={() => onCompareKey(m.month)}>
-              {m.label}
+              {monthShort(m.label)}
             </Pill>
           ))}
         </div>
@@ -1313,61 +1312,9 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
           books: fmt0(m.profit),
         }}
       />
-      <div
-        role="button"
-        tabIndex={0}
-        className="rt-open-period-card"
-        style={{ ...panel, marginBottom: 28 }}
-        onClick={openOpenPeriodDetail}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openOpenPeriodDetail())}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-          <div style={{ fontFamily: head, fontSize: 'var(--fs-m,13px)', fontWeight: 700, color: C.ink, letterSpacing: '0', textTransform: 'none' }}>
-            Open period · {monthName} · in progress
-          </div>
-          <div style={{ display: 'flex', gap: 6 }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-            {ORDER_PERIODS.filter((p) => p.id !== 'all').map((p) => (
-              <Pill key={p.id} on={period === p.id} onClick={() => setPeriod(p.id)}>
-                {p.label}
-              </Pill>
-            ))}
-          </div>
-        </div>
-        <div className="rt-reg-kpis">
-          {[
-            ['Sales', fmt0(reg.sale), C.ink],
-            ['Est. cost', fmt0(reg.cost), C.ink],
-            ['Est. gross', fmt0(reg.profit), C.green],
-            ['Est. margin', pct(reg.margin), C.ink],
-            ['Tickets', fmtInt(reg.tickets), C.ink],
-          ].map(([l, v, color], i) => (
-            <div key={l} className="rt-reg-kpi">
-              <div style={{ fontFamily: ui, fontSize: 'var(--fs-s,12px)', color: C.muted }}>{l}</div>
-              <div style={{ fontFamily: mono, fontSize: 16, color, fontWeight: 500, marginTop: 4 }}>
-                {v}
-                {l === 'Tickets' ? <TieMark ok={tied} /> : null}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <DailyCloseSection model={dailyCloseModel} onSelectDay={(day) => setDailyDay(day)} />
 
-      <button
-        type="button"
-        className="rt-metric-tile rt-metric-tile-btn"
-        style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 16, cursor: 'pointer' }}
-        onClick={() => openAugPl('net')}
-      >
-        <div style={{ fontFamily: head, fontSize: 'var(--fs-m,13px)', fontWeight: 600, color: C.red, letterSpacing: '0', textTransform: 'none' }}>
-          Net profit · {monthYear(m)}
-        </div>
-        <div className="rt-hero" style={{ fontSize: 72, color: C.ink, lineHeight: 1, margin: '6px 0 0' }}>
-          {fmt0(m.profit)}
-          <TieMark ok={netTie} />
-        </div>
-      </button>
+      <PanelTitle>{MONTH_NAMES[Number(m.month.slice(5, 7)) - 1]}, closed</PanelTitle>
       <div className="rt-dash-metrics">
         {strip.map(([l, v]) => {
           const focus =
@@ -1387,12 +1334,12 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
 
       <div className="rt-dash-main">
         <div className="rt-section-card" style={{ ...panel, marginBottom: 0 }}>
-          <PanelTitle>Revenue, Expenses &amp; Profit</PanelTitle>
+          <PanelTitle>Revenue, expenses and profit</PanelTitle>
           <ComboRevExpProfitChart months={MONTHS} onFullPl={openYtdChartDetail} />
         </div>
         <div className="rt-section-card" style={{ ...panel, marginBottom: 0 }}>
-          <PanelTitle>Profit by Month</PanelTitle>
-          <div style={{ border: `1px solid ${C.hair}` }}>
+          <PanelTitle>Profit by month</PanelTitle>
+          <div>
             {profitRows.map((x) => (
               <button
                 key={x.month}
@@ -1429,7 +1376,7 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
               </span>
             }
           >
-            Sales Mix · {monthYear(m)}
+            Sales mix · {monthYear(m)}
           </PanelTitle>
           <StackedMixBar segments={closedMix} onClick={openSalesMixDetail} />
           {closedMix.map((s, i) => (
@@ -1454,7 +1401,7 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
               </button>
             }
           >
-            Top Tire Sizes · {monthYear(m)}
+            Top tire sizes · {monthYear(m)}
           </PanelTitle>
           <table className="rt-dash-sizes-table" style={{ width: '100%', borderCollapse: 'collapse', minWidth: 0 }}>
             <colgroup>
@@ -1660,7 +1607,7 @@ function SalesItemsTab({ seed, setMetricDetail }) {
                 <span style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0' }}>Compare to</span>
                 {MONTHS.map((m) => (
                   <Pill key={m.month} on={compareKey === m.month} onClick={() => setCompareKey(m.month)}>
-                    {m.label}
+                    {monthShort(m.label)}
                   </Pill>
                 ))}
               </>
@@ -1676,7 +1623,7 @@ function SalesItemsTab({ seed, setMetricDetail }) {
               style={{ ...selectStyle, flex: '1 1 160px', minWidth: 0 }}
             />
             <div className="rt-filters rt-filters-chips">
-              <span style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0' }}>SORT</span>
+              <span style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0' }}>Sort by</span>
               {[
                 ['revenue', 'Revenue'],
                 ['units', 'Units'],
@@ -1779,7 +1726,7 @@ function SalesItemsTab({ seed, setMetricDetail }) {
               <div key={x.month} style={{ display: 'grid', gridTemplateColumns: '88px 1fr auto', gap: 10, alignItems: 'center', padding: '8px 0', borderBottom: `1px solid ${C.line}` }}>
                 <span style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)' }}>{monthShort(x.label)}</span>
                 <div style={{ height: 8, background: C.line }}>
-                  <div style={{ width: `${(x.revenue / maxMonthRev) * 100}%`, height: '100%', background: '#F0A08C' }} />
+                  <div style={{ width: `${(x.revenue / maxMonthRev) * 100}%`, height: '100%', background: '#4F6C93' }} />
                 </div>
                 <span style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', whiteSpace: 'nowrap' }}>
                   {fmt0(x.revenue)} · {fmtInt(x.tiresSold)} sold
@@ -1978,7 +1925,7 @@ function OrdersTab({ initialPeriod }) {
           <Pill on={hideEst} onClick={() => setHideEst((v) => !v)}>
             Hide est.
           </Pill>
-          <span style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0' }}>SORT</span>
+          <span style={{ fontSize: 'var(--fs-s,12px)', color: C.muted, letterSpacing: '0' }}>Sort by</span>
           {[
             ['date', 'Date'],
             ['profit', 'Profit'],
@@ -2042,7 +1989,7 @@ function OrdersTab({ initialPeriod }) {
                       {fmtC(r.cost)}
                       {r.est ? '*' : ''}
                     </td>
-                    <td style={cell('right', { fontFamily: mono, fontWeight: 600, color: C.green })}>{fmtC(r.profit)}</td>
+                    <td style={cell('right', { fontFamily: mono, fontWeight: 600 })}>{fmtC(r.profit)}</td>
                     <td style={cell('right')}>
                       <MarginBadge margin={r.margin} />
                     </td>
@@ -2283,11 +2230,10 @@ function Shell({ tab, setTab, embed, children }) {
             </button>
           ))}
         </nav>
-          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
       <main className="rt-main">
         <div className="rt-status">
-          <span className="rt-sample-line">{DATA.meta.sample_header}</span>
+          <span className="rt-sample-line">Sample. Every number is made up.</span>
         </div>
         <div className="rt-content">{children}</div>
       </main>
@@ -2318,9 +2264,9 @@ const PORTAL_CSS = `
   .rt-reg-kpi{flex:1 1 120px;padding:10px 14px}
   .rt-reg-kpi:not(:first-child){border-left:1px solid ${C.line}}
   .rt-dash-metrics{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-  .rt-metric-tile{background:${C.card};border:1px solid ${C.hair};padding:18px 20px;flex:1 1 120px;margin-bottom:0}
+  .rt-metric-tile{background:none;border:0;padding:6px 0;flex:1 1 120px;margin-bottom:0}
   .rt-metric-tile-btn{cursor:pointer;text-align:left;font:inherit;color:inherit;transition:background .15s}
-  .rt-metric-tile-btn:hover{background:#0B1B2F}
+  .rt-metric-tile-btn:hover{color:#8DB8FF}
   .rt-acct-caret{font-size:var(--fs-s,12px);color:${C.muted};font-weight:500;min-width:42px}
   .rt-kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
   .rt-filter-stack{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;width:100%}
@@ -2340,7 +2286,7 @@ const PORTAL_CSS = `
   .rt-order-card__nums{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
   .rt-order-card__nums dt{font-family:${ui};font-size:var(--fs-s,12px);color:${C.muted};text-transform:none;letter-spacing:0}
   .rt-order-card__nums dd{margin:2px 0 0;font-family:${ui};font-size:15px;font-weight:500;color:${C.ink}}
-  .rt-order-card__profit{color:${C.green}!important;font-weight:600!important}
+  .rt-order-card__profit{color:${C.ink}!important;font-weight:600!important}
   .rt-order-card__match{margin:12px 0 0;font-size:var(--fs-s,12px);color:${C.sub}}
   .rt-fintabs{display:flex;gap:2px;border-bottom:1px solid ${C.hair};margin-bottom:18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .rt-fintabs button{padding:8px 14px;font-size:var(--fs-s,12px);font-family:${ui};letter-spacing:0;text-transform:none;background:none;border:none;cursor:pointer;color:${C.muted};border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -2354,7 +2300,7 @@ const PORTAL_CSS = `
   .rt-linkbtn{background:none;border:none;padding:0;font-family:${ui};font-size:var(--fs-s,12px);font-weight:600;color:${C.ink};text-decoration:underline;text-underline-offset:2px;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
   .rt-chartrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
   .rt-dash-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-  .rt-profit-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;width:100%;text-align:left;padding:10px 12px;border:none;border-bottom:1px solid ${C.line};background:${C.card};font-family:${ui};font-size:var(--fs-s,12px);cursor:pointer;color:${C.ink}}
+  .rt-profit-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;width:100%;text-align:left;padding:7px 0;border:none;background:none;font-family:${ui};font-size:var(--fs-s,12px);cursor:pointer;color:${C.ink}}
   .rt-profit-row.total{cursor:default;background:#0B1B2F;font-weight:600}
   .rt-profit-row:hover:not(.total){background:#0B1B2F}
   .rt-acct-head{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:12px 14px;border:none;background:#0B1B2F;font-family:${head};font-size:var(--fs-s,12px);font-weight:700;letter-spacing:0;color:${C.ink};cursor:pointer}
@@ -2365,7 +2311,7 @@ const PORTAL_CSS = `
   .rt-open-period-card:focus-visible{outline:2px solid ${THEME.accent};outline-offset:2px}
   .rt-mix-bar{display:flex;height:10px;width:100%;margin-bottom:14px;overflow:hidden;border:none;padding:0;background:transparent;cursor:pointer}
   .rt-mix-bar:hover{opacity:.92}
-  .rt-mix-row{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid ${C.line};background:${C.card};padding:10px 0;cursor:pointer;color:inherit}
+  .rt-mix-row{display:block;width:100%;text-align:left;border:none;background:${C.card};padding:10px 0;cursor:pointer;color:inherit}
   .rt-mix-row:hover{background:#0B1B2F}
   .rt-mix-row:focus-visible{outline:2px solid ${THEME.accent};outline-offset:-2px}
   .rt-th-phone{display:none}
@@ -2436,27 +2382,27 @@ const PORTAL_CSS = `
     .rt-stmt.cmp{--cols:minmax(0,1fr) 58px 58px 52px}
     .rt-stmt__row{font-size:var(--fs-s,12px);padding:6px 6px;gap:4px}
     .rt-stmt__row .num{font-size:var(--fs-s,12px);white-space:nowrap}
-    .rt-stmt__head{font-size:11px}
+    .rt-stmt__head{font-size:13px}
     .rt-acct-head{flex-wrap:wrap;row-gap:4px;padding:10px 10px}
     .rt-acct-head>span:first-child{min-width:0;flex:1 1 auto}
     .rt-acct-head>span:last-child{font-size:var(--fs-s,12px);white-space:nowrap;flex-shrink:0}
     .rt-profit-row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px;padding:9px 8px;font-size:var(--fs-s,12px)}
     .rt-profit-row .num,.rt-profit-row span:nth-child(3){font-size:var(--fs-s,12px);white-space:nowrap}
     .rt-scroll-fade{position:relative}
-    .rt-scroll-fade::after{content:'';position:absolute;top:0;right:0;bottom:2px;width:22px;pointer-events:none;background:linear-gradient(90deg,rgba(242,240,234,0),${C.paper} 72%);opacity:.98}
-    .rt-section-card.rt-scroll-fade::after,.rt-section-card .rt-scroll-fade::after{background:linear-gradient(90deg,rgba(255,255,255,0),${C.card} 72%)}
+    .rt-scroll-fade::after{content:'';position:absolute;top:0;right:0;bottom:2px;width:22px;pointer-events:none;background:linear-gradient(90deg,rgba(7,20,42,0),${C.paper} 72%);opacity:.98}
+    .rt-section-card.rt-scroll-fade::after,.rt-section-card .rt-scroll-fade::after{background:linear-gradient(90deg,rgba(14,33,56,0),${C.card} 72%)}
     .rt-stock-wrap,.rt-items-wrap,.rt-dash-sizes-wrap,.rt-acct-wrap{overflow-x:hidden!important;overflow-y:visible}
     .rt-stock-table,.rt-items-table,.rt-items-table--compare,.rt-dash-sizes-table{min-width:0!important;width:100%;table-layout:fixed}
     .rt-stock-table th,.rt-stock-table td{padding:6px 4px!important;font-size:var(--fs-s,12px)!important}
-    .rt-stock-table thead th{font-size:11px!important;letter-spacing:0;padding:5px 3px!important}
+    .rt-stock-table thead th{font-size:13px!important;letter-spacing:0;padding:5px 3px!important}
     .rt-stock-table td:first-child div:first-child{font-size:var(--fs-s,12px)!important;line-height:1.2}
-    .rt-stock-table td:first-child div:last-child{font-size:11.5px!important;line-height:1.2}
+    .rt-stock-table td:first-child div:last-child{font-size:13px!important;line-height:1.2}
     .rt-th-desk{display:none}
     .rt-th-phone{display:inline}
     .rt-col-rank,.rt-col-avg,.rt-col-type,.rt-col-compare-b,.rt-col-compare-d{display:none!important}
     .rt-phone-only{display:block}
     .rt-items-table th,.rt-items-table td{padding:7px 5px!important;font-size:var(--fs-s,12px)!important}
-    .rt-items-table thead th{font-size:11px!important;letter-spacing:0;padding:5px 4px!important}
+    .rt-items-table thead th{font-size:13px!important;letter-spacing:0;padding:5px 4px!important}
     .rt-items-table td:nth-child(2){word-break:break-word;overflow-wrap:anywhere;line-height:1.25}
     .rt-dash-foot-desk{display:none}
     .rt-dash-foot-phone{display:table-footer-group}
@@ -2466,7 +2412,7 @@ const PORTAL_CSS = `
     .rt-dash-sizes-table col.rt-dash-col-units{width:20%}
     .rt-dash-sizes-table col.rt-dash-col-rev{width:38%}
     .rt-dash-sizes-table th,.rt-dash-sizes-table td{padding:7px 5px!important;font-size:var(--fs-s,12px)!important}
-    .rt-dash-sizes-table thead th{font-size:11px!important}
+    .rt-dash-sizes-table thead th{font-size:13px!important}
     .rt-items-table col.rt-items-col-rank,.rt-items-table col.rt-items-col-avg,.rt-items-table col.rt-items-col-units-b,.rt-items-table col.rt-items-col-rev-b,.rt-items-table col.rt-items-col-delta{width:0!important}
     .rt-items-table:not(.rt-items-table--compare) col.rt-items-col-item{width:46%}
     .rt-items-table:not(.rt-items-table--compare) col.rt-items-col-units{width:18%}

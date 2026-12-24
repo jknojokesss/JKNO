@@ -209,11 +209,12 @@ export const DAILY_CLOSE_CSS = `
   .rt-je-table{width:100%;border-collapse:collapse}
   @media(max-width:640px){
     .rt-dclose-table{display:none}
-    .rt-dclose-cards{display:flex;flex-direction:column;gap:10px}
-    .rt-dclose-card{width:100%;text-align:left;border:1px solid ${C.hair};background:${C.card};padding:12px 14px;cursor:pointer;font-family:${ui}}
+    .rt-dclose-cards{display:flex;flex-direction:column;gap:0}
+    .rt-dclose-card{width:100%;text-align:left;border:0;background:none;color:inherit;padding:9px 0;cursor:pointer;font-family:${ui}}
     .rt-dclose-card:hover{background:#0B1B2F}
-    .rt-dclose-card-top{display:flex;justify-content:space-between;font-size:var(--fs-m,13px);font-weight:600;margin-bottom:10px}
+    .rt-dclose-card-top{display:flex;justify-content:space-between;font-size:var(--fs-m,13px);font-weight:600;margin-bottom:4px}
     .rt-dclose-card-grid{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:var(--fs-s,12px);color:${C.sub}}
+    .rt-dclose-card-grid span:nth-child(n+3){display:none}
     .rt-dclose-card-grid span:nth-child(2n){color:${C.ink};font-variant-numeric:tabular-nums;text-align:right}
   }
 `

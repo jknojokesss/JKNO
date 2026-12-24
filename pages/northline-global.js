@@ -70,22 +70,19 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
   const [tab, setTab] = useState('today')
   const [binSearch, setBinSearch] = useState('')
 
-  const hcell = { padding: '8px 12px', fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
+  const hcell = { textAlign: 'left', padding: '8px 12px', fontSize: 'var(--fs-s,12px)', color: MUTED, fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
+  const cell = (extra = {}) => ({ padding: '10px 12px', color: INK, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
       <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
-      <div style={{ fontFamily: DEMO_HEAD, fontSize: '28px', fontWeight: 700, color: color || INK, lineHeight: 1, letterSpacing: '0.02em' }}>{v}</div>
+      <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: INK, lineHeight: 1.15 }}>{v}</div>
       {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
   const stageColor = (stage) => {
-    if (stage >= 5) return GREEN
-    if (stage === 4) return AMBER
-    if (stage >= 2) return ACCENT
-    return MUTED
+    return stage >= 5 || stage < 2 ? MUTED : INK
   }
 
   const filteredInv = binSearch
@@ -145,16 +142,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>Sample. Every number is made up.</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
@@ -211,9 +206,9 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           {tab === 'pipeline' && (
             <>
               <div className="kpi-row">
-                <Kpi k="On the water and at port" v={money(inTransit)} sub={`${LANDING.length} shipments · landed cost`} color={ACCENT} />
+                <Kpi k="On the water and at port" v={money(inTransit)} sub={`${LANDING.length} shipments · landed cost`} />
                 <Kpi k="Open POs" v={String(OPEN_POS.length)} sub={`${money(openLanded)} landed`} />
-                <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" color={RED} />
+                <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" />
               </div>
               {PIPELINE.map((p) => (
                 <div key={p.id} style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '14px 16px', marginBottom: '10px' }}>
@@ -244,11 +239,11 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <>
               <div className="kpi-row">
                 <Kpi k="Open POs at factory price" v={money(openFactory)} sub={`${OPEN_POS.length} purchase orders`} />
-                <Kpi k="What they really cost landed" v={money(openLanded)} sub={`+${((openLanded / openFactory - 1) * 100).toFixed(1)}% freight and duty`} color={ACCENT} />
+                <Kpi k="What they really cost landed" v={money(openLanded)} sub={`+${((openLanded / openFactory - 1) * 100).toFixed(1)}% freight and duty`} />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
+                <table className="ph-list ph-nw ph-3 ph-4 ph-5" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                   <thead><tr>
                     <th style={hcell}>PO</th>
                     <th style={hcell}>Vendor</th>
@@ -282,7 +277,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               <div className="kpi-row">
                 <Kpi k="In the warehouse" v={money(inventoryVal)} sub={`${INVENTORY.length} products · landed cost`} />
                 <Kpi k="Promised to orders" v={unitsAllocated.toLocaleString()} sub="units already sold, not shipped" />
-                <Kpi k="Free to sell" v={(unitsOnHand - unitsAllocated).toLocaleString()} sub={`of ${unitsOnHand.toLocaleString()} units on hand`} color={GREEN} />
+                <Kpi k="Free to sell" v={(unitsOnHand - unitsAllocated).toLocaleString()} sub={`of ${unitsOnHand.toLocaleString()} units on hand`} />
               </div>
               <input
                 className="bin-search"
@@ -293,7 +288,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               />
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
+                <table className="ph-list ph-1 ph-4 ph-5 ph-7" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '680px' }}>
                   <thead><tr>
                     <th style={hcell}>SKU</th>
                     <th style={hcell}>Product</th>
@@ -309,7 +304,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontFamily: DEMO_MONO, fontWeight: 600 })}>{i.sku}</td>
                         <td style={cell()}>{i.name}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{i.onHand.toLocaleString()}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: i.allocated ? AMBER : MUTED })}>{i.allocated || '—'}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{i.allocated || '—'}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>${i.unit.toFixed(2)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(i.value)}</td>
                         <td style={cell({ fontFamily: DEMO_MONO, color: MUTED })}>{i.bin}</td>
@@ -326,12 +321,12 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
             <>
               <div className="kpi-row">
                 <Kpi k="Open orders" v={String(OPEN_ORDERS.length)} sub={`${money(sum(OPEN_ORDERS, 'total'))} · picking and packing`} />
-                <Kpi k="Shipped this month" v={money(shippedTotal)} sub={`${SHIPPED.length} orders`} color={GREEN} />
-                <Kpi k="Margin on shipped" v={shippedMargin} sub="after factory, freight and duty" color={ACCENT} />
+                <Kpi k="Shipped this month" v={money(shippedTotal)} sub={`${SHIPPED.length} orders`} />
+                <Kpi k="Margin on shipped" v={shippedMargin} sub="after factory, freight and duty" />
               </div>
               <div className="table-card">
                 <div className="table-scroll">
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
+                <table className="ph-list ph-1 ph-3 ph-5" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '560px' }}>
                   <thead><tr>
                     <th style={hcell}>Order</th>
                     <th style={hcell}>Customer</th>
@@ -347,8 +342,8 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                         <td style={cell({ fontWeight: 500 })}>{o.customer}</td>
                         <td style={cell({ color: MUTED })}>{fmtD(o.date)}</td>
                         <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 600 })}>{money(o.total)}</td>
-                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: o.margin >= 28 ? GREEN : o.margin < 22 ? RED : INK })}>{o.margin}%</td>
-                        <td style={cell({ fontWeight: 600, fontSize: 'var(--fs-s,12px)', color: o.status === 'Paid' ? GREEN : o.status === 'Picking' || o.status === 'Packing' ? AMBER : MUTED })}>{o.status}</td>
+                        <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{o.margin}%</td>
+                        <td style={cell({ fontWeight: 600, fontSize: 'var(--fs-s,12px)', color: INK })}>{o.status}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -382,7 +377,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                     <tr key={label}>
                       <td style={cell()}>{label}</td>
                       <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO })}>{a}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: GREEN })}>{b} ✓</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, color: INK })}>{b} ✓</td>
                     </tr>
                   ))}
                 </tbody>

@@ -7,7 +7,7 @@ import { Shelves } from '../components/samples/TradePictures'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
-const CHAR = '#050F1C', SPICE = '#8DB8FF', KRAFT = '#E5B96A', CREAM = '#081627'
+const CHAR = '#050F1C', SPICE = '#C6D1E2', KRAFT = '#A6B5CA', CREAM = '#081627'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', BORDER = '#1D3350', AMBER = '#E5B96A', RED = '#F0A08C'
 const CARDBG = '#0E2138'
 const BIZ = 'Summit Snacks Co.'
@@ -19,7 +19,7 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 // Sample "as of" date — keeps relationship nudges aligned with the fictitious November dataset.
 const DEMO_AS_OF = '2026-11-30'
 const fmtAsOfLong = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-const SAMPLE_HEADER = `Sample, made-up numbers · as of ${fmtAsOfLong(DEMO_AS_OF)}`
+const SAMPLE_HEADER = 'Sample. Every number is made up.'
 const todayStr = DEMO_AS_OF
 const DEMO_MONTH_SHORT = new Date(`${DEMO_AS_OF}T00:00:00`).toLocaleDateString('en-US', { month: 'short' })
 const demoLogStamp = () => fmtD(DEMO_AS_OF)
@@ -93,18 +93,18 @@ const DIRECT_SOURCES = ['Shopify / online', 'Farmers market', 'Pop-up event', 'W
 
 const SEED_ADS = [
   { id: 'a-ig', channel: 'Instagram Ads', spend: 600, rev: 1260, track: 'Meta pixel + code IG10', tracked: true },
-  { id: 'a-inf', channel: 'Influencer — @njfoodie', spend: 400, rev: 840, track: 'Promo code NJFOODIE', tracked: true },
+  { id: 'a-inf', channel: 'Influencer, @njfoodie', spend: 400, rev: 840, track: 'Promo code NJFOODIE', tracked: true },
   { id: 'a-goog', channel: 'Google Search', spend: 300, rev: 390, track: 'Google conversion tag', tracked: true },
   { id: 'a-fb', channel: 'Facebook Ads', spend: 450, rev: 180, track: 'Meta pixel', tracked: true },
-  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 250, rev: 150, track: 'Estimated — needs a promo code', tracked: false },
-  { id: 'a-fly', channel: 'Flyers / print', spend: 120, rev: 90, track: 'Estimated — needs a promo code', tracked: false },
+  { id: 'a-5k', channel: 'Local 5K Sponsorship', spend: 250, rev: 150, track: 'Needs a promo code to track it', tracked: false },
+  { id: 'a-fly', channel: 'Flyers / print', spend: 120, rev: 90, track: 'Needs a promo code to track it', tracked: false },
 ]
 const COGS_CATS = ['Ingredients', 'Packaging']
 const EXP_CATS = ['Ingredients', 'Packaging', 'Marketing', 'Fees', 'Equipment', 'Travel', 'Other']
 const DIAGNOSES = ['', 'Sold but not reported (store owes me)', 'Theft / shrinkage', 'Damaged or expired', 'Free samples given out', 'Miscount — recount needed', 'Unknown — investigating']
 const RESTOCK = [{ id: 'good', label: 'Stocked', color: GREEN }, { id: 'soon', label: 'Order soon', color: AMBER }, { id: 'now', label: 'Needs more now', color: RED }]
 const RM = Object.fromEntries(RESTOCK.map(r => [r.id, r]))
-const verdict = (roas) => roas >= 2 ? { c: GREEN, t: 'Scale' } : roas >= 1 ? { c: AMBER, t: 'Watch' } : { c: RED, t: 'Cut' }
+const verdict = (roas) => roas >= 2 ? { c: GREEN, t: 'Worth more' } : roas >= 1 ? { c: AMBER, t: 'Keep an eye on it' } : { c: RED, t: 'Cut back' }
 
 const PAY = [{ id: 'business', label: 'Business acct', color: MUTED }, { id: 'personal', label: 'Personal CC', color: RED }]
 const PAYM = Object.fromEntries(PAY.map(p => [p.id, p]))
@@ -250,7 +250,7 @@ const Item = ({ color, type }) => {
   )
 }
 
-const MONO = "'IBM Plex Mono', monospace"
+const MONO = "'Inter', sans-serif"
 
 export default function Demo({ demoEmbed = false }) {
   const [tab, setTab] = useState('overview')
@@ -357,7 +357,7 @@ export default function Demo({ demoEmbed = false }) {
   }
   const addDirect = () => { if (!df.who.trim()) return; setDirect([{ id: uid(), who: df.who.trim(), source: df.source, units: Number(df.units) || 0, rev: Number(df.rev) || 0 }, ...direct]); setDf({ who: '', source: 'Shopify / online', units: '', rev: '' }); setAddingD(false) }
   const removeDirect = (id) => setDirect(direct.filter(d => d.id !== id))
-  const addAd = () => { if (!af.channel.trim()) return; const tr = af.track.trim(); setAds([{ id: uid(), channel: af.channel.trim(), spend: Number(af.spend) || 0, rev: Number(af.rev) || 0, track: tr || 'Estimated — needs a promo code', tracked: !!tr }, ...ads]); setAf({ channel: '', spend: '', rev: '', track: '' }); setAddingA(false) }
+  const addAd = () => { if (!af.channel.trim()) return; const tr = af.track.trim(); setAds([{ id: uid(), channel: af.channel.trim(), spend: Number(af.spend) || 0, rev: Number(af.rev) || 0, track: tr || 'Needs a promo code to track it', tracked: !!tr }, ...ads]); setAf({ channel: '', spend: '', rev: '', track: '' }); setAddingA(false) }
   const removeAd = (id) => setAds(ads.filter(a => a.id !== id))
   const setAdField = (id, f, v) => setAds(ads.map(a => a.id !== id ? a : (f === 'track' ? { ...a, track: v, tracked: v.trim().length > 0 } : { ...a, [f]: Number(v) || 0 })))
 
@@ -488,7 +488,7 @@ export default function Demo({ demoEmbed = false }) {
   })
   const drillCloseIncomeRows = () => [
     { l: 'Consignment collected', sub: '', n: cashCollected, v: m0(cashCollected) },
-    { l: 'Direct sales — non-Shopify', sub: '', n: offlineDirectRev, v: m0(offlineDirectRev) },
+    { l: 'Direct sales outside Shopify', sub: '', n: offlineDirectRev, v: m0(offlineDirectRev) },
   ]
   const drillCloseCogsRows = () => [
     { l: 'Consignment units sold', sub: `${consignUnits} × ${money(costPerBag)}`, n: consignUnits * costPerBag, v: `−${m0(consignUnits * costPerBag)}` },
@@ -498,20 +498,19 @@ export default function Demo({ demoEmbed = false }) {
   const drillARRows = () => R.filter(c => c.variance > 0 && c.diagnosis === 'Sold but not reported (store owes me)').map(c => ({ l: c.store, sub: `${c.variance} items`, n: c.varVal, v: money(c.varVal) }))
 
   const card = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '20px' }
-  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0.7px', textTransform: 'none', color: '#94A2B8' }
+  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: 0, textTransform: 'none', color: '#94A2B8' }
   const inp = { padding: '10px 12px', fontSize: '14px', border: `1px solid ${BORDER}`, borderRadius: '4px', background: CREAM, color: INK, outline: 'none', fontFamily: 'inherit' }
   const big = { fontFamily: "'Inter', sans-serif", fontWeight: 700, letterSpacing: '-0.4px' }
-  const btn = { fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: 'var(--fs-m,13px)', letterSpacing: '0.1px', cursor: 'pointer' }
+  const btn = { fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: 'var(--fs-m,13px)', letterSpacing: 0, cursor: 'pointer' }
 
   const tapKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e) } }
   const KPI = ({ k, v, sub, accent, onClick }) => (
     <div onClick={onClick} onKeyDown={onClick ? tapKey(onClick) : undefined} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}
       className={onClick ? 'sm-click' : undefined}
-      style={{ ...card, flex: 1, minWidth: '150px', padding: '15px 17px', position: 'relative', ...(onClick ? { cursor: 'pointer' } : {}) }}>
-      <div style={lbl}>{k}</div>
-      <div style={{ ...big, fontSize: '29px', color: accent || INK, lineHeight: 1.15, marginTop: '4px' }}>{v}</div>
+      style={{ flex: 1, minWidth: '140px', padding: '2px 0', ...(onClick ? { cursor: 'pointer' } : {}) }}>
+      <div style={{ ...lbl, letterSpacing: 0, fontWeight: 400 }}>{k}</div>
+      <div style={{ ...big, fontSize: '26px', color: INK, lineHeight: 1.15, marginTop: '4px' }}>{v}</div>
       <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 400, color: '#94A2B8', marginTop: '3px' }}>{sub}</div>
-      {onClick ? <span style={{ position: 'absolute', top: '11px', right: '13px', color: '#94A2B8', fontSize: '15px', lineHeight: 1 }} aria-hidden="true">›</span> : null}
     </div>
   )
   const MiniToggle = ({ value, onChange }) => (
@@ -590,7 +589,7 @@ export default function Demo({ demoEmbed = false }) {
   const Pill = ({ value, opts, map, onChange }) => (
     <select value={value} onClick={(e) => e.stopPropagation()} onChange={(e) => { e.stopPropagation(); onChange(e.target.value) }}
       style={{ appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', padding: '6px 26px 6px 12px', borderRadius: '20px', border: 'none',
-        fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0.1px', color: '#fff',
+        fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: 0, color: '#fff',
         background: `${map[value].color} url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 3.5L5 6.5L8 3.5' stroke='white' stroke-width='1.4' fill='none'/></svg>") no-repeat right 9px center` }}>
       {opts.map(o => <option key={o.id} value={o.id} style={{ color: INK, background: '#0E2138' }}>{o.label}</option>)}
     </select>
@@ -652,15 +651,13 @@ export default function Demo({ demoEmbed = false }) {
               )
             })}
           </nav>
-          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         {/* Main */}
         <main className="jm-main">
           {/* Top bar */}
           <div style={{ marginBottom: '22px' }}>
-            <div style={{ ...lbl, color: SPICE }}>{BIZ}</div>
-            <h1 style={{ ...big, fontSize: '28px', color: INK, letterSpacing: '0.3px', lineHeight: 1.1, marginTop: '4px' }}>{currentLabel}</h1>
+            {tab !== 'overview' && <h1 style={{ ...big, fontSize: '26px', color: INK, letterSpacing: 0, lineHeight: 1.1, marginTop: '4px' }}>{currentLabel}</h1>}
             <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '6px' }}>{SAMPLE_HEADER}</div>
           </div>
 
@@ -684,7 +681,7 @@ export default function Demo({ demoEmbed = false }) {
                   <OnePortalBrief
                     theme={{ accent: SPICE, ink: INK, muted: MUTED, border: BORDER, head: "'Inter', sans-serif", mono: MONO, ui: "'Inter', sans-serif", good: GREEN, warn: RED, soft: CREAM }}
                     date="Monday, November 30 · 7:05 AM"
-                    title={`${m0(revenue)} in sales this month. ${R.length} stores carry you.`}
+                    title={`${m0(revenue)} in sales this month. Your product is in ${R.length} stores.`}
                     pictureFirst
                     picture={
                       <Shelves
@@ -734,12 +731,6 @@ export default function Demo({ demoEmbed = false }) {
                 ))}
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <KPI k={`Items sold this ${period}`} v={bagsPeriod} sub="across all products" accent={INK} onClick={goOverviewPnl} />
-                <KPI k={period === 'week' ? 'Revenue / wk' : 'Revenue / mo'} v={m0(overviewRevenue)} sub={`${bagsPeriod} items this ${period}`} accent={SPICE} onClick={goOverviewPnl} />
-                <KPI k="Out on consignment" v={m0(onShelfVal)} sub={`${bagsOut} items sitting in stores`} accent={KRAFT} onClick={() => navFromOverview('consign')} />
-                <KPI k="Pieces to recount" v={`${missUnits}`} sub={`${m0(missVal)} at shelf price`} accent={missUnits ? RED : GREEN} onClick={() => navFromOverview('consign')} />
-              </div>
 
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <div style={{ ...card, flex: 1, minWidth: '290px' }}>
@@ -753,7 +744,7 @@ export default function Demo({ demoEmbed = false }) {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ width: `${Math.round(pv(c) / max * 100)}%`, height: '100%', background: KRAFT }} />
+                          <div style={{ width: `${Math.round(pv(c) / max * 100)}%`, height: '100%', background: '#4F6C93' }} />
                         </div>
                         <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, whiteSpace: 'nowrap' }}>{pb(c)} items sold</span>
                       </div>
@@ -767,11 +758,11 @@ export default function Demo({ demoEmbed = false }) {
                       style={{ padding: '10px 8px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', borderRadius: '4px', minHeight: '40px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{d.who}</span>
-                        <span style={{ ...big, fontSize: '15px', color: GREEN }}>{m0(pv(d))}</span>
+                        <span style={{ ...big, fontSize: '15px', color: INK }}>{m0(pv(d))}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '4px', overflow: 'hidden' }}>
-                          <div style={{ width: `${Math.round(pv(d) / max * 100)}%`, height: '100%', background: GREEN }} />
+                          <div style={{ width: `${Math.round(pv(d) / max * 100)}%`, height: '100%', background: '#4F6C93' }} />
                         </div>
                         <span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, whiteSpace: 'nowrap' }}>{pb(d)} items · {d.source}</span>
                       </div>
@@ -785,13 +776,11 @@ export default function Demo({ demoEmbed = false }) {
                   <div style={{ ...lbl }}>Sold this {period}, by product</div>
                   <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{bagsPeriod}</b> items total</div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: '12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0 40px' }}>
                   {PRODUCTS.slice().sort((a, b) => b[period] - a[period]).map(p => (
-                    <div key={p.name} style={{ border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '16px 12px 14px', textAlign: 'center', background: CREAM }}>
-                      <Item color={p.color} type={p.icon} />
-                      <div style={{ fontWeight: 600, color: INK, marginTop: '8px', fontSize: '14px' }}>{p.name}</div>
-                      <div style={{ ...big, fontSize: '26px', color: INK, marginTop: '4px' }}>{p[period]}</div>
-                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>items this {period}</div>
+                    <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '9px 0', fontSize: '15px', color: INK }}>
+                      <span>{p.name}</span>
+                      <b style={{ fontWeight: 600 }}>{p[period]}</b>
                     </div>
                   ))}
                 </div>
@@ -817,7 +806,7 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '14px' }}>Profit &amp; loss — this month (cash basis)</div>
+                <div style={{ ...lbl, marginBottom: '14px' }}>This month, cash basis</div>
                 <PnlSectionHead sectionKey="revenue" title="Revenue" />
                 {pnlSections.revenue && <>
                   <DrillLine l="Direct sales" v={m0(directRev)} onDrill={() => openDrill({ title: 'Direct sales', period: demoMonthLabel, rows: drillDirectRows(), totalN: directRev, totalV: m0(directRev) })} />
@@ -829,7 +818,7 @@ export default function Demo({ demoEmbed = false }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '2px 0 8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>Cost to make one item:</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: MUTED }}>$<input value={costPerBag} onChange={e => setCostPerBag(Number(e.target.value) || 0)} type="number" step="0.25" style={{ ...inp, width: '74px', padding: '6px 9px' }} /></span>
-                    <span style={{ fontSize: 'var(--fs-s,12px)', color: '#94A2B8' }}>← estimate, set the real number</span>
+                    <span style={{ fontSize: 'var(--fs-s,12px)', color: '#94A2B8' }}>an estimate, type the real one</span>
                   </div>
                   <DrillLine l={`Cost of goods sold (${soldBags} items × ${money(costPerBag)})`} v={`−${m0(cogs)}`}
                     onDrill={() => openDrill({ title: 'Cost of goods sold', period: demoMonthLabel, rows: drillCogsRows(), totalN: cogs, totalV: `−${m0(cogs)}` })} />
@@ -874,7 +863,7 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '12px' }}>Profit &amp; loss — {baseL.m} → {lastL.m}</div>
+                <div style={{ ...lbl, marginBottom: '12px' }}>{baseL.m} to {lastL.m}</div>
                 <div className="jm-pnl-scroll">
                   <div style={{ minWidth: 'min(100%, max-content)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', paddingBottom: '8px', borderBottom: `1px solid ${BORDER}` }}>
@@ -900,10 +889,10 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card, marginTop: '16px', background: CHAR, borderColor: CHAR, color: CREAM, fontSize: '14px', lineHeight: 1.6 }}>
-                <div style={{ ...lbl, color: '#F0A08C', marginBottom: '8px' }}>Why the net moved {tNetDelta >= 0 ? '+' : ''}{sgn(tNetDelta)} ({baseL.m} → {lastL.m})</div>
+                <div style={{ ...lbl, marginBottom: '8px' }}>Why the net moved {tNetDelta >= 0 ? '+' : ''}{sgn(tNetDelta)} from {baseL.m} to {lastL.m}</div>
                 <>Revenue {tRevDelta >= 0 ? 'climbed' : 'fell'} <b>{sgn(Math.abs(tRevDelta))}</b>{tBest && tBest.delta > 0 ? <> (mostly <b>{tBest.label}</b>, {sgn(tBest.delta)})</> : null}. But <b>{tWorst.label}</b> moved <b>{sgn(tWorst.delta)}</b> against you. {tNetDelta >= 0
-                  ? <>Net came out <b>{sgn(tNetDelta)} better</b> — keep pulling the levers that turned green.</>
-                  : <>Net came out <b>{sgn(Math.abs(tNetDelta))} worse</b> — that red line is exactly what ate your gains, and exactly what to fix.</>}</>
+                  ? <>Net came out <b>{sgn(tNetDelta)} better</b>.</>
+                  : <>Net came out <b>{sgn(Math.abs(tNetDelta))} lower</b>.</>}</>
               </div>
             </>
           )}
@@ -929,7 +918,7 @@ export default function Demo({ demoEmbed = false }) {
               </div>
 
               <div style={{ ...card }}>
-                <div style={{ ...lbl, marginBottom: '14px' }}>Profit &amp; loss — {rngLabel} (combined)</div>
+                <div style={{ ...lbl, marginBottom: '14px' }}>{rngLabel}, added together</div>
                 {PNL_ROWS.map(row => {
                   const strong = row.kind === 'subtotal' || row.kind === 'total', isNet = row.kind === 'total'
                   const v = row.cost ? -rngAgg[row.key] : rngAgg[row.key]
@@ -955,8 +944,6 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Out on shelves" v={bagsOut} sub={`${m0(onShelfVal)} of product in ${consign.length} stores`} accent={KRAFT} />
                 <KPI k="Collected" v={m0(cashCollected)} sub="checks in the door" accent={GREEN} />
-                <KPI k="Sold, to collect" v={m0(owedVal)} sub={`${owedUnits} sold, not paid yet`} accent={owedUnits ? SPICE : GREEN} />
-                <KPI k="To recount" v={missUnits} sub={`${m0(missVal)} at shelf price`} accent={missUnits ? RED : GREEN} />
               </div>
 
               {(owedUnits > 0 || missUnits > 0) && (
@@ -964,7 +951,7 @@ export default function Demo({ demoEmbed = false }) {
                   {owedUnits > 0 && (
                     <button type="button" onClick={() => setAlertOpen(alertOpen === 'owed' ? null : 'owed')} aria-expanded={alertOpen === 'owed'}
                       style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'owed' ? SPICE : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-m,13px)', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
-                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span style={{ color: RED, fontWeight: 600 }}> · 1 to follow up</span> : null}</span>
+                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span> · 1 to follow up</span> : null}</span>
                       <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'owed' ? 'Hide' : 'Show'}</span>
                     </button>
                   )}
@@ -1005,7 +992,7 @@ export default function Demo({ demoEmbed = false }) {
                 <div style={{ ...card, marginBottom: '16px', background: 'rgba(240,160,140,.10)', borderColor: '#1D3350' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ ...lbl, color: RED }}>To recount</div>
-                    <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: RED }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
+                    <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: INK }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
                   </div>
                   {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
                     <div key={c.id} onClick={() => { setExpanded(c.id); setScrollConsignId(c.id) }} onKeyDown={tapKey(() => { setExpanded(c.id); setScrollConsignId(c.id) })} role="button" tabIndex={0}
@@ -1025,7 +1012,7 @@ export default function Demo({ demoEmbed = false }) {
                 style={{ ...inp, width: '100%', boxSizing: 'border-box', fontSize: '16px', marginBottom: '12px', background: CARDBG }} />
 
               {!adding ? (
-                <button onClick={() => setAdding(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a consignment partner</button>
+                <button onClick={() => setAdding(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Add a consignment partner</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New consignment partner</div>
@@ -1067,9 +1054,9 @@ export default function Demo({ demoEmbed = false }) {
                 const canSave = val !== '' && (act === 'count' ? Number(val) >= 0 : Number(val) > 0)
                 const mini = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '9px 13px', ...btn, fontSize: 'var(--fs-s2,12.5px)', color: INK, minHeight: '40px' }
                 const Metric = ({ k, v, sub, color }) => (
-                  <div style={{ background: CREAM, borderRadius: '4px', padding: '10px 12px', minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ ...lbl, fontSize: 'var(--fs-s,12px)' }}>{k}</div>
-                    <div style={{ ...big, fontSize: '20px', color: color || INK, marginTop: '2px' }}>{v}</div>
+                    <div style={{ ...big, fontSize: '20px', color: INK, marginTop: '2px' }}>{v}</div>
                     <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '1px' }}>{sub}</div>
                   </div>
                 )
@@ -1084,8 +1071,8 @@ export default function Demo({ demoEmbed = false }) {
                             <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '3px' }}>{price2(c.price)}/piece · last spoke {fmtD(c.lastContact)}</div>
                           </div>
                           <div className="jm-store-chips" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-                            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: '#fff', background: badge.c, padding: '5px 11px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{badge.t}</span>
-                            {c.restock && c.restock !== 'good' && <span style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: RM[c.restock].color, background: RM[c.restock].color + '1A', padding: '3px 10px', borderRadius: '20px', whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
+                            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: badge.c === RED ? RED : MUTED, whiteSpace: 'nowrap' }}>{badge.t}</span>
+                            {c.restock && c.restock !== 'good' && <span style={{ fontSize: 'var(--fs-s,12px)', color: INK, whiteSpace: 'nowrap' }}>{RM[c.restock].label}</span>}
                           </div>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginTop: '12px' }}>
@@ -1095,10 +1082,10 @@ export default function Demo({ demoEmbed = false }) {
                         </div>
                         <div onClick={e => e.stopPropagation()} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'center' }}>
                           <button type="button" style={mini} onClick={() => setStatementFor(c.id)}>Store statement</button>
-                          <button type="button" style={{ ...mini, color: '#5FD39A', borderColor: '#1D3350' }} onClick={() => { setWaCopied(false); setWaFor(c.id) }}>WhatsApp message</button>
+                          <button type="button" style={mini} onClick={() => { setWaCopied(false); setWaFor(c.id) }}>WhatsApp message</button>
                           {c.soldUnpaid > 0 && (
                             c.billed
-                              ? <span style={{ fontSize: 'var(--fs-s2,12.5px)', color: st.late ? RED : GREEN, fontWeight: 600 }}>{st.text}</span>
+                              ? <span style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{st.text}</span>
                               : <button type="button" style={{ ...mini, background: '#F3F6FB', color: '#07142A', borderColor: SPICE }} onClick={() => billStore(c.id)}>Bill {money(c.owedVal)} in QuickBooks</button>
                           )}
                         </div>
@@ -1292,7 +1279,7 @@ export default function Demo({ demoEmbed = false }) {
                 <KPI k="Avg $ / unit" v={directUnits ? money(directRev / directUnits) : '—'} sub="$13 retail vs ~$8.5 consignment" accent={KRAFT} />
               </div>
               {!addingD ? (
-                <button onClick={() => setAddingD(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Log a direct sale</button>
+                <button onClick={() => setAddingD(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Log a direct sale</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New direct sale</div>
@@ -1317,11 +1304,11 @@ export default function Demo({ demoEmbed = false }) {
                   <div>
                     <div style={{ ...big, fontSize: '18px', color: INK }}>{d.who}</div>
                     <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>
-                      <span style={{ fontWeight: 600, color: KRAFT }}>{d.source}</span> · {d.units} units · {d.units ? money(d.rev / d.units) : '$0'}/unit · <span style={{ color: GREEN, fontWeight: 600 }}>{m0(d.rev - d.units * costPerBag)} profit</span>
+                      {d.source} · {d.units} units · {d.units ? money(d.rev / d.units) : '$0'}/unit · {m0(d.rev - d.units * costPerBag)} profit
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span style={{ ...big, fontSize: '22px', color: GREEN }}>{m0(d.rev)}</span>
+                    <span style={{ ...big, fontSize: '22px', color: INK }}>{m0(d.rev)}</span>
                     <button onClick={() => removeDirect(d.id)} style={{ background: 'none', border: 'none', color: '#94A2B8', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}>×</button>
                   </div>
                 </div>
@@ -1335,10 +1322,10 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Ad spend / mo" v={m0(adSpend)} sub="all channels" />
                 <KPI k="Return" v={m0(adRev)} sub={`${(adRev / adSpend).toFixed(1)}x overall`} accent={GREEN} />
-                <KPI k="Wasted" v={m0(wastedSpend)} sub="on losing channels" accent={RED} />
+                <KPI k="Not earning back" v={m0(wastedSpend)} sub="on losing channels" accent={RED} />
               </div>
               {!addingA ? (
-                <button onClick={() => setAddingA(true)} style={{ width: '100%', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a channel</button>
+                <button onClick={() => setAddingA(true)} className="sm-add" style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '11px 18px', ...btn, marginBottom: '16px' }}>Add a channel</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New ad channel</div>
@@ -1365,13 +1352,13 @@ export default function Demo({ demoEmbed = false }) {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div>
                           <div style={{ ...big, fontSize: '18px', color: INK }}>{a.channel}</div>
-                          <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED, marginTop: '3px' }}>{m0(a.spend)} spent → {m0(a.rev)} back · <b style={{ color: vd.c }}>{roas.toFixed(1)}x{a.tracked ? '' : ' est.'}</b></div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-s,12px)', color: a.tracked ? KRAFT : AMBER, marginTop: '5px' }}><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: a.tracked ? KRAFT : AMBER, flexShrink: 0 }} />{a.track}</div>
+                          <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED, marginTop: '3px' }}>{m0(a.spend)} spent, {m0(a.rev)} back. {roas.toFixed(1)}x{a.tracked ? '' : ', estimated'}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{a.track}</div>
                         </div>
-                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: '#fff', background: vd.c, padding: '5px 12px', borderRadius: '20px' }}>{vd.t}</span>
+                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: vd.t === 'Cut back' ? RED : INK }}>{vd.t}</span>
                       </div>
                       <div style={{ marginTop: '12px', height: '8px', background: CREAM, borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
-                        <div style={{ width: `${Math.min(roas / 4 * 100, 100)}%`, background: vd.c }} />
+                        <div style={{ width: `${Math.min(roas / 4 * 100, 100)}%`, background: '#4F6C93' }} />
                       </div>
                     </div>
                     {open && (
@@ -1415,8 +1402,8 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ ...card }}>
                 <div style={{ ...lbl, color: KRAFT, margin: '2px 0 4px' }}>Income to post</div>
                 <DrillLine l="Consignment collected" v={m0(cashCollected)} onDrill={() => openDrill({ title: 'Consignment collected', period: demoMonthLabel, rows: drillConsignRows(), totalN: cashCollected, totalV: m0(cashCollected) })} />
-                <DrillLine l="Direct sales — non-Shopify (market, pop-up, cash, wholesale)" v={m0(offlineDirectRev)}
-                  onDrill={() => openDrill({ title: 'Direct sales — non-Shopify', period: demoMonthLabel, rows: direct.filter(x => x.source !== 'Shopify / online').map(d => ({ l: d.who, sub: d.source, n: d.rev, v: m0(d.rev) })), totalN: offlineDirectRev, totalV: m0(offlineDirectRev) })} />
+                <DrillLine l="Direct sales outside Shopify (market, pop-up, cash, wholesale)" v={m0(offlineDirectRev)}
+                  onDrill={() => openDrill({ title: 'Direct sales outside Shopify', period: demoMonthLabel, rows: direct.filter(x => x.source !== 'Shopify / online').map(d => ({ l: d.who, sub: d.source, n: d.rev, v: m0(d.rev) })), totalN: offlineDirectRev, totalV: m0(offlineDirectRev) })} />
                 <Row l="Total income to post" v={m0(closeIncome)} bold top tie />
 
                 <div style={{ ...lbl, color: KRAFT, margin: '16px 0 4px' }}>Cost of goods sold</div>
@@ -1432,7 +1419,7 @@ export default function Demo({ demoEmbed = false }) {
                 )}
 
                 <div style={{ marginTop: '16px', padding: '12px 14px', background: CREAM, borderRadius: '4px', border: `1px dashed ${BORDER}` }}>
-                  <div style={{ ...lbl, marginBottom: '4px' }}>Booked elsewhere — do NOT re-enter</div>
+                  <div style={{ ...lbl, marginBottom: '4px' }}>Already booked by Shopify</div>
                   <DrillLine l="Shopify online sales" v={m0(shopifyRev)}
                     onDrill={() => openDrill({ title: 'Shopify online sales', period: demoMonthLabel, rows: drillShopifyRows(), totalN: shopifyRev, totalV: m0(shopifyRev) })} />
                 </div>
@@ -1456,7 +1443,7 @@ export default function Demo({ demoEmbed = false }) {
             <>
               {[
                 { q: 'Which store should I bill first?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 pieces sold and not reported yet</b> (~$56). Across all stores that comes to about <b>{m0(missVal)}</b>, ready to bill.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
-                { q: 'Where am I wasting ad money?', a: <>Three channels are underwater — <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
+                { q: 'Which ads are not paying off?', a: <>Three cost more than they bring in: <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
                 { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and billing the <b>{m0(missVal)}</b> sold on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
               ].map((m, i) => (
                 <div key={i} style={{ marginBottom: '16px' }}>

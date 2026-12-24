@@ -87,7 +87,7 @@ function Stat({ label, value, note: sub, tone, onClick }) {
   return (
     <El type={onClick ? 'button' : undefined} className="rm-stat" onClick={onClick}>
       <span className="rm-stat__label">{label}</span>
-      <span className={`rm-stat__value${tone ? ` rm-${tone}` : ''}`}>{value}</span>
+      <span className={`rm-stat__value`}>{value}</span>
       <span className="rm-stat__note">{sub}</span>
     </El>
   )
@@ -177,8 +177,8 @@ function BrandsTab({ list, pending, links, open, go, confirm, invite }) {
               <dl className="rm-nums">
                 <div><dt>Received</dt><dd>{p.received}</dd></div>
                 <div><dt>Sold</dt><dd>{p.sold}</dd></div>
-                <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-                <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+                <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
+                <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
               </dl>
               <div className="rm-card__owe">
                 <span>
@@ -555,8 +555,8 @@ function Sheet({ b, p, link, add, invite, onClose }) {
         <dl className="rm-nums rm-nums--sheet">
           <div><dt>Received</dt><dd>{p.received}</dd></div>
           <div><dt>Sold</dt><dd>{p.sold}</dd></div>
-          <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-          <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+          <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
+          <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
         </dl>
         <p className="rm-sheet__owe">
           {p.owePcs > 0
@@ -658,8 +658,8 @@ function BrandSide({ x, link, pending, join, sendDrop }) {
       <dl className="rm-nums rm-nums--sheet rm-nums--wide">
         <div><dt>You dropped off</dt><dd>{p.received}</dd></div>
         <div><dt>Sold</dt><dd>{p.sold}</dd></div>
-        <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-        <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+        <div><dt>On shelf</dt><dd>{p.shelf}</dd></div>
+        <div><dt>To recount</dt><dd className={p.missing > 0 ? '' : 'rm-dim'}>{p.missing}</dd></div>
       </dl>
       <p className="rm-sheet__owe">
         {p.owePcs > 0
@@ -747,8 +747,8 @@ html,body{margin:0;background:${C.paper}}
 .rm-nums{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:6px 16px 12px;gap:4px}
 .rm-nums div{display:flex;flex-direction:column-reverse}
 .rm-nums dt{font-size:var(--fs-s,12px);color:${C.muted};font-weight:600}
-.rm-nums dd{margin:0;font-family:${head};font-size:24px;font-weight:600}
-.rm-card__owe{margin-top:auto;border-top:1px solid ${C.line};padding:10px 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rm-nums dd{margin:0;font-family:${head};font-size:18px;font-weight:600}
+.rm-card__owe{margin-top:auto;padding:4px 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rm-card__owe b{display:block;font-size:17px}
 .rm-card__owe small{color:${C.sub};font-size:var(--fs-s2,12.5px)}
 .rm-btn{background:#F3F6FB;color:#07142A;border:1px solid ${C.ink};border-radius:4px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-block}
@@ -829,7 +829,7 @@ html,body{margin:0;background:${C.paper}}
 @media(max-width:860px){
   .rm-side{display:none}
   .rm-mobilenav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:${C.side};position:sticky;top:0;z-index:5}
-  .rm-mobilenav button{flex:none;background:none;border:1px solid ${C.sideLine};color:#D3DCE9;border-radius:99px;padding:7px 13px;font-size:14px;font-weight:600}
+  .rm-mobilenav button{flex:none;background:none;border:0;color:#D3DCE9;border-radius:4px;padding:7px 13px;font-size:14px;font-weight:600}
   .rm-mobilenav button.on{background:rgba(255,255,255,.09);color:#fff!important}
   .rm-shell{flex-direction:column}
   .rm-status{padding:7px 16px}
@@ -863,10 +863,10 @@ html,body{margin:0;background:${C.paper}}
 .rm-confirm small{color:${C.sub};font-size:var(--fs-m,13px)}
 .rm-confirm__act{display:flex;gap:8px;align-items:center}
 .rm-confirm__act input,.rm-inline input{width:84px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid ${C.hair};border-radius:4px;background:#0E2138}
-.rm-card__link{border-top:1px solid ${C.line};padding:8px 16px;font-size:var(--fs-s2,12.5px);color:${C.sub};display:flex;flex-wrap:wrap;gap:4px 8px;background:#0B1B2F;border-radius:0 0 14px 14px}
+.rm-card__link{padding:0 16px 8px;font-size:var(--fs-s2,12.5px);color:${C.sub};display:flex;flex-wrap:wrap;gap:4px 8px}
 .rm-card__link.on span::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:${C.green};margin-right:6px;vertical-align:1px}
 .rm-linked{font-size:var(--fs-m2,13.5px);color:${C.sub};margin:0 0 14px}
-.rm-linked.on{color:${C.green};font-weight:600}
+.rm-linked.on{color:${C.ink}}
 .rm-two{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}
 .rm-two--even{grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .rm-two .rm-h2{margin-top:0}

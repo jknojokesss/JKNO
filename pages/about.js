@@ -32,9 +32,8 @@ export default function About() {
             You deal with me. Nothing goes live until it matches QuickBooks.
           </p>
           <p className="m-about-p">
-            My background is finance in healthcare, real estate and e-commerce, wired to QuickBooks Online for real
-            operating businesses. The samples on this site use fictitious names; live portals run on owner data with
-            the same patterns.
+            My background is finance, in healthcare, real estate and e-commerce. The samples here use made-up names.
+            The portals my clients sign in to run on their own books.
           </p>
           <p className="m-about-p m-about-p--proof">
             <strong>References:</strong> Ask on a call. I can point you at owners already set up this way. Public demos are

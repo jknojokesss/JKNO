@@ -119,7 +119,6 @@ export default function OnePortalBrief({ theme, date, title, sources, numbers, a
       <div className="opb-two">
         <div>
           <h3>Today</h3>
-          <div className="opb-sub">Found by matching one system against another.</div>
           <div style={{ marginTop: 8 }}>
             {attention.map((a) => (
               <div key={a.text} className="opb-item">
@@ -134,7 +133,7 @@ export default function OnePortalBrief({ theme, date, title, sources, numbers, a
 
         <div>
           <h3>Or text it</h3>
-          <div className="opb-sub">The same numbers answer on WhatsApp. {chat.time}.</div>
+          <div className="opb-sub">On WhatsApp, {chat.time}</div>
           <div className="opb-chat">
             <div className="opb-q">{chat.q}</div>
             <div className="opb-a">

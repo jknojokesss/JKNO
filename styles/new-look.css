@@ -239,5 +239,29 @@ html:has(.marketing-site--jk) { background: #07142A; }
 }
 /* Phones: a table too wide for the screen scrolls sideways; the right edge fades so that is visible. */
 @media(max-width:760px){
-.table-scroll,.bl-table-scroll,.roof-hscroll,.rl-tablewrap,.rt-scroll,.jm-pnl-scroll,.job-margin-table,.liab-card{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25))}
+.roof-hscroll,.rt-scroll,.jm-pnl-scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25))}
 }
+/* What we build: heading on the left, two plain lines on the right. */
+.wwd-part{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:8px 40px;padding:0 0 40px}
+.wwd-part h2{font-size:21px;font-weight:590;letter-spacing:-.015em;color:#F3F6FB;margin:0}
+.wwd-part p,.wwd-more{font-size:17px;line-height:1.6;color:#B9C6D9;margin:0 0 8px;max-width:56ch}
+.wwd-more a{color:#F3F6FB;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.wwd-part{grid-template-columns:minmax(0,1fr);padding-bottom:30px}}
+/* Wide sample tables on a phone: keep the columns that matter, no sideways scroll. */
+@media(max-width:760px){
+  .ph-list{min-width:0!important}
+  .ph-1>thead>tr>:nth-child(1),.ph-1>tbody>tr>:nth-child(1){display:none}
+  .ph-2>thead>tr>:nth-child(2),.ph-2>tbody>tr>:nth-child(2){display:none}
+  .ph-3>thead>tr>:nth-child(3),.ph-3>tbody>tr>:nth-child(3){display:none}
+  .ph-4>thead>tr>:nth-child(4),.ph-4>tbody>tr>:nth-child(4){display:none}
+  .ph-5>thead>tr>:nth-child(5),.ph-5>tbody>tr>:nth-child(5){display:none}
+  .ph-6>thead>tr>:nth-child(6),.ph-6>tbody>tr>:nth-child(6){display:none}
+  .ph-7>thead>tr>:nth-child(7),.ph-7>tbody>tr>:nth-child(7){display:none}
+  .ph-list>thead>tr>th,.ph-list>tbody>tr>td{padding-left:8px!important;padding-right:8px!important}
+}
+/* Phone tab rows on the repair, lending and leasing samples: same squared tabs as the rest. */
+.bl-mtabs{margin-bottom:30px;background:#050F1C!important;border-bottom:0!important;padding:6px 8px!important;gap:2px!important}
+.bl-mtab{border:0!important;border-radius:4px!important;background:none!important;color:#A6B5CA!important}
+.bl-mtab.on{background:rgba(190,215,255,.13)!important;color:#fff!important}
+@media(max-width:760px){.ph-call>tbody>tr>td:nth-child(2){white-space:nowrap}}
+.ph-nw>tbody>tr>td:first-child{white-space:nowrap}

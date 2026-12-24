@@ -221,7 +221,7 @@ export default function OperationsPortalSample() {
           .op-hub__stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #1D3350}
           .op-hub__stat-k{font-family:${ADAR_HUB_UI};font-size:var(--fs-s,12px);font-weight:500;color:#A6B5CA;line-height:1.3}
           .op-hub__stat-v{font-family:${ADAR_HUB_UI};font-size:24px;font-weight:600;letter-spacing:-.02em;color:${HUB_INK};margin-top:3px;font-variant-numeric:tabular-nums}
-          .op-hub__stat-v.is-good{color:#5FD39A}
+          .op-hub__stat-v.is-good{color:#F3F6FB}
           .op-hub__stat-v.is-warn{color:${WARN}}
           .op-hub__alert{font-family:${ADAR_HUB_UI};font-size:var(--fs-m,13px);font-weight:500;color:#F3F6FB;line-height:1.45;margin-top:14px;padding:9px 11px;background:rgba(229,185,106,.10);border-left:1px solid #1D3350;border-radius:0 6px 6px 0}
           .op-hub__foot{text-align:center;padding-bottom:32px;font-family:${ADAR_HUB_UI};font-size:var(--fs-s,12px)}

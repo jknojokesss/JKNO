@@ -115,7 +115,7 @@ function Stat({ label, value, note, tone, onClick }) {
   return (
     <Tag type={onClick ? 'button' : undefined} className={`rl-stat${onClick ? ' rl-stat--btn' : ''}`} onClick={onClick}>
       <span className="rl-stat__label">{label}</span>
-      <span className={`rl-stat__value${tone ? ` rl-${tone}` : ''}`}>{value}</span>
+      <span className={`rl-stat__value`}>{value}</span>
       {note ? <span className="rl-stat__note">{note}</span> : null}
     </Tag>
   )
@@ -526,11 +526,11 @@ function BillsTab({ open }) {
                   <td data-l="Invoice" className="rl-dim">{b.inv}</td>
                   <td data-l="Due">{b.due < AS_OF ? <span className="rl-late">{md(b.due)}, {plural(daysBetween(b.due, AS_OF), 'day')} ago</span> : b.due === AS_OF ? 'Today' : dayMd(b.due)}</td>
                   <td data-l="Amount" className="r rl-strong">{$c(b.amount)}</td>
-                  <td data-l="For">
+                  <td data-l="For"><span>
                     {b.events.length === 0 ? <span className="rl-dim">Stock, not tied to one event</span> : b.events.map((id, i) => (
                       <span key={id}>{i ? ', ' : ''}<EventLink e={byId(id)} open={open}>{byId(id).name}</EventLink></span>
                     ))}
-                  </td>
+                  </span></td>
                   <td data-l="Came in by" className="rl-dim">{b.via}{b.fresh ? ', today' : ''}</td>
                 </tr>
               ))}
@@ -919,8 +919,8 @@ html body{background:${C.paper};color:${C.ink};font-family:${ui};font-variant-nu
 
 .rl-tablewrap{overflow-x:auto}
 .rl-table{width:100%;border-collapse:collapse;font-size:var(--fs-m,13px)}
-.rl-table th{text-align:left;font-weight:500;font-size:var(--fs-s,12px);color:${C.sub};padding:10px 14px;border-bottom:1px solid ${C.hair};white-space:nowrap;background:#0E2138}
-.rl-table td{padding:11px 14px;border-bottom:1px solid ${C.line};vertical-align:top}
+.rl-table th{text-align:left;font-weight:500;font-size:var(--fs-s,12px);color:${C.sub};padding:10px 14px;white-space:nowrap;background:#0E2138}
+.rl-table td{padding:11px 14px;vertical-align:top}
 .rl-table tr:last-child td{border-bottom:0}
 .rl-table .r{text-align:right;white-space:nowrap}
 .rl-table td small{font-weight:400;color:${C.sub};margin-left:4px}
@@ -1024,7 +1024,7 @@ html body{background:${C.paper};color:${C.ink};font-family:${ui};font-variant-nu
 .rl-sheet__flag{border-left:1px solid #1D3350;background:#0B1B2F;padding:10px 12px;margin-top:8px;color:${C.wine};font-weight:500}
 .rl-sheet h3{font-size:var(--fs-m,13px);font-weight:600;color:${C.sub};margin:22px 0 4px}
 .rl-rows{list-style:none}
-.rl-rows li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid ${C.line}}
+.rl-rows li{display:flex;justify-content:space-between;gap:14px;padding:8px 0}
 .rl-rows b{font-weight:500;white-space:nowrap}
 .rl-rows small{display:block;font-size:var(--fs-s,12px);color:${C.sub}}
 .rl-rows__total{font-weight:600}
@@ -1049,7 +1049,7 @@ html body{background:${C.paper};color:${C.ink};font-family:${ui};font-variant-nu
   .rl-side{display:none}
   .rl-mobilenav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;background:${C.side};padding:10px 12px;scrollbar-width:none}
   .rl-mobilenav::-webkit-scrollbar{display:none}
-  .rl-mobilenav button{flex-shrink:0;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#D3DCE9!important;padding:8px 14px;font-size:var(--fs-m,13px);font-weight:500;white-space:nowrap}
+  .rl-mobilenav button{flex-shrink:0;border:0;border-radius:4px;background:rgba(255,255,255,.08);color:#D3DCE9!important;padding:8px 14px;font-size:var(--fs-m,13px);font-weight:500;white-space:nowrap}
   .rl-mobilenav button.on{background:rgba(255,255,255,.09);color:#fff!important}
   .rl-shell{display:block}
   .rl-status{padding:10px 16px}
@@ -1080,8 +1080,9 @@ html body{background:${C.paper};color:${C.ink};font-family:${ui};font-variant-nu
   /* tables become cards */
   .rl-table thead{display:none}
   .rl-table,.rl-table tbody,.rl-table tr,.rl-table td{display:block;width:100%}
-  .rl-table tr{padding:12px 16px;border-bottom:1px solid ${C.line}}
+  .rl-table tr{padding:12px 16px}
   .rl-table td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+  .rl-table td small{font-size:13px}
   .rl-table td:first-child{text-align:left;font-size:14px;padding-bottom:6px;display:block}
   .rl-table td:not(:first-child):before{content:attr(data-l);color:${C.sub};text-align:left;flex-shrink:0}
   .rl-table td:empty{display:none}

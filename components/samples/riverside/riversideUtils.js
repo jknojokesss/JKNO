@@ -49,7 +49,6 @@ export const hcell = (align = 'left') => ({
   padding: '7px 12px',
   fontSize: 'var(--fs-s,12px)',
   color: C.muted,
-  background: '#0B1B2F',
   fontWeight: 400,
   letterSpacing: '0',
   textTransform: 'none',
@@ -59,8 +58,7 @@ export const hcell = (align = 'left') => ({
 })
 
 export const cell = (align = 'left', extra = {}) => ({
-  padding: '9px 12px',
-  borderBottom: `1px solid ${C.line}`,
+  padding: '8px 12px',
   color: C.ink,
   fontSize: 'var(--fs-s,12px)',
   fontFamily: ui,

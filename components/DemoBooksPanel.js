@@ -21,8 +21,8 @@ export default function DemoBooksPanel({
   title = 'QuickBooks at month-end',
   intro,
   rows,
-  footnote = 'Nightly sync on P&L, balance sheet, and GL — month-end journal entries post when you approve.',
-  statementColumnLabel = 'QBO statement',
+  footnote = 'Compared with QuickBooks every night.',
+  statementColumnLabel = 'QuickBooks',
   bullets,
   headFont = "'Inter', sans-serif",
   monoFont = "'IBM Plex Mono', monospace",
@@ -46,14 +46,12 @@ export default function DemoBooksPanel({
     textTransform: 'none',
     color: muted,
     textAlign: 'left',
-    padding: '8px 10px',
-    borderBottom: `1px solid ${border}`,
+    padding: '6px 10px 6px 0',
   }
   const td = {
     fontSize: 'var(--fs-m,13px)',
     color: ink,
-    padding: '10px',
-    borderBottom: `1px solid ${border}`,
+    padding: '8px 10px 8px 0',
     verticalAlign: 'middle',
   }
 
@@ -68,7 +66,7 @@ export default function DemoBooksPanel({
               <th style={th}>Line</th>
               <th style={{ ...th, textAlign: 'right' }}>Portal</th>
               <th style={{ ...th, textAlign: 'right' }}>{statementColumnLabel}</th>
-              <th style={{ ...th, textAlign: 'right' }}>Status</th>
+              <th style={{ ...th, textAlign: 'right' }}></th>
             </tr>
           </thead>
           <tbody>
@@ -83,11 +81,10 @@ export default function DemoBooksPanel({
                     textAlign: 'right',
                     fontFamily: monoFont,
                     fontSize: 'var(--fs-s,12px)',
-                    fontWeight: 600,
-                    color: inSync ? green : warn,
+                    color: inSync ? muted : warn,
                   }}
                 >
-                  {inSync ? 'In sync' : 'Review'}
+                  {inSync ? 'Match' : 'Look at this'}
                 </td>
               </tr>
             ))}

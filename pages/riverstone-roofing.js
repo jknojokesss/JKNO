@@ -125,7 +125,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         const bad = results.find((r) => r.error)
         if (bad) { setErr(bad.error.message); return }
         const [customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks] = results.map((r) => shiftRows(r.data))
-        setRaw({ customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks })
+        setRaw({ customers, jobs: jobs.map((j) => ({ ...j, name: String(j.name || '').replace(' — ', ', ') })), worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks })
       })
       .catch((e) => alive && setErr(String(e)))
     return () => { alive = false }
@@ -203,7 +203,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         html.demo-embed .topbar-sub{display:none}
         @media(max-width:820px){
           .side{display:none}
-          .main{padding:14px 14px 40px}
+          .main{padding:30px 14px 40px}
           .seg{max-width:100%;overflow-x:auto}
           .seg button{white-space:nowrap;flex:none;min-height:40px}
           .roof-legend{white-space:normal!important}
@@ -211,20 +211,25 @@ export default function RoofingPortal({ demoEmbed = false }) {
           .mobilenav{display:flex;position:sticky;top:${embedded ? 34 : 72}px;z-index:9;background:#050F1C;overflow-x:auto;gap:2px;padding:0 8px;-webkit-overflow-scrolling:touch}
           .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-size:var(--fs-s,12px);font-weight:600;padding:11px 10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
           .mobilenav button.on{color:#fff;border-bottom-color:#fff}
-          .job-margin-table .th:nth-child(n+5),.job-margin-table .td:nth-child(n+5){display:none}
+          .job-margin-table .th:nth-child(n+3),.job-margin-table .td:nth-child(n+3){display:none}
           .job-margin-table .th:nth-child(9),.job-margin-table .td:nth-child(9){display:table-cell}
+          .roof-drill{width:calc(100vw - 32px);white-space:normal;padding:14px 14px 16px!important;gap:18px!important}
+          .roof-cost{grid-template-columns:78px 1fr 130px!important}
+          .job-margin-table .td:nth-child(2){white-space:normal;max-width:130px!important}
           .job-margin-table .th:nth-child(1),.job-margin-table .td:nth-child(1){position:sticky;left:0;background:${WHITE};z-index:1;box-shadow:4px 0 8px -4px rgba(0,0,0,.08)}
           .job-margin-table .th:nth-child(9),.job-margin-table .td:nth-child(9){position:sticky;right:0;background:${WHITE};z-index:1;box-shadow:-4px 0 8px -4px rgba(0,0,0,.08);min-width:108px}
           .liab-card{flex:1 1 100%;min-width:0;max-width:100%;overflow-x:auto}
-          .liab-card table,.roof-cash-aging table{min-width:480px}
+          .liab-card table,.roof-cash-aging table{min-width:0;width:100%}
+          .liab-card .th,.liab-card .td{white-space:normal!important;padding-left:8px;padding-right:8px}
+          .liab-1 .th:nth-child(2),.liab-1 .td:nth-child(2):not(:last-child),.liab-2 .th:nth-child(2),.liab-2 .td:nth-child(2):not(:last-child),.liab-2 .th:nth-child(3),.liab-2 .td:nth-child(3),.liab-3 .th:nth-child(3),.liab-3 .td:nth-child(3){display:none}
           .roof-cash-chart .roof-hscroll svg,.roof-hscroll--13wk svg{width:640px;min-width:640px;max-width:none}
           .roof-hscroll--t12 svg{width:520px;min-width:520px;max-width:none}
           .roof-buyer-row>.card,.roof-buyer-state,.roof-buyer-wide,.roof-buyer-stack>.card{flex:1 1 100%;min-width:0;max-width:100%}
           .buyer-addback-note{max-width:none}
           .roof-hscroll .buyer-ebitda-table{min-width:0;width:100%}
-          .roof-hscroll .buyer-cust-tbl{min-width:480px}
-          .roof-hscroll .buyer-backlog-tbl{min-width:520px}
-          .roof-hscroll .buyer-wc-tbl{min-width:400px}
+          .roof-hscroll .buyer-cust-tbl{min-width:0;width:100%}
+          .roof-hscroll .buyer-backlog-tbl{min-width:0;width:100%}
+          .roof-hscroll .buyer-wc-tbl{min-width:0;width:100%}
         }
         @media(min-width:821px){
           .roof-hscroll--13wk svg{width:100%;min-width:640px;max-width:none}
@@ -266,7 +271,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         </aside>
 
         <main className="main">
-          <p className="no-print" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '16px' }}>Sample, made-up numbers · as of {AS_OF_LABEL}</p>
+          <p className="no-print" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '16px' }}>Sample. Every number is made up. As of {AS_OF_LABEL}</p>
           {intro && !embedded && M && <Intro M={M} onClose={closeIntro} />}
           {err && <div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div>}
           {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: 'var(--fs-m,13px)' }}>Loading job data…</div>}
@@ -374,9 +379,9 @@ function buildModel(raw) {
       weeks[k].items.push({
         kind: 'in', amt: Number(i.amount),
         label: `${i.job && i.job.cust ? i.job.cust.name : 'Customer'} · ${i.invoice_no}`,
-        why: i.claim_status === 'adjuster_review' ? 'claim in adjuster review — modeled at due + 45d'
-          : i.is_insurance ? 'insurance draft — modeled at due + 21d'
-          : i.pastDue > 0 ? `${i.pastDue}d past due — assumed collected` : `due ${fmtD(i.due_date)}`,
+        why: i.claim_status === 'adjuster_review' ? 'claim in adjuster review, modeled at due + 45d'
+          : i.is_insurance ? 'insurance draft, modeled at due + 21d'
+          : i.pastDue > 0 ? `${i.pastDue}d past due, assumed collected` : `due ${fmtD(i.due_date)}`,
       })
     }
   })
@@ -568,7 +573,7 @@ function Modal({ title, onClose, children }) {
 function DraftInvoice({ d, onClose }) {
   const [prepared, setPrepared] = useState(false)
   return (
-    <Modal title="Draft invoice — prepared from job records" onClose={onClose}>
+    <Modal title="Draft invoice, prepared from job records" onClose={onClose}>
       <div style={{ padding: '18px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div>
@@ -641,7 +646,7 @@ function JobMargin({ M, groupBy, setGroupBy, jobFilter, setJobFilter, expanded, 
               name,
               sub: `${here.length} ${here.length === 1 ? 'job' : 'jobs'} · ${moneyK(here.reduce((t, j) => t + j.cwc, 0))}`,
               on: name === 'Nearly done',
-              items: here.slice(0, 3).map((j) => ({ a: j.name.split(' — ')[0], b: `${pct0(j.pct)} done · ${pct1(j.projMargin)} margin` })),
+              items: here.slice(0, 3).map((j) => ({ a: j.name.split(', ')[0], b: `${pct0(j.pct)} done · ${pct1(j.projMargin)} margin` })),
             }
           })}
         />
@@ -711,7 +716,7 @@ function JobRow({ j, expanded, setExpanded }) {
         <td className="td r ink">{money0(j.actTotal)}</td>
         <td className="td r">{j.status === 'completed' ? 'done' : pct0(j.pct)}</td>
         <td className="td r" style={{ color: INK, fontWeight: j.flagged ? 700 : 400 }}>{pct1(j.estMargin)} → {pct1(j.projMargin)}</td>
-        <td className="td r">{j.flagged && <span className="flag">−{j.slipPts.toFixed(1)} PTS</span>}</td>
+        <td className="td r">{j.flagged && <span className="flag">−{j.slipPts.toFixed(1)} points</span>}</td>
       </tr>
       {isOpen && (
         <tr><td colSpan={10} style={{ padding: 0, borderBottom: `1px solid ${RULE}` }}><DrillIn j={j} /></td></tr>
@@ -724,8 +729,8 @@ function DrillIn({ j }) {
   const cats = [['material', 'Material'], ['labor', 'Labor'], ['sub', 'Subcontract'], ['permit', 'Permits'], ['other', 'Other']]
   const maxV = Math.max(...j.ws.map((w) => Math.max(Number(w.estimated_cost), Number(w.actual_cost))), 1)
   return (
-    <div style={{ background: '#0E2138', padding: '16px 22px 18px', display: 'flex', gap: '36px', flexWrap: 'wrap' }}>
-      <div style={{ minWidth: '320px', flex: 1 }}>
+    <div className="roof-drill" style={{ background: '#0E2138', padding: '16px 22px 18px', display: 'flex', gap: '36px', flexWrap: 'wrap' }}>
+      <div style={{ minWidth: 'min(320px, 100%)', flex: 1 }}>
         <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '10px' }}>Cost, estimated and actual{j.status !== 'completed' && ` at ${pct0(j.pct)} complete`}</div>
         {cats.map(([key, label]) => {
           const w = j.ws.find((x) => x.category === key)
@@ -734,7 +739,7 @@ function DrillIn({ j }) {
           const paceEst = j.status === 'completed' ? est : est * j.pct
           const hot = act > paceEst * 1.06
           return (
-            <div key={key} style={{ display: 'grid', gridTemplateColumns: '86px 1fr 150px', gap: '10px', alignItems: 'center', marginBottom: '7px' }}>
+            <div key={key} className="roof-cost" style={{ display: 'grid', gridTemplateColumns: '86px 1fr 150px', gap: '10px', alignItems: 'center', marginBottom: '7px' }}>
               <div style={{ fontSize: 'var(--fs-s,12px)', color: SLATE }}>{label}</div>
               <div style={{ position: 'relative', height: '14px' }}>
                 <div style={{ position: 'absolute', inset: 0, width: `${(est / maxV) * 100}%`, background: STONE, opacity: .45, borderRadius: '1px' }} />
@@ -753,15 +758,15 @@ function DrillIn({ j }) {
         {j.cos.length === 0 && j.supps.length === 0 && <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>No change orders or supplements on this job.</div>}
         {j.cos.map((c) => (
           <div key={'co' + c.id} style={{ fontSize: 'var(--fs-s,12px)', marginBottom: '6px' }}>
-            <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(c.amount))}</span> CO — {c.description} <span style={{ color: MUTED }}>({fmtD(c.approved_at)})</span>
+            <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(c.amount))}</span> change order, {c.description} <span style={{ color: MUTED }}>({fmtD(c.approved_at)})</span>
           </div>
         ))}
         {j.supps.map((s) => (
           <div key={'s' + s.id} style={{ fontSize: 'var(--fs-s,12px)', marginBottom: '6px' }}>
-            <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(s.amount))}</span> supplement — {s.description} <span style={{ color: MUTED }}>({s.status}{s.status === 'approved' ? ' · NOT YET BILLED' : ''})</span>
+            <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(s.amount))}</span> supplement, {s.description} <span style={{ color: MUTED }}>({s.status}{s.status === 'approved' ? ', not yet billed' : ''})</span>
           </div>
         ))}
-        <div style={{ marginTop: '12px', fontSize: 'var(--fs-s,12px)', color: SLATE }}>Crew: <b>{j.crew}</b> · PM: <b>{j.pm}</b> · {CLASS_LABEL[j.revenue_class]}</div>
+        <div style={{ marginTop: '12px', fontSize: 'var(--fs-s,12px)', color: SLATE }}>Crew: <b>{String(j.crew || '').replace(' — ', ', ')}</b> · PM: <b>{j.pm}</b> · {CLASS_LABEL[j.revenue_class]}</div>
       </div>
     </div>
   )
@@ -776,8 +781,8 @@ function Wip({ M }) {
   const [draft, setDraft] = useState(null)
   const [showSchedule, setShowSchedule] = useState(false)
   const draftFor = (j) => setDraft({
-    billTo: j.cust ? j.cust.name : '', jobLabel: `${j.job_no} — ${j.name}`, amount: j.under,
-    line: `Progress billing — ${pct0(j.pct)} complete: earned to date ${money0(j.earned)}, less previously billed ${money0(j.billed)}`,
+    billTo: j.cust ? j.cust.name : '', jobLabel: `${j.job_no}, ${j.name}`, amount: j.under,
+    line: `Progress billing, ${pct0(j.pct)} complete: earned to date ${money0(j.earned)}, less previously billed ${money0(j.billed)}`,
   })
   return (
     <div>
@@ -786,16 +791,8 @@ function Wip({ M }) {
         sub="Percentage of completion on every open job. A buyer's team asks for these two totals first." />
       {/* SIGNAL use 3 of 3 (shared with the variance flag): the over/under-billed totals */}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
-        <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: '1px solid #1D3350' }}>
-          <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Earned, not billed yet</div>
-          <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.under)}</div>
-          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>counted as earned on paper, but not in your bank yet</div>
-        </div>
-        <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: '1px solid #1D3350' }}>
-          <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Billed ahead of the work</div>
-          <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.over)}</div>
-          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>cash collected for work still to be done</div>
-        </div>
+        <Kpi k="Earned, not billed yet" v={money0(t.under)} sub="work done, invoice not sent" />
+        <Kpi k="Billed ahead of the work" v={money0(t.over)} sub="work still to be done" />
         <Kpi k="Open contract value" v={moneyK(t.cwc)} sub={`${M.wip.length} jobs in progress`} />
         <Kpi k="Est. cost to complete" v={moneyK(t.etc)} sub="at current run rates" />
       </div>
@@ -807,7 +804,7 @@ function Wip({ M }) {
             <div key={j.id} className="rowbtn" onClick={() => draftFor(j)} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '9px 16px', borderTop: `1px solid ${RULE}`, cursor: 'pointer' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ color: INK, fontWeight: 600, fontSize: 'var(--fs-s2,12.5px)' }}>{j.job_no}</span>
-                <span style={{ color: SLATE, fontSize: 'var(--fs-s2,12.5px)' }}> — {j.name}</span>
+                <span style={{ color: SLATE, fontSize: 'var(--fs-s2,12.5px)' }}> {j.name}</span>
                 <span style={{ color: MUTED, fontSize: 'var(--fs-s,12px)' }}> · {pct0(j.pct)} complete, billed {pct0(j.billed / Math.max(1, j.earned))} of earned</span>
               </div>
               <div style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 700, fontSize: 'var(--fs-m,13px)' }}>{money0(j.under)}</div>
@@ -928,7 +925,7 @@ function Cash({ M }) {
           </svg>
           </div>
           <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>
-            Dark bars: money expected in (unpaid invoices plus claim timing). Stone bars: bills owed plus payroll. Net printed under each week; line is the running balance. <b style={{ color: SLATE }}>Click a week to see what lands in it.</b> Insurance claims in adjuster review are modeled at due + 45 days.{M.excludedAR > 0 && <> {moneyK(M.excludedAR)} of very late balances is left out from the forecast.</>}
+            White bars: money expected in (unpaid invoices plus claim timing). Grey bars: bills owed plus payroll. Net printed under each week; line is the running balance. <b style={{ color: SLATE }}>Click a week to see what lands in it.</b> Insurance claims in adjuster review are modeled at due + 45 days.{M.excludedAR > 0 && <> {moneyK(M.excludedAR)} of very late balances is left out of the forecast.</>}
           </div>
           {wk != null && (() => {
             const w = M.weeks[wk]
@@ -953,7 +950,7 @@ function Cash({ M }) {
                     GOING OUT · {money0(w.ap + w.payroll)}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-s,12px)', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
-                    <span style={{ color: SLATE }}>Payroll — office + field run-rate</span>
+                    <span style={{ color: SLATE }}>Payroll, office + field run-rate</span>
                     <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600 }}>{money0(w.payroll)}</span>
                   </div>
                   {outs.map((x, i2) => (
@@ -971,7 +968,7 @@ function Cash({ M }) {
 
       <div className="roof-cash-row">
         <div className="card roof-cash-chart">
-          <SectionTitle t="Contracted vs. invoiced vs. collected — trailing 12" />
+          <SectionTitle t="Signed, invoiced and collected, last 12 months" />
           <div style={{ padding: '4px 16px 14px' }}>
             <div className="roof-hscroll roof-hscroll--t12">
             <svg viewBox="0 0 720 170" style={{ display: 'block' }}>
@@ -993,12 +990,12 @@ function Cash({ M }) {
               </g>
             </svg>
             </div>
-            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>The gap between the middle and right bars is your float. When signings spike (the {HAIL_MONTH} hail event), collections lag by a quarter — that&rsquo;s the working-capital squeeze that growth causes.</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>When signings spike (the {HAIL_MONTH} hail event), the cash follows about a quarter later.</div>
           </div>
         </div>
 
         <div className="card roof-cash-aging">
-          <SectionTitle t="Who owes you, by how late (insurance claims shown separately)" />
+          <SectionTitle t="Open invoices by age" />
           <div className="roof-hscroll">
           <table>
             <thead><tr><th className="th"></th>{buckets.map((b) => <th key={b} className="th r">{b}</th>)}<th className="th r">Total</th></tr></thead>
@@ -1023,7 +1020,7 @@ function Cash({ M }) {
           </table>
           </div>
           <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>
-            A claim in adjuster review isn&rsquo;t &ldquo;past due&rdquo; the way an unpaid GC invoice is — chasing it like one wastes calls, and counting it as late overstates your problem. {moneyK(M.claimsInReview)} of the claim balance is in review right now.
+            Insurance claims are kept apart from regular invoices. {moneyK(M.claimsInReview)} of them is with the adjuster now.
           </div>
           <div style={{ borderTop: `1px solid ${RULE}` }}>
             {sel && <div style={{ padding: '8px 16px 0', fontSize: 'var(--fs-s,12px)', color: SLATE, fontWeight: 600 }}>
@@ -1035,7 +1032,7 @@ function Cash({ M }) {
                 <span style={{ color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{money0(Number(i.amount))} · {i.pastDue > 0 ? `${i.pastDue}d past` : 'current'}</span>
               </div>
             ))}
-            <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'Oldest trade balances — worth a phone call this week. Click any column above to see who.'}</div>
+            <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'The oldest three. Click a column above to see the rest.'}</div>
           </div>
         </div>
       </div>
@@ -1060,7 +1057,7 @@ function Liabilities({ M }) {
       </div>
 
       <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap' }}>
-        <div className="card liab-card">
+        <div className="card liab-card liab-1">
           <SectionTitle t="Held back, by customer" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.retainageTotal)}</b>} />
           <table>
             <thead><tr><th className="th">Customer / job</th><th className="th r">%</th><th className="th r">Held</th><th className="th">Expected release</th></tr></thead>
@@ -1069,14 +1066,14 @@ function Liabilities({ M }) {
                 <td className="td" style={{ maxWidth: '230px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{r.job.cust.name}</span> · {r.job.job_no}</td>
                 <td className="td r">{Number(r.job.retainage_pct)}%</td>
                 <td className="td r ink" style={{ fontWeight: 600 }}>{money0(r.held)}</td>
-                <td className="td" style={r.releasable ? { color: INK, fontWeight: 700 } : {}}>{r.release}{r.releasable && ' — releasable now'}</td>
+                <td className="td" style={r.releasable ? { color: INK, fontWeight: 700 } : {}}>{r.release}{r.releasable && ', ready now'}</td>
               </tr>
             ))}</tbody>
           </table>
           {M.retainage.length > 9 && <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>+ {M.retainage.length - 9} more jobs holding {money0(M.retainage.slice(9).reduce((s, r) => s + r.held, 0))}</div>}
         </div>
 
-        <div className="card liab-card">
+        <div className="card liab-card liab-2">
           <SectionTitle t="AP committed against open jobs" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.apTotal)}</b>} />
           <table>
             <thead><tr><th className="th">Vendor</th><th className="th">Job</th><th className="th">Kind</th><th className="th r">Amount</th><th className="th r">Due</th></tr></thead>
@@ -1093,30 +1090,30 @@ function Liabilities({ M }) {
           {M.openAp.length > 12 && <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>+ {M.openAp.length - 12} more bills</div>}
         </div>
 
-        <div className="card liab-card">
+        <div className="card liab-card liab-3">
           <SectionTitle t="Deposits taken on jobs not yet started" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.depositTotal)}</b>} />
           <table>
             <thead><tr><th className="th">Customer / job</th><th className="th r">Deposit held</th><th className="th r">Taken</th><th className="th r">Starts</th></tr></thead>
             <tbody>{M.deposits.map((d) => (
               <tr key={d.job.id}>
-                <td className="td" style={{ maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{d.job.cust.name}</span> · {d.job.name.split('—')[1]}</td>
+                <td className="td" style={{ maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{d.job.cust.name}</span> · {d.job.name.split(', ')[1]}</td>
                 <td className="td r ink" style={{ fontWeight: 600 }}>{money0(d.amount)}</td>
                 <td className="td r">{fmtD(d.taken)}</td>
                 <td className="td r">{fmtD(d.job.start_date)}</td>
               </tr>
             ))}</tbody>
           </table>
-          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>This is revenue you can&rsquo;t recognize and cash you&rsquo;ve already got — the classic way a roofer&rsquo;s bank balance flatters him.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>The cash is in the bank. The work has not started.</div>
         </div>
 
-        <div className="card liab-card">
+        <div className="card liab-card liab-4">
           <SectionTitle t="Approved supplements never billed" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(M.suppTotal)}</b>} />
           <table>
             <thead><tr><th className="th">Job / description</th><th className="th r">Amount</th><th className="th r">Approved</th></tr></thead>
             <tbody>{M.unbilledSupps.map((s) => (
               <tr key={s.id} className="rowbtn" onClick={() => setDraft({
-                billTo: s.job && s.job.cust ? s.job.cust.name : '', jobLabel: s.job ? `${s.job.job_no} — ${s.job.name}` : '',
-                amount: Number(s.amount), line: `Approved supplement — ${s.description} (carrier approved ${s.age != null ? s.age + ' days ago' : ''})`,
+                billTo: s.job && s.job.cust ? s.job.cust.name : '', jobLabel: s.job ? `${s.job.job_no}, ${s.job.name}` : '',
+                amount: Number(s.amount), line: `Approved supplement, ${s.description} (carrier approved ${s.age != null ? s.age + ' days ago' : ''})`,
               })}>
                 <td className="td" style={{ maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{s.job ? s.job.job_no : ''}</span> — {s.description}</td>
                 <td className="td r ink" style={{ fontWeight: 600 }}>{money0(Number(s.amount))}</td>
@@ -1170,7 +1167,7 @@ function Buyer({ M }) {
         <table className="buyer-ebitda-table">
           <tbody>
             <tr><td className="td">Net income, trailing 12 months (per QuickBooks)</td><td className="td r ink" style={{ fontWeight: 600 }}>{money0(M.netIncome)}</td></tr>
-            <tr><td className="td">+ Interest — line of credit &amp; equipment notes</td><td className="td r">{money0(M.interest)}</td></tr>
+            <tr><td className="td">+ Interest, line of credit &amp; equipment notes</td><td className="td r">{money0(M.interest)}</td></tr>
             <tr><td className="td">+ Depreciation &amp; amortization</td><td className="td r">{money0(M.depreciation)}</td></tr>
             <tr style={{ background: '#0B1B2F' }}><td className="td ink" style={{ fontWeight: 700 }}>Profit before loans, taxes and wear, as reported</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.ebitda)}</td></tr>
             {M.raw.addbacks.map((a) => (
@@ -1207,7 +1204,7 @@ function Buyer({ M }) {
         </div>
 
         <div className="card">
-          <SectionTitle t="Customer concentration — top 10" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>TTM invoiced</span>} />
+          <SectionTitle t="Ten biggest customers" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>TTM invoiced</span>} />
           <div className="roof-hscroll">
           <table className="buyer-cust-tbl">
             <thead><tr><th className="th">Customer</th><th className="th r">Revenue</th><th className="th r">%</th><th className="th r">Cum.</th></tr></thead>
@@ -1227,7 +1224,7 @@ function Buyer({ M }) {
                     <tr><td colSpan={4} style={{ padding: '4px 14px 10px 24px', borderBottom: `1px solid ${RULE}`, background: '#0E2138' }}>
                       {jobsFor.map((x) => (
                         <div key={x.job.job_no} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: 'var(--fs-s,12px)', padding: '3px 0' }}>
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: SLATE }}>{x.job.job_no} · {x.job.name.split('—')[1] || x.job.name} <span style={{ color: MUTED }}>· {x.job.status.replace('_', ' ')}</span></span>
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: SLATE }}>{x.job.job_no} · {x.job.name.split(', ')[1] || x.job.name} <span style={{ color: MUTED }}>· {x.job.status.replace('_', ' ')}</span></span>
                           <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{moneyK(x.amt)}</span>
                         </div>
                       ))}
@@ -1253,13 +1250,13 @@ function Buyer({ M }) {
             ))}</tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>Answers &ldquo;is the multi-state footprint real?&rdquo; before it&rsquo;s asked. It&rsquo;s real — and it&rsquo;s honestly weighted to Tennessee.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>Most of the work is in Tennessee.</div>
         </div>
       </div>
 
       <div className="roof-buyer-stack">
         <div className="card roof-buyer-wide">
-          <SectionTitle t="Backlog — signed, not yet started" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(backlogTotal)}</b>} />
+          <SectionTitle t="Backlog: signed, not yet started" right={<b style={{ fontVariantNumeric: 'tabular-nums' }}>{money0(backlogTotal)}</b>} />
           <div className="roof-hscroll">
           <table className="buyer-backlog-tbl">
             <thead><tr><th className="th">Job</th><th className="th">Type</th><th className="th r">Contract</th><th className="th r">Exp. margin</th><th className="th r">Starts</th></tr></thead>
@@ -1300,7 +1297,7 @@ function Buyer({ M }) {
             </tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>The rise in unpaid invoices since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to cash. A buyer will model it either way; this shows you saw it first.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>The rise in unpaid invoices since the {HAIL_MONTH} hail event comes from insurance jobs, which pay later.</div>
         </div>
       </div>
     </div>

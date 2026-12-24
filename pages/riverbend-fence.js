@@ -186,7 +186,7 @@ const SEED_JOBS = [
     payments: [{ id: 'y1', date: '2026-12-01', amount: 3000, method: 'Check 2214' }],
   },
   {
-    id: 'j2', name: 'Northview Townhomes — phase 1', customer: 'Northview Townhomes HOA',
+    id: 'j2', name: 'Northview Townhomes, phase 1', customer: 'Northview Townhomes HOA',
     address: '1900 Northview Dr', status: 'Working on it',
     assemblies: [
       { assemblyId: 'chain4', qty: 420, price: 28 },
@@ -263,7 +263,7 @@ const SEED_JOBS = [
     ],
   },
   {
-    id: 'j4', kind: 'wholesale', name: 'Marchetti Fencing — counter sale', customer: 'Peter Marchetti',
+    id: 'j4', kind: 'wholesale', name: 'Marchetti Fencing, counter sale', customer: 'Peter Marchetti',
     address: 'Picked up at the yard', status: 'Picked up',
     assemblies: [],
     saleLines: [
@@ -386,7 +386,7 @@ function jobFlag(job, stock) {
   if (over > 0.02) return 'amber'
   return 'green'
 }
-const FLAG_COLOR = { green: GREEN, amber: AMBER, red: RED }
+const FLAG_COLOR = { green: '#4F6C93', amber: '#4F6C93', red: RED }
 
 // Everything the open jobs need that the yard cannot cover. Drives the
 // "stock came in" prefill, so buying closes the loop the crew opened.
@@ -425,6 +425,8 @@ let QID = 100
 const nextQid = () => String(++QID)
 
 function seedQbo(jobs, stock) {
+  // Start the ids over each time, or the server's count drifts from the browser's.
+  QID = 100
   const out = []
   const parents = {}
   const invIds = {}
@@ -487,7 +489,7 @@ function seedQbo(jobs, stock) {
       const cid = nextQid()
       out.push({
         key: 'est-' + cid, type: 'Estimate', qid: cid, status: 'synced', date: '2026-11-20',
-        title: job.name + ' — extra work', sub: c.desc, amount: c.amount,
+        title: job.name + ', extra work', sub: c.desc, amount: c.amount,
         payload: {
           Estimate: {
             Id: cid, SyncToken: '0', CustomerRef: { value: jid, name: job.name }, TotalAmt: c.amount,
@@ -546,7 +548,7 @@ function billEntity(bid, r) {
       Bill: {
         Id: bid, SyncToken: '0', TxnDate: r.date, DocNumber: r.ref,
         VendorRef: { name: r.vendor }, TotalAmt: total,
-        PrivateNote: 'Stock received into inventory — not assigned to a job',
+        PrivateNote: 'Stock received into inventory, not assigned to a job',
         Line: r.lines.map((l) => ({
           DetailType: 'ItemBasedExpenseLineDetail', Amount: l.qty * l.cost, Description: l.name,
           ItemBasedExpenseLineDetail: {
@@ -591,7 +593,7 @@ function jeEntity(gid, pull, jobName, jid) {
 function purchaseEntity(pid, d, jobName, jid) {
   return {
     key: 'pur-' + pid, type: 'Purchase', qid: pid, date: d.date,
-    title: d.vendor, sub: d.desc + ' — ' + jobName, amount: d.amount,
+    title: d.vendor, sub: d.desc + ', ' + jobName, amount: d.amount,
     payload: {
       Purchase: {
         Id: pid, SyncToken: '0', PaymentType: 'CreditCard', TxnDate: d.date,
@@ -895,7 +897,7 @@ export default function RiverbendFenceDemo() {
   const sellFromYard = ({ customer, lines }) => {
     const id = uid('job')
     rememberCustomer(customer)
-    const label = `${customer.split(' ')[0]} — counter sale`
+    const label = `${customer.split(' ')[0]}, counter sale`
     const revenue = lines.reduce((s, l) => s + l.qty * l.price, 0)
     const sale = {
       id, kind: 'wholesale', name: label, customer, address: 'Picked up at the yard',
@@ -990,7 +992,7 @@ export default function RiverbendFenceDemo() {
       const eid = nextQid()
       push([{
         key: 'est-' + eid, type: 'Estimate', qid: eid, date: today,
-        title: job.name + ' — extra work', sub: entry.desc, amount: entry.amount,
+        title: job.name + ', extra work', sub: entry.desc, amount: entry.amount,
         payload: {
           Estimate: {
             Id: eid, SyncToken: '0', CustomerRef: { value: parents.current[job.name], name: job.name }, TotalAmt: entry.amount,
@@ -1206,13 +1208,13 @@ function Intro({ jobs, stock, onClose }) {
         </h2>
         <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, marginBottom: 16 }}>
           This is the funnel that makes correct data the only kind that gets in. There is no screen here
-          that exists outside a job, so a cost cannot land on the wrong one — or on none at all.
+          that exists outside a job, so a cost cannot land on the wrong one.
         </p>
-        <Q q="What did we take out of the yard for this job?" a="Materials come off the shelf, not off a receipt — stock drops and the job gets charged, same tap" />
+        <Q q="What did we take out of the yard for this job?" a="Materials come off the shelf, not off a receipt. Stock drops and the job gets charged, same tap" />
         <Q q="What have we billed, and what came back?" a={`${fmt(toBill)} of sold work to bill, ${fmt(owed)} billed and on its way`} />
         <Q q="What did we do and never charge for?" a={`${fmt(unbilled)} in approved extra work sitting unbilled`} />
         <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, margin: '18px 0 16px', paddingTop: 16, borderTop: `1px solid ${BORDER}` }}>
-          The left side has no accounting words in it anywhere — it is built for the guy in the truck.
+          The left side has no accounting words in it. It is built for the guy in the truck.
           The right side is QuickBooks. Your reports, your CPA, your tax return, your bank feeds, unchanged.
           I'm not replacing your QuickBooks reports. I'm making them finally work.
         </p>
@@ -1265,8 +1267,8 @@ function JobList({ jobs, stock, onOpen, onNew, onReceive }) {
               </div>
               <div className="num" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>
                 <span>{fmt(a.total)} spent of {fmt(b.total)}</span>
-                {m.owed > 0 && <span style={{ color: AMBER, fontWeight: 600 }}>{fmt(m.owed)} to collect</span>}
-                {unbilled && <span style={{ color: AMBER, fontWeight: 600 }}>extra work to bill</span>}
+                {m.owed > 0 && <span style={{ color: INK, fontWeight: 600 }}>{fmt(m.owed)} to collect</span>}
+                {unbilled && <span style={{ color: INK, fontWeight: 600 }}>extra work to bill</span>}
               </div>
             </button>
           )
@@ -1429,7 +1431,7 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
               <Line label="Materials it takes" value={fmt(preview.materials)} />
               <Line label="Crew time it takes" value={`${preview.laborHours.toFixed(0)} hours`} sub={fmt(preview.labor)} />
               <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-                <Line label="What you keep if it goes to plan" value={fmt(preview.contract - preview.total)} bold color={GREEN} />
+                <Line label="What you keep if it goes to plan" value={fmt(preview.contract - preview.total)} bold color={INK} />
               </div>
               <button onClick={() => setShowLines(!showLines)} style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, color: MUTED, fontSize: 'var(--fs-m2,13.5px)', fontWeight: 600, cursor: 'pointer' }}>
                 {showLines ? '▾' : '▸'} Everything this needs
@@ -1490,7 +1492,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
       <Btn kind="quiet" small onClick={onBack}>← All jobs</Btn>
       <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', margin: '10px 0 4px' }}>Stock came in</h1>
       <p style={{ color: MUTED, fontSize: 14.5, marginBottom: 18 }}>
-        Material you bought for the yard. This isn't charged to any job — it sits on the shelf until
+        Material you bought for the yard. This isn't charged to any job. It sits on the shelf until
         somebody uses it.
       </p>
 
@@ -1530,7 +1532,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
                   <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: wanted > 0 ? RED : FAINT, fontWeight: wanted > 0 ? 600 : 400 }}>
-                    {wanted > 0 ? `${s.onHand} on the shelf — jobs need ${wanted} more` : `${s.onHand} ${s.unit} on the shelf`}
+                    {wanted > 0 ? `${s.onHand} on the shelf, jobs need ${wanted} more` : `${s.onHand} ${s.unit} on the shelf`}
                   </div>
                 </div>
                 <button onClick={() => bump(s, -1)} style={miniBtn}>−</button>
@@ -1573,7 +1575,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
       )}
 
       <Btn full disabled={!vend || !lines.length} onClick={() => onSave({ vendor: vend, ref: ref.trim() || 'No ref', date: today, lines })}>
-        {lines.length ? `Put it on the shelf — ${fmt(total)}` : 'Pick what came in'}
+        {lines.length ? `Put it on the shelf, ${fmt(total)}` : 'Pick what came in'}
       </Btn>
       <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
         Goes to QuickBooks as a bill from the supplier and lands in inventory, not on a job.
@@ -1662,13 +1664,13 @@ function CounterSale({ stock, customers, onBack, onSave }) {
           ))}
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 8, paddingTop: 4 }}>
             <Line label="They pay" value={fmt(revenue)} bold />
-            <Line label="What you keep" value={fmt(revenue - cost)} color={GREEN} bold />
+            <Line label="What you keep" value={fmt(revenue - cost)} color={INK} bold />
           </div>
         </Card>
       )}
 
       <Btn full disabled={!cust || !lines.length} onClick={() => onSave({ customer: cust, lines })}>
-        {lines.length ? `Ring it up — ${fmt(revenue)}` : 'Pick what they’re taking'}
+        {lines.length ? `Ring it up, ${fmt(revenue)}` : 'Pick what they’re taking'}
       </Btn>
       <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
         Stock comes down and the bill goes out, same tap.
@@ -1760,15 +1762,15 @@ function JobHome({ job, stock, go }) {
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 8, paddingTop: 4 }}>
             <Line label="They pay" value={fmt(m.contract)} bold />
             <Line label="Cost off the shelf" value={fmt(a.fromStock)} />
-            <Line label="What you keep" value={fmt(keeping)} bold color={GREEN} />
+            <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
           </div>
         </Card>
 
         <Card style={{ marginBottom: 12 }}>
           <Line label="Billed" value={fmt(m.billed)} />
-          <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+          <Line label="They've paid" value={fmt(m.paid)} color={INK} />
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-            <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+            <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
           </div>
         </Card>
 
@@ -1792,9 +1794,9 @@ function JobHome({ job, stock, go }) {
         <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 6 }}>The customer</div>
         <Line label="Job price" value={fmt(m.contract)} bold />
         <Line label="Billed so far" value={fmt(m.billed)} />
-        <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+        <Line label="They've paid" value={fmt(m.paid)} color={INK} />
         <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+          <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
           <Line label="Not billed yet" value={fmt(m.toBill)} sub={m.toBill > 0 ? 'work you sold and can still bill for' : 'everything sold has been billed'} />
         </div>
       </Card>
@@ -1811,7 +1813,7 @@ function JobHome({ job, stock, go }) {
           <Line label={`Crew time · ${a.laborHours.toFixed(0)} hours`} value={fmt(a.labor)} />
         </div>
         <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="What you keep" value={fmt(keeping)} bold color={keeping > 0 ? GREEN : RED} />
+          <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
         </div>
       </Card>
 
@@ -1870,7 +1872,7 @@ function LaborScreen({ job, today, onSave }) {
       </details>
 
       <Btn full disabled={!crew.length} onClick={() => onSave({ date, crew, hours })}>
-        {crew.length ? `Save — ${crew.length} ${crew.length === 1 ? 'guy' : 'guys'}, ${crew.length * hours} hours` : 'Pick who worked'}
+        {crew.length ? `Save, ${crew.length} ${crew.length === 1 ? 'guy' : 'guys'}, ${crew.length * hours} hours` : 'Pick who worked'}
       </Btn>
 
       {job.labor.length > 0 && (
@@ -1993,7 +1995,7 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
                     <div style={{ fontSize: 15, fontWeight: 600 }}>{n.name}</div>
                     <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: n.short > 0 ? RED : FAINT, fontWeight: n.short > 0 ? 600 : 400 }}>
                       {n.short > 0
-                        ? `job needs ${n.wanted} — only ${n.onHand} on the shelf`
+                        ? `job needs ${n.wanted}, only ${n.onHand} on the shelf`
                         : `${n.onHand} ${n.unit} on the shelf`}
                     </div>
                   </div>
@@ -2018,7 +2020,7 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
             </div>
             {short.map((n) => (
               <div key={n.name} className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>
-                {n.name} — {n.short} more {n.unit} needed
+                {n.name}: {n.short} more {n.unit} needed
               </div>
             ))}
             <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C', marginTop: 5 }}>
@@ -2147,9 +2149,9 @@ function Billing({ job, stock, onInvoice, onPayment }) {
         <Card style={{ marginBottom: 14 }}>
           <Line label="Job price" value={fmt(m.contract)} bold />
           <Line label="Billed so far" value={fmt(m.billed)} />
-          <Line label="They've paid" value={fmt(m.paid)} color={GREEN} />
+          <Line label="They've paid" value={fmt(m.paid)} color={INK} />
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-            <Line label="Still owes you" value={fmt(m.owed)} bold color={m.owed > 0 ? RED : GREEN} />
+            <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
             <Line label="Not billed yet" value={fmt(m.toBill)} />
           </div>
         </Card>
@@ -2187,7 +2189,7 @@ function Billing({ job, stock, onInvoice, onPayment }) {
                     <div style={{ fontSize: 14.5, fontWeight: 600 }}>{r.kind === 'bill' ? 'You billed them' : 'They paid'}</div>
                     <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>{r.memo || r.method} · {dshort(r.date)}</div>
                   </div>
-                  <span className="num" style={{ fontSize: 15, fontWeight: 600, color: r.kind === 'paid' ? GREEN : INK }}>
+                  <span className="num" style={{ fontSize: 15, fontWeight: 600, color: INK }}>
                     {r.kind === 'paid' ? '+' : ''}{fmt(r.amount)}
                   </span>
                 </div>
@@ -2393,7 +2395,7 @@ function Profitability({ jobs, stock }) {
                   <td className="num" style={cell}>{fmt(a.materials)}</td>
                   <td className="num" style={cell}>{fmt(a.labor)}</td>
                   <td className="num" style={{ ...cell, fontWeight: 600 }}>{fmt(gp)}</td>
-                  <td className="num" style={{ ...cell, fontWeight: 600, color: mg < 25 ? RED : mg < 35 ? AMBER : GREEN }}>{mg.toFixed(0)}%</td>
+                  <td className="num" style={{ ...cell, fontWeight: 600, color: mg < 25 ? RED : INK }}>{mg.toFixed(0)}%</td>
                 </tr>
               )
             })}

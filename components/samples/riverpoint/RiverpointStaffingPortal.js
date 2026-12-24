@@ -115,7 +115,7 @@ function Stat({ label, value, note, tone, onClick }) {
   return (
     <button type="button" className="rp-stat" onClick={onClick}>
       <span className="rp-stat__label">{label}</span>
-      <span className={`rp-stat__value${tone ? ` rp-${tone}` : ''}`}>{value}</span>
+      <span className={`rp-stat__value`}>{value}</span>
       <span className="rp-stat__note">{note}</span>
     </button>
   )
@@ -971,12 +971,12 @@ button.rp-stat[type=button]:hover{border-color:${C.muted}}
 .rp-sheet__ok{border-left:1px solid #1D3350;background:#0B1B2F;padding:10px 12px;margin-top:12px;color:${C.green};font-weight:500}
 .rp-sheet h3{font-size:var(--fs-m,13px);font-weight:600;color:${C.sub};margin:22px 0 4px}
 .rp-facts,.rp-fitlist,.rp-tl{list-style:none}
-.rp-facts li,.rp-fitlist li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid ${C.line}}
+.rp-facts li,.rp-fitlist li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0}
 .rp-facts span{color:${C.sub}}
 .rp-facts b{font-weight:500;text-align:right}
 .rp-fitlist small{display:block;font-size:var(--fs-s,12px);color:${C.sub}}
 .rp-fitlist li>span:last-child{text-align:right;font-size:var(--fs-m,13px)}
-.rp-tl li{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid ${C.line}}
+.rp-tl li{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:9px 0}
 .rp-tl__k{font-size:var(--fs-s,12px);font-weight:600;color:${C.sub};padding-top:2px}
 .rp-tl--text-in .rp-tl__k,.rp-tl--call-in .rp-tl__k,.rp-tl--form .rp-tl__k{color:${C.green}}
 .rp-tl__b small{display:block;font-size:var(--fs-s,12px);color:${C.sub};margin-top:2px}
@@ -996,7 +996,7 @@ button.rp-stat[type=button]:hover{border-color:${C.muted}}
   .rp-side{display:none}
   .rp-mobilenav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;background:${C.side};padding:10px 12px;scrollbar-width:none}
   .rp-mobilenav::-webkit-scrollbar{display:none}
-  .rp-mobilenav button{flex-shrink:0;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#D3DCE9!important;padding:8px 14px;font-size:var(--fs-m,13px);font-weight:500;white-space:nowrap}
+  .rp-mobilenav button{flex-shrink:0;border:0;border-radius:4px;background:rgba(255,255,255,.08);color:#D3DCE9!important;padding:8px 14px;font-size:var(--fs-m,13px);font-weight:500;white-space:nowrap}
   .rp-mobilenav button.on{background:rgba(255,255,255,.09);color:#fff!important}
   .rp-shell{display:block}
   .rp-status{padding:10px 16px}

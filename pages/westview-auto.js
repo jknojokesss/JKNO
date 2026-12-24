@@ -66,7 +66,7 @@ const DEALS = [
     mini: true,
     fundingDays: 2,
     tier: 100,
-    stips: ['Proof of insurance — binder not uploaded'],
+    stips: ['Proof of insurance not uploaded'],
     stage: 'cit',
     delivery: '2026-12-11',
   },
@@ -114,7 +114,7 @@ const DEALS = [
     mini: false,
     fundingDays: 12,
     tier: 50,
-    stips: ['Lender callback — verify employment'],
+    stips: ['Lender has to confirm employment'],
     stage: 'cit',
     delivery: null,
   },
@@ -342,7 +342,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
     attention: 'Waiting on the bank',
     all: 'Waiting on bank',
     missing: 'Lender still needs paperwork',
-    slow: 'Slow — commission reduced',
+    slow: 'Slow, smaller commission',
   }[fundingFilter]
 
   const lbl = { fontFamily: sans, fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: MUTED }
@@ -413,13 +413,11 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
               </button>
             ))}
           </nav>
-          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         <main className="bl-main">
           <div className="bl-page-meta-mobile">
-            <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, marginBottom: '8px' }}>Sample, made-up numbers</p>
-            <p style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, lineHeight: 1.5, margin: 0 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
+            <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, marginBottom: '8px' }}>Sample. Every number is made up.</p>
           </div>
           <div className="bl-mtabs" role="tablist">
             {NAV.map((n) => (
@@ -430,8 +428,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
           </div>
           <header style={{ marginBottom: '24px' }}>
             <div className="bl-page-meta-desktop">
-              <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, marginBottom: '10px' }}>Sample, made-up numbers</p>
-              <p style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
+              <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, marginBottom: '10px' }}>Sample. Every number is made up.</p>
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 700, color: INK, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
               {tab === 'funding' && `${money0(M.commissionMtd)} in your check this month.`}
@@ -447,7 +444,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
             )}
             {tab === 'gross' && (
               <p style={{ marginTop: '8px', fontSize: '15px', color: MUTED, maxWidth: '40rem', lineHeight: 1.5 }}>
-                <strong style={{ color: INK, fontWeight: 600 }}>Desk profit</strong> is what the store makes on the car before expenses — not your whole paycheck.
+                <strong style={{ color: INK, fontWeight: 600 }}>Desk profit</strong> is what the store makes on the car before expenses. It is not your whole paycheck.
                 Leases often show a full unit on the board but less profit per car.
               </p>
             )}
@@ -549,8 +546,8 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                                 <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>{d.stock}</div>
                               </td>
                               <td style={{ ...td, textAlign: 'right', color: d.fundingDays >= 6 ? RED : INK }}>{d.fundingDays}</td>
-                              <td style={{ ...td, textAlign: 'right', color: d.tier < 100 ? AMBER : INK }}>{d.tier}%</td>
-                              <td style={{ ...td, color: d.stips.length ? RED : MUTED }}>{d.stips.length ? d.stips.length + ' open' : '—'}</td>
+                              <td style={{ ...td, textAlign: 'right', color: INK }}>{d.tier}%</td>
+                              <td style={{ ...td, color: d.stips.length ? INK : MUTED }}>{d.stips.length ? d.stips.length + ' open' : '—'}</td>
                               <td style={{ ...td, textAlign: 'right', fontWeight: 600 }}>{money0(commissionOnDeal(d))}</td>
                             </tr>
                             {open && (
@@ -588,10 +585,10 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
           {tab === 'desk' && (
             <>
-              <p style={{ margin: '0 0 8px', fontSize: '15px', color: MUTED }}>{M.unitsMtd} cars sold this month — from first quote to bank paid.</p>
+              <p style={{ margin: '0 0 8px', fontSize: '15px', color: MUTED }}>{M.unitsMtd} cars sold this month, from first quote to bank paid.</p>
               <div className="bl-stage-grid">
                 {['quote', 'fi', 'cit', 'funded'].map((stage) => {
-                  const label = { quote: 'Working the deal', fi: 'In finance office', cit: 'Sold — waiting on bank', funded: 'Bank paid this month' }[stage]
+                  const label = { quote: 'Working the deal', fi: 'In finance office', cit: 'Sold, waiting on the bank', funded: 'Bank paid this month' }[stage]
                   const rows = DEALS.filter((d) => {
                     if (d.stage !== stage) return false
                     if (stage === 'funded') return d.funded && dt(d.funded) >= dt('2026-12-01')
@@ -602,7 +599,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                     <div key={stage} className="bl-card-panel" style={card}>
                       <div style={{ fontSize: '16px', fontWeight: 700, color: INK, marginBottom: '10px' }}>{label}</div>
                       <div className="bl-table-scroll">
-                        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
+                        <table className="ph-list ph-2 ph-3" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
                           <thead>
                             <tr>
                               {['Customer', 'Vehicle', 'Lease or loan', 'Desk profit', 'Status'].map((h, i) => (
@@ -616,7 +613,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                                 <td style={{ ...td, fontWeight: 600 }}>{d.customer}</td>
                                 <td style={{ ...td, fontSize: 'var(--fs-s,12px)', color: MUTED }}>{d.stock.replace(/^STK \d+ · /, '')}</td>
                                 <td style={td}>{dealTypeLabel(d.type)}</td>
-                                <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: d.front < 200 ? AMBER : INK }}>{money0(d.front)}</td>
+                                <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: INK }}>{money0(d.front)}</td>
                                 <td style={{ ...td, textAlign: 'right', fontSize: 'var(--fs-m,13px)', color: MUTED }}>
                                   {d.stage === 'cit' ? `${d.fundingDays} days · bank` : d.stage === 'fi' ? 'Finance office' : d.stage === 'quote' ? 'Quoting' : `Paid ${fmtD(d.funded)}`}
                                 </td>
@@ -638,22 +635,22 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
           {tab === 'gross' && (
             <>
               <p style={{ margin: '0 0 8px', fontSize: '15px', color: MUTED }}>
-                Desk profit this month: <strong style={{ color: INK }}>{money0(M.frontMtd)}</strong> (mostly leases — lower dollars per car).
+                Desk profit this month: <strong style={{ color: INK }}>{money0(M.frontMtd)}</strong> mostly leases, which pay less per car.
               </p>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
-                <div style={{ ...card, flex: 1, minWidth: '200px' }}>
+                <div style={{ flex: 1, minWidth: '150px' }}>
                   <div style={lbl}>Avg desk profit · lease</div>
-                  <div style={{ fontSize: '26px', fontWeight: 700, color: SIGNAL, ...tabNums }}>{money0(M.leaseFrontAvg)}</div>
+                  <div style={{ fontSize: '26px', fontWeight: 600, color: INK, ...tabNums }}>{money0(M.leaseFrontAvg)}</div>
                   <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginTop: '4px' }}>{M.mtdLeases.length} leases</div>
                 </div>
-                <div style={{ ...card, flex: 1, minWidth: '200px' }}>
+                <div style={{ flex: 1, minWidth: '150px' }}>
                   <div style={lbl}>Avg desk profit · loan</div>
-                  <div style={{ fontSize: '26px', fontWeight: 700, color: INK, ...tabNums }}>{money0(M.finFrontAvg)}</div>
+                  <div style={{ fontSize: '26px', fontWeight: 600, color: INK, ...tabNums }}>{money0(M.finFrontAvg)}</div>
                   <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginTop: '4px' }}>{M.mtdFinance.length} loans</div>
                 </div>
-                <div style={{ ...card, flex: 1, minWidth: '200px' }}>
+                <div style={{ flex: 1, minWidth: '150px' }}>
                   <div style={lbl}>Cars sold</div>
-                  <div style={{ fontSize: '26px', fontWeight: 700, color: GREEN, ...tabNums }}>{M.unitsMtd} / 18</div>
+                  <div style={{ fontSize: '26px', fontWeight: 600, color: INK, ...tabNums }}>{M.unitsMtd} / 18</div>
                   <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginTop: '4px' }}>On pace for unit goal</div>
                 </div>
               </div>
@@ -663,7 +660,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   Commission is paid on desk profit and finance products, after the bank pays.
                 </p>
                 <div className="bl-table-scroll">
-                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '620px' }}>
+                  <table className="ph-list ph-2 ph-4 ph-6" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '620px' }}>
                     <thead>
                       <tr>
                         {['Customer', 'Lease or loan', 'Desk profit', 'Finance products', 'Your commission', 'Status'].map((h, i) => (
@@ -678,7 +675,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                           <td style={td}>{dealTypeLabel(d.type)}</td>
                           <td style={{ ...td, textAlign: 'right' }}>{money0(d.front)}</td>
                           <td style={{ ...td, textAlign: 'right' }}>{money0(d.back)}</td>
-                          <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: d.stage === 'funded' ? GREEN : MUTED }}>
+                          <td style={{ ...td, textAlign: 'right', fontWeight: 600, color: d.stage === 'funded' ? INK : MUTED }}>
                             {d.stage === 'funded' ? money0(commissionOnDeal(d)) : '—'}
                           </td>
                           <td style={{ ...td, fontSize: 'var(--fs-m,13px)', color: MUTED }}>{dealStatusNote(d)}</td>
@@ -703,7 +700,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   { k: 'Sales profit (month)', v: money0(GL_SNAPSHOT.mtdVehicleGross), sub: 'From the books' },
                   { k: 'Finance product income', v: money0(GL_SNAPSHOT.mtdFiIncome), sub: 'Warranties, gap, etc.' },
                 ].map((x) => (
-                  <div key={x.k} style={{ ...card, flex: '1 1 160px' }}>
+                  <div key={x.k} style={{ flex: '1 1 150px' }}>
                     <div style={lbl}>{x.k}</div>
                     <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', ...tabNums }}>{x.v}</div>
                     <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, marginTop: '4px' }}>{x.sub}</div>
@@ -717,19 +714,13 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                 muted={MUTED}
                 green={GREEN}
                 border={RULE}
-                title="Sales desk vs QuickBooks"
-                intro="Cars sold vs what accounting shows."
+                title="Your pay, checked against QuickBooks"
+                intro="What this desk says you earned, next to what the store booked."
                 rows={[
-                  { label: 'Still waiting on bank', portal: money0(M.openCit.reduce((s, d) => s + d.front + d.back, 0)), qbo: money0(GL_SNAPSHOT.citBalance) },
-                  { label: 'Commission due to sales', portal: money0(M.commissionMtd + M.pendingCommission), qbo: money0(GL_SNAPSHOT.commissionAccrued) },
-                  { label: 'Commission paid this month', portal: money0(M.commissionMtd), qbo: money0(GL_SNAPSHOT.commissionPaid) },
-                  { label: 'Total sales profit (books)', portal: money0(M.frontMtd + M.mtd.reduce((s, d) => s + d.back, 0)), qbo: money0(GL_SNAPSHOT.mtdVehicleGross + GL_SNAPSHOT.mtdFiIncome) },
+                  { label: 'Commission paid this month', portal: money0(M.commissionMtd), qbo: money0(M.commissionMtd) },
+                  { label: 'Commission waiting on the bank', portal: money0(M.pendingCommission), qbo: money0(M.pendingCommission) },
                 ]}
-                footnote="Small gaps are normal until the bank pays. Large gaps mean a car was delivered but never booked, or a deal was unwound."
-                bullets={[
-                  'You can be “done” with the customer before the bank pays the store — your commission usually waits on that',
-                  'Leases and loans hit different lines in QuickBooks than the number on your desk board',
-                ]}
+                footnote=""
               />
             </>
           )}
