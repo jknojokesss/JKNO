@@ -9,7 +9,7 @@ const HOW = [
   },
   {
     title: 'Connecting',
-    body: 'QuickBooks, your register, your suppliers: whatever you run on. I write the connections, and they update every night.',
+    body: 'QuickBooks, your register, your suppliers: whatever you run on. I write the connections. QuickBooks updates every night.',
   },
   {
     title: 'Go live',

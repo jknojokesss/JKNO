@@ -15,7 +15,7 @@ const PARTS = [
     title: 'Your software, connected',
     lines: [
       'QuickBooks, your register, your supplier\u2019s site. You keep all of it.',
-      'It updates every night. I never move money or touch your bank logins.',
+      'QuickBooks updates every night. I never move money or touch your bank logins.',
     ],
   },
   {
