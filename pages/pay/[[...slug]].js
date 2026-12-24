@@ -130,7 +130,7 @@ const Shell = ({ children }) => (
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
     </Head>
-    <div style={{ minHeight: '100vh', background: PAPER, display: 'flex',
+    <div className="nl-pay" style={{ minHeight: '100vh', background: PAPER, display: 'flex',
       alignItems: 'flex-start', justifyContent: 'center', padding: '48px 16px',
       fontFamily: 'Inter, -apple-system, sans-serif', color: INK }}>
       <div style={{ width: '100%', maxWidth: '460px' }}>
