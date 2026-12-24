@@ -52,7 +52,7 @@ export function DailyCloseSection({ model, onSelectDay }) {
   if (!model?.days?.length) return null
   return (
     <div style={{ ...panel, marginTop: 24, marginBottom: 28 }}>
-      <div style={{ fontFamily: head, fontSize: 13, fontWeight: 700, color: C.ink, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 12 }}>
+      <div style={{ fontFamily: head, fontSize: 13, fontWeight: 700, color: C.ink, letterSpacing: '0', textTransform: 'none', marginBottom: 12 }}>
         Daily close
       </div>
       <div className="rt-dclose-table-wrap">
@@ -116,29 +116,29 @@ export function DailyCloseDayDetail({ day, onBack, onPreviewJe }) {
   if (!day) return null
   return (
     <Sheet title="Daily close" subtitle={fmtDate(day.date)} onBack={onBack}>
-      <div style={{ fontFamily: ui, fontSize: 11, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 8 }}>Register sales</div>
+      <div style={{ fontFamily: ui, fontSize: 12, color: C.muted, letterSpacing: '0', textTransform: 'none', marginBottom: 8 }}>Register sales</div>
       <DetailRow label="Tires" value={fmtC(day.salesSplit.tires)} />
       <DetailRow label="Service" value={fmtC(day.salesSplit.service)} />
       <DetailRow label="Other" value={fmtC(day.salesSplit.other)} />
       <DetailRow label="Sales tax collected" value={fmtC(day.salesSplit.tax)} />
       <DetailRow label="Total register sales" value={fmtC(day.registerSales)} valueStyle={{ fontWeight: 600 }} />
 
-      <div style={{ fontFamily: ui, fontSize: 11, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '18px 0 8px' }}>Payments</div>
+      <div style={{ fontFamily: ui, fontSize: 12, color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Payments</div>
       <DetailRow label="Cash" value={fmtC(day.payments.cash)} />
       <DetailRow label="Card" value={fmtC(day.payments.card)} />
 
-      <div style={{ fontFamily: ui, fontSize: 11, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '18px 0 8px' }}>Cash drawer</div>
+      <div style={{ fontFamily: ui, fontSize: 12, color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Cash drawer</div>
       <DetailRow label="Starting cash" value={fmtC(day.cashDrawer.startingCash)} />
       <DetailRow label="Cash sales" value={fmtC(day.cashDrawer.cashSales)} />
       <DetailRow label="Cash counted" value={fmtC(day.cashDrawer.cashCounted)} />
       <DetailRow label="Cash to deposit" value={fmtC(day.cashDrawer.cashToDeposit)} />
 
-      <div style={{ fontFamily: ui, fontSize: 11, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '18px 0 8px' }}>Card batch</div>
+      <div style={{ fontFamily: ui, fontSize: 12, color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Card batch</div>
       <DetailRow label="Card sales" value={fmtC(day.cardBatch.batchTotal)} />
       <DetailRow label="Processing fee" value={fmtC(day.cardBatch.processingFee)} />
       <DetailRow label="Net deposit" value={fmtC(day.cardBatch.netDeposit)} />
 
-      <div style={{ fontFamily: ui, fontSize: 11, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '18px 0 8px' }}>Over / short</div>
+      <div style={{ fontFamily: ui, fontSize: 12, color: C.muted, letterSpacing: '0', textTransform: 'none', margin: '18px 0 8px' }}>Over / short</div>
       <DetailRow label="Variance" value={fmtC(day.overShort)} valueStyle={statusColor(day.status)} />
 
       <button type="button" className="rt-pill on" style={{ marginTop: 20 }} onClick={() => onPreviewJe(day)}>
@@ -211,7 +211,7 @@ export const DAILY_CLOSE_CSS = `
     .rt-dclose-table{display:none}
     .rt-dclose-cards{display:flex;flex-direction:column;gap:10px}
     .rt-dclose-card{width:100%;text-align:left;border:1px solid ${C.hair};background:${C.card};padding:12px 14px;cursor:pointer;font-family:${ui}}
-    .rt-dclose-card:hover{background:#FAF8F4}
+    .rt-dclose-card:hover{background:#0B1B2F}
     .rt-dclose-card-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:10px}
     .rt-dclose-card-grid{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:12px;color:${C.sub}}
     .rt-dclose-card-grid span:nth-child(2n){color:${C.ink};font-variant-numeric:tabular-nums;text-align:right}

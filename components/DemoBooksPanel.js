@@ -26,24 +26,24 @@ export default function DemoBooksPanel({
   bullets,
   headFont = "'Inter', sans-serif",
   monoFont = "'IBM Plex Mono', monospace",
-  ink = '#1A2430',
-  muted = '#5C6B7A',
-  green = '#1E7A4A',
-  border = '#D8DEE6',
-  warn = '#B45309',
+  ink = '#F3F6FB',
+  muted = '#A6B5CA',
+  green = '#5FD39A',
+  border = '#1D3350',
+  warn = '#E5B96A',
 }) {
   const card = {
-    background: '#fff',
+    background: '#0E2138',
     border: `1px solid ${border}`,
-    borderRadius: '8px',
+    borderRadius: '4px',
     padding: '20px 22px',
     maxWidth: '720px',
   }
   const th = {
     fontFamily: monoFont,
-    fontSize: '9px',
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase',
+    fontSize: '12px',
+    letterSpacing: '0',
+    textTransform: 'none',
     color: muted,
     textAlign: 'left',
     padding: '8px 10px',
@@ -94,12 +94,12 @@ export default function DemoBooksPanel({
           </tbody>
         </table>
         {footnote && (
-          <p style={{ fontSize: '11px', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
+          <p style={{ fontSize: '12px', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
         )}
       </div>
       {bullets?.length ? (
-        <div style={{ ...card, borderLeft: `3px solid ${green}`, maxWidth: '720px' }}>
-          <div style={{ fontFamily: monoFont, fontSize: '9px', letterSpacing: '0.1em', color: muted, marginBottom: '8px' }}>MONTH-END (WHEN YOU CLOSE)</div>
+        <div style={{ ...card, borderLeft: '1px solid #1D3350', maxWidth: '720px' }}>
+          <div style={{ fontFamily: monoFont, fontSize: '12px', letterSpacing: '0', color: muted, marginBottom: '8px' }}>Month-end (when you close)</div>
           <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: ink, lineHeight: 1.6 }}>
             {bullets.map((b) => (
               <li key={b}>{b}</li>

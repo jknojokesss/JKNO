@@ -10,9 +10,9 @@ const OperationsPortalSample = dynamic(() => import('../components/OperationsPor
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f2f0ea',
-        color: '#64748b',
-        fontFamily: "'DM Sans', system-ui, sans-serif",
+        background: '#081627',
+        color: '#A6B5CA',
+        fontFamily: "'Inter', system-ui, sans-serif",
       }}
     >
       Loading sample…

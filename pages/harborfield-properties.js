@@ -7,8 +7,8 @@ import DemoBooksPanel from '../components/DemoBooksPanel'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
 
 const BIZ = 'Harborfield Residential'
-const SIDEBAR = '#1E2A35', ACCENT = '#4A7BA8', BG = '#F4F6F8', BORDER = '#D8DEE6'
-const INK = '#1A2430', MUTED = '#5C6B7A', GREEN = '#1E7A4A', RED = '#C0392B', AMBER = '#B8860B'
+const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
+const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', RED = '#F0A08C', AMBER = '#E5B96A'
 
 const money = (n) => '$' + Math.round(n).toLocaleString()
 const fmtPct = (n) => n.toFixed(1) + '%'
@@ -68,14 +68,14 @@ export default function HarborfieldProperties() {
   const [tab, setTab] = useState('today')
   const [expanded, setExpanded] = useState(null)
 
-  const hcell = { padding: '7px 12px', fontSize: '9px', color: MUTED, background: '#EEF2F6', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #E8EDF2`, color: INK, fontSize: '13px', fontFamily: DEMO_UI, ...extra })
+  const hcell = { padding: '7px 12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
+  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13px', fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
-    <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '16px 18px', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{k}</div>
+    <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
+      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
       <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: color || INK, lineHeight: 1 }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
@@ -89,15 +89,15 @@ export default function HarborfieldProperties() {
       <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         ${DEMO_RENDER_HINTS}
-        body{background:${BG};color:${INK}}
+        html body{background:${BG};color:${INK}}
         .shell{display:flex;min-height:100vh;width:100%;max-width:100%;min-width:0}
         .side{width:210px;flex-shrink:0;background:${SIDEBAR};display:flex;flex-direction:column;padding:22px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
         .main{flex:1;min-width:0;max-width:100%;padding:28px 32px 60px;overflow-y:auto;overflow-x:visible}
-        .table-card{background:#fff;border:1px solid ${BORDER};border-radius:8px;max-width:100%;min-width:0}
+        .table-card{background:#0E2138;border:1px solid ${BORDER};border-radius:4px;max-width:100%;min-width:0}
         .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:7px;border:none;background:transparent;color:#8a9aa8;font-family:${DEMO_UI};font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px}
-        .nbtn:hover{background:rgba(255,255,255,.06);color:#ddd}
-        .nbtn.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 ${ACCENT}}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px}
+        .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
+        .nbtn.on{background:rgba(255,255,255,.09);color:#fff}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
         .mobilenav{display:none}
         @media(max-width:700px){
@@ -106,8 +106,8 @@ export default function HarborfieldProperties() {
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
           .mobilenav::after{content:"";flex:0 0 8px}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8a9aa8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
-          .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 -2px 0 ${ACCENT}}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
 
@@ -123,14 +123,14 @@ export default function HarborfieldProperties() {
         <aside className="side">
           <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
             <div style={{ fontFamily: DEMO_HEAD, fontSize: '17px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Harborfield<br />Residential</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: ACCENT, letterSpacing: '.16em', marginTop: '5px' }}>PROPERTY MANAGEMENT</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Property management</div>
           </div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '9px', color: '#5a6a78', lineHeight: 1.7 }}>
+          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>
             SAMPLE PORTAL<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
           </div>
         </aside>
@@ -138,15 +138,15 @@ export default function HarborfieldProperties() {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, background: '#E8EDF2', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
             <OnePortalBrief
-              theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#EEF2F6' }}
+              theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
               date="Tuesday, December 15 · 7:05 AM"
               title="Rent, repairs, the books and the phone, on one screen"
               sources={[
@@ -157,20 +157,20 @@ export default function HarborfieldProperties() {
               ]}
               numbers={[
                 { label: 'Rent collected', value: money(totalRoll - totalDelinquent), from: `of ${money(totalRoll)} due · rent payments`, tone: 'good' },
-                { label: 'Still owed', value: money(totalDelinquent), from: `${DELINQUENT.length} tenants · rent payments`, tone: 'warn' },
+                { label: 'Still to come in', value: money(totalDelinquent), from: `${DELINQUENT.length} tenants · rent payments` },
                 { label: 'Owner payouts ready', value: money(OWNER_PAYOUTS), from: `${OWNERS.length} statements · rent less repairs and fee` },
                 { label: 'Your fees this month', value: money(BOOKS_REV), from: 'management and leasing · QuickBooks' },
               ]}
               attention={[
-                { from: 'Phone + rent', text: 'M. Ortega called twice yesterday and nobody called back', why: 'Bayside Court #7 is 41 days late. The next step on file is filing prep.', amount: '$2,850', tone: 'warn' },
-                { from: 'Repair bills', text: 'The plumber billed Bayside Court #4 twice for one visit', why: 'Same date, same amount. Only one is on the owner statement until you say otherwise.', amount: '$385' },
-                { from: 'Rent + books', text: 'Two Bayside Court units have sat empty for 34 days', why: 'That is rent the owner is not getting, and a fee you are not earning.', amount: '$4,400/mo' },
                 { from: 'Phone', text: 'T. Vance left a voicemail asking for the December statement', why: 'Hooper Ave is fully paid. The statement is ready to send.', amount: money(netOf(OWNERS[OWNERS.length - 1])) },
+                { from: 'Phone + rent', text: 'M. Ortega called twice yesterday. A call back is due', why: 'Bayside Court #7 has an open balance. The call log and the rent record are side by side.', amount: '$2,850', tone: 'warn' },
+                { from: 'Repair bills', text: 'A double bill from the plumber was caught', why: 'Bayside Court #4, same date, same amount. Only one is on the owner statement until you say otherwise.', amount: '$385' },
+                { from: 'Rent + books', text: 'Two Bayside Court units are ready to lease', why: 'Empty for 34 days. Filling both adds this much rent to the owner statement.', amount: '$4,400/mo' },
               ]}
               chat={{
                 time: 'Today 7:02 AM',
-                q: 'who still owes december rent?',
-                a: [`${DELINQUENT.length} tenants, ${money(totalDelinquent)} in total.`, 'Biggest is Bayside Court #7: $2,850, 41 days late.', `Bayside Court is ${money(baysideDelinquent)} of it.`],
+                q: 'how much december rent is in?',
+                a: [`${money(totalRoll - totalDelinquent)} of ${money(totalRoll)}.`, `${totalDoors - totalVacant - DELINQUENT.length} of ${totalDoors - totalVacant} tenants have paid.`, `${money(totalDelinquent)} is still to come, ${money(baysideDelinquent)} of it at Bayside Court.`],
                 source: 'From rent payments, checked against QuickBooks',
               }}
               match={{
@@ -215,13 +215,13 @@ export default function HarborfieldProperties() {
                       </tr>
                     ))}
                     <tr>
-                      <td style={cell({ fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>All properties</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>{totalDoors}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>{money(totalRoll)}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>{money(totalRoll - totalDelinquent)}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>{money(totalDelinquent)}</td>
-                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#EEF2F6' })}>{totalVacant}</td>
-                      <td style={cell({ borderBottom: 'none', background: '#EEF2F6' })} />
+                      <td style={cell({ fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>All properties</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>{totalDoors}</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>{money(totalRoll)}</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>{money(totalRoll - totalDelinquent)}</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>{money(totalDelinquent)}</td>
+                      <td style={cell({ textAlign: 'right', fontFamily: DEMO_MONO, fontWeight: 700, borderBottom: 'none', background: '#0B1B2F' })}>{totalVacant}</td>
+                      <td style={cell({ borderBottom: 'none', background: '#0B1B2F' })} />
                     </tr>
                   </tbody>
                 </table>
@@ -235,9 +235,9 @@ export default function HarborfieldProperties() {
               <p style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginBottom: '16px', maxWidth: '560px' }}>
                 {money(totalDelinquent)} is late across {DELINQUENT.length} tenants, and {money(baysideDelinquent)} of it is at Bayside Court. Each one shows the next step and the last time anyone reached them.
               </p>
-              <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflow: 'hidden' }}>
+              <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>
                 {DELINQUENT.map((d) => (
-                  <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #EEF2F6`, flexWrap: 'wrap' }}>
+                  <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #1D3350`, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>{d.unit}</div>
                       <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days late</div>
@@ -245,7 +245,7 @@ export default function HarborfieldProperties() {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, fontSize: '15px' }}>{money(d.owed)}</div>
-                      <div style={{ fontSize: '11px', fontWeight: 600, color: d.days > 30 ? RED : AMBER, marginTop: '2px' }}>{d.step}</div>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: d.days > 30 ? RED : AMBER, marginTop: '2px' }}>{d.step}</div>
                     </div>
                   </div>
                 ))}
@@ -263,7 +263,7 @@ export default function HarborfieldProperties() {
                 const net = netOf(o)
                 const open = expanded === o.name
                 return (
-                  <div key={o.name} style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', marginBottom: '10px', overflow: 'hidden' }}>
+                  <div key={o.name} style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', marginBottom: '10px', overflow: 'hidden' }}>
                     <button type="button" onClick={() => setExpanded(open ? null : o.name)} style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '14px 16px', cursor: 'pointer', fontFamily: DEMO_UI }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
                         <div>
@@ -274,7 +274,7 @@ export default function HarborfieldProperties() {
                       </div>
                     </button>
                     {open && (
-                      <div style={{ padding: '0 16px 14px', fontSize: '13px', color: MUTED, borderTop: `1px solid #EEF2F6` }}>
+                      <div style={{ padding: '0 16px 14px', fontSize: '13px', color: MUTED, borderTop: `1px solid #1D3350` }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Collected</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>{money(o.collected)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Repairs</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(o.repairs)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Management fee ({o.feePct}%)</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(fee)}</span></div>

@@ -7,8 +7,8 @@ import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps } from '../lib/demoEmbed'
 
 const BIZ = 'Northline Global'
-const SIDEBAR = '#1A1C19', ACCENT = '#C9A84C', BG = '#F2F0EA', BORDER = '#D8D4CC'
-const INK = '#1B1815', MUTED = '#6B6560', GREEN = '#2D6A4F', RED = '#B0281C', AMBER = '#B8860B'
+const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
+const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', RED = '#F0A08C', AMBER = '#E5B96A'
 
 const money = (n) => '$' + Math.round(n).toLocaleString()
 const fmtD = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -69,14 +69,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
   const [tab, setTab] = useState('today')
   const [binSearch, setBinSearch] = useState('')
 
-  const hcell = { padding: '8px 12px', fontSize: '10px', color: MUTED, background: '#EAE6DE', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #E8E4DC`, color: INK, fontSize: '13.5px', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
+  const hcell = { padding: '8px 12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_MONO }
+  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13.5px', fontWeight: 500, fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
-    <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '16px 18px', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '6px' }}>{k}</div>
+    <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
+      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
       <div style={{ fontFamily: DEMO_HEAD, fontSize: '28px', fontWeight: 700, color: color || INK, lineHeight: 1, letterSpacing: '0.02em' }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
@@ -102,29 +102,29 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
       <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         ${DEMO_RENDER_HINTS}
-        body{background:${BG};color:${INK}}
+        html body{background:${BG};color:${INK}}
         .shell{display:flex;min-height:100vh;width:100%;max-width:100%;min-width:0}
         .side{width:210px;flex-shrink:0;background:${SIDEBAR};display:flex;flex-direction:column;padding:22px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
         .main{flex:1;min-width:0;max-width:100%;padding:28px 32px 60px;overflow-y:auto;overflow-x:visible}
-        .table-card{background:#fff;border:1px solid ${BORDER};border-radius:8px;max-width:100%;min-width:0}
+        .table-card{background:#0E2138;border:1px solid ${BORDER};border-radius:4px;max-width:100%;min-width:0}
         .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:7px;border:none;background:transparent;color:#9a9590;font-family:${DEMO_UI};font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:2px}
-        .nbtn:hover{background:rgba(255,255,255,.06);color:#ddd}
-        .nbtn.on{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 3px 0 0 ${ACCENT}}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:2px}
+        .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
+        .nbtn.on{background:rgba(255,255,255,.08);color:#fff}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
         .stage-bar{display:flex;gap:3px;margin-top:6px}
-        .stage-dot{flex:1;height:4px;border-radius:2px;background:#E0DCD4}
+        .stage-dot{flex:1;height:4px;border-radius:2px;background:#0B1B2F}
         .stage-dot.on{background:${ACCENT}}
         .mobilenav{display:none}
-        input.bin-search{width:100%;max-width:280px;padding:9px 12px;border:1px solid ${BORDER};border-radius:6px;font-family:${DEMO_UI};font-size:13px;background:#fff;margin-bottom:14px}
+        input.bin-search{width:100%;max-width:280px;padding:9px 12px;border:1px solid ${BORDER};border-radius:4px;font-family:${DEMO_UI};font-size:13px;background:#0E2138;margin-bottom:14px}
         @media(max-width:700px){
           .side{display:none}
           .main{padding:16px 14px 48px}
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
           .mobilenav::after{content:"";flex:0 0 8px}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#9a9590;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
-          .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 -2px 0 ${ACCENT}}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
 
@@ -140,14 +140,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         <aside className="side">
           <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
             <div style={{ fontFamily: DEMO_HEAD, fontSize: '17px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Northline<br />Global</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: ACCENT, letterSpacing: '.16em', marginTop: '5px' }}>IMPORT & DISTRIBUTION</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Import & distribution</div>
           </div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '9px', color: '#6a6560', lineHeight: 1.7 }}>
+          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>
             SAMPLE PORTAL<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
           </div>
         </aside>
@@ -155,15 +155,15 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED, letterSpacing: '.1em', textTransform: 'uppercase' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: MUTED, background: '#E8E4DC', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
             <OnePortalBrief
-              theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#F2F0EA' }}
+              theme={{ accent: ACCENT, ink: INK, muted: MUTED, border: BORDER, head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
               date="Tuesday, December 15 · 7:05 AM"
               title="Orders, shipments, the books and the phone, on one screen"
               sources={[
@@ -180,7 +180,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
               ]}
               attention={[
                 { from: 'Customs bills', text: 'PO-2830 has been held at customs for 7 days', why: 'Storage at the port is running $140 a day and lands in the cost of every unit on it.', amount: '$980', tone: 'warn' },
-                { from: 'Phone + books', text: 'Main St Mercantile called about invoice SO-8814 and nobody called back', why: 'Invoiced Dec 10, still unpaid. It is the largest open invoice.', amount: '$12,400' },
+                { from: 'Phone + books', text: 'Main St Mercantile called about invoice SO-8814. A call back is due', why: 'Invoiced Dec 10. It is the largest open invoice.', amount: '$12,400' },
                 { from: 'Freight + orders', text: 'Freight on PO-2841 came in over the quote', why: 'The next LED desk lamps land at $13.52, not $13.00. Two open orders are priced on the old cost.', amount: '+$1,150' },
                 { from: 'Orders + cost', text: 'SO-8797 for Lakeside Retail shipped at 19.4% margin', why: 'It was priced before the last duty increase. Every other order this month is above 24%.', amount: '$2,840' },
               ]}
@@ -207,14 +207,14 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                 <Kpi k="Customs hold" v="1" sub="PO-2830 · 7 days" color={RED} />
               </div>
               {PIPELINE.map((p) => (
-                <div key={p.id} style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px 16px', marginBottom: '10px' }}>
+                <div key={p.id} style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '14px 16px', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '15px' }}>{p.id} · {p.vendor}</div>
                       <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{p.eta === "—" ? "Not ordered yet" : p.stage >= 5 ? `Received ${fmtD(p.eta)}` : p.status === "Customs hold" ? `Held since ${fmtD(p.eta)}` : `ETA ${fmtD(p.eta)}`}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontFamily: DEMO_MONO, fontSize: '11px', color: stageColor(p.stage), fontWeight: 600 }}>{p.status}</div>
+                      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: stageColor(p.stage), fontWeight: 600 }}>{p.status}</div>
                       <div style={{ fontFamily: DEMO_MONO, fontSize: '14px', fontWeight: 600, marginTop: '4px' }}>{money(p.landed)} landed</div>
                     </div>
                   </div>
@@ -223,7 +223,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
                       <div key={i} className={`stage-dot${i < p.stage ? ' on' : ''}`} />
                     ))}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontFamily: DEMO_MONO, fontSize: '9px', color: MUTED }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED }}>
                     <span>Draft</span><span>Received</span>
                   </div>
                 </div>
@@ -350,7 +350,7 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
           )}
 
           {tab === 'books' && (
-            <div style={{ background: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '20px 22px', maxWidth: '640px' }}>
+            <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '20px 22px', maxWidth: '640px' }}>
               <div style={{ fontFamily: DEMO_HEAD, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '8px' }}>December so far, checked against QuickBooks</div>
               <p style={{ fontSize: '13px', color: MUTED, lineHeight: 1.6, margin: '0 0 16px' }}>
                 Freight and duty are added into each product's cost as the bills arrive, so a sale shows what you really made on it. Each line below is compared with QuickBooks every night.
