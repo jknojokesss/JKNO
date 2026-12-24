@@ -34,7 +34,7 @@ const NAV = [
   { id: 'brands', label: 'Brands' },
   { id: 'register', label: 'Register' },
   { id: 'check', label: 'Shelf check' },
-  { id: 'owe', label: 'What we owe' },
+  { id: 'owe', label: 'To pay brands' },
   { id: 'whatsapp', label: 'WhatsApp' },
 ]
 
@@ -50,7 +50,7 @@ const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`
 
 const dueWord = (p) => {
   if (p.owePcs <= 0) return { text: 'Paid up', tone: 'ok' }
-  if (p.late) return { text: `Late ${days(p.lateDays)}`, tone: 'hot' }
+  if (p.late) return { text: `Due ${days(p.lateDays)} ago`, tone: 'hot' }
   if (p.dueToday) return { text: 'Due today', tone: 'hot' }
   return { text: `Due ${md(p.due)}`, tone: '' }
 }
@@ -65,7 +65,7 @@ const what = (ev, b, me) => {
   return me === 'brand' ? `${STORE} paid you ${$(ev.amt)} for ${units(ev.n, b)}` : `Paid ${$(ev.amt)} for ${units(ev.n, b)}`
 }
 const note = (ev, b) => {
-  if (ev.t === 'count') return ev.miss > 0 ? `${units(ev.miss, b)} missing` : 'All there'
+  if (ev.t === 'count') return ev.miss > 0 ? `${units(ev.miss, b)} to recount` : 'All there'
   if (ev.t === 'reg') return ev.at ? `${ev.at}, register ${ev.lane}` : 'Week’s sales'
   if (ev.t === 'drop') return ev.ref ? `${ev.ref}. Confirmed by the store` : 'Confirmed by the store'
   return ev.ref || ''
@@ -178,7 +178,7 @@ function BrandsTab({ list, pending, links, open, go, confirm, invite }) {
                 <div><dt>Received</dt><dd>{p.received}</dd></div>
                 <div><dt>Sold</dt><dd>{p.sold}</dd></div>
                 <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-                <div><dt>Missing</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+                <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
               </dl>
               <div className="rm-card__owe">
                 <span>
@@ -316,9 +316,9 @@ function OweTab({ list, add, open }) {
   }
   return (
     <>
-      <PageHead title="What you owe, brand by brand" lede="Only for pieces the register sold. Nobody gets paid for what is still on the shelf, and the brand is looking at the same total." />
+      <PageHead title="What to pay, brand by brand" lede="Only for pieces the register sold. Nobody gets paid for what is still on the shelf, and the brand is looking at the same total." />
       <div className="rm-panel">
-        <div className="rm-row rm-row--head"><span>Brand</span><span>Sold, not paid</span><span>You owe</span><span>Due</span><span /></div>
+        <div className="rm-row rm-row--head"><span>Brand</span><span>Sold, not paid</span><span>To pay</span><span>Due</span><span /></div>
         {owing.map((x) => {
           const { b, p } = x
           const d = dueWord(p)
@@ -389,7 +389,7 @@ const ASKS = [
     done: (b) => `Saved. ${b.name} sees the same count. What you owe did not change: that is only what the register sold.`,
   },
   {
-    id: 'owe', q: () => 'What do we owe this week?',
+    id: 'owe', q: () => 'What do we pay this week?',
     ok: () => true,
     a: (b, p, s) => {
       const soon = s.list.filter((x) => x.p.owePcs > 0 && x.p.due <= addDays(AS_OF, 7)).sort((a, z) => a.p.due.localeCompare(z.p.due))
@@ -416,7 +416,7 @@ const ASKS = [
 ]
 
 function WhatsAppTab({ list, pending, add, confirm }) {
-  const [msgs, setMsgs] = useState([{ from: 'bot', body: 'Good morning. Ask me what you owe or what is running low, or text me a shelf check.', time: NOW }])
+  const [msgs, setMsgs] = useState([{ from: 'bot', body: 'Good morning. Ask me what to pay or what is running low, or text me a shelf check.', time: NOW }])
   const [asked, setAsked] = useState([])
   const [follow, setFollow] = useState(null)
   const [typing, setTyping] = useState(false)
@@ -556,11 +556,11 @@ function Sheet({ b, p, link, add, invite, onClose }) {
           <div><dt>Received</dt><dd>{p.received}</dd></div>
           <div><dt>Sold</dt><dd>{p.sold}</dd></div>
           <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-          <div><dt>Missing</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+          <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
         </dl>
         <p className="rm-sheet__owe">
           {p.owePcs > 0
-            ? <>You owe <b className={d.tone === 'hot' ? 'rm-hot' : ''}>{$(p.owe)}</b> for {units(p.owePcs, b)}. {d.text}.</>
+            ? <>To pay: <b className={d.tone === 'hot' ? 'rm-hot' : ''}>{$(p.owe)}</b> for {units(p.owePcs, b)}. {d.text}.</>
             : <>Paid up. {units(p.paidPcs, b)} paid for, {$(p.paidAmt)}.</>}
           {' '}{pace(p)}.{p.back ? ` They took back ${units(p.back, b)}.` : ''}
         </p>
@@ -634,14 +634,14 @@ function BrandSide({ x, link, pending, join, sendDrop }) {
     <>
       <PageHead title={`${b.name}, every store`} lede="Each store linked you once. Now you see your shelf in all of them without a phone call or a trip." />
       <div className="rm-stats">
-        <Stat label="Stores owe you" value={$(sum(stores, (st) => st.owe))} note={`${stores.filter((st) => st.owe > 0).length} of ${stores.length} stores`} />
-        <Stat label="Late or due today" value={$(sum(lateStores, (st) => st.owe))} tone={lateStores.length ? 'hot' : ''} note={lateStores.length ? lateStores.map((st) => st.name).join(', ') : 'Nobody is late'} />
+        <Stat label="Sold, to collect" value={$(sum(stores, (st) => st.owe))} note={`${stores.filter((st) => st.owe > 0).length} of ${stores.length} stores`} />
+        <Stat label="Due today or earlier" value={$(sum(lateStores, (st) => st.owe))} tone={lateStores.length ? 'hot' : ''} note={lateStores.length ? lateStores.map((st) => st.name).join(', ') : 'All paid up'} />
         <Stat label="On shelves" value={sum(stores, (st) => st.shelf)} note="Still yours until it sells" />
         <Stat label="Sold, last 7 days" value={sum(stores, (st) => st.week)} note="From the stores’ registers" />
       </div>
 
       <div className="rm-panel">
-        <div className="rm-srow rm-srow--head"><span>Store</span><span>On shelf</span><span>Sold, 7 days</span><span>Owes you</span><span>Due</span></div>
+        <div className="rm-srow rm-srow--head"><span>Store</span><span>On shelf</span><span>Sold, 7 days</span><span>To collect</span><span>Due</span></div>
         {stores.map((st) => (
           <div key={st.name} className={`rm-srow${st.live ? ' rm-srow--live' : ''}`}>
             <span><b>{st.name}</b>{st.live ? <small>Open below</small> : null}</span>
@@ -659,11 +659,11 @@ function BrandSide({ x, link, pending, join, sendDrop }) {
         <div><dt>You dropped off</dt><dd>{p.received}</dd></div>
         <div><dt>Sold</dt><dd>{p.sold}</dd></div>
         <div><dt>On shelf</dt><dd className="rm-green">{p.shelf}</dd></div>
-        <div><dt>Missing</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
+        <div><dt>To recount</dt><dd className={p.missing > 0 ? 'rm-hot' : 'rm-dim'}>{p.missing}</dd></div>
       </dl>
       <p className="rm-sheet__owe">
         {p.owePcs > 0
-          ? <>{STORE} owes you <b className={d.tone === 'hot' ? 'rm-hot' : ''}>{$(p.owe)}</b> for {units(p.owePcs, b)}. {d.text}.</>
+          ? <>{STORE} pays you <b className={d.tone === 'hot' ? 'rm-hot' : ''}>{$(p.owe)}</b> for {units(p.owePcs, b)}. {d.text}.</>
           : <>{STORE} is paid up. {units(p.paidPcs, b)} paid for, {$(p.paidAmt)}.</>}
         {' '}<span className={p.low ? 'rm-hot' : ''}>{pace(p)}{p.today ? `, ${p.today} sold today` : ''}.</span>
       </p>
@@ -680,7 +680,7 @@ function BrandSide({ x, link, pending, join, sendDrop }) {
         </div>
         {p.owePcs > 0 ? (
           <div className="rm-sheet__form rm-sheet__form--col">
-            <b>{d.tone === 'hot' ? `${$(p.owe)} is ${d.text.toLowerCase()}` : `${$(p.owe)} owed, ${d.text.toLowerCase()}`}</b>
+            <b>{d.tone === 'hot' ? `${$(p.owe)}, ${d.text.toLowerCase()}` : `${$(p.owe)} to collect, ${d.text.toLowerCase()}`}</b>
             <button type="button" className="rm-btn rm-btn--wa" disabled={nudged} onClick={() => setNudged(true)}>{nudged ? 'Reminder sent to the store' : 'Send the store a reminder on WhatsApp'}</button>
             <small>It goes with the store’s own numbers, so there is nothing to dispute.</small>
           </div>

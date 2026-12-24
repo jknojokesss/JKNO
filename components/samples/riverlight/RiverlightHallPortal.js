@@ -89,7 +89,7 @@ function Money({ e }) {
   const b = balance(e)
   if (b <= 0) return <span className="rl-ok">Paid in full</span>
   const late = daysLate(e)
-  if (late) return <span className="rl-late">{$(b)} owed, {plural(late, 'day')} late</span>
+  if (late) return <span className="rl-late">{$(b)} to collect, due {plural(late, 'day')} ago</span>
   return <span className="rl-due">{$(b)} due {md(e.due)}</span>
 }
 
@@ -270,7 +270,7 @@ function CalendarTab({ open }) {
     <>
       <PageHead
         title="What is booked, and who is paid up?"
-        lede={`${dec.length} events in December, ${sum(dec, (e) => e.guests).toLocaleString()} guests. A wine mark means money is late or was never billed. Tap any event.`}
+        lede={`${dec.length} events in December, ${sum(dec, (e) => e.guests).toLocaleString()} guests. A mark means a balance is open or extras are ready to bill. Tap any event.`}
       />
       <section className="rl-panel rl-panel--flush rl-cal-wrap">
         <div className="rl-panel__title"><h2>December 2026</h2></div>
@@ -327,13 +327,13 @@ function OwedTab({ open }) {
   return (
     <>
       <PageHead
-        title="Who still owes, and for which event?"
-        lede={`${$(LATE_TOTAL)} is past its due date across ${plural(LATE.length, 'event')}. Another ${$(UNBILLED_TOTAL)} was served and never put on a bill.`}
+        title="Balances, event by event"
+        lede={`${$(LATE_TOTAL)} is ready to collect across ${plural(LATE.length, 'event')}. Another ${$(UNBILLED_TOTAL)} in extras is ready to bill.`}
       />
       <div className="rl-stats">
-        <Stat label="Late" value={$(LATE_TOTAL)} tone="late" note={`${plural(LATE.length, 'event')}`} />
+        <Stat label="Ready to collect" value={$(LATE_TOTAL)} note={`${plural(LATE.length, 'event')}`} />
         <Stat label="Never billed" value={$(UNBILLED_TOTAL)} tone="late" note="extra plates served" />
-        <Stat label="Coming due, not late" value={$(sum(upcoming, balance))} note={`${plural(upcoming.length, 'event')} booked ahead`} />
+        <Stat label="Coming due" value={$(sum(upcoming, balance))} note={`${plural(upcoming.length, 'event')} booked ahead`} />
         <Stat label="Deposits held for future events" value={$(sum(AHEAD, paid))} note={`${plural(AHEAD.length, 'event')}`} />
       </div>
 
@@ -341,7 +341,7 @@ function OwedTab({ open }) {
         <div className="rl-panel__title">
           <h2>Balances</h2>
           <div className="rl-pills" role="tablist">
-            {[['late', `Late (${LATE.length})`], ['soon', `Coming due (${upcoming.length})`], ['all', 'Everything open']].map(([id, label]) => (
+            {[['late', `To collect (${LATE.length})`], ['soon', `Coming due (${upcoming.length})`], ['all', 'Everything open']].map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
             ))}
           </div>
@@ -362,7 +362,7 @@ function OwedTab({ open }) {
                     <td data-l="Price" className="r">{$(total(e))}</td>
                     <td data-l="Paid" className="r">{$(paid(e))}</td>
                     <td data-l="Balance" className={`r rl-strong${late ? ' rl-late' : ''}`}>{balance(e) > 0 ? $(balance(e)) : 'Paid'}</td>
-                    <td data-l="Due">{balance(e) > 0 ? (late ? <span className="rl-late">{md(e.due)}, {plural(late, 'day')} late</span> : md(e.due)) : ''}</td>
+                    <td data-l="Due">{balance(e) > 0 ? (late ? <span className="rl-late">{md(e.due)}, {plural(late, 'day')} ago</span> : md(e.due)) : ''}</td>
                     <td data-l="Last reminder" className="rl-dim">{last ? `${md(last[0])}` : balance(e) > 0 ? 'None yet' : ''}</td>
                   </tr>
                 )
@@ -505,14 +505,14 @@ function BillsTab({ open }) {
   return (
     <>
       <PageHead
-        title="What do I owe suppliers, and for which events?"
-        lede={`${plural(BILLS.length, 'open bill')}, ${$(totalOpen)}. ${$c(sum(BILLS_LATE, (b) => b.amount))} is past due and ${$(sum(BILLS_WEEK, (b) => b.amount))} more comes due this week.`}
+        title="Supplier bills, event by event"
+        lede={`${plural(BILLS.length, 'open bill')}, ${$(totalOpen)}. ${$c(sum(BILLS_LATE, (b) => b.amount))} was due already and ${$(sum(BILLS_WEEK, (b) => b.amount))} more comes due this week.`}
       />
       <div className="rl-stats">
-        <Stat label="Past due" value={$c(sum(BILLS_LATE, (b) => b.amount))} tone="late" note={BILLS_LATE.map((b) => b.vendor).join(', ')} />
+        <Stat label="Pay first" value={$c(sum(BILLS_LATE, (b) => b.amount))} note={BILLS_LATE.map((b) => b.vendor).join(', ')} />
         <Stat label="Due this week" value={$(sum(BILLS_WEEK, (b) => b.amount))} note={plural(BILLS_WEEK.length, 'bill')} />
         <Stat label="Due after this week" value={$(totalOpen - sum(BILLS_WEEK, (b) => b.amount) - sum(BILLS_LATE, (b) => b.amount))} />
-        <Stat label="Balances owed to you this week" value={$(sum(WEEK_OWING, balance))} note="before the events happen" />
+        <Stat label="Balances coming in this week" value={$(sum(WEEK_OWING, balance))} note="before the events happen" />
       </div>
       <section className="rl-panel rl-panel--flush">
         <div className="rl-panel__title"><h2>Open bills</h2></div>
@@ -524,7 +524,7 @@ function BillsTab({ open }) {
                 <tr key={b.id}>
                   <td data-l="Supplier"><span className="rl-strong">{b.vendor}</span><small className="rl-under">{b.what}</small></td>
                   <td data-l="Invoice" className="rl-dim">{b.inv}</td>
-                  <td data-l="Due">{b.due < AS_OF ? <span className="rl-late">{md(b.due)}, {plural(daysBetween(b.due, AS_OF), 'day')} late</span> : b.due === AS_OF ? 'Today' : dayMd(b.due)}</td>
+                  <td data-l="Due">{b.due < AS_OF ? <span className="rl-late">{md(b.due)}, {plural(daysBetween(b.due, AS_OF), 'day')} ago</span> : b.due === AS_OF ? 'Today' : dayMd(b.due)}</td>
                   <td data-l="Amount" className="r rl-strong">{$c(b.amount)}</td>
                   <td data-l="For">
                     {b.events.length === 0 ? <span className="rl-dim">Stock, not tied to one event</span> : b.events.map((id, i) => (
@@ -550,10 +550,10 @@ function MorningText() {
     <span className="rl-mt">
       <b>Good morning. Today, {DOW3[dow(AS_OF)]} {md(AS_OF)}:</b>
       {TONIGHT.map((e) => <span key={e.id}>{title(e)}, {ROOMS[e.room]}, {e.guests} guests{e.time ? `, ${e.time.toLowerCase().replace('pm', 'PM')}` : ''}</span>)}
-      <b>Who owes:</b>
+      <b>Balances:</b>
       {LATE.filter((e) => !isDone(e)).map((e) => <span key={e.id}>{e.name}, {$(balance(e))}, {when(e.date)}</span>)}
       <b>Bills due this week:</b>
-      <span>{BILLS_WEEK.length} bills, {$(sum(BILLS_WEEK, (b) => b.amount))}. {BILLS_LATE[0].vendor} is {plural(daysBetween(BILLS_LATE[0].due, AS_OF), 'day')} late.</span>
+      <span>{BILLS_WEEK.length} bills, {$(sum(BILLS_WEEK, (b) => b.amount))}. {BILLS_LATE[0].vendor} was due {plural(daysBetween(BILLS_LATE[0].due, AS_OF), 'day')} ago.</span>
     </span>
   )
 }
@@ -565,16 +565,16 @@ const SUN = byId('e15')
 const QUESTIONS = [
   {
     id: 'tonight',
-    q: 'What’s still owed on tonight’s wedding?',
-    a: <>{MAIN_TONIGHT.name}, tonight, {MAIN_TONIGHT.guests} guests. The price is {$(total(MAIN_TONIGHT))} and {$(paid(MAIN_TONIGHT))} is paid. <b>{$(balance(MAIN_TONIGHT))} is still owed</b>, due since {md(MAIN_TONIGHT.due)}. Send {MAIN_TONIGHT.contact} a reminder?</>,
+    q: 'Where does tonight’s wedding stand?',
+    a: <>{MAIN_TONIGHT.name}, tonight, {MAIN_TONIGHT.guests} guests. The price is {$(total(MAIN_TONIGHT))} and {$(paid(MAIN_TONIGHT))} is paid. <b>{$(balance(MAIN_TONIGHT))} is the balance</b>, due since {md(MAIN_TONIGHT.due)}. Send {MAIN_TONIGHT.contact} a reminder?</>,
     follow: { q: 'Yes', a: <>Sent to {MAIN_TONIGHT.contact}. I’ll tell you when a payment comes in.</> },
   },
   {
     id: 'owes',
-    q: 'Who owes me this week?',
+    q: 'What balances come in this week?',
     a: <>
-      {WEEK_OWING.length} events this week still owe <b>{$(sum(WEEK_OWING, balance))}</b>:
-      {WEEK_OWING.map((e) => <span key={e.id} className="rl-ln">{e.name}, {when(e.date)}: {$(balance(e))}{daysLate(e) ? ', late' : ''}</span>)}
+      {WEEK_OWING.length} events this week have a balance, <b>{$(sum(WEEK_OWING, balance))}</b>:
+      {WEEK_OWING.map((e) => <span key={e.id} className="rl-ln">{e.name}, {when(e.date)}: {$(balance(e))}{daysLate(e) ? ', due already' : ''}</span>)}
     </>,
   },
   {
@@ -704,9 +704,9 @@ function WhatsAppTab() {
           </div>
 
           <dl className="rl-points">
-            <div><dt>Ask anything about an event</dt><dd>Who owes, how many guests, what it cost, what it made.</dd></div>
+            <div><dt>Ask anything about an event</dt><dd>The balance, how many guests, what it cost, what it made.</dd></div>
             <div><dt>Send a photo of an invoice</dt><dd>It reads it, asks which event it belongs to, and files it there and in QuickBooks.</dd></div>
-            <div><dt>A text every morning</dt><dd>Today’s events, who owes, and which bills are due.</dd></div>
+            <div><dt>A text every morning</dt><dd>Today’s events, open balances, and which bills are due.</dd></div>
             <div><dt>Reminders to families</dt><dd>A polite note before the balance is due. Nothing goes to a family unless you said to send it.</dd></div>
           </dl>
         </div>
@@ -716,7 +716,7 @@ function WhatsAppTab() {
         <div className="rl-family__copy">
           <h2>What the family sees</h2>
           <p>
-            The {reminderTo.name} wedding is {when(reminderTo.date)} and {$(balance(reminderTo))} is still owed.
+            The {reminderTo.name} wedding is {when(reminderTo.date)} and {$(balance(reminderTo))} is the balance.
             The reminder goes out from the hall’s own number, in the hall’s own words, and the reply comes back to the office.
           </p>
         </div>
@@ -779,7 +779,7 @@ function EventSheet({ id, onClose }) {
           <div><span>Paid</span><b>{$(paid(e))}</b></div>
           <div><span>Balance</span><b className={late ? 'rl-late' : balance(e) > 0 ? 'rl-due' : 'rl-ok'}>{balance(e) > 0 ? $(balance(e)) : 'Paid'}</b></div>
         </div>
-        {late ? <p className="rl-sheet__flag">The balance was due {md(e.due)}. It is {plural(late, 'day')} late.</p> : null}
+        {late ? <p className="rl-sheet__flag">The balance was due {md(e.due)}, {plural(late, 'day')} ago.</p> : null}
         {unbilled(e) > 0 ? <p className="rl-sheet__flag">{extraPlates(e)} more plates were served than booked. At ${e.pp} a plate that is {$(unbilled(e))} that was never billed.</p> : null}
 
         <h3>Price</h3>
@@ -793,7 +793,7 @@ function EventSheet({ id, onClose }) {
         <ul className="rl-rows">
           {e.pay.map(([d, a, how], i) => <li key={d}><span>{md(d)}, {how.toLowerCase()}{i === 0 ? ', deposit' : ''}</span><b>{$(a)}</b></li>)}
           {(e.reminders || []).map(([d, t]) => <li key={d} className="rl-rows__note"><span>{md(d)}, {t.charAt(0).toLowerCase() + t.slice(1)}</span></li>)}
-          {balance(e) > 0 ? <li className="rl-rows__total"><span>Still owed, due {md(e.due)}</span><b className={late ? 'rl-late' : ''}>{$(balance(e))}</b></li> : null}
+          {balance(e) > 0 ? <li className="rl-rows__total"><span>Balance, due {md(e.due)}</span><b className={late ? 'rl-late' : ''}>{$(balance(e))}</b></li> : null}
         </ul>
 
         {hasCosts ? (

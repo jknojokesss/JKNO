@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import SampleJkLogoLink from '../SampleJkLogoLink'
+import { Stages } from '../TradePictures'
 import { isDemoEmbedQuery } from '../../../lib/demoEmbed'
 import { CONTACT_PHONE } from '../../../lib/marketing'
 import {
@@ -162,6 +163,22 @@ function TodayTab({ open, go, sentNow }) {
         </p>
       </header>
 
+      <div style={{ margin: '4px 0 26px' }}>
+        <Stages
+          title="From first call to placed"
+          note="One name per candidate, from the website form, the phone line and the calendar"
+          stages={STATUSES.map((st) => {
+            const here = PEOPLE.filter((t) => t.status === st)
+            return {
+              name: st,
+              sub: plural(here.length, 'person'),
+              on: st === 'Interviewing',
+              items: here.slice(0, 3).map((t) => ({ a: t.name, b: t.role })),
+            }
+          })}
+        />
+      </div>
+
       <div className="rp-stats">
         <Stat label="Candidates looking" value={LOOKING.length} note={`${NEW_LEADS.length} new since yesterday`} onClick={() => go('people')} />
         <Stat label="Open jobs" value={JOBS.length} note={`${NEW_JOBS.length} new since yesterday`} onClick={() => go('jobs')} />
@@ -179,7 +196,7 @@ function TodayTab({ open, go, sentNow }) {
                   <Who t={t} open={open} /> <span className="rp-dim">{needs(t)}</span>
                   <small>{CALL_WHY[t.id]}</small>
                 </span>
-                <b className={daysLateCall(t) ? 'rp-hot' : ''}>{daysLateCall(t) ? `${plural(daysLateCall(t), 'day')} late` : t.status === 'New' ? 'New' : 'Today'}</b>
+                <b className={daysLateCall(t) ? 'rp-hot' : ''}>{daysLateCall(t) ? `${plural(daysLateCall(t), 'day')} waiting` : t.status === 'New' ? 'New' : 'Today'}</b>
               </li>
             ))}
           </ul>
@@ -452,10 +469,10 @@ function ChecksTab() {
   const open = [...OPEN_DEALS].sort((a, b) => a.due.localeCompare(b.due))
   return (
     <>
-      <PageHead title={`${$(OPEN_TOTAL)} in fees still owed, ${$(LATE_TOTAL)} of it late`} lede="Every placement becomes a fee the client owes the agency. This screen is the list nobody has to keep in their head." />
+      <PageHead title={`${$(OPEN_TOTAL)} in placement fees open, ${$(LATE_TOTAL)} ready to collect`} lede="Every placement becomes a fee. This is the whole list, with its due date." />
       <div className="rp-stats rp-stats--3">
-        <Stat label="Owed on finished placements" value={$(OPEN_TOTAL)} note={plural(OPEN_DEALS.length, 'fee')} />
-        <Stat label="Past due" value={$(LATE_TOTAL)} tone="hot" note={`${plural(LATE_DEALS.length, 'fee')}, oldest ${plural(dealLate(LATE_DEALS[0]), 'day')} late`} />
+        <Stat label="Open on finished placements" value={$(OPEN_TOTAL)} note={plural(OPEN_DEALS.length, 'fee')} />
+        <Stat label="Ready to collect" value={$(LATE_TOTAL)} note={`${plural(LATE_DEALS.length, 'fee')}, oldest ${plural(dealLate(LATE_DEALS[0]), 'day')} past its date`} />
         <Stat label="Came in this quarter" value={$(sum(PAID_DEALS, (d) => d.fee))} tone="ok" note={plural(PAID_DEALS.length, 'fee')} />
       </div>
       <section className="rp-panel rp-panel--flush">
@@ -465,7 +482,7 @@ function ChecksTab() {
             <div key={d.id} className="rp-row rp-row--deal">
               <span><b>{d.person}</b><small>{d.job}. Started {md(d.started)}.</small>{d.last ? <small className="rp-quote">{d.last}</small> : null}</span>
               <span data-l="Placed by">{REPS[d.rep]}</span>
-              <span data-l="Due" className={dealLate(d) ? 'rp-hot rp-strong' : ''}>{md(d.due)}{dealLate(d) ? <small className="rp-hot">{plural(dealLate(d), 'day')} late</small> : null}</span>
+              <span data-l="Due" className={dealLate(d) ? 'rp-hot rp-strong' : ''}>{md(d.due)}{dealLate(d) ? <small>{plural(dealLate(d), 'day')} past</small> : null}</span>
               <span data-l="Fee" className="rp-strong">{$(d.fee)}</span>
             </div>
           ))}
@@ -494,7 +511,7 @@ const QUESTIONS = [
   {
     id: 'calls',
     q: 'Who do I need to call today?',
-    a: <>{CALLS.length} people:{CALLS.map((t) => <span key={t.id} className="rp-ln"><b>{t.name}</b>, {daysLateCall(t) ? `${plural(daysLateCall(t), 'day')} late` : t.status === 'New' ? 'new' : 'due today'}. {t.phone}</span>)}</>,
+    a: <>{CALLS.length} people:{CALLS.map((t) => <span key={t.id} className="rp-ln"><b>{t.name}</b>, {daysLateCall(t) ? `${plural(daysLateCall(t), 'day')} waiting` : t.status === 'New' ? 'new' : 'due today'}. {t.phone}</span>)}</>,
   },
   {
     id: 'new',
@@ -514,8 +531,8 @@ const QUESTIONS = [
   },
   {
     id: 'checks',
-    q: 'Which fees are late?',
-    a: <>{plural(LATE_DEALS.length, 'fee')}, <b>{$(LATE_TOTAL)}</b>:{LATE_DEALS.map((d) => <span key={d.id} className="rp-ln">{d.job.split(' at ')[1]}, {$(d.fee)} for {d.person}, {plural(dealLate(d), 'day')} late</span>)}<span className="rp-ln">{$(OPEN_TOTAL)} is owed in all.</span></>,
+    q: 'Which fees can I collect?',
+    a: <>{plural(LATE_DEALS.length, 'fee')}, <b>{$(LATE_TOTAL)}</b>:{LATE_DEALS.map((d) => <span key={d.id} className="rp-ln">{d.job.split(' at ')[1]}, {$(d.fee)} for {d.person}, {plural(dealLate(d), 'day')} past its date</span>)}<span className="rp-ln">{$(OPEN_TOTAL)} is open in all.</span></>,
   },
   {
     id: 'add',

@@ -10,7 +10,7 @@ import { OPS_SAMPLE } from '../data/ops-center-sample.js'
 import { runwaySummary } from './ops-center/utils'
 
 // adar-hf portal fonts: hub = Outfit; operations desk = Source Sans 3 + Source Serif 4 (millwork theme).
-const ADAR_HUB_UI = "'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+const ADAR_HUB_UI = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 const ADAR_SANS = "'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 const ADAR_SERIF = "'Source Serif 4', 'Times New Roman', Georgia, serif"
 const ADAR_MONO = "'IBM Plex Mono', ui-monospace, monospace"
@@ -226,6 +226,28 @@ export default function OperationsPortalSample() {
           .op-hub__alert{font-family:${ADAR_HUB_UI};font-size:13px;font-weight:500;color:#F3F6FB;line-height:1.45;margin-top:14px;padding:9px 11px;background:rgba(229,185,106,.10);border-left:1px solid #1D3350;border-radius:0 6px 6px 0}
           .op-hub__foot{text-align:center;padding-bottom:32px;font-family:${ADAR_HUB_UI};font-size:12px}
           .op-hub__foot a{color:${HUB_INK};text-decoration:none;font-weight:600}
+          html body{background:#081627}
+          .op-hub__grid{display:block;max-width:920px;margin:26px auto 40px;padding:0 24px}
+          .op-hub__card-wrap{border-top:1px solid rgba(170,200,255,.12)}
+          .op-hub__card-wrap:last-child{border-bottom:1px solid rgba(170,200,255,.12)}
+          .op-hub__card,.op-hub__card--ops{background:none;border:0;border-radius:0;padding:22px 0 24px;width:100%}
+          .op-hub__card:hover{transform:none}
+          .op-hub__body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;padding:0;align-content:start}
+          .op-hub__kicker,.op-hub__title,.op-hub__reads,.op-hub__alert{grid-column:1}
+          .op-hub__kicker{margin-top:0;font-weight:500;letter-spacing:0;color:#8E9CB3}
+          .op-hub__title{font-weight:590}
+          .op-hub__reads{gap:4px 14px}
+          .op-hub__reads span{font-family:${ADAR_HUB_UI};background:none;border:0;padding:0;border-radius:0;font-size:13px;color:#C6D1E2;display:inline-flex;align-items:center;gap:6px}
+          .op-hub__reads span::before{content:"";width:6px;height:6px;border-radius:50%;background:#5FD39A}
+          .op-hub__stats{grid-column:2;grid-row:1 / span 4;margin:0;padding:0;border:0;align-self:start}
+          .op-hub__alert{background:none;border:0;padding:0;color:#A6B5CA;margin-top:12px}
+          .op-hub__enter,.op-hub__card--ops .op-hub__enter,.op-hub__card:hover .op-hub__enter{background:none;color:#fff;width:auto;margin:14px 0 0;padding:0;text-align:left;font-size:14px}
+          .op-hub__card:hover .op-hub__enter{text-decoration:underline;text-underline-offset:3px}
+          .op-hub__date{font-family:${ADAR_HUB_UI}}
+          .op-hub__card,.op-hub__card--ops{min-height:0;align-items:flex-start;justify-content:flex-start}
+          .op-hub__body{flex:none;width:100%}
+          .op-hub__enter{align-self:flex-start}
+          @media(max-width:639px){.op-hub__body{display:block}.op-hub__stats{margin-top:14px}}
           .op-desk-header{background:${OPS_BAR};color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:var(--op-lobby-h);z-index:24;box-shadow:none}
           .op-desk-rail-wrap{background:${SHEET};border-bottom:1px solid ${BORDER};position:sticky;top:calc(var(--op-lobby-h) + var(--op-desk-h));z-index:23}
           .op-desk-rail{padding:6px 16px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:1100px;margin:0 auto;width:100%}

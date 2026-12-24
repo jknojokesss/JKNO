@@ -69,7 +69,7 @@ const SEED_CONSIGN = [
   { id: 'c-parkway', store: 'Parkway Foods', region: 'North route', price: 9, lastContact: '2026-11-14', restock: 'good', notes: 'Steady account. Pays by post-dated check.',
     billed: { kind: 'check', no: '2231', date: '2026-12-04' },
     visits: [V('2026-10-19', 'drop', 34), V('2026-11-02', 'drop', 30), V('2026-11-04', 'pay', 360), V('2026-11-14', 'sold', 10), V('2026-11-14', 'count', 14)] },
-  { id: 'c-cedar', store: 'Cedar Market', region: 'North route', price: 8, lastContact: '2026-10-30', restock: 'soon', notes: 'A month since you spoke. Check in and ask about the missing pieces.',
+  { id: 'c-cedar', store: 'Cedar Market', region: 'North route', price: 8, lastContact: '2026-10-30', restock: 'soon', notes: 'A month since you spoke. Check in and recount the shelf.',
     visits: [V('2026-10-12', 'drop', 20), V('2026-10-30', 'drop', 20), V('2026-11-02', 'pay', 200), V('2026-11-16', 'count', 8)] },
   { id: 'c-sunrise', store: 'Sunrise Grocers', region: 'North route', price: 8.5, lastContact: '2026-11-13', restock: 'soon', notes: 'New buyer contact. The trial is going well so far.',
     visits: [V('2026-10-21', 'drop', 36), V('2026-11-03', 'pay', 255), V('2026-11-13', 'count', 4)] },
@@ -376,7 +376,7 @@ export default function Demo({ demoEmbed = false }) {
     if (b.kind === 'check') return { text: `Check #${b.no} for ${money(c.owedVal)}, dated ${fmtD(b.date)}. Deposit that day.`, late: false }
     const age = Math.round((new Date(`${DEMO_AS_OF}T00:00:00`) - new Date(`${b.date}T00:00:00`)) / 86400000)
     if (b.fresh) return { text: `QuickBooks invoice #${b.no} · ${money(c.owedVal)} for ${c.soldUnpaid} pieces`, late: false }
-    return { text: `Invoice #${b.no} sent ${fmtD(b.date)}, ${age} days ago${age > 10 ? '. Late.' : ''}`, late: age > 10 }
+    return { text: `Invoice #${b.no} sent ${fmtD(b.date)}, ${age} days ago${age > 10 ? '. Follow up.' : ''}`, late: age > 10 }
   }
   const waMessage = (c) => {
     const lastPay = c.visits.filter(v => v.type === 'pay').slice(-1)[0]
@@ -738,7 +738,7 @@ export default function Demo({ demoEmbed = false }) {
                 <KPI k={`Items sold this ${period}`} v={bagsPeriod} sub="across all products" accent={INK} onClick={goOverviewPnl} />
                 <KPI k={period === 'week' ? 'Revenue / wk' : 'Revenue / mo'} v={m0(overviewRevenue)} sub={`${bagsPeriod} items this ${period}`} accent={SPICE} onClick={goOverviewPnl} />
                 <KPI k="Out on consignment" v={m0(onShelfVal)} sub={`${bagsOut} items sitting in stores`} accent={KRAFT} onClick={() => navFromOverview('consign')} />
-                <KPI k="Missing pieces" v={`${missUnits}`} sub={`${m0(missVal)} to investigate`} accent={missUnits ? RED : GREEN} onClick={() => navFromOverview('consign')} />
+                <KPI k="Pieces to recount" v={`${missUnits}`} sub={`${m0(missVal)} at shelf price`} accent={missUnits ? RED : GREEN} onClick={() => navFromOverview('consign')} />
               </div>
 
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
@@ -955,8 +955,8 @@ export default function Demo({ demoEmbed = false }) {
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <KPI k="Out on shelves" v={bagsOut} sub={`${m0(onShelfVal)} of product in ${consign.length} stores`} accent={KRAFT} />
                 <KPI k="Collected" v={m0(cashCollected)} sub="checks in the door" accent={GREEN} />
-                <KPI k="Stores owe you" v={m0(owedVal)} sub={`${owedUnits} sold, not paid yet`} accent={owedUnits ? SPICE : GREEN} />
-                <KPI k="Missing" v={missUnits} sub={`${m0(missVal)} to chase`} accent={missUnits ? RED : GREEN} />
+                <KPI k="Sold, to collect" v={m0(owedVal)} sub={`${owedUnits} sold, not paid yet`} accent={owedUnits ? SPICE : GREEN} />
+                <KPI k="To recount" v={missUnits} sub={`${m0(missVal)} at shelf price`} accent={missUnits ? RED : GREEN} />
               </div>
 
               {(owedUnits > 0 || missUnits > 0) && (
@@ -964,7 +964,7 @@ export default function Demo({ demoEmbed = false }) {
                   {owedUnits > 0 && (
                     <button type="button" onClick={() => setAlertOpen(alertOpen === 'owed' ? null : 'owed')} aria-expanded={alertOpen === 'owed'}
                       style={{ flex: '1 1 260px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', background: CARDBG, border: `1px solid ${alertOpen === 'owed' ? SPICE : BORDER}`, borderRadius: '4px', padding: '9px 14px', cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '13px', color: MUTED, minHeight: '40px', textAlign: 'left' }}>
-                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span style={{ color: RED, fontWeight: 600 }}> · 1 late</span> : null}</span>
+                      <span><b style={{ color: INK }}>{m0(owedVal)}</b> sold, not paid yet · {R.filter(c => c.soldUnpaid > 0).length} stores{R.some(c => c.soldUnpaid > 0 && owedStatus(c).late) ? <span style={{ color: RED, fontWeight: 600 }}> · 1 to follow up</span> : null}</span>
                       <span style={{ color: SPICE, fontWeight: 600, whiteSpace: 'nowrap' }}>{alertOpen === 'owed' ? 'Hide' : 'Show'}</span>
                     </button>
                   )}
@@ -1004,7 +1004,7 @@ export default function Demo({ demoEmbed = false }) {
               {alertOpen === 'miss' && R.some(c => c.variance > 0) && (
                 <div style={{ ...card, marginBottom: '16px', background: 'rgba(240,160,140,.10)', borderColor: '#1D3350' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                    <div style={{ ...lbl, color: RED }}>Missing from shelves</div>
+                    <div style={{ ...lbl, color: RED }}>To recount</div>
                     <div style={{ fontSize: '13px', color: MUTED }}><b style={{ ...big, fontSize: '18px', color: RED }}>{missUnits} pieces</b> ({money(missVal)}) · {R.filter(c => c.variance > 0).length} stores short</div>
                   </div>
                   {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
@@ -1052,7 +1052,7 @@ export default function Demo({ demoEmbed = false }) {
                   : c.status === 'reconciled'
                     ? { c: GREEN, t: 'Count matches' }
                     : c.status === 'short'
-                      ? { c: RED, t: `${c.variance} missing` }
+                      ? { c: RED, t: `${c.variance} to recount` }
                       : c.status === 'over'
                         ? { c: AMBER, t: `${-c.variance} over` }
                         : { c: MUTED, t: 'Not counted' }
@@ -1090,7 +1090,7 @@ export default function Demo({ demoEmbed = false }) {
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginTop: '12px' }}>
                           <Metric k="On shelf" v={onShelf} sub={`${m0(onShelf * c.price)} of product`} />
-                          <Metric k="Sold, not paid" v={c.soldUnpaid} sub={c.soldUnpaid ? `owes ${money(c.owedVal)}` : 'nothing owed'} color={c.soldUnpaid ? SPICE : INK} />
+                          <Metric k="Sold, not paid" v={c.soldUnpaid} sub={c.soldUnpaid ? `${money(c.owedVal)} to collect` : 'all paid'} color={c.soldUnpaid ? SPICE : INK} />
                           <Metric k="Paid" v={c.paidUnits} sub={`${m0(c.paid)} collected`} color={GREEN} />
                         </div>
                         <div onClick={e => e.stopPropagation()} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'center' }}>
@@ -1141,20 +1141,20 @@ export default function Demo({ demoEmbed = false }) {
                             <Row l="Books say on the shelf" v={Math.max(c.expected, 0)} bold top />
                             <Row l={`Your count (${fmtD(c.countedDate)})`} v={c.counted == null ? 'not counted' : c.counted} />
                             <Row
-                              l={c.variance > 0 ? 'Missing' : c.variance < 0 ? 'Over, recount' : 'Count matches the books'}
+                              l={c.variance > 0 ? 'To recount' : c.variance < 0 ? 'Over, recount' : 'Count matches the books'}
                               v={c.variance > 0 ? `${c.variance}  (${money(c.varVal)})` : c.variance < 0 ? `${-c.variance}` : '0'}
                               neg={c.variance > 0} bold top />
                           </div>
 
                           {c.variance > 0 && (
                             <div style={{ marginTop: '14px' }}>
-                              <div style={{ ...lbl, marginBottom: '6px' }}>Why are {c.variance} missing?</div>
+                              <div style={{ ...lbl, marginBottom: '6px' }}>Where did {c.variance} go?</div>
                               <select value={c.diagnosis} onChange={e => upd(c.id, { diagnosis: e.target.value })} style={{ ...inp, width: '100%', cursor: 'pointer' }}>
                                 {DIAGNOSES.map(d => <option key={d} value={d}>{d || 'Pick a reason…'}</option>)}
                               </select>
                               {c.diagnosis === 'Sold but not reported (store owes me)' && (
                                 <div style={{ marginTop: '8px', fontSize: '13px', color: RED, background: 'rgba(240,160,140,.10)', borderRadius: '4px', padding: '9px 12px' }}>
-                                  Then <b>{c.store}</b> owes you <b>{money(c.varVal)}</b>. Closing the cycle bills them for the {c.variance} pieces.
+                                  Then <b>{c.store}</b> pays you <b>{money(c.varVal)}</b>. Closing the cycle bills them for the {c.variance} pieces.
                                 </div>
                               )}
                             </div>
@@ -1183,7 +1183,7 @@ export default function Demo({ demoEmbed = false }) {
                                   <span style={{ fontFamily: MONO, color: MUTED, flexShrink: 0, width: '52px' }}>{fmtD(r.date)}</span>
                                   <span style={{ color: INK, fontWeight: 500 }}>{r.label}</span>
                                 </div>
-                                <div style={{ fontFamily: MONO, fontSize: '12px', color: MUTED, marginTop: '3px', paddingLeft: '62px' }}>Shelf {r.shelf} · Owed {money(r.owed * c.price)} · Paid {money(r.paid)}</div>
+                                <div style={{ fontFamily: MONO, fontSize: '12px', color: MUTED, marginTop: '3px', paddingLeft: '62px' }}>Shelf {r.shelf} · To collect {money(r.owed * c.price)} · Paid {money(r.paid)}</div>
                               </div>
                             ))}
                           </div>
@@ -1408,7 +1408,7 @@ export default function Demo({ demoEmbed = false }) {
                   onClick={() => openDrill({ title: 'Income to post', period: demoMonthLabel, rows: drillCloseIncomeRows(), totalN: closeIncome, totalV: m0(closeIncome) })} />
                 <KPI k="Cost of goods to book" v={m0(closeCogs)} sub={`${closeUnits} items × ${money(costPerBag)}`} accent={KRAFT}
                   onClick={() => openDrill({ title: 'Cost of goods to book', period: demoMonthLabel, rows: drillCloseCogsRows(), totalN: closeCogs, totalV: m0(closeCogs) })} />
-                <KPI k="AR to invoice" v={m0(closeAR)} sub="stores that owe you" accent={closeAR ? RED : MUTED}
+                <KPI k="AR to invoice" v={m0(closeAR)} sub="sold in stores, ready to bill" accent={closeAR ? RED : MUTED}
                   onClick={closeAR > 0 ? () => openDrill({ title: 'AR to invoice', period: demoMonthLabel, rows: drillARRows(), totalN: closeAR, totalV: m0(closeAR) }) : undefined} />
               </div>
 
@@ -1455,9 +1455,9 @@ export default function Demo({ demoEmbed = false }) {
           {tab === 'askai' && (
             <>
               {[
-                { q: 'Which store owes me the most right now?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 items missing</b> (~$56), most likely sold-but-unreported. Across all stores you&rsquo;re owed about <b>{m0(missVal)}</b> — invoice the worst offenders.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
+                { q: 'Which store should I bill first?', a: <>Your counts show <b>Cedar Market</b> has the biggest gap: <b>7 pieces sold and not reported yet</b> (~$56). Across all stores that comes to about <b>{m0(missVal)}</b>, ready to bill.</>, go: () => { const c = consign.find(x => x.store === 'Cedar Market'); setOverviewBack(false); setTab('consign'); setExpanded(c?.id || null); if (c) setScrollConsignId(c.id) } },
                 { q: 'Where am I wasting ad money?', a: <>Three channels are underwater — <b>Facebook, the 5K, and flyers</b>. Together they cost <b>{m0(wastedSpend)}/mo</b> and return only <b>{m0(wastedReturn)}</b>. Move that budget to Instagram and your influencer (both ~2x).</>, go: () => { setOverviewBack(false); setTab('ads'); setExpanded(null) } },
-                { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and collecting the <b>{m0(missVal)}</b> still owed on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
+                { q: 'Did I actually make money this month?', a: <>Net profit is already <b>{m0(netProfit)}</b> after revenue of <b>{m0(revenue)}</b>. Fixing ad waste and billing the <b>{m0(missVal)}</b> sold on consignment would add about <b>{m0(wastedSpend - wastedReturn)}</b> plus <b>{m0(missVal)}</b> on top of that.</>, go: () => { setOverviewBack(false); setTab('pnl'); setPnlView('single'); setExpanded(null) } },
               ].map((m, i) => (
                 <div key={i} style={{ marginBottom: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>

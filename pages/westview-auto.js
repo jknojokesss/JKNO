@@ -6,8 +6,8 @@ import DemoBooksPanel from '../components/DemoBooksPanel'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps, isDemoEmbedQuery } from '../lib/demoEmbed'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS } from '../lib/demoFonts'
 
-const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'
-const sans = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap'
+const sans = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 
 // ─────────────────────────────────────────────────────────────────────────
 // Westview Auto Group — fictitious NJ store. Lease-heavy sales desk sample.
@@ -347,8 +347,8 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
   const lbl = { fontFamily: sans, fontSize: '12px', fontWeight: 600, color: MUTED }
   const card = { background: WHITE, border: `1px solid ${RULE}`, borderRadius: '4px', padding: '18px 20px', boxShadow: 'none' }
-  const th = { fontFamily: sans, fontSize: '12px', fontWeight: 600, color: MUTED, textAlign: 'left', padding: '10px 10px', borderBottom: `1px solid ${RULE}` }
-  const td = { fontSize: '14px', color: INK, padding: '11px 10px', borderBottom: `1px solid ${PAPER}`, verticalAlign: 'top', ...tabNums }
+  const th = { fontFamily: sans, fontSize: '12px', fontWeight: 500, color: FAINT, textAlign: 'left', padding: '10px 10px' }
+  const td = { fontSize: '14px', color: INK, padding: '11px 10px', verticalAlign: 'top', ...tabNums }
 
   return (
     <>
@@ -519,7 +519,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                     <thead>
                       <tr>
-                        {['', 'Customer', 'Days waiting', 'You get', 'Missing', 'Commission'].map((h) => (
+                        {['', 'Customer', 'Days waiting', 'You get', 'Paperwork', 'Commission'].map((h) => (
                           <th key={h || 'x'} style={{ ...th, textAlign: h === 'Commission' || h === 'Days waiting' || h === 'You get' ? 'right' : 'left' }}>{h}</th>
                         ))}
                       </tr>
@@ -563,7 +563,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                                       ))}
                                     </ul>
                                   ) : (
-                                    <div style={{ fontSize: '13px', color: MUTED }}>Waiting on lender — nothing missing on file. F&amp;I last touched {fmtD(d.sold)}.</div>
+                                    <div style={{ fontSize: '13px', color: MUTED }}>Waiting on the lender. The file is complete. F&amp;I last touched {fmtD(d.sold)}.</div>
                                   )}
                                   <div style={{ marginTop: '10px', fontSize: '12px', color: MUTED }}>
                                     Desk profit {money0(d.front)} · Finance products {money0(d.back)}
@@ -720,7 +720,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                 intro="Cars sold vs what accounting shows."
                 rows={[
                   { label: 'Still waiting on bank', portal: money0(M.openCit.reduce((s, d) => s + d.front + d.back, 0)), qbo: money0(GL_SNAPSHOT.citBalance) },
-                  { label: 'Commission owed to sales', portal: money0(M.commissionMtd + M.pendingCommission), qbo: money0(GL_SNAPSHOT.commissionAccrued) },
+                  { label: 'Commission due to sales', portal: money0(M.commissionMtd + M.pendingCommission), qbo: money0(GL_SNAPSHOT.commissionAccrued) },
                   { label: 'Commission paid this month', portal: money0(M.commissionMtd), qbo: money0(GL_SNAPSHOT.commissionPaid) },
                   { label: 'Total sales profit (books)', portal: money0(M.frontMtd + M.mtd.reduce((s, d) => s + d.back, 0)), qbo: money0(GL_SNAPSHOT.mtdVehicleGross + GL_SNAPSHOT.mtdFiIncome) },
                 ]}

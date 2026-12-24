@@ -17,7 +17,7 @@ const fmtPct = (n) => n.toFixed(1) + '%'
 const NAV = [
   { id: 'today', label: 'Today' },
   { id: 'portfolio', label: 'Portfolio' },
-  { id: 'delinquent', label: 'Delinquency' },
+  { id: 'delinquent', label: 'Rent to collect' },
   { id: 'owners', label: 'Owner statements' },
   { id: 'financials', label: 'Books' },
 ]
@@ -198,7 +198,7 @@ export default function HarborfieldProperties() {
               <div className="kpi-row">
                 <Kpi k="Rent due" v={money(totalRoll)} sub="December 2026" />
                 <Kpi k="Collected" v={money(totalRoll - totalDelinquent)} sub={`${fmtPct(collectedPct)} of rent due`} color={GREEN} />
-                <Kpi k="Late" v={money(totalDelinquent)} sub={`${DELINQUENT.length} tenants`} color={RED} />
+                <Kpi k="Still to come in" v={money(totalDelinquent)} sub={`${DELINQUENT.length} tenants`} color={RED} />
                 <Kpi k="Vacancy" v={fmtPct((totalVacant / totalDoors) * 100)} sub={`${totalVacant} of ${totalDoors} doors`} />
               </div>
               <div className="table-card">
@@ -209,7 +209,7 @@ export default function HarborfieldProperties() {
                     <th style={{ ...hcell, textAlign: 'right' }}>Units</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Rent due</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Collected</th>
-                    <th style={{ ...hcell, textAlign: 'right' }}>Late</th>
+                    <th style={{ ...hcell, textAlign: 'right' }}>To collect</th>
                     <th style={{ ...hcell, textAlign: 'right' }}>Vacant</th>
                     <th style={hcell}>Owner</th>
                   </tr></thead>
@@ -244,14 +244,14 @@ export default function HarborfieldProperties() {
           {tab === 'delinquent' && (
             <>
               <p style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginBottom: '16px', maxWidth: '560px' }}>
-                {money(totalDelinquent)} is late across {DELINQUENT.length} tenants, and {money(baysideDelinquent)} of it is at Bayside Court. Each one shows the next step and the last time anyone reached them.
+                {money(totalDelinquent)} of December rent is still to come in from {DELINQUENT.length} tenants, and {money(baysideDelinquent)} of it is at Bayside Court. Each one shows the next step and the last time anyone reached them.
               </p>
               <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>
                 {DELINQUENT.map((d) => (
                   <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #1D3350`, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>{d.unit}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days late</div>
+                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days past the 1st</div>
                       <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
