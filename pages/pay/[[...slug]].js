@@ -48,11 +48,14 @@ function getStripe() {
   return _stripePromise
 }
 
-const INK = '#1B1815'
-const MUTED = '#6B7280'
-const GOLD = '#C9A84C'
-const PAPER = '#F6F5F1'
-const RULE = '#E5E2DA'
+// Site look (Dec 2026): deep navy, thin outlines, white for the main action.
+// Only colours changed here; the payment flow is untouched.
+const INK = '#F3F6FB'
+const MUTED = '#A6B5CA'
+const ACCENT = '#F08A4B'
+const PAPER = '#07142A'
+const PANEL = '#0A1A33'
+const RULE = 'rgba(170,200,255,0.17)'
 
 const money = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const niceDate = (iso) => iso
@@ -116,9 +119,8 @@ export async function getServerSideProps({ params, query }) {
 }
 
 const card = {
-  background: '#fff', border: `1px solid ${RULE}`, borderRadius: '6px',
+  background: PANEL, border: `1px solid ${RULE}`, borderRadius: '6px',
   padding: '32px 28px', maxWidth: '460px', width: '100%',
-  boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
 }
 
 const Shell = ({ children }) => (
@@ -134,7 +136,7 @@ const Shell = ({ children }) => (
       <div style={{ width: '100%', maxWidth: '460px' }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <span style={{ fontFamily: 'Playfair Display, serif', fontSize: '24px', fontWeight: '700' }}>
-            JK<span style={{ color: GOLD }}>.</span>
+            JK<span style={{ color: ACCENT }}>.</span>
           </span>
         </div>
         {children}
@@ -146,7 +148,7 @@ const Shell = ({ children }) => (
 const Message = ({ title, children }) => (
   <Shell>
     <div style={card}>
-      <h1 style={{ fontFamily: 'Playfair Display, serif', fontSize: '21px', margin: '0 0 10px' }}>{title}</h1>
+      <h1 style={{ fontSize: '21px', fontWeight: 600, letterSpacing: '-0.02em', margin: '0 0 10px' }}>{title}</h1>
       <div style={{ fontSize: '14.5px', color: MUTED, lineHeight: 1.65 }}>{children}</div>
     </div>
   </Shell>
@@ -194,7 +196,7 @@ function CheckoutForm({ inv, email, amountCents, customerName, dueDate }) {
 
   return (
     <div style={card}>
-      <div style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED, marginBottom: '6px' }}>
+      <div style={{ fontSize: '13px', color: MUTED, marginBottom: '6px' }}>
         Invoice {inv}
       </div>
       <div style={{ fontFamily: 'Inter, -apple-system, sans-serif', fontVariantNumeric: 'lining-nums tabular-nums', fontSize: '34px', fontWeight: '700', lineHeight: 1.1 }}>
@@ -210,17 +212,17 @@ function CheckoutForm({ inv, email, amountCents, customerName, dueDate }) {
         <PaymentElement options={{ layout: 'tabs' }} />
 
         {error && (
-          <div style={{ marginTop: '16px', padding: '10px 14px', background: '#FFF5F5',
-            border: '1px solid #F1948A', borderRadius: '4px', fontSize: '13.5px', color: '#C0392B' }}>
+          <div style={{ marginTop: '16px', padding: '10px 14px', background: 'rgba(255,155,138,0.08)',
+            border: '1px solid #FF9B8A', borderRadius: '4px', fontSize: '13.5px', color: '#FFB3A6' }}>
             {error}
           </div>
         )}
 
         <button type="submit" disabled={!stripe || busy}
           style={{ width: '100%', marginTop: '20px', padding: '14px', border: 'none',
-            borderRadius: '4px', fontSize: '14.5px', fontWeight: '600', letterSpacing: '0.02em',
+            borderRadius: '4px', fontSize: '14.5px', fontWeight: '600',
             cursor: !stripe || busy ? 'default' : 'pointer',
-            background: !stripe || busy ? '#E8D5A3' : GOLD, color: '#1B1815' }}>
+            background: INK, opacity: !stripe || busy ? 0.5 : 1, color: PAPER }}>
           {busy ? 'Processing…' : `Pay ${money(amountCents)}`}
         </button>
       </form>
@@ -251,7 +253,7 @@ export default function Pay({ thanks, notFound, paid, missing, checkout, inv, na
   if (missing) return (
     <Message title="This payment link isn&rsquo;t set up yet">
       Nothing is wrong on your end. Please reply to the email you received and we&rsquo;ll send a working link.
-      <div style={{ fontSize: '12px', color: '#B0AFA8', marginTop: '14px' }}>Reference: {name}</div>
+      <div style={{ fontSize: '12px', color: '#8492A8', marginTop: '14px' }}>Reference: {name}</div>
     </Message>
   )
   if (checkout) return (
@@ -263,12 +265,12 @@ export default function Pay({ thanks, notFound, paid, missing, checkout, inv, na
         // (Klarna, Affirm, etc.) before the real PaymentIntent exists.
         paymentMethodTypes: ['card', 'us_bank_account'],
         appearance: {
-          theme: 'stripe',
+          theme: 'night',
           variables: {
-            colorPrimary: GOLD,
-            colorBackground: '#ffffff',
+            colorPrimary: '#8DB8FF',
+            colorBackground: PAPER,
             colorText: INK,
-            colorDanger: '#C0392B',
+            colorDanger: '#FF9B8A',
             fontFamily: 'Inter, -apple-system, sans-serif',
             borderRadius: '4px',
           },
