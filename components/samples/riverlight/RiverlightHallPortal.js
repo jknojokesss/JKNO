@@ -1124,8 +1124,8 @@ export default function RiverlightHallPortal() {
         <div className="rl-mobilenav" aria-label="Sections">
           {NAV.map((n) => <button key={n.id} type="button" className={tab === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}</button>)}
         </div>
-        <aside className="rl-side">
-          <div className="rl-brand">
+        <aside className="rl-side jk-rail">
+          <div className="rl-brand jk-rail-brand">
             <b>Riverlight</b>
             <span>Hall &amp; Catering</span>
           </div>
@@ -1137,7 +1137,7 @@ export default function RiverlightHallPortal() {
               </button>
             ))}
           </nav>
-          <p className="rl-side__foot">Read from the booking sheet and QuickBooks this morning at 6:40.</p>
+          <p className="rl-side__foot jk-rail-foot">Read from the booking sheet and QuickBooks this morning at 6:40.</p>
         </aside>
         <main className="rl-main">
           <div className="rl-status">Sample portal. The hall, the families and every number are made up.</div>

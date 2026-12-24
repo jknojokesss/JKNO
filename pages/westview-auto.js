@@ -403,11 +403,8 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
         style={embedded ? undefined : { ['--demo-lobby-h']: '56px' }}
       >
         <div className="bl-body">
-        <aside className="bl-side">
-          <div style={{ paddingBottom: '20px' }}>
-            <div style={{ fontSize: '21px', fontWeight: 700, letterSpacing: '-0.02em', color: INK }}>{BIZ}</div>
-            <div style={{ fontSize: '13px', color: MUTED, marginTop: '6px' }}>Sales desk</div>
-          </div>
+        <aside className="bl-side jk-rail">
+          <div className="jk-rail-brand"><b>{BIZ}</b><span>Sales desk</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} type="button" className={`bl-nav${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>
@@ -415,6 +412,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
               </button>
             ))}
           </nav>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         <main className="bl-main">

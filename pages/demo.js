@@ -640,27 +640,19 @@ export default function Demo({ demoEmbed = false }) {
 
       <div className={`jm-shell ${DEMO_PORTAL_ROOT_CLASS}`} id={demoEmbed ? 'jk-embed-app' : undefined}>
         {/* Sidebar */}
-        <aside className="jm-side">
-          <div style={{ padding: '2px 8px 16px' }}>
-            <div style={{ ...big, fontSize: '25px', letterSpacing: '-0.5px', lineHeight: 1 }}>
-              <span style={{ color: SPICE }}>Summit</span> <span style={{ color: KRAFT }}>Snacks</span>
-            </div>
-            <div style={{ ...lbl, color: '#8492A8', marginTop: '7px' }}>Dashboard</div>
-          </div>
+        <aside className="jm-side jk-rail">
+          <div className="jk-rail-brand"><b>Summit Snacks</b><span>Consignment</span></div>
           <nav className="jm-nav jm-nav--tabs" aria-label="Dashboard sections">
             {TABS.map(([id, label]) => {
               const active = tab === id
               return (
-                <button key={id} className="jm-navbtn" onClick={() => { setTab(id); setExpanded(null); setOverviewBack(false) }}
-                  style={active ? { background: 'rgba(255,255,255,.09)', color: '#fff' } : undefined}>
+                <button key={id} className={`jm-navbtn${active ? ' on' : ''}`} onClick={() => { setTab(id); setExpanded(null); setOverviewBack(false) }}>
                   {label}
                 </button>
               )
             })}
           </nav>
-          <div style={{ padding: '12px 10px 0', borderTop: '1px solid rgba(255,255,255,.1)', marginTop: '16px' }}>
-            <div style={{ fontFamily: MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>Sample dashboard<br /><span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
-          </div>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         {/* Main */}

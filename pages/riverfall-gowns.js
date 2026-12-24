@@ -115,21 +115,14 @@ export default function RiverfallGowns() {
       </div>
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`}>
-        <aside className="side">
-          <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
-            <div style={{ fontFamily: serif, fontSize: '18px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Riverfall<br />Gowns</div>
-            <div style={{ fontFamily: mono, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Order management</div>
-          </div>
+        <aside className="side jk-rail">
+          <div className="jk-rail-brand"><b>Riverfall Gowns</b><span>Orders and fittings</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map(n => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', marginTop: '8px' }}>
-            <div style={{ fontFamily: mono, fontSize: '12px', color: '#F3F6FB', lineHeight: 1.7 }}>
-              SAMPLE DASHBOARD<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
-            </div>
-          </div>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         <main className="main">

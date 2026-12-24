@@ -1078,8 +1078,8 @@ export default function RiverpointStaffingPortal() {
         <div className="rp-mobilenav" aria-label="Sections">
           {NAV.map((n) => <button key={n.id} type="button" className={tab === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}</button>)}
         </div>
-        <aside className="rp-side">
-          <div className="rp-brand">
+        <aside className="rp-side jk-rail">
+          <div className="rp-brand jk-rail-brand">
             <b>Riverpoint</b>
             <span>Staffing</span>
           </div>
@@ -1092,7 +1092,7 @@ export default function RiverpointStaffingPortal() {
               </button>
             ))}
           </nav>
-          <p className="rp-side__foot">Website form, phone line, client job orders and calendar, all in as of {NOW}.</p>
+          <p className="rp-side__foot jk-rail-foot">Website form, phone line, client job orders and calendar, all in as of {NOW}.</p>
         </aside>
         <main className="rp-main">
           <div className="rp-status">Sample CRM. The agency, the people, the companies and every number are made up.</div>

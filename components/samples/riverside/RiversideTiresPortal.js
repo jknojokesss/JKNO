@@ -2269,47 +2269,22 @@ function Shell({ tab, setTab, embed, children }) {
           </button>
         ))}
       </div>
-      <aside className="rt-side">
-        <div style={{ padding: '2px 8px 4px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span
-              style={{
-                width: 32,
-                height: 32,
-                background: THEME.accent,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 19,
-                fontWeight: 700,
-                color: '#fff',
-                fontFamily: head,
-              }}
-            >
-              R
-            </span>
-            <div style={{ lineHeight: 1 }}>
-              <div style={{ fontSize: 20, fontWeight: 600, color: '#fff', letterSpacing: '0', fontFamily: ui }}>Riverside</div>
-              <div style={{ fontSize: 12, color: '#A6B5CA', letterSpacing: '0', fontFamily: ui, fontWeight: 500, marginTop: 3 }}>TIRE &amp; AUTO</div>
-            </div>
-          </div>
-        </div>
-        <div style={{ height: 1, background: THEME.border, margin: '16px 8px' }} />
-        <nav className="rt-nav">
+      <aside className="rt-side jk-rail">
+          <div className="jk-rail-brand"><b>Riverside</b><span>Tire and auto</span></div>
+          <nav className="rt-nav">
           {NAV.map((n) => (
             <button
               key={n.id}
               type="button"
-              className="rt-navbtn"
+              className={`rt-navbtn${tab === n.id ? ' on' : ''}`}
               onClick={() => setTab(n.id)}
-              style={tab === n.id ? { background: 'rgba(255,255,255,.09)', color: '#fff' } : undefined}
             >
               {n.label}
             </button>
           ))}
         </nav>
-        <div className="rt-foot" />
-      </aside>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
+        </aside>
       <main className="rt-main">
         <div className="rt-status">
           <span className="rt-sample-line">{DATA.meta.sample_header}</span>

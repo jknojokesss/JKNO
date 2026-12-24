@@ -137,22 +137,15 @@ export default function ApplianceRepair() {
       <DemoLobby />
 
       <div className={`ar-shell ${DEMO_PORTAL_ROOT_CLASS}`} style={{ ['--demo-lobby-h']: '56px' }}>
-        <aside className="ar-side">
-          <div style={{ paddingBottom: '20px' }}>
-            <div style={{ fontFamily: DEMO_HEAD, fontSize: '16px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Riverside<br />Appliance</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ORANGE, letterSpacing: '0', marginTop: '4px' }}>Repair</div>
-          </div>
+        <aside className="ar-side jk-rail">
+          <div className="jk-rail-brand"><b>Riverside Appliance</b><span>Repair</span></div>
           <nav style={{ flex: 1 }}>
             {tabs.map(t => (
               <button key={t.id} className={`ar-nav-btn${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid #2B4567', paddingTop: '14px', marginTop: '8px' }}>
-            <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: '#F3F6FB', lineHeight: 1.6 }}>
-              SAMPLE DASHBOARD<br /><span style={{ color: ORANGE }}>JK No Jokes Financials</span>
-            </div>
-            <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: '#F3F6FB', color: '#07142A', textDecoration: 'none', borderRadius: '4px', padding: '7px 12px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px' }}>Book a call</a>
-          </div>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
+          <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: '#F3F6FB', color: '#07142A', textDecoration: 'none', borderRadius: '4px', padding: '7px 12px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px' }}>Book a call</a>
         </aside>
 
         <main className="ar-main">

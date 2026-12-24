@@ -1012,10 +1012,10 @@ export default function RivermillMarketPortal() {
             {NAV.map((n) => <button key={n.id} type="button" className={tab === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}{badge[n.id] ? ` (${badge[n.id]})` : ''}</button>)}
           </div>
         ) : null}
-        <aside className="rm-side">
+        <aside className="rm-side jk-rail">
           {side === 'store' ? (
             <>
-              <div className="rm-brand"><b>Rivermill</b><span>Market</span></div>
+              <div className="rm-brand jk-rail-brand"><b>Rivermill</b><span>Market</span></div>
               <nav className="rm-nav">
                 {NAV.map((n) => (
                   <button key={n.id} type="button" className={tab === n.id ? 'on' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
@@ -1025,13 +1025,13 @@ export default function RivermillMarketPortal() {
                   </button>
                 ))}
               </nav>
-              <p className="rm-side__foot">{list.length} brands. Register sales in as of {NOW}.</p>
+              <p className="rm-side__foot jk-rail-foot">{list.length} brands. Register sales in as of {NOW}.</p>
             </>
           ) : (
             <>
-              <div className="rm-brand"><b>{mine.b.name}</b><span>Brand</span></div>
+              <div className="rm-brand jk-rail-brand"><b>{mine.b.name}</b><span>Brand</span></div>
               <nav className="rm-nav"><button type="button" className="on" aria-current="page">My stores</button></nav>
-              <p className="rm-side__foot">You see only your own goods. Other brands’ numbers never show here.</p>
+              <p className="rm-side__foot jk-rail-foot">You see only your own goods. Other brands’ numbers never show here.</p>
             </>
           )}
         </aside>

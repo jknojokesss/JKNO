@@ -121,19 +121,14 @@ export default function HarborfieldProperties() {
       </div>
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`}>
-        <aside className="side">
-          <div style={{ paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,.08)', marginBottom: '16px' }}>
-            <div style={{ fontFamily: DEMO_HEAD, fontSize: '17px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Harborfield<br />Residential</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ACCENT, letterSpacing: '0', marginTop: '5px' }}>Property management</div>
-          </div>
+        <aside className="side jk-rail">
+          <div className="jk-rail-brand"><b>Harborfield Residential</b><span>Property management</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '14px', fontFamily: DEMO_MONO, fontSize: '12px', color: '#A6B5CA', lineHeight: 1.7 }}>
-            SAMPLE PORTAL<br /><span style={{ color: ACCENT }}>JK No Jokes Financials</span>
-          </div>
+          <p className="jk-rail-foot">Sample. Every number is made up.</p>
         </aside>
 
         <main className="main">
