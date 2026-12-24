@@ -1,0 +1,166 @@
+/* The navy look for every public page that renders through MarketingShell
+   (about, what we build, how it works, samples list, privacy, terms, log in).
+
+   Loaded last in _app.js on purpose: it restyles the existing m-* and jk-pick
+   class names from marketing.css / jk-theme.css instead of rewriting each
+   page, so a page's wording and behaviour did not have to change to get the
+   new look. The homepage has its own scoped styles (components/home/).
+
+   Rules of the look: deep navy, thin crisp outlines, Inter, white numbers.
+   No gold, no gradients, no glow, no cream or white panels, no shadows, no
+   all-caps labels. */
+
+html:has(.marketing-site--jk) { background: #07142A; }
+
+.marketing-site.marketing-site--jk {
+  --nl-bg: #07142A;
+  --nl-panel: #0A1A33;
+  --nl-line: rgba(170, 200, 255, .10);
+  --nl-line2: rgba(170, 200, 255, .17);
+  --nl-t1: #F3F6FB;
+  --nl-t2: #BCC7D8;
+  --nl-t3: #8492A8;
+  --jk-display: Inter, system-ui, -apple-system, sans-serif;
+  --jk-body: Inter, system-ui, -apple-system, sans-serif;
+  --m-font: Inter, system-ui, -apple-system, sans-serif;
+  --jk-gold: #F3F6FB;
+  --jk-gold-hi: #F3F6FB;
+  background: var(--nl-bg);
+  color: var(--nl-t2);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv01", "ss03", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+.marketing-site--jk .m-jk-chrome { display: none; }
+
+/* text: everything inherits, then headings and names step up to white */
+.marketing-site--jk .m-jk-page { color: var(--nl-t2); font-family: inherit; min-height: 60vh; }
+.marketing-site--jk .m-jk-page * { font-family: inherit; text-shadow: none; }
+/* The old sheets set a dark ink per class for cream paper. One rule turns all of it light. */
+.marketing-site--jk .m-jk-page *:not(.m-btn) { color: inherit !important; }
+.marketing-site--jk .m-jk-page :is(h1, h2, h3, h4, strong, b, .m-about-name, .m-stack-item__title, .m-demo-card__pain,
+  .jk-pick__name, .m-legal-doc__item-label, .m-legal-doc__h2, .m-form-error) {
+  color: var(--nl-t1) !important;
+  font-weight: 590;
+}
+.marketing-site--jk .m-jk-page :is(h1, h2, h3) { letter-spacing: -.025em; }
+.marketing-site--jk .m-jk-page a:not(.m-btn):not([class*="card"]):not([class*="tile"]) {
+  color: var(--nl-t1) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--nl-line2);
+  text-underline-offset: 3px;
+}
+.marketing-site--jk .m-jk-page a:not(.m-btn):hover { text-decoration-color: var(--nl-t1); }
+
+/* page opening */
+.marketing-site--jk .m-kicker { display: none; }
+.marketing-site--jk .m-inner-hero { padding: clamp(48px, 6vw, 88px) 0 clamp(28px, 3vw, 44px); text-align: left; }
+.marketing-site.marketing-site--jk .m-jk-page .m-wrap {
+  /* left edge lines up with the header on every page, also where a page caps its own width */
+  width: auto;
+  max-width: 1120px;
+  margin-left: max(clamp(20px, 5.5vw, 160px), (100% - 1120px) / 2);
+  margin-right: max(clamp(20px, 5.5vw, 160px), (100% - 1120px) / 2);
+  padding-left: 0;
+  padding-right: 0;
+}
+.marketing-site--jk .m-inner-hero__title {
+  font-size: clamp(34px, 4vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -.03em;
+  max-width: 16em;
+  margin-left: 0;
+  margin-right: 0;
+}
+.marketing-site.marketing-site--jk .m-inner-hero :is(.m-inner-hero__lead, .m-lead) {
+  font-size: 17.5px;
+  line-height: 1.58;
+  max-width: 36em;
+  margin-left: 0;
+  margin-right: 0;
+  color: var(--nl-t2);
+}
+
+/* the old cream slabs: content now sits straight on the page */
+.marketing-site.marketing-site--jk .m-jk-page > section:is(.m-section, .m-cta-slab, .m-login-section) .m-wrap {
+  background: none;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid var(--nl-line2);
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  padding: 36px 0 0;
+  margin-bottom: 0;
+}
+.marketing-site--jk .m-jk-page > section:is(.m-section, .m-cta-slab, .m-login-section) { padding: 0 0 clamp(48px, 6vw, 80px); }
+.marketing-site--jk .m-split-row--bordered,
+.marketing-site--jk .m-split-row { border-color: var(--nl-line); }
+.marketing-site--jk .m-cta-slab__inner { text-align: left; align-items: flex-start; }
+.marketing-site--jk .m-cta-slab__actions { justify-content: flex-start; }
+.marketing-site.marketing-site--jk .m-jk-page .m-card {
+  background: var(--nl-panel);
+  border: 1px solid var(--nl-line2);
+  border-radius: 4px;
+  box-shadow: none;
+  transform: none;
+  color: inherit;
+}
+
+/* tiles and cards that open a sample */
+.marketing-site--jk .m-jk-page :is(.m-demo-card, .jk-pick__tile, .m-legal-doc__paper) {
+  background: var(--nl-panel);
+  background-image: none;
+  border: 1px solid var(--nl-line2);
+  border-radius: 4px;
+  box-shadow: none;
+  transform: none;
+}
+.marketing-site--jk .m-jk-page :is(.m-demo-card, .jk-pick__tile):hover { border-color: rgba(170, 200, 255, .4); box-shadow: none; transform: none; }
+.marketing-site--jk .m-demo-card__badge { background: none; padding: 0; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.marketing-site--jk .m-demo-card__name--sub { text-transform: none; letter-spacing: 0; color: var(--nl-t3); font-size: 13.5px; }
+.marketing-site--jk .m-demo-card__go { color: var(--nl-t1); }
+.marketing-site--jk .m-jk-page :is(.m-demo-card__badge, .m-demo-card__name--sub, .jk-pick__ic, .jk-pick__hook, .m-legal-doc__meta, .m-about-role) { color: var(--nl-t3) !important; }
+
+/* legal pages */
+.marketing-site--jk .m-legal-doc { padding-top: clamp(40px, 5vw, 72px); }
+.marketing-site.marketing-site--jk .m-jk-page .m-legal-doc__paper { background: none; border: 0; box-shadow: none; padding-left: 0; padding-right: 0; max-width: 760px; margin-left: max(clamp(20px, 5.5vw, 160px), (100% - 1120px) / 2) !important; margin-right: clamp(20px, 5.5vw, 160px) !important; }
+.marketing-site.marketing-site--jk .m-jk-page .m-legal-doc { padding-left: 0; padding-right: 0; max-width: none; margin-left: 0; margin-right: 0; }
+.marketing-site--jk .m-legal-doc__head { border-color: var(--nl-line2); }
+.marketing-site--jk .m-legal-doc__title { font-size: clamp(32px, 3.6vw, 46px); letter-spacing: -.03em; }
+.marketing-site--jk .m-legal-doc__meta { color: var(--nl-t3); }
+.marketing-site--jk .m-legal-doc__section { border-color: var(--nl-line); }
+
+/* buttons: white is the one main action, outline for the rest */
+.marketing-site--jk .m-jk-page .m-btn {
+  border-radius: 4px;
+  box-shadow: none;
+  transform: none;
+  font-weight: 580;
+  letter-spacing: -.008em;
+  background: transparent !important;
+  color: var(--nl-t1) !important;
+  border: 1px solid var(--nl-line2);
+}
+.marketing-site--jk .m-jk-page .m-btn:hover { border-color: rgba(170, 200, 255, .4); transform: none; box-shadow: none; }
+.marketing-site--jk .m-jk-page :is(.m-btn--primary, .m-btn--gold) { background: var(--nl-t1) !important; color: #07142A !important; border-color: var(--nl-t1); }
+.marketing-site--jk .m-jk-page :is(.m-btn--primary, .m-btn--gold):hover { background: #fff !important; }
+.marketing-site--jk .m-jk-page .m-btn:disabled { opacity: .45; }
+
+/* forms (log in) */
+.marketing-site--jk .m-jk-page :is(input, select, textarea) {
+  background: #07142A;
+  color: var(--nl-t1);
+  border: 1px solid var(--nl-line2);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.marketing-site--jk .m-jk-page :is(input, select, textarea):focus { outline: none; border-color: var(--nl-t1); }
+.marketing-site--jk .m-jk-page ::placeholder { color: #5C6B84; }
+
+/* phone: the old sheets put list rows on white cards */
+.marketing-site--jk .m-jk-page :is(.m-split-row__items, .m-split-row__head, .m-stack-item, .m-stack-item-link) {
+  background: none !important;
+  border-color: var(--nl-line) !important;
+  box-shadow: none !important;
+}
