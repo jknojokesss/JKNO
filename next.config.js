@@ -1,4 +1,5 @@
 const { TRY_SAMPLE_PATHS, trySampleHref } = require('./lib/trySamples')
+const { MOVED_SAMPLES } = require('./lib/movedSamples')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -77,6 +78,8 @@ const nextConfig = {
     // Host-scoped so this NEVER fires when saratogashteibel.org is (even
     // briefly, mid-propagation) served by this project — avoids a self-loop.
     return [
+      // Samples renamed since their links were emailed out (lib/movedSamples.js).
+      ...Object.entries(MOVED_SAMPLES).map(([source, destination]) => ({ source, destination, permanent: false })),
       // The roofing and fencing demos were named after the real prospects they
       // were built for. Renamed to invented businesses; these keep any link
       // already sent out working. Delete them once nothing points here.
@@ -87,7 +90,7 @@ const nextConfig = {
         permanent: false,
       })),
       // The old template samples were replaced by the booth-style industry samples.
-      { source: '/demos/auto-repair', destination: trySampleHref('auto-repair'), permanent: false },
+      { source: '/demos/auto-repair', destination: '/hobart-tire', permanent: false },
       { source: '/demos/cleaning', destination: trySampleHref('landscaping'), permanent: false },
       { source: '/demos/construction', destination: trySampleHref('contractor'), permanent: false },
       { source: '/demos/ecommerce', destination: trySampleHref('ecommerce'), permanent: false },
@@ -99,11 +102,11 @@ const nextConfig = {
       { source: '/demos/restaurant', destination: trySampleHref('restaurant'), permanent: false },
       { source: '/demos/trucking', destination: trySampleHref('other'), permanent: false },
       { source: '/demos/wholesale', destination: trySampleHref('wholesale'), permanent: false },
-      { source: '/roofing', destination: '/riverstone-roofing', permanent: false },
-      { source: '/srl', destination: '/riverstone-roofing', permanent: false },
-      { source: '/quefence', destination: '/riverbend-fence', permanent: false },
-      { source: '/bayline-leasing', destination: '/westview-auto', permanent: false },
-      { source: '/buckle-up', destination: '/westview-auto', permanent: false },
+      { source: '/roofing', destination: '/stroud-roofing', permanent: false },
+      { source: '/srl', destination: '/stroud-roofing', permanent: false },
+      { source: '/quefence', destination: '/kittredge-fence', permanent: false },
+      { source: '/bayline-leasing', destination: '/colfax-auto-leasing', permanent: false },
+      { source: '/buckle-up', destination: '/colfax-auto-leasing', permanent: false },
       ...['dental', 'law-firm', 'gym', 'barbershop', 'boutique', 'property-management'].map((slug) => ({
         source: `/demos/${slug}`,
         destination: '/demos',

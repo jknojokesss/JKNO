@@ -8,7 +8,7 @@ import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { Dates } from '../components/samples/TradePictures'
 import DemoBooksPanel from '../components/DemoBooksPanel'
 
-const BIZ = 'Riverfall Gowns'
+const BIZ = 'Gowns on Third'
 const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', RED = '#F0A08C', AMBER = '#E5B96A'
 const mono = DEMO_MONO
@@ -17,7 +17,7 @@ const ui = DEMO_UI
 
 const money = (n) => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const money0 = (n) => '$' + Math.round(n || 0).toLocaleString()
-const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: '2-digit' })
+const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
 
 const NAV = [
   { id: 'orders',     label: 'Orders'     },
@@ -41,7 +41,7 @@ const ORDERS = [
 
 const sumItems = (items) => items.reduce((s, i) => s + (i.qty || 1) * (i.price || 0), 0)
 const calcTax = (items) => items.filter(i => i.taxable !== false).reduce((s, i) => s + (i.qty || 1) * (i.price || 0), 0) * TAX
-const orderTotal = (o) => sumItems(o.items) + calcTax(o.items)
+const orderTotal = (o) => Math.round((sumItems(o.items) + calcTax(o.items)) * 100) / 100
 const sumPaid = (o) => o.payments.reduce((s, p) => s + p.amount, 0)
 const balance = (o) => orderTotal(o) - sumPaid(o)
 // Orders that are finished were paid in full at pickup, tax included, so their
@@ -81,9 +81,9 @@ export default function RiverfallGowns() {
   return (
     <>
       <SampleHead
-        title="Riverfall Gowns | Gowns and custom orders sample"
+        title="Gowns on Third | Gowns and custom orders sample"
         description="Sample portal for a gown shop: every order, fitting and deposit on one screen. Made-up business."
-        path="/riverfall-gowns"
+        path="/gowns-on-third"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -123,7 +123,7 @@ export default function RiverfallGowns() {
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`}>
         <aside className="side jk-rail">
-          <div className="jk-rail-brand"><b>Riverfall Gowns</b><span>Orders and fittings</span></div>
+          <div className="jk-rail-brand"><b>Gowns on Third</b><span>Orders and fittings</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map(n => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
@@ -178,7 +178,7 @@ export default function RiverfallGowns() {
                   attention={[
                     { from: 'Orders + payments', text: `${name(by('G-001'))}'s event is ${day(by('G-001').event)} and the balance is ready to collect`, why: `The alterations are due ${day(by('G-001').alterationsDue)}: hem shortened 2 inches.`, amount: money0(balance(by('G-001'))), tone: 'warn' },
                     { from: 'Phone + orders', text: `${name(by('G-004'))} called about a fitting. A call back is due`, why: `A bride, marked priority. Event ${day(by('G-004').event)}.`, amount: money0(balance(by('G-004'))) },
-                    { from: 'Orders + payments', text: `${name(by('G-005'))} has a deposit to collect`, why: `Alterations are due ${day(by('G-005').alterationsDue)} and the event is ${day(by('G-005').event)}. No deposit is on the order.`, amount: money0(balance(by('G-005'))) },
+                    { from: 'Orders + payments', text: `${name(by('G-005'))} has no deposit yet`, why: `Alterations are due ${day(by('G-005').alterationsDue)} and the event is ${day(by('G-005').event)}. No deposit is on the order.`, amount: money0(balance(by('G-005'))) },
                     { from: 'Payments + books', text: 'A $1,000 Zelle came in with no order number on it', why: `Matched to ${name(by('G-006'))} by name and amount. It is on that order and in the books.`, amount: '$1,000' },
                   ]}
                   chat={{
@@ -283,7 +283,7 @@ export default function RiverfallGowns() {
           {tab === 'customers' && <>
             <div className="kpi-row">
               <Kpi k="Total Customers" v={ORDERS.length} />
-              <Kpi k="Repeat Clients"  v="3" sub="ordered more than once" />
+              <Kpi k="Orders open" v={ORDERS.filter(isOpen).length} sub="balance or alterations left" />
               <Kpi k="Avg Order Value" v={money0(totalRevenue / ORDERS.length)} />
             </div>
             <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden' }}>

@@ -15,44 +15,20 @@ export function classifySaleLine(order) {
   return 'tires'
 }
 
-function solveTaxableForRegister(registerSales) {
-  let taxable = round2(registerSales / (1 + TAX_RATE))
-  for (let i = 0; i < 25; i++) {
-    const tax = round2(taxable * TAX_RATE)
-    const gap = round2(registerSales - taxable - tax)
-    if (Math.abs(gap) < 0.005) return { taxable, tax }
-    taxable = round2(taxable + gap)
-  }
-  const tax = round2(taxable * TAX_RATE)
-  return { taxable: round2(registerSales - tax), tax }
-}
-
+/** Ticket prices are before sales tax, the same figure the profit pages use. Tax is added at the register. */
 function splitRegisterSales(orders) {
-  const registerSales = round2(orders.reduce((s, o) => s + o.sale, 0))
   const parts = { tires: 0, service: 0, other: 0 }
   orders.forEach((o) => {
-    const bucket = classifySaleLine(o)
-    const pretaxLine = round2(o.sale / (1 + TAX_RATE))
-    if (bucket === 'service') parts.service += pretaxLine
-    else if (bucket === 'other') parts.other += pretaxLine
-    else parts.tires += pretaxLine
+    parts[classifySaleLine(o)] += o.sale
   })
-  parts.tires = round2(parts.tires)
-  parts.service = round2(parts.service)
-  parts.other = round2(parts.other)
-  const rawTaxable = round2(parts.tires + parts.service + parts.other)
-  const { taxable: targetTaxable, tax } = solveTaxableForRegister(registerSales)
-  if (rawTaxable < 0.01) {
-    return { registerSales, tires: 0, service: 0, other: 0, tax }
+  const sales = round2(orders.reduce((s, o) => s + o.sale, 0))
+  return {
+    sales,
+    tires: round2(parts.tires),
+    service: round2(parts.service),
+    other: round2(parts.other),
+    tax: round2(sales * TAX_RATE),
   }
-  let tires = round2((parts.tires / rawTaxable) * targetTaxable)
-  let service = round2((parts.service / rawTaxable) * targetTaxable)
-  let other = round2(targetTaxable - tires - service)
-  const taxable = round2(tires + service + other)
-  const fix = round2(targetTaxable - taxable)
-  if (Math.abs(fix) >= 0.005) tires = round2(tires + fix)
-  const taxExact = round2((round2(tires + service + other)) * TAX_RATE)
-  return { registerSales, tires, service, other, tax: taxExact }
 }
 
 function statusForOverShort(overShort) {
@@ -62,7 +38,7 @@ function statusForOverShort(overShort) {
 }
 
 /**
- * @param {object} data full riverside-tires.json
+ * @param {object} data full hobart-tire.json
  * @param {object[]} orders orders with profit fields optional
  */
 export function buildDailyCloseModel(data, orders) {
@@ -82,26 +58,22 @@ export function buildDailyCloseModel(data, orders) {
   const days = dates.map((date) => {
     const dayOrders = byDate.get(date)
     const split = splitRegisterSales(dayOrders)
-    let cashSales = 0
-    let cardSales = 0
-    dayOrders.forEach((o) => {
-      const pay = o.payment || 'card'
-      if (pay === 'cash') cashSales += o.sale
-      else cardSales += o.sale
-    })
-    cashSales = round2(cashSales)
-    cardSales = round2(cardSales)
+    const rungUp = round2(split.sales + split.tax)
+    const cashBeforeTax = dayOrders.filter((o) => o.payment === 'cash').reduce((s, o) => s + o.sale, 0)
+    const cashSales = round2(cashBeforeTax * (1 + TAX_RATE))
+    const cardSales = round2(rungUp - cashSales)
     const processingFee = round2(cardSales * PROCESSOR_RATE)
     const netDeposit = round2(cardSales - processingFee)
     const expectedCashInDrawer = round2(startingCash + cashSales)
-    const adj = adjustments[date] || {}
-    const cashCountedPhysical = adj.cash_counted != null ? round2(adj.cash_counted) : expectedCashInDrawer
+    const cashCountedPhysical = round2(expectedCashInDrawer + (adjustments[date]?.drawer_off || 0))
     const cashToDeposit = round2(cashCountedPhysical - startingCash)
-    const overShort = round2(cashToDeposit + cardSales - split.registerSales)
+    const overShort = round2(cashToDeposit + cardSales - rungUp)
     const day = {
       date,
       ticketCount: dayOrders.length,
-      registerSales: split.registerSales,
+      sales: split.sales,
+      registerSales: rungUp,
+      takenIn: round2(cashToDeposit + cardSales),
       salesSplit: { tires: split.tires, service: split.service, other: split.other, tax: split.tax },
       payments: { cash: cashSales, card: cardSales },
       cashDrawer: {
@@ -122,7 +94,7 @@ export function buildDailyCloseModel(data, orders) {
     return day
   })
 
-  const totalRegister = round2(days.reduce((s, d) => s + d.registerSales, 0))
+  const totalRegister = round2(days.reduce((s, d) => s + d.sales, 0))
   const totalTickets = days.reduce((s, d) => s + d.ticketCount, 0)
 
   return {

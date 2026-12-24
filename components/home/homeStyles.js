@@ -133,6 +133,8 @@ export const HOME_CSS = `
 .nj .qs button[aria-pressed=true]{color:var(--t1);font-weight:560}
 .nj .chat{border-radius:12px;background:var(--s1);box-shadow:0 0 0 1px rgba(170,200,255,.2);padding:22px 22px 20px;min-height:250px;display:flex;flex-direction:column;gap:12px}
 .nj .bq{align-self:flex-end;max-width:80%;background:#0E2143;color:#fff;border-radius:12px 12px 3px 12px;padding:9px 13px;font-size:15px;margin-top:6px}
+.nj .chat .from{align-self:flex-start;font-size:13px;line-height:1.3;color:var(--t2);margin:4px 0 -6px 2px}
+.nj .chat .from b{font-weight:590;color:var(--t1);margin-right:5px}
 .nj .ba{align-self:flex-start;max-width:90%;background:var(--s2);box-shadow:0 0 0 1px var(--line);border-radius:12px 12px 12px 3px;padding:11px 14px;font-size:15px;line-height:1.52;color:var(--t1)}
 .nj .ba small{display:block;margin-top:7px;font-size:12px;color:var(--t3)}
 .nj .endwrap{margin-top:var(--sec);background:var(--deep);border-top:1px solid var(--line)}

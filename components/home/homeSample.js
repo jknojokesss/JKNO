@@ -21,8 +21,8 @@ export function startHomeSample() {
   };
   var M='Matched';
   var T=[
-   {tab:'Tire shop',co:'Riverside Tires',ini:'RT',nav:['Today','Tickets','Stock','Profit and loss','Month-end'],title:'Today',day:'Monday, November 30',
-    src:[['slip','Your register','2:14 PM','Ticket 1042','Adler','4 × 225/65R17','$612.00'],['doc','Supplier invoice','Nov 28','Invoice 88213','4 pcs','225/65R17 at $104.50','$418.00'],['book','QuickBooks','Nov 30','Deposit, checking','$612.00','Sales, tires',M],['chat','Phone and WhatsApp','1:52 PM','Call from Adler','3 min','Booked the tires','2:00 PM']],
+   {tab:'Tire shop',co:'Hobart Tire',ini:'HT',nav:['Today','Tickets','Stock','Profit and loss','Month-end'],title:'Today',day:'Monday, November 30',
+    src:[['slip','Your register','2:14 PM','Ticket 1042','Adler','4 × 225/65R17','$612.00'],['doc','Supplier invoice','Nov 25','Invoice 88213','4 pcs','225/65R17 at $104.50','$418.00'],['book','QuickBooks','Nov 30','Deposit, checking','$612.00','Sales, tires',M],['chat','Phone and WhatsApp','1:52 PM','Call from Adler','3 min','Booked the tires','2:00 PM']],
     say:[['The sale','comes from the register.'],['The cost','comes from the supplier invoice.'],['The deposit','is matched in QuickBooks.'],['The customer','and the call sit next to the ticket.']],
     olab:'Sales today',obig:'$4,870',okv:[['Profit today','$1,412'],['Tickets','12'],['Cash in the bank','$48,210','Up $5,120 this month']],
     st:'On the rack',leg:'1 ring = 1 tire. Dashed = sold on ticket 1042.',viz:'rack',
@@ -30,7 +30,7 @@ export function startHomeSample() {
     cap:'Latest tickets',
     trace:{name:'Adler',ns:3,detail:'Ticket 1042, 4 × 225/65R17',parts:[['Sale','$612.00',0],['-'],['Cost','$418.00',1],['='],['Profit','$194.00'],['QuickBooks',M,2,1]]},
     rows:[['Brenner','Ticket 1041, front brake pads','$285.00'],['Weiss','Ticket 1040, 2 × 205/55R16','$268.00'],['Feldman','Ticket 1039, oil change and filter','$89.00']]},
-   {tab:'Event venue',co:'Riverlight Hall',ini:'RH',nav:['This week','Events','Deposits','Vendors','Profit and loss'],title:'This week',day:'December 6 to 13',
+   {tab:'Event venue',co:'The Hall on Fulton',ini:'HF',nav:['This week','Events','Deposits','Vendors','Profit and loss'],title:'This week',day:'December 6 to 13',
     src:[['cal','Booking calendar','Sun, Dec 6','Weiss wedding','Main hall','Doors open 6:00 PM','320 guests'],['doc','Caterer invoice','Dec 2','Invoice 4471','320 plates','At $38.00 a plate','$12,160.00'],['book','QuickBooks','Nov 12','Deposit received','$9,000.00','Event income',M],['chat','Phone and WhatsApp','Yesterday','Text from Mrs. Weiss','4:10 PM','Final count confirmed','320']],
     say:[['The event','comes from your booking calendar.'],['The cost','comes from the caterer invoice.'],['The deposit','is matched in QuickBooks.'],['The final count','came in by text.']],
     olab:'Booked this month',obig:'$86,400',okv:[['Events this week','4'],['Guests this week','870'],['Cash in the bank','$63,750','Up $8,300 this month']],
@@ -39,16 +39,16 @@ export function startHomeSample() {
     cap:'Coming events',
     trace:{name:'Weiss wedding',detail:'Sunday, December 6, main hall',parts:[['Guests','320',3],['Price','$24,800.00'],['Caterer so far','$12,160.00',1],['Deposit in','$9,000.00'],['QuickBooks',M,2,1]]},
     rows:[['Klein bar mitzvah','Tuesday, December 8, 180 guests','$13,500.00'],['Roth sheva brachos','Thursday, December 10, 90 guests','$6,300.00'],['Gold wedding','Sunday, December 13, 280 guests','$21,700.00']]},
-   {tab:'Consignment brand',co:'Summit Snacks',ini:'SS',nav:['Stores','Direct sales','Ads','Profit and loss','Month-end'],title:'Stores',day:'Monday, November 30',
-    src:[['list','Store counts','Nov 28','Midtown Market','6 left there','Counted on the shelf','16 sold'],['doc','Your price list','Per piece','Jerky, 3 oz','Midtown Market','Store pays','$8.50'],['book','QuickBooks','Nov 30','Payment, Midtown','$136.00','Sales, consignment',M],['chat','Phone and WhatsApp','9:05 AM','Text from Midtown','','Send more Thursday','24 pcs']],
+   {tab:'Consignment brand',co:'Zelnick Snack Co.',ini:'ZS',nav:['Stores','Direct sales','Ads','Profit and loss','Month-end'],title:'Stores',day:'Monday, November 30',
+    src:[['list','Store counts','Nov 29','Midtown Market','6 left there','Counted on the shelf','16 sold'],['doc','Your price list','Per piece','Jerky, 3 oz','Midtown Market','Store pays','$8.50'],['book','QuickBooks','Nov 30','Payment, Midtown','$136.00','Sales, consignment',M],['chat','Phone and WhatsApp','9:05 AM','Text from Midtown','','Send more Thursday','24 pcs']],
     say:[['What sold','comes from the store count.'],['The amount','comes from your price list.'],['The payment','is matched in QuickBooks.'],['The reorder','came in by text.']],
     olab:'Pieces sold this month',obig:'212',okv:[['Sales this month','$1,802'],['Out on shelves','95 pieces'],['Cash in the bank','$12,940','Up $1,360 this month']],
     st:'On the shelves',leg:'Filled = on the shelf. Outlined = sold. 5 of 9 stores.',viz:'shelf',
     shelf:[['Midtown Market',6,16,1],['Parkway Foods',14,10],['Lakeside Market',8,12],['Hillside Grocery',6,12],['Harbor Foods',4,8]],
     cap:'Latest payments',
-    trace:{name:'Midtown Market',detail:'Counted November 28',parts:[['Sold','16',0],['x'],['Per piece','$8.50',1],['='],['Paid','$136.00'],['QuickBooks',M,2,1],['Reorder','24, Thursday',3]]},
+    trace:{name:'Midtown Market',detail:'Counted November 29',parts:[['Sold','16',0],['x'],['Per piece','$8.50',1],['='],['Paid','$136.00'],['QuickBooks',M,2,1],['Reorder','24, Thursday',3]]},
     rows:[['Lakeside Market','12 sold, counted November 27','$102.00'],['Hillside Grocery','12 sold, counted November 25','$102.00'],['Parkway Foods','10 sold, counted November 27','$85.00']]},
-   {tab:'Property manager',co:'Harborfield Residential',ini:'HR',nav:['This month','Buildings','Rent roll','Repairs','Profit and loss'],title:'December',day:'Tuesday, December 1',
+   {tab:'Property manager',co:'Quimby Property Management',ini:'QP',nav:['This month','Buildings','Rent roll','Repairs','Profit and loss'],title:'December',day:'Tuesday, December 1',
     src:[['slip','Rent payments','Dec 1','Unit 3B, 12 Oak St','Levy','Rent, December','$1,850.00'],['doc','Vendor invoice','Nov 30','Invoice 771, plumber','3B','Kitchen faucet','$240.00'],['book','QuickBooks','Dec 1','Deposit, operating','$1,850.00','Rental income',M],['chat','Phone and WhatsApp','8:40 AM','Text from 3B','','Faucet works, thanks','Done']],
     say:[['The rent','comes from your payment system.'],['The repair','comes from the vendor invoice.'],['The deposit','is matched in QuickBooks.'],['The tenant\u2019s text','sits next to the unit.']],
     olab:'Rent in, December',obig:'$41,300',okv:[['Units paid','22 of 24'],['Repairs, November','$1,120'],['Cash in the bank','$58,400','Up $6,200 this month']],
@@ -189,14 +189,15 @@ export function startHomeSample() {
     d.appendChild(el('span',null,r[0])); d.appendChild(el('b',null,r[1])); d.appendChild(el('b',null,r[3]?r[2]:r[1])); st.appendChild(d);
   });
   var qa=[
-    ['How did we do this week?','Sales $18,240. Profit $4,960, up $410 from last week. Best day was Thursday.','From the register and supplier invoices'],
-    ['What\u2019s in the bank after payroll?','$41,380. Friday payroll is $6,830.','From QuickBooks'],
-    ['What made me the most this month?','225/65R17 all-seasons. 38 sold, $1,843 profit.','From the register and supplier invoices']
+    ['How did we do this week?','Sales $18,240. Profit $4,960, up $410 from last week. Best day was Thursday.','From the register and supplier invoices','2:05 PM'],
+    ['What\u2019s in the bank after payroll?','$41,380. Friday payroll is $6,830.','From QuickBooks','6:15 AM'],
+    ['What made me the most this month?','225/65R17 all-seasons. 38 sold, $1,843 profit.','From the register and supplier invoices','8:40 PM']
   ];
   var qs=document.getElementById('qs'), bq=document.getElementById('bq'), ba=document.getElementById('ba');
   function ask(i){
     [].forEach.call(qs.children,function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
     bq.textContent=qa[i][0];
+    document.getElementById('bt').textContent=qa[i][3];
     ba.textContent=qa[i][1];
     var s=document.createElement('small'); s.textContent=qa[i][2]; ba.appendChild(s);
   }

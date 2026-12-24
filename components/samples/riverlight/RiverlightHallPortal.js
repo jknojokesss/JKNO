@@ -1,4 +1,4 @@
-// Sample portal for a simcha hall and caterer — /riverlight-hall.
+// Sample portal for a simcha hall and caterer — /hall-on-fulton.
 //
 // Invented business, families, suppliers and numbers (see riverlightData.js).
 // The pitch on this page is "the software you already run, in one portal": the
@@ -678,8 +678,8 @@ function WhatsAppTab() {
         <div className="rl-wa__col">
           <div className="rl-phone">
             <div className="rl-phone__bar">
-              <span className="rl-phone__av">R</span>
-              <span><b>Riverlight office</b><small>Your hall’s assistant</small></span>
+              <span className="rl-phone__av">H</span>
+              <span><b>Hall office</b><small>Your hall’s assistant</small></span>
             </div>
             <div className="rl-phone__msgs" ref={scroller} aria-live="polite">
               {msgs.map((m, i) => <Bubble key={i} m={m} />)}
@@ -723,11 +723,11 @@ function WhatsAppTab() {
         </div>
         <div className="rl-phone rl-phone--small">
           <div className="rl-phone__bar">
-            <span className="rl-phone__av">R</span>
-            <span><b>Riverlight Hall</b><small>Business account</small></span>
+            <span className="rl-phone__av">H</span>
+            <span><b>The Hall on Fulton</b><small>Business account</small></span>
           </div>
           <div className="rl-phone__msgs">
-            <Bubble m={{ from: 'bot', time: 'Sun 10:15 AM', body: <>Hello {reminderTo.contact}, this is Riverlight Hall. A reminder that the balance of <b>{$(balance(reminderTo))}</b> for the wedding on {DOW[dow(reminderTo.date)]}, {md(reminderTo.date)} is due. You can pay by check, Zelle or card. Mazel tov!</> }} />
+            <Bubble m={{ from: 'bot', time: 'Sun 10:15 AM', body: <>Hello {reminderTo.contact}, this is The Hall on Fulton. A reminder that the balance of <b>{$(balance(reminderTo))}</b> for the wedding on {DOW[dow(reminderTo.date)]}, {md(reminderTo.date)} is due. You can pay by check, Zelle or card. Mazel tov!</> }} />
             <Bubble m={{ from: 'me', time: 'Sun 11:02 AM', body: 'Thank you. My husband will drop off a check Wednesday.' }} />
             <Bubble m={{ from: 'bot', time: 'Sun 11:02 AM', body: 'Thank you. I’ll let the office know.' }} />
           </div>
@@ -1112,9 +1112,9 @@ export default function RiverlightHallPortal() {
   return (
     <>
       <SampleHead
-        title="Riverlight Hall &amp; Catering | Event venue sample"
+        title="The Hall on Fulton | Event venue sample"
         description="Sample portal for an event venue and caterer: every event, deposit and balance, and what each event kept, with answers on WhatsApp. Made-up business."
-        path="/riverlight-hall"
+        path="/hall-on-fulton"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1131,7 +1131,7 @@ export default function RiverlightHallPortal() {
         </div>
         <aside className="rl-side jk-rail">
           <div className="rl-brand jk-rail-brand">
-            <b>Riverlight</b>
+            <b>The Hall</b>
             <span>Hall &amp; Catering</span>
           </div>
           <nav className="rl-nav">

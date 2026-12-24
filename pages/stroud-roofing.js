@@ -1,23 +1,26 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Stages } from '../components/samples/TradePictures'
 import Head from 'next/head'
 import SampleHead from '../components/SampleHead'
 import { useRouter } from 'next/router'
-import { supabase } from '../lib/supabase'
+import ROWS from '../data/roofing-sample.json'
+import { sampleRows } from '../lib/sampleRows'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps, isDemoEmbedQuery } from '../lib/demoEmbed'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
 
 // ─────────────────────────────────────────────────────────────────────────
-// Riverstone Roofing — management portal demo. The business name and
+// Stroud & Sons Roofing — management portal demo. The business name and
 // location are invented; this is a sales demo, not a named prospect.
-// Synthetic data seeded in Supabase (roof_* tables, AccuLynx-shaped).
+// Synthetic data (roof_* tables, AccuLynx-shaped) written in supabase-roofing.sql
+// and shipped with the page as data/roofing-sample.json, so there is nothing to
+// load. Edit the SQL, then run scripts/snapshot-sample-data.mjs.
 // QuickBooks stays the book of record; AccuLynx stays the job subledger.
 // This portal is the management layer that reads across both.
 // ─────────────────────────────────────────────────────────────────────────
 
-const BIZ = 'Riverstone Roofing'
+const BIZ = 'Stroud & Sons Roofing'
 
 // Palette sampled from the prospect's site. SIGNAL appears in exactly three
 // places: the top bar, the active nav state, and the variance flag /
@@ -47,8 +50,8 @@ const moneyK = (n) => {
 }
 const pct0 = (n) => Math.round(n * 100) + '%'
 const pct1 = (n) => (n * 100).toFixed(1) + '%'
-const fmtD = (s) => s ? dt(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'UTC' }) : '—'
-const fmtM = (s) => dt(s).toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' })
+const fmtD = (s) => s ? dt(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—'
+const fmtM = (s) => dt(s).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 const TYPE_LABEL = { commercial: 'Commercial', residential: 'Residential', coating: 'Coating' }
 const CLASS_LABEL = { contract: 'Contract / planned', insurance: 'Storm & insurance', maintenance: 'Recurring maintenance' }
@@ -57,10 +60,10 @@ const NAV = [
   { id: 'jobs', label: 'Job Margin' },
   { id: 'wip', label: 'Jobs in progress' },
   { id: 'cash', label: 'Cash Flow' },
-  { id: 'liab', label: 'What you owe' },
+  { id: 'liab', label: 'Bills and deposits' },
 ]
 
-// The sample rows in the database are dated around Aug 11, 2026 (see supabase-roofing.sql).
+// The sample rows are dated around Aug 11, 2026 (see supabase-roofing.sql).
 // A sample stuck in August looks abandoned, so every date is shown four calendar months
 // later and "today" moves with it. Whole months, not days, so monthly totals (trailing 12,
 // the QuickBooks summary) land in the same buckets they were seeded in. Nothing is written
@@ -76,7 +79,7 @@ const shiftIso = (v) => {
 }
 const shiftRows = (rows) => (rows || []).map((row) => {
   const out = {}
-  for (const [k, v] of Object.entries(row)) out[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? shiftIso(v) : v
+  for (const [k, v] of Object.entries(row)) out[k] = typeof v !== 'string' ? v : /^\d{4}-\d{2}-\d{2}/.test(v) ? shiftIso(v) : v.replace(/ — /g, ', ')
   return out
 })
 // The seeded signing spike is April; it moves with the dates.
@@ -84,7 +87,6 @@ const HAIL_MONTH = new Date(Date.UTC(2026, 3 + SAMPLE_SHIFT_MONTHS, 1)).toLocale
 const AS_OF_LABEL = AS_OF.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 const T12_THROUGH_LABEL = new Date(Date.UTC(AS_OF.getUTCFullYear(), AS_OF.getUTCMonth() - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const TABLES = ['roof_customers', 'roof_jobs', 'roof_worksheets', 'roof_change_orders', 'roof_supplements', 'roof_invoices', 'roof_payments', 'roof_ap_bills', 'roof_gl_summary', 'roof_addbacks']
 
 const NEXT = {
   jobs: { id: 'wip', q: "Work done and ready to bill." },
@@ -100,8 +102,6 @@ export default function RoofingPortal({ demoEmbed = false }) {
     || router.asPath.includes('embed=1')
     || (router.isReady && isDemoEmbedQuery(router.query))
   const [tab, setTab] = useState('jobs')
-  const [raw, setRaw] = useState(null)
-  const [err, setErr] = useState(null)
   const [groupBy, setGroupBy] = useState('none')
   const [jobFilter, setJobFilter] = useState('flagged')
   const [expanded, setExpanded] = useState(null)
@@ -118,25 +118,10 @@ export default function RoofingPortal({ demoEmbed = false }) {
     if (target) setTab(target)
   }
 
-  useEffect(() => {
-    let alive = true
-    Promise.all(TABLES.map((t) => supabase.from(t).select('*').limit(2000)))
-      .then((results) => {
-        if (!alive) return
-        const bad = results.find((r) => r.error)
-        if (bad) { setErr(bad.error.message); return }
-        const [customers, jobs, worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks] = results.map((r) => shiftRows(r.data))
-        setRaw({ customers, jobs: jobs.map((j) => ({ ...j, name: String(j.name || '').replace(' — ', ', ') })), worksheets, changeOrders, supplements, invoices, payments, apBills, gl, addbacks })
-      })
-      .catch((e) => alive && setErr(String(e)))
-    return () => { alive = false }
-  }, [])
-
-  const M = useMemo(() => raw && buildModel(raw), [raw])
+  const M = MODEL
 
   // open the worst flagged job by default so the drill-in shows itself
   useEffect(() => {
-    if (!M) return
     const worst = M.open.filter((j) => j.flagged).sort((a, b) => b.slipPts - a.slipPts)[0]
     if (worst) setExpanded((e) => (e === null ? worst.id : e))
   }, [M])
@@ -144,9 +129,9 @@ export default function RoofingPortal({ demoEmbed = false }) {
   return (
     <>
       <SampleHead
-        title="Riverstone Roofing | Roofing sample"
+        title="Stroud & Sons Roofing | Roofing sample"
         description="Sample portal for a roofer: profit on every job, work ready to bill, and when the money lands. Made-up business."
-        path="/riverstone-roofing"
+        path="/stroud-roofing"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -265,7 +250,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`} id={embedded ? 'jk-embed-app' : undefined}>
         <aside className="side no-print jk-rail">
-          <div className="jk-rail-brand"><b>Riverstone Roofing</b><span>Commercial roofing</span></div>
+          <div className="jk-rail-brand"><b>Stroud & Sons Roofing</b><span>Commercial roofing</span></div>
           <button className="nbtn" onClick={() => setIntro(true)} style={{ fontSize: 'var(--fs-m2,13.5px)' }}>The four questions</button>
           <div style={{ margin: '8px 10px 10px', borderTop: '1px solid rgba(201,196,184,.15)' }} />
           {NAV.map((n) => (
@@ -277,15 +262,13 @@ export default function RoofingPortal({ demoEmbed = false }) {
 
         <main className="main">
           <p className="no-print" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '16px' }}>Sample. Every number is made up. As of {AS_OF_LABEL}</p>
-          {intro && !embedded && M && <Intro M={M} onClose={closeIntro} />}
-          {err && <div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div>}
-          {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: 'var(--fs-m,13px)' }}>Loading job data…</div>}
-          {M && tab === 'jobs' && <JobMargin M={M} groupBy={groupBy} setGroupBy={setGroupBy} jobFilter={jobFilter} setJobFilter={setJobFilter} expanded={expanded} setExpanded={setExpanded} />}
-          {M && tab === 'wip' && <Wip M={M} />}
-          {M && tab === 'cash' && <Cash M={M} />}
-          {M && tab === 'liab' && <Liabilities M={M} />}
-          {M && tab === 'buyer' && <Buyer M={M} />}
-          {M && NEXT[tab] && (
+          {intro && !embedded && <Intro M={M} onClose={closeIntro} />}
+          {tab === 'jobs' && <JobMargin M={M} groupBy={groupBy} setGroupBy={setGroupBy} jobFilter={jobFilter} setJobFilter={setJobFilter} expanded={expanded} setExpanded={setExpanded} />}
+          {tab === 'wip' && <Wip M={M} />}
+          {tab === 'cash' && <Cash M={M} />}
+          {tab === 'liab' && <Liabilities M={M} />}
+          {tab === 'buyer' && <Buyer M={M} />}
+          {NEXT[tab] && (
             <div className="no-print" onClick={() => setTab(NEXT[tab].id)} style={{ marginTop: '28px', border: `1px solid ${RULE}`, background: WHITE, borderRadius: '3px', padding: '13px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', cursor: 'pointer' }}>
               <span style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 500 }}>Next</span>
               <span style={{ fontFamily: serif, fontSize: '16px', fontWeight: 600, color: INK }}>{NEXT[tab].q} →</span>
@@ -531,7 +514,7 @@ function Intro({ M, onClose }) {
       <div className="card" style={{ maxWidth: '680px', width: '100%', padding: '30px 34px 26px', boxShadow: 'none' }}>
         <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '12px' }}>{BIZ}, a sample</div>
         <p style={{ fontSize: '15px', color: INK, lineHeight: 1.55, marginBottom: '18px', maxWidth: '560px', fontWeight: 600 }}>
-          AccuLynx runs the jobs. QuickBooks keeps the books. Neither one answers these four.
+          The job software runs the jobs. QuickBooks keeps the books. Neither one answers these four.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px', marginBottom: '18px' }}>
           {QS.map((x, i) => (
@@ -599,7 +582,7 @@ function DraftInvoice({ d, onClose }) {
           </tbody>
         </table>
         <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6, margin: '12px 0 16px' }}>
-          Demo only. In production this draft lands in AccuLynx and syncs to QuickBooks.
+          Demo only. In production this draft lands in your job software and syncs to QuickBooks.
         </div>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
           <button className="ghost" onClick={onClose}>Cancel</button>
@@ -1155,7 +1138,7 @@ function Buyer({ M }) {
         <button className="ghost" style={{ background: '#fff', color: '#07142A', border: 'none', fontWeight: 600, padding: '9px 18px', fontSize: 'var(--fs-s,12px)' }} onClick={() => window.print()}>Export PDF</button>
       </div>
       <div className="print-only" style={{ marginBottom: '18px' }}>
-        <h1 style={{ fontSize: '24px' }}>{BIZ} — Buyer Package</h1>
+        <h1 style={{ fontSize: '24px' }}>{BIZ}, buyer package</h1>
         <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>Prepared from job-level records · trailing twelve months through {T12_THROUGH_LABEL} · synthetic demo data</div>
       </div>
 
@@ -1267,7 +1250,7 @@ function Buyer({ M }) {
             <thead><tr><th className="th">Job</th><th className="th">Type</th><th className="th r">Contract</th><th className="th r">Exp. margin</th><th className="th r">Starts</th></tr></thead>
             <tbody>{[...M.backlog].sort((a, b) => Number(b.contract_value) - Number(a.contract_value)).map((j) => (
               <tr key={j.id}>
-                <td className="td" style={{ maxWidth: '270px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{j.job_no}</span> — {j.name}</td>
+                <td className="td" style={{ maxWidth: '270px', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: INK, fontWeight: 600 }}>{j.job_no}</span> {j.name}</td>
                 <td className="td">{TYPE_LABEL[j.type]}</td>
                 <td className="td r ink" style={{ fontWeight: 600 }}>{money0(Number(j.contract_value))}</td>
                 <td className="td r">{pct1(j.estMargin)}</td>
@@ -1308,3 +1291,17 @@ function Buyer({ M }) {
     </div>
   )
 }
+
+const rows = (t) => shiftRows(sampleRows(ROWS, t))
+const MODEL = buildModel({
+  customers: rows('roof_customers'),
+  jobs: rows('roof_jobs').map((j) => ({ ...j, name: String(j.name || '').replace(' — ', ', ') })),
+  worksheets: rows('roof_worksheets'),
+  changeOrders: rows('roof_change_orders'),
+  supplements: rows('roof_supplements'),
+  invoices: rows('roof_invoices'),
+  payments: rows('roof_payments'),
+  apBills: rows('roof_ap_bills'),
+  gl: rows('roof_gl_summary'),
+  addbacks: rows('roof_addbacks'),
+})

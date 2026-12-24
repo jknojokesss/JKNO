@@ -7,7 +7,7 @@ import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
 
-/* ─── Riverbend Fence job entry portal — demo scaffold ────────────────────
+/* ─── Kittredge Fence Co. job entry portal — demo scaffold ────────────────────
    Business name is invented; this is a sales demo, not a named prospect.
    UI only. The QuickBooks pane on the right is a simulation of what the
    push would produce; swap it for the live sandbox company at demo time.
@@ -21,7 +21,7 @@ import DemoLobby from '../components/DemoLobby'
       plain English goes in, accounting comes out.
    ────────────────────────────────────────────────────────────────────── */
 
-const BIZ = 'Riverbend Fence Co.'
+const BIZ = 'Kittredge Fence Co.'
 
 // neutral shell — brand colors drop in here once their site is sampled
 const INK = '#F3F6FB', BG = '#081627', CARD = '#0E2138', BORDER = '#1D3350'
@@ -152,7 +152,7 @@ const STOCK_SEED = [
 const stockOf = (list, name) => list.find((s) => s.name === name)
 
 const CREW = ['Miguel R.', 'Danny T.', 'Junior P.', 'Wes K.', 'Tomás A.']
-const VENDORS = ['Master Halco', 'Cedar Supply Co.', 'Ready-Mix Supply', 'Fastenal', 'Home Depot Pro', 'County Transfer Station']
+const VENDORS = ['Hadley Fence Supply', 'Cedar Supply Co.', 'Ready-Mix Supply', 'Colby Fasteners', 'Ridley Hardware', 'County Transfer Station']
 const CUSTOMERS = ['Ana Delgado', 'Northview Townhomes HOA', 'Robert Callahan', 'Peter Marchetti', 'Grace Oyelaran', 'Sunrise Property Mgmt.']
 
 /* ─── Seed jobs. Smith residence is created live in the demo. ─────────── */
@@ -211,7 +211,7 @@ const SEED_JOBS = [
       },
     ],
     deliveries: [
-      { id: 'd2', date: '2026-11-28', vendor: 'Master Halco', desc: 'Extra mesh and posts for the east line', amount: 1120, photo: null },
+      { id: 'd2', date: '2026-11-28', vendor: 'Hadley Fence Supply', desc: 'Extra mesh and posts for the east line', amount: 1120, photo: null },
       { id: 'd3', date: '2026-12-06', vendor: 'County Transfer Station', desc: 'Dump fees, old fence haul away', amount: 582, photo: null },
     ],
     changes: [
@@ -291,7 +291,7 @@ const SEED_JOBS = [
    a job pulls it or somebody buys it over the counter. */
 const SEED_RECEIPTS = [
   {
-    id: 'r1', date: '2026-11-14', vendor: 'Master Halco', ref: 'PO-1841',
+    id: 'r1', date: '2026-11-14', vendor: 'Hadley Fence Supply', ref: 'PO-1841',
     lines: [
       { name: '1-3/8" line post', qty: 60, cost: 18 },
       { name: "4' galvanized mesh", qty: 500, cost: 4.60 },
@@ -701,7 +701,7 @@ const qbItem = (id) => QB_ITEMS.find((i) => i.id === id) || QB_ITEMS[0]
 function qbStatus(r) {
   if (r.type === 'Invoice') return r.sub && r.sub.includes('paid in full') ? { t: 'Paid', c: QB } : { t: 'Open', c: '#A6B5CA' }
   if (r.type === 'Payment') return { t: 'Deposited', c: QB }
-  if (r.type === 'Estimate') return { t: 'Pending', c: '#E5B96A' }
+  if (r.type === 'Estimate') return { t: 'Accepted', c: QB }
   if (r.type === 'Purchase') return { t: 'Paid', c: QB }
   if (r.type === 'Bill') return { t: 'Open', c: '#A6B5CA' }
   if (r.type === 'TimeActivity') return { t: 'Billable', c: '#8DB8FF' }
@@ -1032,9 +1032,9 @@ export default function RiverbendFenceDemo() {
   return (
     <>
       <SampleHead
-        title="Riverbend Fence Co. | Fencing and trade crews sample"
+        title="Kittredge Fence Co. | Fencing and trade crews sample"
         description="Sample for a fence company: log the job once and it lands in QuickBooks. Made-up business."
-        path="/riverbend-fence"
+        path="/kittredge-fence"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1116,7 +1116,7 @@ export default function RiverbendFenceDemo() {
                 <span style={{ color: QB }}>quickbooks</span>
               </span>
               <span style={{ width: 1, height: 20, background: 'rgba(255,255,255,.22)' }} />
-              <span style={{ fontSize: 'var(--fs-m2,13.5px)' }}>Riverbend Fence Co.</span>
+              <span style={{ fontSize: 'var(--fs-m2,13.5px)' }}>Kittredge Fence Co.</span>
               <span style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', border: '1px solid rgba(255,255,255,.35)', borderRadius: 4, padding: '2px 6px', opacity: .85 }}>Sample company</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -1207,7 +1207,7 @@ function Intro({ jobs, stock, onClose }) {
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(16,24,40,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, overflowY: 'auto' }}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: CARD, borderRadius: 4, maxWidth: 580, width: '100%', padding: 28, boxShadow: 'none' }}>
-        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>Riverbend Fence · job entry portal</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>Kittredge Fence Co. · job entry portal</div>
         <h2 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, lineHeight: 1.22, letterSpacing: '-.015em', marginBottom: 10 }}>
           QuickBooks has always been able to do job costing. Nothing has ever fed it correctly.
         </h2>
@@ -2370,7 +2370,7 @@ function Profitability({ jobs, stock }) {
   return (
     <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '22px 20px' }}>
       <div style={{ textAlign: 'center', marginBottom: 18 }}>
-        <div style={{ fontSize: 17, fontWeight: 700, color: QBINK }}>Riverbend Fence Co.</div>
+        <div style={{ fontSize: 17, fontWeight: 700, color: QBINK }}>Kittredge Fence Co.</div>
         <div style={{ fontSize: 15, color: QBINK }}>Job Profitability Summary</div>
         <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: '#A6B5CA' }}>All Dates</div>
       </div>
@@ -2394,24 +2394,24 @@ function Profitability({ jobs, stock }) {
                     <div style={{ color: '#A6B5CA', fontSize: 'var(--fs-s,12px)' }}>{j.customer}</div>
                     <div style={{ fontWeight: 600 }}>{j.name}</div>
                   </td>
-                  <td className="num" style={cell}>{fmt(m.contract)}</td>
-                  <td className="num" style={cell}>{fmt(m.billed)}</td>
-                  <td className="num" style={{ ...cell, color: m.owed > 0 ? RED : INK }}>{fmt(m.paid)}</td>
-                  <td className="num" style={cell}>{fmt(a.materials)}</td>
-                  <td className="num" style={cell}>{fmt(a.labor)}</td>
-                  <td className="num" style={{ ...cell, fontWeight: 600 }}>{fmt(gp)}</td>
+                  <td className="num" style={cell}>{fmt2(m.contract)}</td>
+                  <td className="num" style={cell}>{fmt2(m.billed)}</td>
+                  <td className="num" style={{ ...cell, color: m.owed > 0 ? RED : INK }}>{fmt2(m.paid)}</td>
+                  <td className="num" style={cell}>{fmt2(a.materials)}</td>
+                  <td className="num" style={cell}>{fmt2(a.labor)}</td>
+                  <td className="num" style={{ ...cell, fontWeight: 600 }}>{fmt2(gp)}</td>
                   <td className="num" style={{ ...cell, fontWeight: 600, color: mg < 25 ? RED : INK }}>{mg.toFixed(0)}%</td>
                 </tr>
               )
             })}
             <tr style={{ borderTop: `2px solid ${QBINK}` }}>
               <td style={{ ...cell, textAlign: 'left', fontWeight: 700 }}>Total</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.contract)}</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.billed)}</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.paid)}</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.mat)}</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.lab)}</td>
-              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt(t.contract - t.mat - t.lab)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.contract)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.billed)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.paid)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.mat)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.lab)}</td>
+              <td className="num" style={{ ...cell, fontWeight: 700 }}>{fmt2(t.contract - t.mat - t.lab)}</td>
               <td className="num" style={{ ...cell, fontWeight: 700 }}>
                 {t.contract ? (((t.contract - t.mat - t.lab) / t.contract) * 100).toFixed(0) : 0}%
               </td>

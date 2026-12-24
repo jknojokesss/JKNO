@@ -17,6 +17,7 @@ export default function SampleHead({ title, description, path }) {
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} key="description" />
+        <link rel="canonical" href={`https://www.jknojokes.com${path}`} key="canonical" />
         <meta property="og:title" content={title} key="og:title" />
         <meta property="og:description" content={description} key="og:description" />
         <meta property="og:type" content="website" key="og:type" />

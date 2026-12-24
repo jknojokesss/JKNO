@@ -8,7 +8,7 @@ import DemoBooksPanel from '../components/DemoBooksPanel'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
 import { Buildings } from '../components/samples/TradePictures'
 
-const BIZ = 'Harborfield Residential'
+const BIZ = 'Quimby Property Management'
 const SIDEBAR = '#050F1C', ACCENT = '#8DB8FF', BG = '#081627', BORDER = '#1D3350'
 const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', RED = '#F0A08C', AMBER = '#E5B96A'
 
@@ -32,12 +32,12 @@ const PROPERTIES = [
 ]
 
 const DELINQUENT = [
-  { unit: 'Bayside Court #7', tenant: 'M. Ortega', days: 41, owed: 2850, step: 'Filing prep', contact: 'Called twice Dec 14, not returned' },
-  { unit: 'Bayside Court #11', tenant: 'K. Walsh', days: 35, owed: 1450, step: 'Notice served', contact: 'Notice delivered Dec 9' },
-  { unit: 'Pine Gardens #14', tenant: 'S. Patel', days: 18, owed: 950, step: 'Payment plan', contact: 'Paid $475 Dec 11, next due Dec 24' },
-  { unit: 'Cedar Ln, house 4', tenant: 'R. Dunne', days: 12, owed: 800, step: 'Reminder sent', contact: 'Texted Dec 12, said Friday' },
-  { unit: 'Cedar Ln, house 7', tenant: 'J. Abara', days: 12, owed: 650, step: 'Reminder sent', contact: 'Texted Dec 12, no reply' },
-  { unit: 'Main St #3', tenant: 'L. Chen', days: 9, owed: 650, step: 'Reminder sent', contact: 'Spoke Dec 14, paying on the 18th' },
+  { unit: 'Bayside Court #7', tenant: 'M. Ortega', owed: 2850, step: 'Call again Thursday', contact: 'Called twice Dec 14, not returned' },
+  { unit: 'Bayside Court #11', tenant: 'K. Walsh', owed: 1450, step: 'Letter sent', contact: 'Letter delivered Dec 9' },
+  { unit: 'Pine Gardens #14', tenant: 'S. Patel', owed: 950, step: 'Payment plan', contact: 'Paid $475 Dec 11, next due Dec 24' },
+  { unit: 'Cedar Ln, house 4', tenant: 'R. Dunne', owed: 800, step: 'Reminder sent', contact: 'Texted Dec 12, said Friday' },
+  { unit: 'Cedar Ln, house 7', tenant: 'J. Abara', owed: 650, step: 'Reminder sent', contact: 'Texted Dec 12, no reply' },
+  { unit: 'Main St #3', tenant: 'L. Chen', owed: 650, step: 'Reminder sent', contact: 'Spoke Dec 14, paying on the 18th' },
 ]
 
 const OWNERS = [
@@ -84,9 +84,9 @@ export default function HarborfieldProperties() {
   return (
     <>
       <SampleHead
-        title="Harborfield Residential | Property management sample"
+        title="Quimby Property Management | Property management sample"
         description="Sample portal for a property manager: rent, repairs and owner statements, unit by unit. Made-up business."
-        path="/harborfield-properties"
+        path="/quimby-property-management"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -127,7 +127,7 @@ export default function HarborfieldProperties() {
 
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`}>
         <aside className="side jk-rail">
-          <div className="jk-rail-brand"><b>Harborfield Residential</b><span>Property management</span></div>
+          <div className="jk-rail-brand"><b>Quimby Property Management</b><span>Property management</span></div>
           <nav style={{ flex: 1 }}>
             {NAV.map((n) => (
               <button key={n.id} className={`nbtn${tab === n.id ? ' on' : ''}`} onClick={() => setTab(n.id)}>{n.label}</button>
@@ -254,7 +254,7 @@ export default function HarborfieldProperties() {
                   <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #1D3350`, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>{d.unit}</div>
-                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days past the 1st</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.tenant}</div>
                       <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>

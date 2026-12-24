@@ -46,7 +46,7 @@ const RT_RENDER_HINTS =
   'html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}' +
   `.${DEMO_PORTAL_ROOT_CLASS}{font-family:${ui};font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}`
 
-const BIZ = 'Riverside Tires'
+const BIZ = 'Hobart Tire'
 
 /** One pass per portal open — no wrap back to the first tab mid-loop */
 const PHONE_DEMO_TABS = ['dashboard', 'orders', 'financials', 'stock']
@@ -1283,7 +1283,7 @@ function DashboardTab({ period, setPeriod, setMetricDetail }) {
           return <Rack title="On the rack" note="One ring per tire, from the distributor invoices less what the register sold" rows={rack.map((r) => ({ label: r.size, n: r.onHand, note: `${fmtInt(r.onHand)} in stock` }))} />
         })()}
         sources={[
-          { name: 'Register', synced: '6:40 PM', detail: `${fmtInt(today.tickets)} tickets today, ${fmt0(today.sale)} rung up` },
+          { name: 'Register', synced: '6:40 PM', detail: `${fmtInt(today.tickets)} tickets today, ${fmt0(today.sale)} in sales` },
           { name: 'Tire distributor invoices', synced: '6:40 PM', detail: `${matchedToday} of today's tire sales matched to what the tires cost` },
           { name: 'QuickBooks', synced: '6:42 PM', detail: `${MONTH_NAMES[Number(m.month.slice(5, 7)) - 1]} closed. December open.` },
           { name: 'Phone line', synced: 'Live', detail: '11 calls today, 2 missed' },
@@ -1865,7 +1865,7 @@ function OrdersTab({ initialPeriod }) {
   }
 
   const exportCsv = () => {
-    downloadCsv('riverside-tires-orders.csv', [
+    downloadCsv('hobart-tire-orders.csv', [
       ['Date', 'Ticket', 'Item', 'Qty', 'Sale', 'Est. cost', 'Est. profit', 'Margin %', 'Source', 'Cost is estimate', 'Flagged'],
       ...rows.map((r) => [r.date, r.ticket, r.item, r.qty, r.sale.toFixed(2), r.cost.toFixed(2), r.profit.toFixed(2), r.margin.toFixed(1), r.source, r.est ? 'Y' : 'N', r.flagged ? 'Y' : 'N']),
     ])
@@ -1876,8 +1876,8 @@ function OrdersTab({ initialPeriod }) {
       <PageHead title={NAV.find((n) => n.id === 'orders').title} />
       <div className="rt-kpi-row">
         <Kpi label="Total orders" value={fmtInt(t.tickets)} />
-        <Kpi label="Profit / new tire" value={fmtC(newProfit)} />
-        <Kpi label="Profit / used tire" value={usedRows.length ? fmtC(usedProfit) : '—'} />
+        <Kpi label="Profit per new tire sale" value={fmtC(newProfit)} />
+        <Kpi label="Profit per used tire sale" value={usedRows.length ? fmtC(usedProfit) : '—'} />
         <Kpi
           label="Best margin size"
           value={bestMarginSize ? bestMarginSize.size : '—'}
@@ -2037,7 +2037,7 @@ function StockTab({ setMetricDetail }) {
   const invTie = bsInv != null && value === bsInv
 
   const exportCsv = () => {
-    downloadCsv(`riverside-tires-stock-${asOf}.csv`, [
+    downloadCsv(`hobart-tire-stock-${asOf}.csv`, [
       ['As of', 'Size', 'Description', 'On hand', 'Unit cost', 'Value'],
       ...rows.map((r) => [snap.label, r.size, r.desc, r.onHand, r.unitCost.toFixed(2), r.value.toFixed(2)]),
     ])
@@ -2218,7 +2218,7 @@ function Shell({ tab, setTab, embed, children }) {
         ))}
       </div>
       <aside className="rt-side jk-rail">
-          <div className="jk-rail-brand"><b>Riverside</b><span>Tire and auto</span></div>
+          <div className="jk-rail-brand"><b>Hobart</b><span>Tire and auto</span></div>
           <nav className="rt-nav">
           {NAV.map((n) => (
             <button
@@ -2618,9 +2618,9 @@ export default function RiversideTiresPortal() {
   return (
     <>
       <SampleHead
-        title="Riverside Tires | Tire and auto repair sample"
+        title="Hobart Tire | Tire and auto repair sample"
         description="Sample portal for a tire shop: profit on every ticket, stock on the rack, and books that match QuickBooks. Made-up business."
-        path="/riverside-tires"
+        path="/hobart-tire"
       />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />

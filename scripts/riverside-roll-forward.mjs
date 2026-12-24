@@ -1,5 +1,5 @@
 /**
- * Roll the Riverside Tires sample forward so it reads as current.
+ * Roll the Hobart Tire sample forward so it reads as current.
  *
  * Why this exists: the sample sat on "October in progress" into mid-December and looked
  * abandoned. The earlier one-off that added September (add-riverside-september.mjs) scaled

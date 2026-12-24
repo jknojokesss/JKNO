@@ -8997,10 +8997,10 @@
     "starting_drawer": 150,
     "adjustments": {
       "2026-12-10": {
-        "cash_counted": 1017.6
+        "drawer_off": -12.4
       },
       "2026-12-12": {
-        "cash_counted": 298.15
+        "drawer_off": 8.15
       }
     }
   },

@@ -1,4 +1,4 @@
-// Data and math for the shared consignment sample at /rivermill-market.
+// Data and math for the shared consignment sample at /lipkins-market.
 //
 // One record, two sides. A grocery holds many brands' goods on consignment;
 // the store sees every brand, each brand sees only its own goods. (/demo is an
@@ -21,7 +21,7 @@ export const AS_OF = '2026-12-15' // Tuesday. Pinned so "late" and "check due" n
 export const NOW = '9:40 AM'
 export const CHECK_EVERY = 21 // days before a brand is due for a shelf check
 export const LOW_DAYS = 3 // "running low" = this many days of stock left, at the register's pace
-export const STORE = 'Rivermill Market'
+export const STORE = 'Lipkin’s Market'
 
 const e = (md, t, n, x) => ({ d: `2026-${md}`, t, n, ...(typeof x === 'string' ? { ref: x } : x) })
 const paid = (md, n, amt, ref) => e(md, 'pay', n, { amt, ref })
@@ -106,7 +106,7 @@ export const PENDING = [{ id: 'p1', brand: 'tante', n: 36, at: '8:55 AM' }]
 // What the register rings next when "Ring up a sale" is tapped.
 export const NEXT_RINGS = ['barrel', 'spoons', 'tante', 'braid', 'table', 'spoons', 'glow', 'orchard']
 
-// The brand's other stores. Only Rivermill is worked out live in this sample;
+// The brand's other stores. Only Lipkin's is worked out live in this sample;
 // these are fixed, in pieces, and priced at the brand's own price.
 export const OTHER_STORES = [
   { name: 'Pinebrook Grocery', shelf: 41, week: 11, owePcs: 18, due: 'Due Dec 19', late: false },
@@ -127,7 +127,7 @@ export const sum = (list, f) => list.reduce((s, x) => s + f(x), 0)
  */
 export function pos(b) {
   let received = 0, back = 0, sold = 0, missing = 0, paidPcs = 0, paidAmt = 0, shelf = 0
-  let lastCount = null, dueFrom = null, twoWeeks = 0, week = 0, today = 0
+  let lastCount = null, dueFrom = null, week = 0, today = 0
   const rows = b.ev.map((ev, i) => {
     let miss = 0
     if (ev.t === 'drop') { received += ev.n; shelf += ev.n }
@@ -135,7 +135,6 @@ export function pos(b) {
     if (ev.t === 'reg') {
       sold += ev.n; shelf -= ev.n
       const age = daysBetween(ev.d, AS_OF)
-      if (age < 14) twoWeeks += ev.n
       if (age < 7) week += ev.n
       if (age === 0) today += ev.n
     }
@@ -150,7 +149,7 @@ export function pos(b) {
   const due = owePcs > 0 && dueFrom ? addDays(dueFrom, b.term) : null
   const lateDays = due ? daysBetween(due, AS_OF) : 0
   const checkAge = daysBetween(lastCount || b.ev[0]?.d || AS_OF, AS_OF)
-  const perDay = twoWeeks / 14
+  const perDay = week / 7
   const daysLeft = perDay > 0 ? Math.floor(shelf / perDay) : null
   return {
     received, back, sold, missing, paidPcs, paidAmt, shelf, owePcs, owe, due, lateDays, lastCount, checkAge, rows,

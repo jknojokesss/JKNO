@@ -1,4 +1,4 @@
-// Riverlight Hall & Catering — sample data for /riverlight-hall.
+// The Hall on Fulton — sample data for /hall-on-fulton.
 //
 // Everything here is invented: the hall, the families, the suppliers and every
 // number. It is not modeled on any real hall. Never rename this to a real
@@ -20,7 +20,7 @@
 export const AS_OF = '2026-12-15'
 export const WEEK_START = '2026-12-13'
 export const WEEK_END = '2026-12-19'
-export const BIZ = 'Riverlight Hall & Catering'
+export const BIZ = 'The Hall on Fulton'
 
 export const ROOMS = { ball: 'Main Ballroom', terrace: 'Terrace Room', off: 'Off-site' }
 

@@ -1,30 +1,35 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import Head from 'next/head'
-import { supabase } from '../lib/supabase'
+import ROWS from '../data/statements-sample.json'
+import { sampleRows } from '../lib/sampleRows'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
 
 // ─────────────────────────────────────────────────────────────────────────
-// Lakeland Supply Co. — statements, the simple way.
-// One screen: who owes you, checked and ready. Hit send and every statement
-// goes out from your own email. Click a customer to see their invoices and
-// send one of those instead. Reads QuickBooks; nothing posts back.
-// Synthetic data seeded in Supabase (arp_* tables, QuickBooks-shaped).
+// Garber Paper & Supply — statements, the simple way.
+// One screen: every open balance, checked and ready. Hit send and every
+// statement goes out from your own email. Click a customer to see their
+// invoices and send one of those instead. Reads QuickBooks; nothing posts back.
+// Synthetic data (arp_* tables, QuickBooks-shaped) written in
+// supabase-ardesk.sql and shipped with the page as data/statements-sample.json,
+// so there is nothing to load. Edit the SQL, then run
+// scripts/snapshot-sample-data.mjs.
 // ─────────────────────────────────────────────────────────────────────────
 
-const BIZ = 'Lakeland Supply Co.'
+const BIZ = 'Garber Paper & Supply'
 const SENDER = 'Dana Whitfield'
-const SENDER_EMAIL = 'dana@lakelandsupply.com'
+const SENDER_EMAIL = 'dana@garberpaper.example'
 
-const GREEN = '#2CA01C'
-const SLATE = '#4A5158'
-const INK = '#1B2027'
-const PAPER = '#F6F6F4'
-const WHITE = '#FFFFFF'
-const RULE = '#DFDCD3'
-const MUTED = '#7C838C'
-const RED = '#B3261E'
+const BTN = '#F3F6FB'
+const SLATE = '#B7C4D8'
+const INK = '#F3F6FB'
+const PAPER = '#081627'
+const PANEL = '#0E2138'
+const RULE = '#1D3350'
+const MUTED = '#A6B5CA'
+const RED = '#F2B7A6'
 
 const serif = DEMO_HEAD
 const sans = DEMO_UI
@@ -38,7 +43,7 @@ const money2 = (n) => '$' + Math.abs(n).toLocaleString('en-US', { minimumFractio
 const fmtD = (s) => s ? dt(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '—'
 const fmtLong = (s) => dt(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
-// The sample rows in the database are dated around Aug 21, 2026 (see supabase-ardesk.sql).
+// The sample rows are dated around Aug 21, 2026 (see supabase-ardesk.sql).
 // A sample stuck in August looks abandoned, so every date is shown 16 weeks later and
 // "today" moves with it. Whole weeks keep weekdays and every days-past-due exactly as
 // seeded. Nothing is written back; to roll again, change these two lines together.
@@ -54,44 +59,19 @@ const shiftRows = (rows) => (rows || []).map((row) => {
   for (const [k, v] of Object.entries(row)) out[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? shiftIso(v) : v
   return out
 })
-const AS_OF_BANNER = AS_OF.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).toUpperCase()
+const AS_OF_LABEL = AS_OF.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 const BOUNCE_SINCE = shiftIso('2026-03-01')
 
-const TABLES = ['arp_customers', 'arp_invoices', 'arp_invoice_lines', 'arp_payments', 'arp_send_log']
-
 export default function ArDesk() {
-  const [raw, setRaw] = useState(null)
-  const [err, setErr] = useState(null)
   const [expanded, setExpanded] = useState(null)
-  const [selected, setSelected] = useState(null) // Set of customer ids
+  const [selected, setSelected] = useState(() => new Set(MODEL.rows.map((c) => c.id))) // customer ids
   const [invoiceModal, setInvoiceModal] = useState(null)
   const [stmtModal, setStmtModal] = useState(null)
   const [run, setRun] = useState(null) // null | 'confirm' | progress number | 'done'
   const [sentInvoices, setSentInvoices] = useState({})
   const [ranOnce, setRanOnce] = useState(false)
 
-  useEffect(() => {
-    let alive = true
-    Promise.all(TABLES.map((t) => supabase.from(t).select('*').limit(2000)))
-      .then((results) => {
-        if (!alive) return
-        const bad = results.find((r) => r.error)
-        if (bad) { setErr(bad.error.message); return }
-        const [customers, invoices, lines, payments, sendLog] = results.map((r) => shiftRows(r.data))
-        setRaw({ customers, invoices, lines, payments, sendLog })
-      })
-      .catch((e) => alive && setErr(String(e)))
-    return () => { alive = false }
-  }, [])
-
-  const M = useMemo(() => raw && buildModel(raw), [raw])
-
-  useEffect(() => {
-    if (M && selected === null) setSelected(new Set(M.rows.map((c) => c.id)))
-  }, [M]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (err) return <Frame><div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div></Frame>
-  if (!M || selected === null) return <Frame><div style={{ padding: '60px 0', color: MUTED }}>Loading…</div></Frame>
+  const M = MODEL
 
   const toggle = (id) => {
     const next = new Set(selected)
@@ -103,37 +83,35 @@ export default function ArDesk() {
 
   return (
     <Frame>
-      <DemoLobby />
-      <h1 style={{ fontSize: '26px', letterSpacing: '-0.01em', marginBottom: '8px' }}>Send statements</h1>
-      <p style={{ fontSize: '14px', color: SLATE, lineHeight: 1.6, maxWidth: '600px', marginBottom: '18px' }}>
-        <b style={{ color: INK }}>{M.rows.length} customers owe you {money0(M.arTotal)}.</b> Everyone&rsquo;s
-        checked — uncheck anyone you want to skip, then hit send. Statements go out from{' '}
-        <b style={{ color: INK }}>{SENDER_EMAIL}</b>, so replies come straight back to you.
+      <h1>Statements</h1>
+      <p className="lead">
+        {M.rows.length} open balances, {money0(M.arTotal)} together. All of them are checked to go out. Uncheck anyone you want
+        to skip. Statements send from {SENDER_EMAIL}, so replies come back to you.
       </p>
 
       {ranOnce && (
-        <div style={{ background: '#EDF7EA', border: `1px solid ${GREEN}`, borderRadius: '3px', padding: '12px 16px', marginBottom: '16px', fontSize: '13px', color: INK }}>
-          <b>Statements sent.</b> {sendList.filter((c) => !c.bouncing).length} went out from {SENDER_EMAIL} (demo — nothing actually emails).
-          {sendList.some((c) => c.bouncing) && <> {sendList.filter((c) => c.bouncing).length} held back — bad email address.</>}
+        <div style={{ background: PANEL, border: `1px solid ${RULE}`, borderRadius: '6px', padding: '14px 16px', marginBottom: '16px', fontSize: '15px', color: INK }}>
+          <b>Statements sent.</b> {sendList.filter((c) => !c.bouncing).length} went out. This is a sample, so nothing was emailed.
+          {sendList.some((c) => c.bouncing) && <> {sendList.filter((c) => c.bouncing).length} held back until the email address is fixed.</>}
         </div>
       )}
 
       <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: `1px solid ${RULE}`, gap: '10px', flexWrap: 'wrap' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: SLATE, cursor: 'pointer' }}>
-            <input type="checkbox" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(M.rows.map((c) => c.id)))} style={{ width: '15px', height: '15px', accentColor: GREEN }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: 0, gap: '10px', flexWrap: 'wrap' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', color: SLATE, cursor: 'pointer' }}>
+            <input type="checkbox" checked={allChecked} onChange={() => setSelected(allChecked ? new Set() : new Set(M.rows.map((c) => c.id)))} style={{ width: '15px', height: '15px', accentColor: BTN }} />
             {selected.size} of {M.rows.length} selected
           </label>
           <button className="primary" disabled={selected.size === 0} onClick={() => setRun('confirm')}>
-            SEND {selected.size} STATEMENT{selected.size === 1 ? '' : 'S'}
+            Send {selected.size} statement{selected.size === 1 ? '' : 's'}
           </button>
         </div>
-        <table>
+        <table className="list">
           <thead><tr>
             <th className="th" style={{ width: '34px' }}></th>
             <th className="th">Customer</th>
-            <th className="th r">They owe</th>
-            <th className="th r">How late</th>
+            <th className="th r">Open balance</th>
+            <th className="th r">Oldest invoice</th>
             <th className="th">Last statement</th>
             <th className="th" style={{ width: '210px' }}></th>
           </tr></thead>
@@ -142,37 +120,37 @@ export default function ArDesk() {
               <React.Fragment key={c.id}>
                 <tr className="rowbtn" onClick={() => setExpanded(expanded === c.id ? null : c.id)}>
                   <td className="td" onClick={(e) => e.stopPropagation()}>
-                    <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} style={{ width: '15px', height: '15px', accentColor: GREEN, cursor: 'pointer' }} />
+                    <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} style={{ width: '15px', height: '15px', accentColor: BTN, cursor: 'pointer' }} />
                   </td>
                   <td className="td ink" style={{ fontWeight: 600, whiteSpace: 'normal' }}>
-                    <span style={{ display: 'inline-block', width: '16px', color: MUTED, fontSize: '10px' }}>{expanded === c.id ? '▾' : '▸'}</span>{c.name}
-                    {c.bouncing && <div style={{ fontSize: '11px', color: RED, fontWeight: 600, paddingLeft: '16px' }}>email bouncing — fix address</div>}
+                    <span style={{ display: 'inline-block', width: '16px', color: MUTED, fontSize: '14px' }}>{expanded === c.id ? '▾' : '▸'}</span>{c.name}
+                    {c.bouncing && <div style={{ fontSize: '14px', color: RED, fontWeight: 600, paddingLeft: '16px' }}>email bounced, fix the address</div>}
                   </td>
                   <td className="td r ink" style={{ fontWeight: 700 }}>{money0(c.balance)}</td>
-                  <td className="td r" style={{ color: c.oldest > 60 ? RED : SLATE, fontWeight: c.oldest > 60 ? 700 : 400 }}>
-                    {c.oldest <= 0 ? 'not due yet' : `${c.oldest} days`}
+                  <td className="td r" style={{ color: SLATE }}>
+                    {c.oldest <= 0 ? 'not due yet' : `${c.oldest} days past due`}
                   </td>
                   <td className="td" style={{ color: c.stmtAge == null || c.stmtAge > 60 ? INK : SLATE }}>
-                    {c.lastStmt ? `${fmtD(c.lastStmt)} · ${c.stmtAge}d ago` : 'never'}
+                    {c.lastStmt ? `${fmtD(c.lastStmt)}, ${c.stmtAge} days ago` : 'never'}
                   </td>
                   <td className="td r" style={{ whiteSpace: 'nowrap' }}>
                     <button className="ghost" style={{ marginRight: '6px' }} onClick={(e) => { e.stopPropagation(); setExpanded(expanded === c.id ? null : c.id) }}>
-                      {c.invs.length} INVOICE{c.invs.length === 1 ? '' : 'S'} {expanded === c.id ? '▴' : '▾'}
+                      {c.invs.length} invoice{c.invs.length === 1 ? '' : 's'}
                     </button>
-                    <button className="ghost" onClick={(e) => { e.stopPropagation(); setStmtModal(c.id) }}>STATEMENT</button>
+                    <button className="ghost" onClick={(e) => { e.stopPropagation(); setStmtModal(c.id) }}>Statement</button>
                   </td>
                 </tr>
                 {expanded === c.id && (
-                  <tr><td colSpan={6} style={{ padding: 0, borderBottom: `1px solid ${RULE}` }}>
-                    <div style={{ background: '#FAF9F5', padding: '10px 16px 14px' }}>
-                      <div style={{ fontSize: '10.5px', letterSpacing: '.08em', color: MUTED, fontWeight: 700, margin: '4px 0 8px' }}>THEIR OPEN INVOICES — CLICK ONE TO VIEW OR SEND IT</div>
+                  <tr><td colSpan={6} style={{ padding: 0, borderBottom: 0 }}>
+                    <div style={{ background: '#0B1B2F', padding: '10px 16px 14px' }}>
+                      <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700, margin: '4px 0 8px' }}>Open invoices. Tap one to view or send it.</div>
                       {c.invs.map((i) => (
                         <div key={i.id} className="invrow" onClick={() => setInvoiceModal(i)}>
                           <span style={{ fontWeight: 600, color: INK }}>#{i.doc_num}</span>
                           <span style={{ color: MUTED }}>{fmtD(i.txn_date)}</span>
-                          <span style={{ color: i.dpd > 0 ? RED : MUTED }}>{i.dpd > 0 ? `${i.dpd}d late` : 'current'}</span>
+                          <span style={{ color: i.dpd > 0 ? RED : MUTED }}>{i.dpd > 0 ? `${i.dpd} days past due` : 'not due yet'}</span>
                           <span style={{ flex: 1 }}>
-                            {sentInvoices[i.id] ? <span className="tag">sent · demo</span>
+                            {sentInvoices[i.id] ? <span className="tag">sent</span>
                               : i.email_status === 'never_sent' ? <span className="tag warn">never emailed</span>
                               : i.email_status === 'bounced' ? <span className="tag warn">bounced</span> : null}
                           </span>
@@ -189,16 +167,12 @@ export default function ArDesk() {
       </div>
 
       {M.neverSentCount > 0 && (
-        <p style={{ fontSize: '12px', color: MUTED, marginTop: '14px', lineHeight: 1.6 }}>
-          Heads up: {M.neverSentCount} invoices ({money0(M.neverSentTotal)}) were created in QuickBooks but never emailed to anyone —
-          they&rsquo;re marked <span className="tag warn">never emailed</span> inside each customer. A statement covers them too.
+        <p className="after">
+          {M.neverSentCount} invoices, {money0(M.neverSentTotal)}, were made in QuickBooks but never emailed. They are marked
+          inside each customer, and the statement covers them too.
         </p>
       )}
-
-      <div style={{ marginTop: '26px', paddingTop: '14px', borderTop: `1px solid ${RULE}`, fontSize: '11px', color: MUTED, lineHeight: 1.7 }}>
-        Reads QuickBooks · sends from your own email · nothing posts back to the books.
-        Demo with invented numbers — no email actually sends. In production, invoices are the exact PDFs QuickBooks generates.
-      </div>
+      <p className="after">It reads QuickBooks and never posts back. The invoice you see is the PDF QuickBooks makes.</p>
 
       {invoiceModal && <InvoiceModal M={M} inv={invoiceModal} onClose={() => setInvoiceModal(null)} sentInvoices={sentInvoices} setSentInvoices={setSentInvoices} />}
       {stmtModal != null && <StatementModal M={M} custId={stmtModal} onClose={() => setStmtModal(null)} />}
@@ -210,48 +184,83 @@ export default function ArDesk() {
 function Frame({ children }) {
   return (
     <>
+      <SampleHead
+        title="Garber Paper & Supply | Statements sample"
+        description="Sample screen for sending every customer statement from QuickBooks in one go. Made-up business."
+        path="/ar-desk"
+      />
       <Head>
-        <title>{`${BIZ} | Statements`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         *{box-sizing:border-box;margin:0;padding:0}
         html,body{background:${PAPER}}
         ${DEMO_RENDER_HINTS}
-        body{color:${SLATE};font-size:13px}
+        body{color:${SLATE};font-size:15px;line-height:1.5}
         table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-        h1,h2,h3{font-family:${serif};color:${INK};font-weight:600}
+        h1,h2,h3{font-family:${serif};color:${INK};font-weight:590}
+        h1{font-size:32px;line-height:1.15;letter-spacing:-.025em;margin-bottom:10px}
+        .biz{font-size:17px;font-weight:590;color:${INK};margin-bottom:26px}
+        .biz span{display:block;font-size:14px;font-weight:400;color:${MUTED};margin-top:2px}
+        .lead{font-size:16px;max-width:640px;margin-bottom:24px}
+        .after{font-size:15px;max-width:640px;margin-top:18px}
         button{font-family:${sans}}
-        .card{background:${WHITE};border:1px solid ${RULE};border-radius:3px;overflow-x:auto}
-        .th{padding:6px 10px;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:${MUTED};font-weight:600;text-align:left;border-bottom:1px solid ${SLATE};white-space:nowrap}
+        .card{background:${PANEL};border:1px solid ${RULE};border-radius:6px;overflow-x:auto}
+        .th{padding:10px 12px;font-size:14px;color:${MUTED};font-weight:400;text-align:left;white-space:nowrap}
         .th.r{text-align:right}
-        .td{padding:9px 10px;border-bottom:1px solid ${RULE};color:${SLATE};font-size:12.5px;white-space:nowrap;vertical-align:top}
+        .td{padding:12px;color:${SLATE};font-size:15px;white-space:nowrap;vertical-align:top}
         .td.r{text-align:right}
         .td.ink{color:${INK}}
         .rowbtn{cursor:pointer}
-        .rowbtn:hover td{background:#FAF9F5}
-        .ghost{border:1px solid #C7C3B8;background:${WHITE};color:${SLATE};font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:4px 10px;border-radius:2px;cursor:pointer}
-        .ghost:hover{border-color:${SLATE}}
-        .primary{border:none;background:${GREEN};color:${WHITE};font-size:11px;font-weight:700;letter-spacing:.06em;padding:9px 18px;border-radius:2px;cursor:pointer}
+        .rowbtn:hover td{background:#13294A}
+        .ghost{border:1px solid #2B4567;background:none;color:${INK};font-size:14px;font-weight:500;padding:6px 12px;border-radius:5px;cursor:pointer}
+        .ghost:hover{border-color:#A6B5CA}
+        .primary{border:0;background:${BTN};color:#07142A;font-size:15px;font-weight:590;padding:10px 18px;border-radius:5px;cursor:pointer}
         .primary:disabled{opacity:.55;cursor:default}
-        .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:2px;border:1px solid ${RULE};color:${MUTED};white-space:nowrap}
-        .tag.warn{border-color:${RED};color:${RED}}
-        .invrow{display:flex;gap:14px;align-items:baseline;padding:6px 8px;border-bottom:1px solid ${RULE};cursor:pointer;font-size:12.5px}
-        .invrow:last-child{border-bottom:none}
-        .invrow:hover{background:#F1EFE8}
+        .pd:before{content:', '}
+        .tag{font-size:14px;color:${MUTED};white-space:nowrap}
+        .tag.warn{color:#EBC98A}
+        .invrow{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;padding:9px 8px;cursor:pointer;font-size:15px}
+        .invrow:hover{background:#13294A}
+        @media(max-width:760px){
+          h1{font-size:28px}
+          .list thead{display:none}
+          .list tbody{display:block}
+          .list tr.rowbtn{display:grid;grid-template-columns:30px 1fr auto;gap:2px 8px;padding:14px 14px}
+          .list tr.rowbtn td{display:block;padding:0;text-align:left;white-space:normal}
+          .list tr.rowbtn td:nth-child(1){grid-row:1/4}
+          .list tr.rowbtn td:nth-child(4),.list tr.rowbtn td:nth-child(5){grid-column:2/-1}
+          .list tr.rowbtn td:nth-child(5):before{content:'Last statement '}
+          .list tr.rowbtn td:nth-child(6){grid-column:2/-1;margin-top:8px}
+          .list tr:not(.rowbtn),.list tr:not(.rowbtn)>td{display:block}
+          .ghost{min-height:40px}
+          .print-doc{padding:18px 16px!important}
+          .print-doc .td,.print-doc .th{padding:8px 5px;white-space:normal}
+          .print-doc .pd:before{content:none}
+          .print-doc .td,.print-doc .th{font-size:14px}
+          .print-doc .pd{display:block;white-space:nowrap}
+          .stmt td:first-child,.stmt th:first-child{display:none}
+          .doc-r{text-align:left!important}
+          .invrow{display:grid;grid-template-columns:auto 1fr auto}
+          .invrow>:nth-child(3){grid-column:1/3;grid-row:2}
+          .invrow>:nth-child(4){grid-column:3;grid-row:2}
+          .invrow>:last-child{grid-column:3;grid-row:1;text-align:right}
+          .list tr.rowbtn:hover{background:#13294A}
+          .list tr.rowbtn td,.list tr.rowbtn:hover td{background:none!important}
+        }
         @media print{
           body *{visibility:hidden}
-          .print-doc,.print-doc *{visibility:visible}
-          .print-doc{position:absolute;left:0;top:0;width:100%;box-shadow:none!important;border:none!important;max-height:none!important;overflow:visible!important}
-          html,body{background:${WHITE}}
+          .print-doc,.print-doc *{visibility:visible;color:#000!important}
+          .print-doc{position:absolute;left:0;top:0;width:100%;background:#fff!important;border:0!important}
+          html,body{background:#fff}
         }
-      `}</style>
-      <div style={{ background: GREEN, color: WHITE, padding: '9px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10.5px', fontWeight: 600, letterSpacing: '.12em', flexWrap: 'wrap', gap: '4px' }}>
-        <span>{BIZ.toUpperCase()}</span>
-        <span style={{ fontWeight: 500, letterSpacing: '.08em' }}>SAMPLE · MADE-UP NAMES · AS OF {AS_OF_BANNER}</span>
+      ` }} />
+      <DemoLobby />
+      <div className={DEMO_PORTAL_ROOT_CLASS} style={{ maxWidth: '980px', margin: '0 auto', padding: '26px 18px 48px' }}>
+        <div className="biz">{BIZ}<span>Sample. Every name and number is made up. As of {AS_OF_LABEL}</span></div>
+        {children}
       </div>
-      <div className={DEMO_PORTAL_ROOT_CLASS} style={{ maxWidth: '880px', margin: '0 auto', padding: '30px 18px 40px' }}>{children}</div>
     </>
   )
 }
@@ -304,9 +313,9 @@ function buildModel(raw) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(27,32,39,.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', overflowY: 'auto' }}>
-      <div onClick={(e) => e.stopPropagation()} className="card" style={{ maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(27,32,39,.3)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 20px', borderBottom: `1px solid ${RULE}`, position: 'sticky', top: 0, background: WHITE, zIndex: 2 }}>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(5,15,28,.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', overflowY: 'auto' }}>
+      <div onClick={(e) => e.stopPropagation()} className="card" style={{ maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 24px 64px rgba(5,15,28,.3)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 20px', borderBottom: 0, position: 'sticky', top: 0, background: PANEL, zIndex: 2 }}>
           <h2 style={{ fontSize: '17px' }}>{title}</h2>
           <button onClick={onClose} style={{ border: 'none', background: 'none', fontSize: '15px', cursor: 'pointer', color: MUTED }}>✕</button>
         </div>
@@ -325,17 +334,17 @@ function RunModal({ list, onClose, run, setRun }) {
     return () => clearTimeout(t)
   }, [run, done, setRun])
   return (
-    <Modal title={done ? 'Done.' : 'Send statements'} onClose={() => onClose(done)}>
+    <Modal title={done ? 'Sent' : 'Send statements'} onClose={() => onClose(done)}>
       <div style={{ padding: '18px 20px' }}>
         {run === 'confirm' && (
           <>
-            <p style={{ fontSize: '13.5px', color: SLATE, lineHeight: 1.65, marginBottom: '16px' }}>
+            <p style={{ fontSize: '15px', color: SLATE, lineHeight: 1.65, marginBottom: '16px' }}>
               Send <b style={{ color: INK }}>{list.length} statements</b> from <b style={{ color: INK }}>{SENDER_EMAIL}</b>?
-              {list.some((c) => c.bouncing) && <> ({list.filter((c) => c.bouncing).length} will be held — their email is bouncing.)</>}
+              {list.some((c) => c.bouncing) && <> ({list.filter((c) => c.bouncing).length} will be held, their email bounced.)</>}
             </p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button className="ghost" onClick={() => onClose(false)}>CANCEL</button>
-              <button className="primary" onClick={() => setRun(0)}>SEND</button>
+              <button className="ghost" onClick={() => onClose(false)}>Cancel</button>
+              <button className="primary" onClick={() => setRun(0)}>Send</button>
             </div>
           </>
         )}
@@ -343,22 +352,22 @@ function RunModal({ list, onClose, run, setRun }) {
           <>
             <div style={{ maxHeight: '280px', overflowY: 'auto', border: `1px solid ${RULE}`, borderRadius: '3px', marginBottom: '14px' }}>
               {list.map((c, k) => (
-                <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 12px', borderBottom: `1px solid ${RULE}`, fontSize: '12px' }}>
-                  <span style={{ fontWeight: 600, color: k < run ? INK : '#B9BDC3' }}>{c.name}</span>
-                  <span style={{ color: k < run ? (c.bouncing ? RED : SLATE) : '#B9BDC3' }}>
-                    {k < run ? (c.bouncing ? 'held — bad email' : 'sent') : k === run ? 'sending…' : ''}
+                <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 12px', borderBottom: 0, fontSize: '14px' }}>
+                  <span style={{ fontWeight: 600, color: k < run ? INK : '#7F90AA' }}>{c.name}</span>
+                  <span style={{ color: k < run ? (c.bouncing ? RED : SLATE) : '#7F90AA' }}>
+                    {k < run ? (c.bouncing ? 'held, bad email' : 'sent') : k === run ? 'sending…' : ''}
                   </span>
                 </div>
               ))}
             </div>
             {done && (
-              <p style={{ fontSize: '13px', color: SLATE, lineHeight: 1.6, marginBottom: '14px' }}>
-                <b style={{ color: INK }}>{list.filter((c) => !c.bouncing).length} statements sent</b> (demo — nothing actually emailed).
+              <p style={{ fontSize: '15px', color: SLATE, lineHeight: 1.6, marginBottom: '14px' }}>
+                <b style={{ color: INK }}>{list.filter((c) => !c.bouncing).length} statements sent</b> (sample, nothing was emailed).
                 Replies come back to {SENDER_EMAIL}.
               </p>
             )}
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button className={done ? 'primary' : 'ghost'} onClick={() => onClose(done)}>{done ? 'DONE' : 'CLOSE'}</button>
+              <button className={done ? 'primary' : 'ghost'} onClick={() => onClose(done)}>{done ? 'Done' : 'Close'}</button>
             </div>
           </>
         )}
@@ -380,20 +389,20 @@ function InvoiceModal({ M, inv, onClose, sentInvoices, setSentInvoices }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '10px', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontFamily: serif, fontSize: '18px', fontWeight: 700, color: INK }}>{BIZ}</div>
-              <div style={{ fontSize: '11px', color: MUTED, lineHeight: 1.6, marginTop: '4px' }}>214 Mill Street · Rochester, NY 14614<br />(585) 555-0114 · {SENDER_EMAIL}</div>
+              <div style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginTop: '4px' }}>214 Mill Street, Rochester, NY 14614<br />(585) 555-0114<br />{SENDER_EMAIL}</div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '18px', letterSpacing: '.18em', color: SLATE, fontWeight: 300 }}>INVOICE</div>
-              <div style={{ fontSize: '11.5px', color: SLATE, marginTop: '4px' }}># {inv.doc_num}</div>
+              <div style={{ fontSize: '18px', color: SLATE, fontWeight: 590 }}>Invoice</div>
+              <div style={{ fontSize: '14px', color: SLATE, marginTop: '4px' }}># {inv.doc_num}</div>
             </div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', gap: '14px', flexWrap: 'wrap' }}>
             <div>
-              <div style={{ fontSize: '9.5px', letterSpacing: '.1em', color: MUTED, fontWeight: 700, marginBottom: '4px' }}>BILL TO</div>
-              <div style={{ fontSize: '12.5px', color: INK, fontWeight: 600 }}>{c.name}</div>
-              <div style={{ fontSize: '11.5px', color: SLATE }}>{c.contact}<br />{c.email}</div>
+              <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700, marginBottom: '4px' }}>Bill to</div>
+              <div style={{ fontSize: '15px', color: INK, fontWeight: 600 }}>{c.name}</div>
+              <div style={{ fontSize: '14px', color: SLATE }}>{c.contact}<br />{c.email}</div>
             </div>
-            <table style={{ width: 'auto', fontSize: '11.5px' }}>
+            <table style={{ width: 'auto', fontSize: '14px' }}>
               <tbody>
                 <tr><td style={{ padding: '2px 14px 2px 0', color: MUTED }}>Invoice date</td><td style={{ color: INK, textAlign: 'right' }}>{fmtD(inv.txn_date)}</td></tr>
                 <tr><td style={{ padding: '2px 14px 2px 0', color: MUTED }}>Terms</td><td style={{ color: INK, textAlign: 'right' }}>Net {c.terms_days}</td></tr>
@@ -416,19 +425,19 @@ function InvoiceModal({ M, inv, onClose, sentInvoices, setSentInvoices }) {
           </table>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px' }}>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '10px', letterSpacing: '.1em', color: MUTED, fontWeight: 700 }}>BALANCE DUE</div>
+              <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700 }}>Balance due</div>
               <div style={{ fontFamily: serif, fontSize: '25px', fontWeight: 700, color: INK }}>{money2(Number(inv.balance))}</div>
-              {Number(inv.balance) < Number(inv.amount) && <div style={{ fontSize: '11px', color: MUTED }}>of {money2(Number(inv.amount))} — partial payment received</div>}
+              {Number(inv.balance) < Number(inv.amount) && <div style={{ fontSize: '14px', color: MUTED }}>of {money2(Number(inv.amount))} , partly paid</div>}
             </div>
           </div>
         </div>
-        <div style={{ fontSize: '11px', color: MUTED, lineHeight: 1.6, marginBottom: '14px' }}>
-          Demo preview. In production this is the exact PDF QuickBooks generates for this invoice.
+        <div style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginBottom: '14px' }}>
+          Sample preview. In your portal this is the PDF QuickBooks makes.
         </div>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-          <button className="ghost" onClick={onClose}>CLOSE</button>
+          <button className="ghost" onClick={onClose}>Close</button>
           <button className="primary" disabled={sent} onClick={() => setSentInvoices((s) => ({ ...s, [inv.id]: true }))}>
-            {sent ? 'SENT' : 'SEND IT'}
+            {sent ? 'Sent' : 'Send it'}
           </button>
         </div>
       </div>
@@ -442,50 +451,51 @@ function StatementModal({ M, custId, onClose }) {
   if (!c) return null
   const pays = (M.paysByCust[c.id] || []).filter((p) => daysBetween(dt(p.date), AS_OF) <= 60).sort((a, b) => b.date.localeCompare(a.date))
   return (
-    <Modal title={`Statement — ${c.name}`} onClose={onClose}>
+    <Modal title={`Statement, ${c.name}`} onClose={onClose}>
       <div style={{ padding: '20px' }}>
         <div className="card print-doc" style={{ padding: '24px 26px', marginBottom: '14px', overflowX: 'visible' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '10px', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontFamily: serif, fontSize: '18px', fontWeight: 700, color: INK }}>{BIZ}</div>
-              <div style={{ fontSize: '11px', color: MUTED, lineHeight: 1.6, marginTop: '4px' }}>214 Mill Street · Rochester, NY 14614<br />(585) 555-0114 · {SENDER_EMAIL}</div>
+              <div style={{ fontSize: '14px', color: MUTED, lineHeight: 1.6, marginTop: '4px' }}>214 Mill Street, Rochester, NY 14614<br />(585) 555-0114<br />{SENDER_EMAIL}</div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '16px', letterSpacing: '.14em', color: SLATE, fontWeight: 300 }}>STATEMENT</div>
-              <div style={{ fontSize: '11.5px', color: SLATE, marginTop: '4px' }}>as of {fmtLong(AS_OF.toISOString().slice(0, 10))}</div>
+            <div className="doc-r" style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '16px', color: SLATE, fontWeight: 590 }}>Statement</div>
+              <div style={{ fontSize: '14px', color: SLATE, marginTop: '4px' }}>as of {fmtLong(AS_OF.toISOString().slice(0, 10))}</div>
             </div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '16px', gap: '14px', flexWrap: 'wrap' }}>
             <div>
-              <div style={{ fontSize: '9.5px', letterSpacing: '.1em', color: MUTED, fontWeight: 700, marginBottom: '4px' }}>FOR</div>
-              <div style={{ fontSize: '12.5px', color: INK, fontWeight: 600 }}>{c.name}</div>
-              <div style={{ fontSize: '11.5px', color: SLATE }}>{c.contact} · {c.email}</div>
+              <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700, marginBottom: '4px' }}>For</div>
+              <div style={{ fontSize: '15px', color: INK, fontWeight: 600 }}>{c.name}</div>
+              <div style={{ fontSize: '14px', color: SLATE }}>{c.contact}<br />{c.email}</div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '10px', letterSpacing: '.1em', color: MUTED, fontWeight: 700 }}>AMOUNT DUE</div>
+            <div className="doc-r" style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700 }}>Amount due</div>
               <div style={{ fontFamily: serif, fontSize: '25px', fontWeight: 700, color: INK }}>{money2(c.balance)}</div>
             </div>
           </div>
-          <table>
+          <table className="stmt">
             <thead><tr><th className="th">Date</th><th className="th">Invoice</th><th className="th">Due</th><th className="th r">Open balance</th></tr></thead>
             <tbody>
               {[...c.invs].sort((a, b) => a.txn_date.localeCompare(b.txn_date)).map((i) => (
                 <tr key={i.id}>
                   <td className="td">{fmtD(i.txn_date)}</td>
                   <td className="td ink" style={{ fontWeight: 600 }}>#{i.doc_num}</td>
-                  <td className="td" style={{ fontWeight: i.dpd > 0 ? 700 : 400, color: i.dpd > 0 ? INK : SLATE }}>{fmtD(i.due_date)}{i.dpd > 0 ? ` · ${i.dpd}d past due` : ''}</td>
+                  <td className="td" style={{ color: SLATE }}>{fmtD(i.due_date)}{i.dpd > 0 && <span className="pd">{i.dpd} days past due</span>}</td>
                   <td className="td r ink" style={{ fontWeight: 600 }}>{money2(Number(i.balance))}</td>
                 </tr>
               ))}
-              <tr style={{ background: '#EEEBE3' }}>
-                <td className="td ink" colSpan={3} style={{ fontWeight: 700 }}>Total due</td>
+              <tr style={{ background: '#0B1B2F' }}>
+                <td className="td" />
+                <td className="td ink" colSpan={2} style={{ fontWeight: 700 }}>Total due</td>
                 <td className="td r ink" style={{ fontWeight: 700, fontFamily: serif, fontSize: '15px' }}>{money2(c.balance)}</td>
               </tr>
             </tbody>
           </table>
           {pays.length > 0 && (
             <>
-              <div style={{ fontSize: '10px', letterSpacing: '.1em', color: MUTED, fontWeight: 700, margin: '14px 0 4px' }}>PAYMENTS RECEIVED — LAST 60 DAYS. THANK YOU.</div>
+              <div style={{ fontSize: '14px', color: MUTED, fontWeight: 700, margin: '14px 0 4px' }}>Payments received in the last 60 days. Thank you.</div>
               <table>
                 <tbody>
                   {pays.map((p) => (
@@ -499,15 +509,24 @@ function StatementModal({ M, custId, onClose }) {
               </table>
             </>
           )}
-          <div style={{ fontSize: '10.5px', color: MUTED, marginTop: '14px', lineHeight: 1.6 }}>
-            Questions about this statement? Reply to this email — it comes straight back to {SENDER} at {SENDER_EMAIL}.
+          <div style={{ fontSize: '14px', color: MUTED, marginTop: '14px', lineHeight: 1.6 }}>
+            Questions about this statement? Reply to this email and it goes to {SENDER}.
           </div>
         </div>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-          <button className="ghost" onClick={() => window.print()}>PRINT / PDF</button>
-          <button className="ghost" onClick={onClose}>CLOSE</button>
+          <button className="ghost" onClick={() => window.print()}>Print or PDF</button>
+          <button className="ghost" onClick={onClose}>Close</button>
         </div>
       </div>
     </Modal>
   )
 }
+
+const rows = (t) => shiftRows(sampleRows(ROWS, t))
+const MODEL = buildModel({
+  customers: rows('arp_customers'),
+  invoices: rows('arp_invoices'),
+  lines: rows('arp_invoice_lines'),
+  payments: rows('arp_payments'),
+  sendLog: rows('arp_send_log'),
+})

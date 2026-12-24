@@ -8,7 +8,7 @@ const PARTS = [
     title: 'One screen',
     lines: [
       'Profit on each ticket, job or order. What is on the shelf. What came in this week.',
-      'Built around how you run, with your own login.',
+      'Set up for your business, with your own login.',
     ],
   },
   {
