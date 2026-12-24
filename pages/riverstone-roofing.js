@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { Stages } from '../components/samples/TradePictures'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
 import { DEMO_EMBED_HIDE_LOBBY_CSS, getDemoEmbedServerProps, isDemoEmbedQuery } from '../lib/demoEmbed'
@@ -142,8 +143,12 @@ export default function RoofingPortal({ demoEmbed = false }) {
 
   return (
     <>
+      <SampleHead
+        title="Riverstone Roofing | Roofing sample"
+        description="Sample portal for a roofer: profit on every job, work ready to bill, and when the money lands. Made-up business."
+        path="/riverstone-roofing"
+      />
       <Head>
-        <title>{BIZ} — Management Portal Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
         {embedded ? <style>{DEMO_EMBED_HIDE_LOBBY_CSS}</style> : null}

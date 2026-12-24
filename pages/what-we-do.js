@@ -15,7 +15,7 @@ const PARTS = [
     title: 'Your software, connected',
     lines: [
       'QuickBooks, your register, your supplier\u2019s site. You keep all of it.',
-      'It updates every night. I never connect to your bank.',
+      'It updates every night. I never move money or touch your bank logins.',
     ],
   },
   {
@@ -37,7 +37,7 @@ const PARTS = [
 export default function WhatWeDo() {
   const router = useRouter()
   return (
-    <MarketingShell title="What You Get | JK No Jokes Financials">
+    <MarketingShell title="What You Get | JK No Jokes Financials" description="One portal for the software you already run, your books kept in QuickBooks, and answers by text.">
       <PageHero
         kicker="What we build"
         title="What you get."

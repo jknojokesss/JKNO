@@ -18,6 +18,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../../SampleHead'
 import { useRouter } from 'next/router'
 import SampleJkLogoLink from '../SampleJkLogoLink'
 import { isDemoEmbedQuery } from '../../../lib/demoEmbed'
@@ -982,10 +983,13 @@ export default function RivermillMarketPortal() {
 
   return (
     <>
+      <SampleHead
+        title="Rivermill Market | Store consignment sample"
+        description="Sample consignment tracker shared by a grocery and its brands: the register says what sold and both sides see the same numbers. Made-up business."
+        path="/rivermill-market"
+      />
       <Head>
-        <title>{`Rivermill Market: ${navLabel}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Sample consignment tracker shared by a grocery and its brands: the register says what sold, both sides see the same numbers, drop-offs are confirmed by the store, and it answers on WhatsApp." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={FONT_LINK} rel="stylesheet" />

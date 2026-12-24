@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
@@ -79,8 +80,12 @@ export default function RiverfallGowns() {
 
   return (
     <>
+      <SampleHead
+        title="Riverfall Gowns | Gowns and custom orders sample"
+        description="Sample portal for a gown shop: every order, fitting and deposit on one screen. Made-up business."
+        path="/riverfall-gowns"
+      />
       <Head>
-        <title>{BIZ} — Made-to-Order Retail Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>

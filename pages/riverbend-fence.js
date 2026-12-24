@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import { useRouter } from 'next/router'
 import { isDemoEmbedQuery } from '../lib/demoEmbed'
 import DemoFontLinks from '../components/DemoFontLinks'
@@ -1030,8 +1031,12 @@ export default function RiverbendFenceDemo() {
 
   return (
     <>
+      <SampleHead
+        title="Riverbend Fence Co. | Fencing and trade crews sample"
+        description="Sample for a fence company: log the job once and it lands in QuickBooks. Made-up business."
+        path="/riverbend-fence"
+      />
       <Head>
-        <title>{`${BIZ} — job entry portal`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>

@@ -1,5 +1,6 @@
 import { useState, Fragment } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
@@ -108,8 +109,12 @@ export default function ApplianceRepair() {
 
   return (
     <>
+      <SampleHead
+        title="Riverside Appliance Repair | Repair shop sample"
+        description="Sample portal for a repair shop: every job, its parts, its tech and its profit. Made-up business."
+        path="/appliance-repair"
+      />
       <Head>
-        <title>{BIZ} — Job Dashboard Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
         <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}html body{background:${BG}}::placeholder{color:#94A2B8}

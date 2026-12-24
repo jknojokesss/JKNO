@@ -41,7 +41,7 @@ export default function MarketingShell({ title, description, children }) {
         {description && <meta property="og:description" content={description} />}
         {title && <meta property="og:title" content={title} />}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://jknojokes.com" />
+        <meta property="og:url" content={`https://www.jknojokes.com${router.pathname}`} />
         <meta property="og:site_name" content="JK No Jokes Financials" />
         <meta property="og:image" content="https://www.jknojokes.com/marketing/share-card.png" />
         <meta property="og:image:width" content="1200" />

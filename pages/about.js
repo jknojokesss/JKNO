@@ -5,7 +5,7 @@ import { BOOKING_URL } from '../lib/marketing'
 export default function About() {
   const router = useRouter()
   return (
-    <MarketingShell title="About | JK No Jokes Financials">
+    <MarketingShell title="About | JK No Jokes Financials" description="One person builds the portal and keeps it: your QuickBooks and your tools on one screen, made for how you work.">
       <PageHero
         kicker="About"
         title="One person builds it and keeps it."

@@ -90,7 +90,7 @@ export default function MintCapital() {
   return (
     <>
       <Head>
-        <title>{BIZ} — Pipeline Command Center</title>
+        <title>{`${BIZ} | Pipeline Command Center`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />

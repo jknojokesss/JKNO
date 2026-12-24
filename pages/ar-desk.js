@@ -211,7 +211,7 @@ function Frame({ children }) {
   return (
     <>
       <Head>
-        <title>{BIZ} — Statements</title>
+        <title>{`${BIZ} | Statements`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>

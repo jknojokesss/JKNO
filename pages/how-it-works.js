@@ -24,7 +24,7 @@ const HOW = [
 export default function HowItWorks() {
   const router = useRouter()
   return (
-    <MarketingShell title="How It Works | JK No Jokes Financials">
+    <MarketingShell title="How It Works | JK No Jokes Financials" description="A 30-minute call, then a portal on your real numbers, adjusted until you trust it.">
       <PageHero
         kicker="How it works"
         title="How it works."

@@ -30,7 +30,7 @@ export function startHomeSample() {
     cap:'Latest tickets',
     trace:{name:'Adler',ns:3,detail:'Ticket 1042, 4 × 225/65R17',parts:[['Sale','$612.00',0],['-'],['Cost','$418.00',1],['='],['Profit','$194.00'],['QuickBooks',M,2,1]]},
     rows:[['Brenner','Ticket 1041, front brake pads','$285.00'],['Weiss','Ticket 1040, 2 × 205/55R16','$268.00'],['Feldman','Ticket 1039, oil change and filter','$89.00']]},
-   {tab:'Simcha hall',co:'Riverlight Hall',ini:'RH',nav:['This week','Events','Deposits','Vendors','Profit and loss'],title:'This week',day:'December 6 to 13',
+   {tab:'Event venue',co:'Riverlight Hall',ini:'RH',nav:['This week','Events','Deposits','Vendors','Profit and loss'],title:'This week',day:'December 6 to 13',
     src:[['cal','Booking calendar','Sun, Dec 6','Weiss wedding','Main hall','Doors open 6:00 PM','320 guests'],['doc','Caterer invoice','Dec 2','Invoice 4471','320 plates','At $38.00 a plate','$12,160.00'],['book','QuickBooks','Nov 12','Deposit received','$9,000.00','Event income',M],['chat','Phone and WhatsApp','Yesterday','Text from Mrs. Weiss','4:10 PM','Final count confirmed','320']],
     say:[['The event','comes from your booking calendar.'],['The cost','comes from the caterer invoice.'],['The deposit','is matched in QuickBooks.'],['The final count','came in by text.']],
     olab:'Booked this month',obig:'$86,400',okv:[['Events this week','4'],['Guests this week','870'],['Cash in the bank','$63,750','Up $8,300 this month']],

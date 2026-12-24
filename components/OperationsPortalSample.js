@@ -175,8 +175,6 @@ export default function OperationsPortalSample() {
   return (
     <div className={`op-sample-root${!hubOpen ? ' op-desk-open' : ''}${embedded ? ' op-embed' : ''}`}>
       <Head>
-        <title>Three businesses, one login · sample owner portal</title>
-        <meta name="description" content="Sample portal for an owner with several businesses: a tire shop, a property manager and a roofer, plus one cash picture across all of them. Made-up names." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={ADAR_FONT_LINK} rel="stylesheet" />

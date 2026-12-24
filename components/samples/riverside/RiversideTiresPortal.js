@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import Head from 'next/head'
+import SampleHead from '../../SampleHead'
 import { useRouter } from 'next/router'
 import DATA from '../../../data/riverside-tires.json'
 import { isDemoEmbedQuery } from '../../../lib/demoEmbed'
@@ -2616,8 +2617,12 @@ export default function RiversideTiresPortal() {
 
   return (
     <>
+      <SampleHead
+        title="Riverside Tires | Tire and auto repair sample"
+        description="Sample portal for a tire shop: profit on every ticket, stock on the rack, and books that match QuickBooks. Made-up business."
+        path="/riverside-tires"
+      />
       <Head>
-        <title>{`${BIZ} — ${navItem.label}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

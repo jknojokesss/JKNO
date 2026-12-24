@@ -1,6 +1,7 @@
 // The homepage. One screen idea: the tools a business already runs feed one
-// portal, shown as a working sample for four kinds of business, then the
-// books, the list of samples, WhatsApp and how to reach Jonathan.
+// portal, shown as a working sample for four kinds of business, then the same
+// numbers by text, the CRM, the books, the list of samples and how to reach
+// Jonathan.
 //
 // Copy rules Jonathan set: short, plain, first person. Nothing about debts,
 // late payers or "who owes you" up front. No "only one" claims, no competitor
@@ -13,10 +14,11 @@ import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketi
 import { Mark, SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
 import { HOME_CSS } from './home/homeStyles'
 import { startHomeSample } from './home/homeSample'
+import { PEOPLE, STATUSES } from './samples/riverpoint/riverpointData'
 
 const TRADES = [
   ['/riverside-tires', 'Tires and auto repair', 'Profit on every ticket'],
-  ['/riverlight-hall', 'Simcha hall and catering', 'Every event, deposit and balance'],
+  ['/riverlight-hall', 'Event venues and catering', 'Every event, deposit and balance'],
   ['/demo', 'Consignment and store accounts', 'What sold on every shelf'],
   ['/riverpoint-staffing', 'Staffing and recruiting', 'Who fits the job that just opened'],
   ['/northline-global', 'Import and distribution', 'In transit or ready to sell'],
@@ -26,6 +28,9 @@ const TRADES = [
   ['/westview-auto', 'Car sales and leasing', 'Every deal and its commission'],
   ['/operations-portal', 'More than one business', 'All of them on one screen'],
 ]
+
+// The CRM picture is the staffing sample's own list, so the two always agree.
+const STAGES = STATUSES.map((name) => ({ name, people: PEOPLE.filter((p) => p.status === name) }))
 
 // Same choices and the same /api/contact payload the homepage form has always sent.
 const FORM_TRADES = [
@@ -143,7 +148,7 @@ export default function HomeNewLook({ title, description }) {
         <meta property="og:description" content={description} />
         <meta property="og:title" content={title} />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://jknojokes.com" />
+        <meta property="og:url" content="https://www.jknojokes.com" />
         <meta property="og:site_name" content="JK No Jokes Financials" />
         <meta property="og:image" content="https://www.jknojokes.com/marketing/share-card.png" />
         <meta property="og:image:width" content="1200" />
@@ -164,8 +169,8 @@ export default function HomeNewLook({ title, description }) {
           <h1>All the software you run. One portal.</h1>
           <div>
             <p className="lead">
-              Keep your register, your supplier, QuickBooks and your phone. I wire them into one screen, and I keep
-              your books.
+              I put your register, supplier, QuickBooks and phone into one portal. Text your books on WhatsApp. Keep
+              your leads and clients in a CRM. And I keep the books.
             </p>
             <div className="cta">
               <a className="btn" href="#trades">
@@ -244,6 +249,47 @@ export default function HomeNewLook({ title, description }) {
           </div>
         </div>
 
+        <section className="w ask" id="ask">
+          <div>
+            <h2>Or text it.</h2>
+            <p className="sub">Ask on WhatsApp. It answers from the same numbers. Comes with the bookkeeping.</p>
+            <div className="qs" id="qs" />
+          </div>
+          <div className="chat" aria-live="polite">
+            <div className="bq" id="bq" />
+            <div className="ba" id="ba" />
+            <p className="note">Sample answers.</p>
+          </div>
+        </section>
+
+        <section className="w crm" id="crm">
+          <h2>A CRM for your leads.</h2>
+          <p className="sub">
+            Every person, where they stand and who to call next. This one is a staffing office. Yours follows your own
+            steps.
+          </p>
+          <ol className="steps">
+            {STAGES.map(({ name, people }) => (
+              <li key={name} className={name === 'Interviewing' ? 'on' : ''}>
+                <h3>
+                  {name} <em>{people.length}</em>
+                </h3>
+                <ul>
+                  {people.slice(0, 3).map((p) => (
+                    <li key={p.id}>
+                      {p.name}
+                      <span>{p.role}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <p className="more">
+            <a href="/riverpoint-staffing">Open the CRM sample</a>
+          </p>
+        </section>
+
         <section className="w state">
           <p>
             <b>Keep what you have.</b> I don&apos;t replace your register or your books. The portal reads them, and
@@ -285,19 +331,6 @@ export default function HomeNewLook({ title, description }) {
           <p className="more">
             <a href="/demos">See every sample</a>
           </p>
-        </section>
-
-        <section className="w ask" id="ask">
-          <div>
-            <h2>Or text it.</h2>
-            <p className="sub">Ask on WhatsApp. It answers from the same numbers. Comes with the bookkeeping.</p>
-            <div className="qs" id="qs" />
-          </div>
-          <div className="chat" aria-live="polite">
-            <div className="bq" id="bq" />
-            <div className="ba" id="ba" />
-            <p className="note">Sample answers.</p>
-          </div>
         </section>
 
         <div className="endwrap" id="about">

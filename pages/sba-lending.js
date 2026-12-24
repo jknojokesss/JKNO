@@ -1,5 +1,6 @@
 import { useState, Fragment } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import DemoBooksPanel from '../components/DemoBooksPanel'
@@ -86,8 +87,12 @@ export default function SbaLending() {
 
   return (
     <>
+      <SampleHead
+        title="Riverbank Funding | Business lending sample"
+        description="Sample portal for a loan broker: new leads, follow-ups, funded loans and fees. Made-up business."
+        path="/sba-lending"
+      />
       <Head>
-        <title>{BIZ} — Pipeline Dashboard Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
         <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}html body{background:${BG}}::placeholder{color:#94A2B8}
