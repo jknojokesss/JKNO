@@ -8,147 +8,156 @@
 // opened on a bare table and a visitor had to guess what was connected. This
 // is the screen that says it. Sample data is passed in by each page; nothing
 // here is fetched.
+//
+// Look: the navy portal from the homepage. No row of number boxes, no ruled
+// table, no coloured edges. One big number with the rest as plain pairs, the
+// tools as a line with green dots, the list as open rows, the chat as bare
+// bubbles. The theme prop is still accepted from each page, but only its
+// fonts are used, so every sample opens on the same screen.
 
 const CSS = `
-.opb{display:flex;flex-direction:column;gap:14px;margin-bottom:26px}
+.opb{display:flex;flex-direction:column;gap:30px;margin-bottom:34px;color:#F3F6FB;font-feature-settings:'cv01','ss03','cv11';max-width:1080px}
 .opb *{box-sizing:border-box}
-.opb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.opb-src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.opb-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.opb-two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
-.opb-item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:start;padding:13px 16px}
-.opb-match{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.opb-date{font-size:13px;color:#8492A8}
+.opb h2{font-size:27px;font-weight:590;letter-spacing:-.025em;line-height:1.15;margin-top:6px;max-width:30ch}
+.opb-src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;border-top:1px solid #1D3350;border-bottom:1px solid #1D3350;padding:14px 0}
+.opb-src b{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:560}
+.opb-src i{width:6px;height:6px;border-radius:50%;background:#5FD39A;flex:none}
+.opb-src em{font-style:normal;font-weight:400;color:#8492A8;font-size:12.5px;margin-left:auto;white-space:nowrap}
+.opb-src span{display:block;font-size:12.5px;color:#A6B5CA;line-height:1.45;margin-top:4px;padding-left:14px}
+.opb-nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 56px;align-items:end}
+.opb-big small{display:block;font-size:13.5px;color:#A6B5CA}
+.opb-big strong{display:block;font-size:58px;font-weight:590;letter-spacing:-.035em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.opb-big span{display:block;font-size:13px;color:#8492A8;margin-top:10px}
+.opb-pairs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:9px 0;align-items:baseline}
+.opb-pairs div+div{border-top:1px solid rgba(170,200,255,.08)}
+.opb-pairs dt{font-size:14px;color:#D3DCE9}
+.opb-pairs dd{font-size:17px;font-weight:590;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right}
+.opb-pairs small{grid-column:1 / -1;font-size:12.5px;color:#8492A8}
+.opb-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px 56px;align-items:start}
+.opb h3{font-size:15px;font-weight:590;letter-spacing:-.01em}
+.opb-sub{font-size:12.5px;color:#8492A8;margin-top:3px}
+.opb-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;padding:14px 0}
+.opb-item+.opb-item{border-top:1px solid rgba(170,200,255,.08)}
+.opb-item b{font-size:14.5px;font-weight:560;line-height:1.35}
+.opb-item strong{font-size:14.5px;font-weight:590;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.opb-item p{grid-column:1 / -1;font-size:13px;color:#A6B5CA;line-height:1.5;margin:0;max-width:62ch}
+.opb-item small{grid-column:1 / -1;font-size:12px;color:#8492A8;margin-top:3px}
+.opb-chat{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opb-q{align-self:flex-end;max-width:88%;border:1px solid #2B4567;border-radius:12px 12px 3px 12px;padding:9px 13px;font-size:14px;line-height:1.4}
+.opb-a{align-self:flex-start;max-width:94%;background:#0E2138;border:1px solid #1D3350;border-radius:12px 12px 12px 3px;padding:11px 13px;font-size:14px;line-height:1.55;color:#D3DCE9}
+.opb-a small{display:block;font-size:12px;color:#8492A8;margin-top:7px}
+.opb-match{display:flex;align-items:baseline;justify-content:space-between;gap:10px 32px;flex-wrap:wrap;border-top:1px solid #1D3350;padding-top:16px}
+.opb-match b{font-size:14.5px;font-weight:560}
+.opb-match p{font-size:13px;color:#8492A8;margin:3px 0 0}
+.opb-eq{display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums}
+.opb-eq span{color:#8492A8}
+.opb-eq b{font-weight:590}
+.opb-eq u{text-decoration:none;display:inline-flex;align-items:center;gap:7px;color:#D3DCE9}
+.opb-eq u:before{content:"";width:6px;height:6px;border-radius:50%;background:#5FD39A}
 @media(max-width:980px){
-  .opb-src,.opb-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .opb-two{grid-template-columns:minmax(0,1fr)}
+  .opb-src{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+  .opb-nums,.opb-two{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){
-  .opb-item{grid-template-columns:minmax(0,1fr) auto}
-  .opb-item .opb-tag{grid-column:1 / -1;justify-self:start}
+  .opb{gap:24px}
+  .opb h2{font-size:23px}
+  .opb-src{grid-template-columns:minmax(0,1fr)}
+  .opb-big strong{font-size:46px}
 }
 `
 
-const WA_GREEN = '#0B7A4B'
-
-export default function OnePortalBrief({ theme, date, title, sources, numbers, attention, chat, match }) {
-  const { accent, ink, muted, border, head, mono, ui, good = '#1E7A4A', warn = '#B0281C', soft = '#F5F3EE' } = theme
-  const card = { background: '#fff', border: `1px solid ${border}`, borderRadius: 8 }
-  const eyebrow = { fontFamily: mono, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: muted }
-  const tag = {
-    fontFamily: mono,
-    fontSize: 10,
-    fontWeight: 600,
-    letterSpacing: '0.04em',
-    color: ink,
-    background: soft,
-    border: `1px solid ${border}`,
-    borderRadius: 4,
-    padding: '3px 7px',
-    lineHeight: 1.3,
-    textAlign: 'center',
-  }
+export default function OnePortalBrief({ theme, date, title, sources, numbers, attention, chat, match, picture, pictureFirst }) {
+  const ui = (theme && theme.ui) || "'Inter', system-ui, sans-serif"
+  const [first, ...rest] = numbers
 
   return (
-    <section className="opb" style={{ fontFamily: ui, color: ink }}>
+    <section className="opb" style={{ fontFamily: ui }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
-      <div className="opb-head">
-        <div>
-          <div style={eyebrow}>{date}</div>
-          <h2 style={{ fontFamily: head, fontSize: 24, fontWeight: 600, lineHeight: 1.2, marginTop: 4 }}>{title}</h2>
-        </div>
-        <div style={{ fontSize: 13, color: muted }}>Nobody typed any of this in.</div>
+      <div>
+        <div className="opb-date">{date}</div>
+        <h2>{title}</h2>
       </div>
 
-      <div className="opb-src">
+      <div className="opb-src" aria-label="Feeding this portal">
         {sources.map((s) => (
-          <div key={s.name} style={{ ...card, padding: '12px 14px', borderTop: `3px solid ${accent}` }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontWeight: 600, fontSize: 14 }}>{s.name}</span>
-              <span style={{ fontFamily: mono, fontSize: 10, color: good, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                ● {s.synced}
-              </span>
-            </div>
-            <div style={{ fontSize: 12.5, color: muted, marginTop: 5, lineHeight: 1.4 }}>{s.detail}</div>
+          <div key={s.name}>
+            <b>
+              <i />
+              {s.name}
+              <em>{s.synced}</em>
+            </b>
+            <span>{s.detail}</span>
           </div>
         ))}
       </div>
+
+      {picture && pictureFirst ? <div>{picture}</div> : null}
 
       <div className="opb-nums">
-        {numbers.map((n) => (
-          <div key={n.label} style={{ ...card, padding: '14px 16px' }}>
-            <div style={eyebrow}>{n.label}</div>
-            <div
-              style={{
-                fontFamily: head,
-                fontSize: 28,
-                fontWeight: 700,
-                lineHeight: 1.1,
-                marginTop: 6,
-                color: n.tone === 'good' ? good : n.tone === 'warn' ? warn : ink,
-              }}
-            >
-              {n.value}
-            </div>
-            <div style={{ fontSize: 12, color: muted, marginTop: 6, lineHeight: 1.35 }}>{n.from}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="opb-two">
-        <div style={{ ...card, overflow: 'hidden' }}>
-          <div style={{ padding: '13px 16px', borderBottom: `1px solid ${border}`, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: head, fontSize: 17, fontWeight: 600 }}>Needs you today</span>
-            <span style={{ fontSize: 12, color: muted }}>Found by matching one system against another</span>
-          </div>
-          {attention.map((a, i) => (
-            <div key={a.text} className="opb-item" style={{ borderBottom: i < attention.length - 1 ? `1px solid ${border}` : 'none' }}>
-              <span className="opb-tag" style={tag}>{a.from}</span>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}>{a.text}</div>
-                <div style={{ fontSize: 12.5, color: muted, marginTop: 3, lineHeight: 1.45 }}>{a.why}</div>
-              </div>
-              <div style={{ fontFamily: mono, fontSize: 14, fontWeight: 600, color: a.tone === 'warn' ? warn : ink, whiteSpace: 'nowrap', textAlign: 'right' }}>
-                {a.amount}
-              </div>
+        <div className="opb-big">
+          <small>{first.label}</small>
+          <strong>{first.value}</strong>
+          <span>{first.from}</span>
+        </div>
+        <dl className="opb-pairs">
+          {rest.map((n) => (
+            <div key={n.label}>
+              <dt>{n.label}</dt>
+              <dd>{n.value}</dd>
+              <small>{n.from}</small>
             </div>
           ))}
+        </dl>
+      </div>
+
+      {picture && !pictureFirst ? <div>{picture}</div> : null}
+
+      <div className="opb-two">
+        <div>
+          <h3>Today</h3>
+          <div className="opb-sub">Found by matching one system against another.</div>
+          <div style={{ marginTop: 8 }}>
+            {attention.map((a) => (
+              <div key={a.text} className="opb-item">
+                <b>{a.text}</b>
+                <strong>{a.amount}</strong>
+                <p>{a.why}</p>
+                <small>From {a.from.toLowerCase().replace(/\s*\+\s*/g, ' and ')}</small>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div style={{ ...card, overflow: 'hidden' }}>
-          <div style={{ padding: '13px 16px', borderBottom: `1px solid ${border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontFamily: head, fontSize: 17, fontWeight: 600 }}>Or ask on WhatsApp</span>
-            <span style={{ fontFamily: mono, fontSize: 10, color: muted }}>{chat.time}</span>
-          </div>
-          <div style={{ background: '#EFEAE2', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ alignSelf: 'flex-end', maxWidth: '86%', background: '#D9FDD3', borderRadius: '10px 10px 2px 10px', padding: '8px 11px', fontSize: 13.5, lineHeight: 1.4, color: '#111B21' }}>
-              {chat.q}
-            </div>
-            <div style={{ alignSelf: 'flex-start', maxWidth: '92%', background: '#fff', borderRadius: '10px 10px 10px 2px', padding: '9px 11px', fontSize: 13.5, lineHeight: 1.5, color: '#111B21' }}>
+        <div>
+          <h3>Or text it</h3>
+          <div className="opb-sub">The same numbers answer on WhatsApp. {chat.time}.</div>
+          <div className="opb-chat">
+            <div className="opb-q">{chat.q}</div>
+            <div className="opb-a">
               {chat.a.map((line) => (
                 <div key={line}>{line}</div>
               ))}
-              <div style={{ fontSize: 11.5, color: WA_GREEN, fontWeight: 600, marginTop: 6 }}>{chat.source}</div>
+              <small>{chat.source}</small>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="opb-match" style={{ ...card, padding: '13px 16px', borderLeft: `3px solid ${good}` }}>
+      <div className="opb-match">
         <div>
-          <div style={{ fontSize: 14, fontWeight: 600 }}>{match.title}</div>
-          <div style={{ fontSize: 12.5, color: muted, marginTop: 2 }}>{match.note}</div>
+          <b>{match.title}</b>
+          <p>{match.note}</p>
         </div>
-        <div style={{ display: 'flex', gap: '6px 22px', flexWrap: 'wrap', fontFamily: mono, fontSize: 13 }}>
+        <div className="opb-eq">
           <span>
-            <span style={{ color: muted }}>This screen </span>
-            <b>{match.portal}</b>
+            This screen <b>{match.portal}</b>
           </span>
           <span>
-            <span style={{ color: muted }}>QuickBooks </span>
-            <b>{match.books}</b>
+            QuickBooks <b>{match.books}</b>
           </span>
-          <span style={{ color: good, fontWeight: 600 }}>Match</span>
+          <u>Match</u>
         </div>
       </div>
     </section>

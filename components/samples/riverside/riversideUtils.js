@@ -1,18 +1,18 @@
-export const THEME = { side: '#1E1C19', border: '#33302B', accent: '#B0281C', content: '#F2F0EA' }
+export const THEME = { side: '#050F1C', border: '#1D3350', accent: '#1D3350', content: '#081627' }
 export const C = {
-  paper: '#F2F0EA',
-  card: '#FFFFFF',
-  ink: '#1B1815',
-  sub: '#6A655C',
-  muted: '#9A9284',
-  hair: '#DBD5C7',
-  line: '#E6E1D6',
-  red: '#B0281C',
-  green: '#1C7A4E',
-  neg: '#b0483a',
+  paper: '#081627',
+  card: '#0E2138',
+  ink: '#F3F6FB',
+  sub: '#A6B5CA',
+  muted: '#8492A8',
+  hair: '#1D3350',
+  line: 'rgba(170,200,255,.10)',
+  red: '#F0A08C',
+  green: '#5FD39A',
+  neg: '#F0A08C',
 }
 
-export const ui = "'DM Sans', system-ui, sans-serif"
+export const ui = "'Inter', system-ui, sans-serif"
 /** Headings use the same face as body (no condensed / display fonts). */
 export const head = ui
 export const mono = ui
@@ -47,12 +47,12 @@ export function TieMark() {
 
 export const hcell = (align = 'left') => ({
   padding: '7px 12px',
-  fontSize: '9px',
+  fontSize: '12px',
   color: C.muted,
-  background: '#ECE7DD',
+  background: '#0B1B2F',
   fontWeight: 400,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
+  letterSpacing: '0',
+  textTransform: 'none',
   borderBottom: `1px solid ${C.hair}`,
   fontFamily: ui,
   textAlign: align,
@@ -62,7 +62,7 @@ export const cell = (align = 'left', extra = {}) => ({
   padding: '9px 12px',
   borderBottom: `1px solid ${C.line}`,
   color: C.ink,
-  fontSize: '11px',
+  fontSize: '12px',
   fontFamily: ui,
   textAlign: align,
   ...extra,

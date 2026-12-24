@@ -164,3 +164,52 @@ html:has(.marketing-site--jk) { background: #07142A; }
   border-color: var(--nl-line) !important;
   box-shadow: none !important;
 }
+
+/* ── Bar above every sample portal ─────────────────────────────────────── */
+.m-sample-lobby {
+  background: #07142a;
+  border-bottom: 1px solid rgba(170, 200, 255, 0.1);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.m-sample-lobby__inner {
+  max-width: none;
+  padding: 11px 24px;
+}
+.m-sample-lobby__brand {
+  color: #f3f6fb;
+}
+.m-sample-lobby__dot {
+  color: #f08a4b;
+}
+.m-sample-lobby__co {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #a6b5ca;
+}
+.m-sample-lobby__wa {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8492a8;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.m-sample-lobby__back,
+.m-sample-lobby__home {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #d3dce9;
+}
+.m-sample-lobby__home {
+  color: #a6b5ca;
+}
+@media (max-width: 760px) {
+  .m-sample-lobby__inner {
+    padding: 10px 14px;
+  }
+  .m-sample-lobby__wa {
+    display: none;
+  }
+}

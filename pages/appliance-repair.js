@@ -3,6 +3,7 @@ import Head from 'next/head'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
+import { Stages } from '../components/samples/TradePictures'
 import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -12,9 +13,9 @@ import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_U
 // Sample data — a demo by JK No Jokes Financials.
 // ─────────────────────────────────────────────────────────────────────────
 
-const DARK = '#1E2A38', BLUE = '#2C6E9B', ORANGE = '#E0813C', BG = '#EEF1F5'
-const INK = '#1F2A36', MUTED = '#647082', FAINT = '#97A3B2'
-const GREEN = '#2E7D52', RED = '#C0492F', CARD = '#FFFFFF'
+const DARK = '#050F1C', BLUE = '#8DB8FF', ORANGE = '#E5B96A', BG = '#081627'
+const INK = '#F3F6FB', MUTED = '#A6B5CA', FAINT = '#8492A8'
+const GREEN = '#5FD39A', RED = '#F0A08C', CARD = '#0E2138'
 const BOOK = 'https://calendly.com/jk-jknojokes/30min'
 const BIZ = 'Riverside Appliance Repair'
 const TECHS = ['Mike', 'Luis', 'Unassigned']
@@ -23,10 +24,10 @@ const LABOR_RATE = 90
 const usd0 = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US')
 
 const STATUS = {
-  waiting_part: ['#FBE7D3', '#B5651D', 'Waiting for part'],
-  scheduled:    ['#E1ECF5', BLUE, 'Going tomorrow'],
-  in_progress:  ['#FFF3D6', '#9A7B1E', 'In progress'],
-  done:         ['#E1F0E6', GREEN, 'Completed'],
+  waiting_part: ['#E5B96A', '#E5B96A', 'Waiting for part'],
+  scheduled:    ['#8DB8FF', BLUE, 'Going tomorrow'],
+  in_progress:  ['#E5B96A', '#E5B96A', 'In progress'],
+  done:         ['#5FD39A', GREEN, 'Completed'],
 }
 const STATUS_OPTS = [
   { v: 'scheduled', l: 'Going tomorrow' },
@@ -89,21 +90,21 @@ export default function ApplianceRepair() {
 
   const tabs = [{ id: 'jobs', label: 'Jobs' }, { id: 'techs', label: 'Techs' }, { id: 'financials', label: 'Financials' }]
   const serif = { fontFamily: DEMO_HEAD }
-  const lbl = { fontFamily: DEMO_MONO, fontSize: '9px', letterSpacing: '1.5px', color: FAINT }
-  const card = { background: CARD, border: '1px solid #DDE3EA', borderRadius: '6px', padding: '16px' }
-  const th = { fontFamily: DEMO_MONO, fontSize: '8px', letterSpacing: '1px', color: FAINT, textAlign: 'left', padding: '8px 10px', borderBottom: '1px solid #E2E7ED' }
-  const td = { fontSize: '12px', color: INK, padding: '9px 10px', borderBottom: '1px solid #EEF1F5', verticalAlign: 'top' }
-  const inp = { width: '100%', padding: '9px 10px', fontSize: '13px', fontFamily: DEMO_UI, border: '1px solid #CFD8E2', borderRadius: '5px', background: '#fff', color: INK, outline: 'none' }
-  const inpSm = { padding: '8px 9px', fontSize: '12px', fontFamily: DEMO_UI, border: '1px solid #CFD8E2', borderRadius: '5px', background: '#fff', color: INK, outline: 'none' }
+  const lbl = { fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1.5px', color: FAINT }
+  const card = { background: CARD, border: '1px solid #1D3350', borderRadius: '4px', padding: '16px' }
+  const th = { fontFamily: DEMO_MONO, fontSize: '8px', letterSpacing: '1px', color: FAINT, textAlign: 'left', padding: '8px 10px', borderBottom: '1px solid #1D3350' }
+  const td = { fontSize: '12px', color: INK, padding: '9px 10px', borderBottom: '1px solid #1D3350', verticalAlign: 'top' }
+  const inp = { width: '100%', padding: '9px 10px', fontSize: '13px', fontFamily: DEMO_UI, border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138', color: INK, outline: 'none' }
+  const inpSm = { padding: '8px 9px', fontSize: '12px', fontFamily: DEMO_UI, border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138', color: INK, outline: 'none' }
 
   const Kpi = ({ k, v, sub, color }) => (
-    <div style={{ ...card, flex: 1, minWidth: '150px' }}>
+    <div style={{ flex: 1, minWidth: '150px', padding: '4px 0' }}>
       <div style={lbl}>{k}</div>
       <div style={{ ...serif, fontSize: '26px', fontWeight: 600, color: INK, lineHeight: 1.1, marginTop: '4px' }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '10px', color: color || MUTED, marginTop: '4px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: color || MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
-  const Badge = ({ s }) => { const [bg, fg, t] = STATUS[s]; return <span style={{ background: bg, color: fg, fontFamily: DEMO_MONO, fontSize: '10px', padding: '2px 8px', borderRadius: '3px', whiteSpace: 'nowrap' }}>{t}</span> }
+  const Badge = ({ s }) => { const [bg, fg, t] = STATUS[s]; return <span style={{ background: bg, color: fg, fontFamily: DEMO_MONO, fontSize: '12px', padding: '2px 8px', borderRadius: '3px', whiteSpace: 'nowrap' }}>{t}</span> }
 
   return (
     <>
@@ -111,18 +112,18 @@ export default function ApplianceRepair() {
         <title>{BIZ} — Job Dashboard Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
-        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}body{background:${BG}}::placeholder{color:#A8B2BE}
+        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}html body{background:${BG}}::placeholder{color:#8492A8}
           .ar-shell{display:flex;min-height:100vh;min-width:0;max-width:100%;overflow-x:hidden}
           .ar-side{width:200px;flex-shrink:0;background:${DARK};display:flex;flex-direction:column;padding:20px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-          .ar-nav-btn{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:6px;border:none;background:transparent;color:#6A7A88;font-family:${DEMO_UI};font-size:13px;cursor:pointer;margin-bottom:2px}
-          .ar-nav-btn:hover{background:rgba(255,255,255,.06);color:#ccc}
-          .ar-nav-btn.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 ${ORANGE}}
+          .ar-nav-btn{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:4px;border:none;background:transparent;color:#A6B5CA;font-family:${DEMO_UI};font-size:13px;cursor:pointer;margin-bottom:2px}
+          .ar-nav-btn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
+          .ar-nav-btn.on{background:rgba(255,255,255,.09);color:#fff}
           .ar-main{flex:1;min-width:0;padding:28px 28px 60px;max-width:100%;overflow-x:hidden}
-          .bl-mtabs{display:none;position:sticky;z-index:18;background:${CARD};border-bottom:1px solid #DDE3EA;padding:8px 12px;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;scrollbar-width:none;margin-bottom:16px}
+          .bl-mtabs{display:none;position:sticky;z-index:18;background:${CARD};border-bottom:1px solid #1D3350;padding:8px 12px;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;scrollbar-width:none;margin-bottom:16px}
           .bl-mtabs::-webkit-scrollbar{display:none}
           .bl-mtabs::after{content:'';flex:0 0 8px}
-          .bl-mtab{flex-shrink:0;border:1px solid #DDE3EA;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;font-family:${DEMO_UI};cursor:pointer;background:${CARD};color:${MUTED};white-space:nowrap}
-          .bl-mtab.on{background:#FBEDE3;border-color:${ORANGE};color:${INK};font-weight:600}
+          .bl-mtab{flex-shrink:0;border:1px solid #1D3350;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;font-family:${DEMO_UI};cursor:pointer;background:${CARD};color:${MUTED};white-space:nowrap}
+          .bl-mtab.on{background:rgba(229,185,106,.10);border-color:${ORANGE};color:${INK};font-weight:600}
           @media(max-width:640px){
             .ar-side{display:none}
             .ar-main{padding:16px 14px 48px}
@@ -139,28 +140,28 @@ export default function ApplianceRepair() {
         <aside className="ar-side">
           <div style={{ paddingBottom: '20px' }}>
             <div style={{ fontFamily: DEMO_HEAD, fontSize: '16px', fontWeight: 600, color: '#fff', lineHeight: 1.2 }}>Riverside<br />Appliance</div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '9px', color: ORANGE, letterSpacing: '.18em', marginTop: '4px' }}>REPAIR</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: ORANGE, letterSpacing: '0', marginTop: '4px' }}>Repair</div>
           </div>
           <nav style={{ flex: 1 }}>
             {tabs.map(t => (
               <button key={t.id} className={`ar-nav-btn${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>
             ))}
           </nav>
-          <div style={{ borderTop: '1px solid #2A3440', paddingTop: '14px', marginTop: '8px' }}>
-            <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '9px', color: '#445058', lineHeight: 1.6 }}>
+          <div style={{ borderTop: '1px solid #2B4567', paddingTop: '14px', marginTop: '8px' }}>
+            <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: '#F3F6FB', lineHeight: 1.6 }}>
               SAMPLE DASHBOARD<br /><span style={{ color: ORANGE }}>JK No Jokes Financials</span>
             </div>
-            <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: ORANGE, color: '#fff', textDecoration: 'none', borderRadius: '5px', padding: '7px 12px', fontFamily: 'DM Mono, monospace', fontSize: '10px', letterSpacing: '1px' }}>Book a call</a>
+            <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: '#F3F6FB', color: '#07142A', textDecoration: 'none', borderRadius: '4px', padding: '7px 12px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px' }}>Book a call</a>
           </div>
         </aside>
 
         <main className="ar-main">
           <div className="ar-page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'24px', flexWrap:'wrap', gap:'8px' }}>
             <div>
-              <div style={{ fontFamily:'DM Mono, monospace', fontSize:'9px', color:FAINT, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'12px', color:FAINT, letterSpacing: '0', textTransform: 'none', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: DEMO_HEAD, fontSize:'22px', fontWeight:600, color:INK }}>{tabs.find(t=>t.id===tab)?.label || 'Dashboard'}</div>
             </div>
-            <div style={{ fontFamily:'DM Mono, monospace', fontSize:'10px', color:FAINT, background:'#EEF1F5', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'12px', color:FAINT, background:'#0B1B2F', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
           </div>
           <div className="bl-mtabs" role="tablist">
             {tabs.map((t) => (
@@ -180,9 +181,20 @@ export default function ApplianceRepair() {
               const doneTotal = doneJobs.reduce((t, j) => t + Number(j.charged || 0), 0)
               return (
                 <OnePortalBrief
-                  theme={{ accent: ORANGE, ink: INK, muted: MUTED, border: '#D9DFE7', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#EEF1F5' }}
+                  theme={{ accent: ORANGE, ink: INK, muted: MUTED, border: '#1D3350', head: DEMO_HEAD, mono: DEMO_MONO, ui: DEMO_UI, good: GREEN, warn: RED, soft: '#0B1B2F' }}
                   date="Tuesday, December 15 · 7:05 AM"
-                  title="Service calls, parts, the books and the phone, on one screen"
+                  title={`${open.length} jobs open. ${usd0(billed)} billed this month.`}
+                  pictureFirst
+                  picture={
+                    <Stages
+                      title="The job board"
+                      note="Each job with its tech, from the job board and the parts invoices"
+                      stages={STATUS_OPTS.map((s) => {
+                        const list = jobs.filter((j) => j.status === s.v)
+                        return { name: s.l, sub: `${list.length} ${list.length === 1 ? 'job' : 'jobs'}`, on: s.v === 'done', items: list.slice(0, 3).map((j) => ({ a: j.customer, b: `${j.tech} · ${usd0(j.charged)}` })) }
+                      })}
+                    />
+                  }
                   sources={[
                     { name: 'Job board', synced: 'Live', detail: `${open.length} open jobs, ${jobs.length - open.length} finished this month` },
                     { name: 'Parts supplier invoices', synced: '6:10 AM', detail: 'Each part lands on the job it was bought for' },
@@ -190,15 +202,15 @@ export default function ApplianceRepair() {
                     { name: 'Phone line', synced: 'Live', detail: '14 calls yesterday, 4 missed' },
                   ]}
                   numbers={[
-                    { label: 'Open jobs', value: String(open.length), from: 'on the job board' },
-                    { label: 'Waiting on parts', value: String(waiting.length), from: `${usd0(stuck)} you cannot bill yet · parts invoices`, tone: 'warn' },
                     { label: 'Billed this month', value: usd0(billed), from: 'across all jobs · QuickBooks' },
+                    { label: 'Open jobs', value: String(open.length), from: 'on the job board' },
+                    { label: 'Waiting on parts', value: String(waiting.length), from: `${usd0(stuck)} to bill once they land · parts invoices` },
                     { label: 'Profit this month', value: usd0(totalProfit), from: 'after parts and tech hours', tone: 'good' },
                   ]}
                   attention={[
-                    { from: 'Phone + jobs', text: "Tony's Diner called twice about the oven and nobody called back", why: 'The job is in progress with Luis. A restaurant with a dead oven calls the next shop on the list.', amount: '$410', tone: 'warn' },
-                    { from: 'Parts + jobs', text: `${waiting.length} jobs are stuck waiting for a part`, why: 'The compressor relay and the ice maker assembly were ordered Dec 11. The supplier shows both arriving Thursday.', amount: usd0(stuck) },
-                    { from: 'Jobs + books', text: `${doneJobs.length} finished jobs have not been invoiced`, why: 'The work is done and the parts are paid for. The invoices are drafted and waiting for your OK.', amount: usd0(doneTotal) },
+                    { from: 'Phone + jobs', text: "Tony's Diner called twice about the oven. A call back is due", why: 'The job is in progress with Luis. The calls and the job are side by side.', amount: '$410', tone: 'warn' },
+                    { from: 'Parts + jobs', text: `${waiting.length} jobs have parts arriving Thursday`, why: 'The compressor relay and the ice maker assembly were ordered Dec 11. The supplier shows both arriving Thursday.', amount: usd0(stuck) },
+                    { from: 'Jobs + books', text: `${doneJobs.length} finished jobs are ready to invoice`, why: 'The work is done and the parts are paid for. The invoices are drafted and waiting for your OK.', amount: usd0(doneTotal) },
                     { from: 'Phone', text: 'Four missed calls after 5 PM yesterday', why: 'Two are numbers you have never serviced, so they are new customers.', amount: '2 new' },
                   ]}
                   chat={{
@@ -217,25 +229,25 @@ export default function ApplianceRepair() {
               )
             })()}
             <div className="ar-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <Kpi k="OPEN JOBS" v={open.length} sub="In the pipeline" />
-              <Kpi k="WAITING ON PARTS" v={waiting.length} sub="Need a part ordered" color={ORANGE} />
-              <Kpi k="BILLED (MTD)" v={usd0(billed)} sub="Across all jobs" />
-              <Kpi k="PROFIT (MTD)" v={usd0(totalProfit)} sub="after parts + labor" color={GREEN} />
+              <Kpi k="Open jobs" v={open.length} sub="In the pipeline" />
+              <Kpi k="Waiting on parts" v={waiting.length} sub="Need a part ordered" color={ORANGE} />
+              <Kpi k="Billed (MTD)" v={usd0(billed)} sub="Across all jobs" />
+              <Kpi k="Profit (MTD)" v={usd0(totalProfit)} sub="after parts + labor" color={GREEN} />
             </div>
 
             <div style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                 <div>
                   <div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK }}>Job board</div>
-                  <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '10px', color: MUTED }}>Tap a job to add parts and hours.</div>
+                  <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: MUTED }}>Tap a job to add parts and hours.</div>
                 </div>
-                <button onClick={() => setAdding((a) => !a)} style={{ background: adding ? '#E2E7ED' : ORANGE, color: adding ? MUTED : '#fff', border: 'none', borderRadius: '5px', padding: '9px 14px', fontFamily: 'DM Mono, monospace', fontSize: '11px', letterSpacing: '1px', cursor: 'pointer' }}>
+                <button onClick={() => setAdding((a) => !a)} style={{ background: adding ? '#0B1B2F' : ORANGE, color: adding ? MUTED : '#fff', border: 'none', borderRadius: '4px', padding: '9px 14px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>
                   {adding ? '✕ CANCEL' : '+ NEW JOB'}
                 </button>
               </div>
 
               {adding && (
-                <div style={{ background: '#F7F9FB', border: '1px dashed #CFD8E2', borderRadius: '6px', padding: '14px', marginBottom: '14px' }}>
+                <div style={{ background: '#0E2138', border: '1px dashed #1D3350', borderRadius: '4px', padding: '14px', marginBottom: '14px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '10px' }}>
                     <input style={inp} placeholder="Customer" value={f.customer} onChange={(e) => setF({ ...f, customer: e.target.value })} />
                     <input style={inp} placeholder="Appliance / problem" value={f.appliance} onChange={(e) => setF({ ...f, appliance: e.target.value })} />
@@ -245,7 +257,7 @@ export default function ApplianceRepair() {
                     <input style={inp} type="number" placeholder="Labor cost $" value={f.labor} onChange={(e) => setF({ ...f, labor: e.target.value })} />
                     <input style={inp} type="number" placeholder="Charged customer $" value={f.charged} onChange={(e) => setF({ ...f, charged: e.target.value })} />
                   </div>
-                  <button onClick={addJob} style={{ marginTop: '12px', background: BLUE, color: '#fff', border: 'none', borderRadius: '5px', padding: '10px 18px', fontFamily: 'DM Mono, monospace', fontSize: '11px', letterSpacing: '1px', cursor: 'pointer' }}>ADD JOB →</button>
+                  <button onClick={addJob} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>ADD JOB →</button>
                 </div>
               )}
 
@@ -264,31 +276,31 @@ export default function ApplianceRepair() {
                           <tr>
                             <td style={{ ...td, cursor: 'pointer' }} onClick={() => { setExpanded(isOpen ? null : j.id); setLf({ type: 'part', desc: '', cost: '', hours: '' }) }}>
                               <div style={{ fontWeight: 600 }}><span style={{ color: ORANGE, marginRight: '4px' }}>{isOpen ? '▾' : '▸'}</span>{j.customer}</div>
-                              <div style={{ color: MUTED, fontSize: '11px', paddingLeft: '14px' }}>{j.appliance}</div>
+                              <div style={{ color: MUTED, fontSize: '12px', paddingLeft: '14px' }}>{j.appliance}</div>
                             </td>
                             <td style={{ ...td, color: MUTED }}>{j.tech}</td>
                             <td style={td}><Badge s={j.status} /></td>
-                            <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace', color: MUTED }}>{partsOf(j) ? usd0(partsOf(j)) : '—'}</td>
-                            <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace', color: MUTED }}>{laborOf(j) ? usd0(laborOf(j)) : '—'}</td>
-                            <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{usd0(costOf(j))}</td>
-                            <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{j.charged ? usd0(j.charged) : '—'}</td>
-                            <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace', fontWeight: 600, color: p >= 0 ? GREEN : RED }}>
-                              {usd0(p)}{j.status !== 'done' && <span style={{ color: FAINT, fontWeight: 400, fontSize: '9px' }}> est</span>}
+                            <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif', color: MUTED }}>{partsOf(j) ? usd0(partsOf(j)) : '—'}</td>
+                            <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif', color: MUTED }}>{laborOf(j) ? usd0(laborOf(j)) : '—'}</td>
+                            <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif' }}>{usd0(costOf(j))}</td>
+                            <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif' }}>{j.charged ? usd0(j.charged) : '—'}</td>
+                            <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600, color: p >= 0 ? GREEN : RED }}>
+                              {usd0(p)}{j.status !== 'done' && <span style={{ color: FAINT, fontWeight: 400, fontSize: '12px' }}> est</span>}
                             </td>
                           </tr>
                           {isOpen && (
                             <tr>
-                              <td colSpan={8} style={{ padding: '0 10px 14px', background: '#F7F9FB' }}>
-                                <div style={{ padding: '12px 14px', border: '1px solid #E2E7ED', borderRadius: '6px', background: '#fff' }}>
+                              <td colSpan={8} style={{ padding: '0 10px 14px', background: '#0E2138' }}>
+                                <div style={{ padding: '12px 14px', border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138' }}>
                                   <div style={{ ...lbl, marginBottom: '6px' }}>LINE ITEMS — parts &amp; labor on this job</div>
                                   {j.lines.length === 0 && <div style={{ fontSize: '12px', color: MUTED, padding: '4px 0 8px' }}>Nothing logged yet — add the first part or labor below.</div>}
                                   {j.lines.map((l, k) => (
-                                    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #EEF1F5' }}>
+                                    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #1D3350' }}>
                                       <span style={{ fontSize: '12px', color: INK }}>
-                                        <span style={{ background: l.type === 'labor' ? '#E1ECF5' : '#F0E6DA', color: l.type === 'labor' ? BLUE : '#9A5A24', fontFamily: 'DM Mono, monospace', fontSize: '8px', letterSpacing: '1px', padding: '2px 6px', borderRadius: '3px', marginRight: '8px' }}>{l.type === 'labor' ? 'LABOR' : 'PART'}</span>
+                                        <span style={{ background: l.type === 'labor' ? 'rgba(141,184,255,.08)' : '#0B1B2F', color: l.type === 'labor' ? BLUE : '#E5B96A', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '8px', letterSpacing: '1px', padding: '2px 6px', borderRadius: '3px', marginRight: '8px' }}>{l.type === 'labor' ? 'LABOR' : 'PART'}</span>
                                         {l.desc}
                                       </span>
-                                      <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '12px', color: MUTED }}>{usd0(l.cost)}</span>
+                                      <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: MUTED }}>{usd0(l.cost)}</span>
                                     </div>
                                   ))}
                                   <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -304,10 +316,10 @@ export default function ApplianceRepair() {
                                     ) : (
                                       <>
                                         <input style={{ ...inpSm, width: '120px' }} type="number" placeholder="Hours" value={lf.hours} onChange={(e) => setLf({ ...lf, hours: e.target.value })} />
-                                        <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '11px', color: MUTED }}>× ${LABOR_RATE}/hr = {usd0((Number(lf.hours) || 0) * LABOR_RATE)}</span>
+                                        <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: MUTED }}>× ${LABOR_RATE}/hr = {usd0((Number(lf.hours) || 0) * LABOR_RATE)}</span>
                                       </>
                                     )}
-                                    <button onClick={() => addLine(j.id)} style={{ background: GREEN, color: '#fff', border: 'none', borderRadius: '5px', padding: '8px 16px', fontFamily: 'DM Mono, monospace', fontSize: '11px', letterSpacing: '1px', cursor: 'pointer' }}>+ ADD</button>
+                                    <button onClick={() => addLine(j.id)} style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '8px 16px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>+ ADD</button>
                                   </div>
                                 </div>
                               </td>
@@ -327,10 +339,10 @@ export default function ApplianceRepair() {
         {tab === 'techs' && (
           <div style={card}>
             <div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK, marginBottom: '4px' }}>By technician</div>
-            <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '10px', color: MUTED, marginBottom: '12px' }}>Tap a tech to see the jobs they're on</div>
+            <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: MUTED, marginBottom: '12px' }}>Tap a tech to see the jobs they're on</div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
-                <thead><tr>{['TECH', 'OPEN JOBS', 'BILLED', 'PROFIT'].map((h, i) => <th key={h} style={{ ...th, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
+                <thead><tr>{['TECH', 'Open jobs', 'BILLED', 'PROFIT'].map((h, i) => <th key={h} style={{ ...th, textAlign: i ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
                 <tbody>
                   {TECHS.filter((t) => t !== 'Unassigned').map((t) => {
                     const tj = jobs.filter((j) => j.tech === t)
@@ -344,22 +356,22 @@ export default function ApplianceRepair() {
                           <td style={{ ...td, fontWeight: 600, cursor: 'pointer' }} onClick={() => setExpandedTech(isOpen ? null : t)}>
                             <span style={{ color: ORANGE, marginRight: '4px' }}>{isOpen ? '▾' : '▸'}</span>{t}
                           </td>
-                          <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{ob}</td>
-                          <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace' }}>{usd0(bl)}</td>
-                          <td style={{ ...td, textAlign: 'right', fontFamily: 'DM Mono, monospace', color: GREEN, fontWeight: 600 }}>{usd0(pr)}</td>
+                          <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif' }}>{ob}</td>
+                          <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif' }}>{usd0(bl)}</td>
+                          <td style={{ ...td, textAlign: 'right', fontFamily: 'Inter, system-ui, sans-serif', color: GREEN, fontWeight: 600 }}>{usd0(pr)}</td>
                         </tr>
                         {isOpen && (
                           <tr>
-                            <td colSpan={4} style={{ padding: '0 10px 14px', background: '#F7F9FB' }}>
-                              <div style={{ padding: '10px 14px', border: '1px solid #E2E7ED', borderRadius: '6px', background: '#fff' }}>
-                                <div style={{ ...lbl, marginBottom: '6px' }}>{t.toUpperCase()}'S JOBS</div>
+                            <td colSpan={4} style={{ padding: '0 10px 14px', background: '#0E2138' }}>
+                              <div style={{ padding: '10px 14px', border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138' }}>
+                                <div style={{ ...lbl, marginBottom: '6px' }}>{t.toUpperCase()}'S jobs</div>
                                 {tj.length === 0 ? <div style={{ fontSize: '12px', color: MUTED, padding: '4px 0' }}>No jobs assigned.</div> :
                                   tj.map((j) => (
-                                    <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '7px 0', borderBottom: '1px solid #EEF1F5' }}>
+                                    <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '7px 0', borderBottom: '1px solid #1D3350' }}>
                                       <span style={{ fontSize: '12px', color: INK }}><span style={{ fontWeight: 600 }}>{j.customer}</span> <span style={{ color: MUTED }}>· {j.appliance}</span></span>
                                       <span style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
                                         <Badge s={j.status} />
-                                        <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '12px', color: profitOf(j) >= 0 ? GREEN : RED, fontWeight: 600, minWidth: '60px', textAlign: 'right' }}>{usd0(profitOf(j))}</span>
+                                        <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: profitOf(j) >= 0 ? GREEN : RED, fontWeight: 600, minWidth: '60px', textAlign: 'right' }}>{usd0(profitOf(j))}</span>
                                       </span>
                                     </div>
                                   ))}
@@ -385,9 +397,9 @@ export default function ApplianceRepair() {
           const gross = billed - parts - labor
           const net = gross - totalExp
           const Row = ({ k, v, neg, bold, color }) => (
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 2px', borderBottom: '1px solid #EEF1F5' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 2px', borderBottom: '1px solid #1D3350' }}>
               <span style={{ fontSize: '13px', color: INK, fontWeight: bold ? 600 : 400 }}>{k}</span>
-              <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '13px', color: color || (neg ? RED : INK), fontWeight: bold ? 600 : 400 }}>{neg ? '−' : ''}{usd0(v)}</span>
+              <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '13px', color: color || (neg ? RED : INK), fontWeight: bold ? 600 : 400 }}>{neg ? '−' : ''}{usd0(v)}</span>
             </div>
           )
           return (
@@ -401,12 +413,12 @@ export default function ApplianceRepair() {
                 {exp.map(([k, v]) => <Row key={k} k={k} v={v} neg />)}
                 <Row k="Overhead" v={totalExp} neg bold />
               </div>
-              <div style={{ background: '#EAF3EE', border: '1px solid #CBE0D4', borderRadius: '6px', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '13px', letterSpacing: '1px', color: GREEN, fontWeight: 600 }}>NET PROFIT</span>
+              <div style={{ background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: '4px', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '13px', letterSpacing: '1px', color: GREEN, fontWeight: 600 }}>Net profit</span>
                 <span style={{ ...serif, fontSize: '24px', fontWeight: 700, color: GREEN }}>{usd0(net)}</span>
               </div>
               <div style={card}>
-                <div style={{ ...lbl, marginBottom: '8px' }}>QUICKBOOKS STATEMENT (SAMPLE)</div>
+                <div style={{ ...lbl, marginBottom: '8px' }}>QuickBooks statement (sample)</div>
                 <div style={{ fontSize: '12px', color: MUTED, lineHeight: 1.55, marginBottom: '12px' }}>
                   Synced nightly from QuickBooks.
                 </div>
@@ -416,9 +428,9 @@ export default function ApplianceRepair() {
                   ['Overhead', totalExp, totalExp],
                   ['Profit', net, net],
                 ].map(([label, portal, qbo], i) => (
-                  <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: i < 3 ? '1px solid #EEF1F5' : 'none', fontWeight: i === 3 ? 600 : 400 }}>
+                  <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: i < 3 ? '1px solid #1D3350' : 'none', fontWeight: i === 3 ? 600 : 400 }}>
                     <span style={{ fontSize: '13px', color: INK }}>{label}</span>
-                    <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '12px', color: i === 3 ? GREEN : INK }}>
+                    <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: '12px', color: i === 3 ? GREEN : INK }}>
                       {usd0(portal)} <span style={{ color: FAINT, marginLeft: '8px' }}>QBO {usd0(qbo)} ✓</span>
                     </span>
                   </div>

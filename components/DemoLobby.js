@@ -60,7 +60,7 @@ export default function DemoLobby({ suppress = false, hideAllSamplesLink = false
             </span>
             {!hideAllSamplesLink ? (
               <Link href="/demos" className="m-sample-lobby__back">
-                ← All samples
+                All samples
               </Link>
             ) : null}
             <Link href="/" className="m-sample-lobby__home">

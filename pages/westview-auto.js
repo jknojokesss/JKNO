@@ -18,18 +18,18 @@ const BIZ = 'Westview Auto Group'
 const AS_OF = '2026-12-10'
 
 // Fictitious store — warm neutral desk UI (not a copy of any one dealer site)
-const SIGNAL = '#C4923A'
-const INK = '#1A1A1A'
-const SLATE = '#3D3D3D'
-const MUTED = '#6B6B6B'
-const FAINT = '#9A9A9A'
-const PAPER = '#F7F5F0'
-const WHITE = '#FFFFFF'
-const RULE = '#E6E2DA'
-const RED = '#C44A32'
-const AMBER = '#B07A12'
-const GREEN = '#2D6A4A'
-const SIDEBAR = '#FFFFFF'
+const SIGNAL = '#E5B96A'
+const INK = '#F3F6FB'
+const SLATE = '#F3F6FB'
+const MUTED = '#A6B5CA'
+const FAINT = '#8492A8'
+const PAPER = '#081627'
+const WHITE = '#0E2138'
+const RULE = '#1D3350'
+const RED = '#F0A08C'
+const AMBER = '#E5B96A'
+const GREEN = '#5FD39A'
+const SIDEBAR = '#050F1C'
 
 const dt = (s) => new Date(s + 'T12:00:00')
 const fmtD = (s) => (s ? dt(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—')
@@ -346,8 +346,8 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
   }[fundingFilter]
 
   const lbl = { fontFamily: sans, fontSize: '12px', fontWeight: 600, color: MUTED }
-  const card = { background: WHITE, border: `1px solid ${RULE}`, borderRadius: '10px', padding: '18px 20px', boxShadow: '0 1px 2px rgba(26,26,26,.04)' }
-  const th = { fontFamily: sans, fontSize: '11px', fontWeight: 600, color: MUTED, textAlign: 'left', padding: '10px 10px', borderBottom: `1px solid ${RULE}` }
+  const card = { background: WHITE, border: `1px solid ${RULE}`, borderRadius: '4px', padding: '18px 20px', boxShadow: 'none' }
+  const th = { fontFamily: sans, fontSize: '12px', fontWeight: 600, color: MUTED, textAlign: 'left', padding: '10px 10px', borderBottom: `1px solid ${RULE}` }
   const td = { fontSize: '14px', color: INK, padding: '11px 10px', borderBottom: `1px solid ${PAPER}`, verticalAlign: 'top', ...tabNums }
 
   return (
@@ -365,20 +365,20 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
         <style>{`
           *{box-sizing:border-box;margin:0;padding:0}
           ${DEMO_RENDER_HINTS.replace(/font-family:[^;]+;/, `font-family:${sans};`)}
-          body{background:${PAPER};font-family:${sans};color:${INK}}
+          html body{background:${PAPER};font-family:${sans};color:${INK}}
           .bl-shell{display:flex;flex-direction:column;min-height:calc(100vh - ${embedded ? 0 : 72}px);font-family:${sans};width:100%;max-width:100%;min-width:0}
           .bl-body{display:flex;flex:1;min-width:0;width:100%;max-width:100%}
           .bl-side{width:232px;flex-shrink:0;background:${SIDEBAR};border-right:1px solid ${RULE};display:flex;flex-direction:column;padding:24px 16px 20px;position:sticky;top:${embedded ? 0 : 72}px;height:calc(100vh - ${embedded ? 0 : 72}px)}
-          .bl-nav{width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:none;background:transparent;color:${MUTED};font-size:14px;font-weight:500;cursor:pointer;margin-bottom:4px;font-family:${sans}}
+          .bl-nav{width:100%;text-align:left;padding:10px 12px;border-radius:4px;border:none;background:transparent;color:${MUTED};font-size:14px;font-weight:500;cursor:pointer;margin-bottom:4px;font-family:${sans}}
           .bl-nav:hover{background:${PAPER};color:${INK}}
-          .bl-nav.on{background:#F5F0E6;color:${INK};font-weight:600;box-shadow:inset 3px 0 0 ${SIGNAL}}
+          .bl-nav.on{background:#0B1B2F;color:${INK};font-weight:600}
           .bl-main{flex:1;min-width:0;padding:32px 32px 56px;max-width:1100px;width:100%}
           .bl-page-meta-mobile{display:none}
           .bl-mtabs{display:none;position:sticky;z-index:18;background:${WHITE};border-bottom:1px solid ${RULE};padding:8px 12px;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;scrollbar-width:none}
           .bl-mtabs::-webkit-scrollbar{display:none}
           .bl-mtabs::after{content:'';flex:0 0 8px}
           .bl-mtab{flex-shrink:0;border:1px solid ${RULE};border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;font-family:${sans};cursor:pointer;background:${WHITE};color:${MUTED};white-space:nowrap}
-          .bl-mtab.on{background:#F5F0E6;border-color:${SIGNAL};color:${INK};font-weight:600}
+          .bl-mtab.on{background:#0B1B2F;border-color:${SIGNAL};color:${INK};font-weight:600}
           .bl-chev{transition:transform .15s;display:inline-block;color:${FAINT}}
           .bl-chev.open{transform:rotate(90deg)}
           .bl-card-panel{min-width:0;max-width:100%;width:100%}
@@ -435,15 +435,15 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
               <p style={{ fontSize: '13px', color: MUTED, marginBottom: '14px', lineHeight: 1.5 }}>Deals come from the store&apos;s systems. QuickBooks syncs nightly.</p>
             </div>
             <h1 style={{ fontSize: '26px', fontWeight: 700, color: INK, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-              {tab === 'funding' && 'When do you get paid?'}
+              {tab === 'funding' && `${money0(M.commissionMtd)} in your check this month.`}
               {tab === 'desk' && 'Where each deal stands'}
               {tab === 'gross' && 'Cars sold vs money you earn'}
               {tab === 'books' && 'What QuickBooks shows'}
             </h1>
             {tab === 'funding' && (
               <p style={{ marginTop: '8px', fontSize: '15px', color: MUTED, maxWidth: '40rem', lineHeight: 1.5 }}>
-                If the bank takes too long to pay the store, your commission gets cut. Right now that is{' '}
-                <span style={{ color: SIGNAL, fontWeight: 700 }}>{money0(M.commissionAtRisk)}</span> at risk on slow deals.
+                {M.fundedThisMonth.length} deals paid. {money0(M.pendingCommission)} more comes in when the bank pays the store on {M.openCit.length} open deals.
+                The sooner the paperwork is complete, the more of each commission you keep.
               </p>
             )}
             {tab === 'gross' && (
@@ -456,17 +456,16 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
           {tab === 'funding' && (
             <>
-              <div className="bl-kpi-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
+              <div className="bl-kpi-row" style={{ display: 'flex', gap: '12px 44px', flexWrap: 'wrap', marginBottom: '24px', borderBottom: '1px solid rgba(170,200,255,.10)' }}>
                 {[
-                  { id: 'all', k: 'Waiting on bank', v: M.openCit.length, sub: money0(M.pendingCommission) + ' commission pending' },
-                  { id: 'missing', k: 'Lender still needs', v: M.withStips.length, sub: 'Paperwork missing', color: RED },
-                  { id: 'slow', k: 'Slow (6+ days)', v: M.tierRisk.length, sub: 'Commission reduced', color: AMBER },
+                  { id: 'all', k: 'With the bank', v: M.openCit.length, sub: money0(M.pendingCommission) + ' commission coming' },
+                  { id: 'missing', k: 'Paperwork to finish', v: M.withStips.length, sub: 'The lender asked for it' },
+                  { id: 'slow', k: '6 days or more', v: M.tierRisk.length, sub: 'Worth a push today' },
                   {
                     id: 'paid',
                     k: 'Paid this month',
                     v: M.fundedThisMonth.length,
                     sub: money0(M.commissionMtd) + ' in your check',
-                    color: GREEN,
                   },
                 ].map((x) => {
                   const active = x.id === 'paid' ? false : fundingFilter === x.id
@@ -489,8 +488,11 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                         minWidth: '0',
                         textAlign: 'left',
                         cursor: 'pointer',
-                        border: active ? `2px solid ${SIGNAL}` : `1px solid ${RULE}`,
-                        background: active ? '#FFFBF3' : WHITE,
+                        border: 'none',
+                        borderBottom: active ? '2px solid #F3F6FB' : '2px solid transparent',
+                        borderRadius: 0,
+                        padding: '4px 0 12px',
+                        background: 'none',
                         fontFamily: sans,
                       }}
                     >
@@ -545,7 +547,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                               </td>
                               <td style={td}>
                                 <div style={{ fontWeight: 600 }}>{d.customer}</div>
-                                <div style={{ fontSize: '11px', color: MUTED }}>{d.stock}</div>
+                                <div style={{ fontSize: '12px', color: MUTED }}>{d.stock}</div>
                               </td>
                               <td style={{ ...td, textAlign: 'right', color: d.fundingDays >= 6 ? RED : INK }}>{d.fundingDays}</td>
                               <td style={{ ...td, textAlign: 'right', color: d.tier < 100 ? AMBER : INK }}>{d.tier}%</td>
@@ -672,7 +674,7 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
                     </thead>
                     <tbody>
                       {M.mtd.map((d) => (
-                        <tr key={d.id} style={d.mini && d.front < 200 ? { background: '#FFF9F0' } : undefined}>
+                        <tr key={d.id} style={d.mini && d.front < 200 ? { background: '#0E2138' } : undefined}>
                           <td style={td}>{d.customer}</td>
                           <td style={td}>{dealTypeLabel(d.type)}</td>
                           <td style={{ ...td, textAlign: 'right' }}>{money0(d.front)}</td>
