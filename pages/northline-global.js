@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
@@ -91,8 +92,12 @@ export default function NorthlineGlobal({ demoEmbed = false }) {
 
   return (
     <>
+      <SampleHead
+        title="Northline Global | Import and distribution sample"
+        description="Sample portal for an importer: every order from factory to shelf, with what it really cost landed. Made-up business."
+        path="/northline-global"
+      />
       <Head>
-        <title>{BIZ} — Import & Distribution Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
         {demoEmbed ? <style>{DEMO_EMBED_HIDE_LOBBY_CSS}</style> : null}

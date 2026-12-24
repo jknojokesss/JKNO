@@ -37,6 +37,23 @@ export const HOME_CSS = `
 .nj h1{font-weight:590;font-size:clamp(38px,4.7vw,66px);line-height:1.04;letter-spacing:-.03em;max-width:10.5em}
 .nj .lead{font-size:clamp(16.5px,1.25vw,17.5px);line-height:1.58;color:var(--t2);max-width:33em;letter-spacing:-.006em}
 .nj .cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
+.nj .crm .sub{max-width:34em;line-height:1.6}
+.nj .steps{margin-top:44px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}
+.nj .steps>li{border-top:2px solid var(--line2);padding-top:14px}
+.nj .steps>li.on{border-top-color:var(--ok)}
+.nj .steps h3{font-size:16px;font-weight:590;letter-spacing:-.01em}
+.nj .steps h3 em{font-style:normal;font-weight:440;color:var(--t3);margin-left:5px;font-variant-numeric:tabular-nums}
+.nj .steps ul{margin-top:16px;display:grid;gap:13px;font-size:15px;line-height:1.35}
+.nj .steps ul span{display:block;margin-top:2px;font-size:13.5px;color:var(--t3)}
+@media (max-width:760px){
+.nj .steps{grid-template-columns:1fr;margin-top:30px}
+.nj .steps>li,.nj .steps>li.on{border-top:0;padding:9px 0 9px 20px;position:relative}
+.nj .steps>li:before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--t4)}
+.nj .steps>li.on:before{background:var(--ok);box-shadow:none}
+.nj .steps h3{display:flex;justify-content:space-between}
+.nj .steps>li:not(.on) ul{display:none}
+.nj .steps ul{margin-top:10px;gap:9px}
+}
 .nj .piece{margin-top:clamp(44px,4.4vw,64px)}
 .nj .srcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .nj .src{text-align:left;color:var(--t1);border-radius:4px;background:#0A1A33;box-shadow:inset 0 0 0 1px var(--line2);padding:15px 16px 16px;transition:box-shadow .2s;display:block;width:100%}

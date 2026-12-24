@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import SiteIcon from './SiteIcon'
 import { HOME_CSS } from './home/homeStyles'
 import { SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
 
@@ -35,13 +36,14 @@ export default function MarketingShell({ title, description, children }) {
   const router = useRouter()
   return (
     <div className="marketing-site marketing-site--jk">
+      <SiteIcon />
       <Head>
         {title && <title>{title}</title>}
         {description && <meta name="description" content={description} />}
         {description && <meta property="og:description" content={description} />}
         {title && <meta property="og:title" content={title} />}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://jknojokes.com" />
+        <meta property="og:url" content={`https://www.jknojokes.com${router.pathname}`} />
         <meta property="og:site_name" content="JK No Jokes Financials" />
         <meta property="og:image" content="https://www.jknojokes.com/marketing/share-card.png" />
         <meta property="og:image:width" content="1200" />

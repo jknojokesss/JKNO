@@ -12,6 +12,10 @@
 
 html:has(.marketing-site--jk) { background: #07142A; }
 
+/* globals.css paints every scrollbar gold on light grey; the navy pages get
+   navy ones. Client portals carry none of these classes and are unchanged. */
+html:has(.nj, .jk-rail, .m-sample-lobby, .nl-pay) { scrollbar-color: #2B4567 #07142A; scrollbar-width: thin; }
+
 .marketing-site.marketing-site--jk {
   --nl-bg: #07142A;
   --nl-panel: #0A1A33;

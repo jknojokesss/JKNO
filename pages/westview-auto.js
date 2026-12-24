@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import { useRouter } from 'next/router'
 import DemoLobby from '../components/DemoLobby'
 import DemoBooksPanel from '../components/DemoBooksPanel'
@@ -352,12 +353,13 @@ export default function WestviewAutoPortal({ demoEmbed = false }) {
 
   return (
     <>
+      <SampleHead
+        title="Westview Auto Group | Car sales and leasing sample"
+        description="Sample portal for a car sales desk: every deal, its paperwork and its commission, checked against QuickBooks. Made-up business."
+        path="/westview-auto"
+      />
       <Head>
-        <title>{BIZ} — Sales desk</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Westview Auto Group sales desk — funding, lender paperwork, and QuickBooks in one read-only view." />
-        <meta property="og:title" content="Westview Auto Group — Sales desk" />
-        <meta property="og:description" content="Which deals are holding your commission check?" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={FONT_LINK} rel="stylesheet" />

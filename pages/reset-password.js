@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import SiteIcon from '../components/SiteIcon'
 
 export default function ResetPassword() {
   const router = useRouter()
@@ -59,6 +60,7 @@ export default function ResetPassword() {
 
   return (
     <>
+      <SiteIcon />
       <Head><title>Reset Password — JK No Jokes</title></Head>
       <div style={{
         minHeight: '100vh', background: '#F7F4EF',

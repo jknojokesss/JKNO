@@ -4,7 +4,7 @@ export default function Landing() {
   return (
     <HomeNewLook
       title="JK No Jokes Financials | All the software you run. One portal."
-      description="Keep your register, your supplier, QuickBooks and your phone. I wire them into one portal built around how you work, and I keep your books. Open a sample, no sign-in."
+      description="Your books on WhatsApp, all your software in one portal, and a CRM for your leads and clients. I build it and I keep your books. Open a sample, no sign-in."
     />
   )
 }

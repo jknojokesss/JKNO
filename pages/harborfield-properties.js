@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI, DEMO_HEAD, DEMO_MONO } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
@@ -82,8 +83,12 @@ export default function HarborfieldProperties() {
 
   return (
     <>
+      <SampleHead
+        title="Harborfield Residential | Property management sample"
+        description="Sample portal for a property manager: rent, repairs and owner statements, unit by unit. Made-up business."
+        path="/harborfield-properties"
+      />
       <Head>
-        <title>{BIZ} — Property Management Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>

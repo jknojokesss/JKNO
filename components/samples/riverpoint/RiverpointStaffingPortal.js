@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../../SampleHead'
 import { useRouter } from 'next/router'
 import SampleJkLogoLink from '../SampleJkLogoLink'
 import { Stages } from '../TradePictures'
@@ -1080,10 +1081,13 @@ export default function RiverpointStaffingPortal() {
 
   return (
     <>
+      <SampleHead
+        title="Riverpoint Staffing | CRM sample"
+        description="Sample CRM for a staffing agency: every candidate, every open job, who fits which one and who to call back, with answers on WhatsApp. Made-up business."
+        path="/riverpoint-staffing"
+      />
       <Head>
-        <title>{`Riverpoint Staffing: ${navLabel}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Sample CRM for a staffing agency: every candidate, every open job, who fits which one, the office texts and the placement fees still owed, with answers on WhatsApp." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={FONT_LINK} rel="stylesheet" />

@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Head from 'next/head'
+import SampleHead from '../../SampleHead'
 import { useRouter } from 'next/router'
 import SampleJkLogoLink from '../SampleJkLogoLink'
 import { isDemoEmbedQuery } from '../../../lib/demoEmbed'
@@ -1110,10 +1111,13 @@ export default function RiverlightHallPortal() {
 
   return (
     <>
+      <SampleHead
+        title="Riverlight Hall &amp; Catering | Event venue sample"
+        description="Sample portal for an event venue and caterer: every event, deposit and balance, and what each event kept, with answers on WhatsApp. Made-up business."
+        path="/riverlight-hall"
+      />
       <Head>
-        <title>{`Riverlight Hall & Catering: ${navLabel}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Sample portal for a simcha hall and caterer: every event, who owes, profit per event and supplier bills on one screen, with answers on WhatsApp." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={FONT_LINK} rel="stylesheet" />

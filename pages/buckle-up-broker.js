@@ -571,7 +571,7 @@ export default function BuckleUpBrokerPortal({ demoEmbed = false }) {
   return (
     <>
       <Head>
-        <title>{BIZ} — Broker desk</title>
+        <title>{`${BIZ} | Broker desk`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="description" content="Private sample — which files are funded and which brokerage fees are still waiting." />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Head from 'next/head'
+import SampleHead from '../components/SampleHead'
 import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import OnePortalBrief from '../components/samples/OnePortalBrief'
@@ -608,16 +609,12 @@ export default function Demo({ demoEmbed = false }) {
 
   return (
     <>
+      <SampleHead
+        title="Summit Snacks Co. | Consignment sample"
+        description="Sample portal for a snack brand: what sold on every shelf, direct sales, and month-end tied to QuickBooks. Made-up business."
+        path="/demo"
+      />
       <Head>
-        <title>{`${BIZ} — Packaged snacks & consignment demo`}</title>
-        <meta name="description" content="Sample portal for a snack brand: consignment stores, direct channels, and month-end close tied to QuickBooks." />
-        <meta property="og:title" content="Summit Snacks Co. — packaged snacks & consignment demo" />
-        <meta property="og:description" content="Store partners, shelf counts, collections, and profit by channel, checked against the books every month." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.jknojokes.com/demo" />
-        <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Summit Snacks Co. — packaged snacks & consignment demo" />
-        <meta name="twitter:description" content="Store partners, shelf counts, collections, and profit by channel, checked against the books every month." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#F3F6FB" />
         <DemoFontLinks />
