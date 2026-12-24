@@ -69,14 +69,14 @@ export default function HarborfieldProperties() {
   const [tab, setTab] = useState('today')
   const [expanded, setExpanded] = useState(null)
 
-  const hcell = { padding: '7px 12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
-  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13px', fontFamily: DEMO_UI, ...extra })
+  const hcell = { padding: '7px 12px', fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', fontWeight: 600, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: DEMO_UI }
+  const cell = (extra = {}) => ({ padding: '10px 12px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: 'var(--fs-m,13px)', fontFamily: DEMO_UI, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
+      <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '6px' }}>{k}</div>
       <div style={{ fontFamily: DEMO_HEAD, fontSize: '26px', fontWeight: 600, color: color || INK, lineHeight: 1 }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, marginTop: '4px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
 
@@ -96,7 +96,7 @@ export default function HarborfieldProperties() {
         .main{flex:1;min-width:0;max-width:100%;padding:28px 32px 60px;overflow-y:auto;overflow-x:visible}
         .table-card{background:#0E2138;border:1px solid ${BORDER};border-radius:4px;max-width:100%;min-width:0}
         .table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-m,13px);font-weight:500;cursor:pointer;margin-bottom:2px}
         .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
         .nbtn.on{background:rgba(255,255,255,.09);color:#fff}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
@@ -107,7 +107,7 @@ export default function HarborfieldProperties() {
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:var(--demo-lobby-h, 56px);z-index:9;-webkit-overflow-scrolling:touch;scrollbar-width:none}
           .mobilenav::-webkit-scrollbar{display:none}
           .mobilenav::after{content:"";flex:0 0 8px}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${DEMO_UI};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-family:${DEMO_UI};font-size:var(--fs-s,12px);font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
@@ -134,10 +134,10 @@ export default function HarborfieldProperties() {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>December 2026 · as of Dec 15</div>
               {tab !== 'today' && <div style={{ fontFamily: DEMO_HEAD, fontSize: '22px', fontWeight: 600 }}>{NAV.find((n) => n.id === tab)?.label}</div>}
             </div>
-            <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {tab === 'today' && (
@@ -251,12 +251,12 @@ export default function HarborfieldProperties() {
                   <div key={d.unit} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', borderBottom: `1px solid #1D3350`, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '14px' }}>{d.unit}</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days past the 1st</div>
-                      <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.tenant} · {d.days} days past the 1st</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{d.contact}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, fontSize: '15px' }}>{money(d.owed)}</div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: d.days > 30 ? RED : AMBER, marginTop: '2px' }}>{d.step}</div>
+                      <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, color: d.days > 30 ? RED : AMBER, marginTop: '2px' }}>{d.step}</div>
                     </div>
                   </div>
                 ))}
@@ -279,13 +279,13 @@ export default function HarborfieldProperties() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' }}>
                         <div>
                           <div style={{ fontWeight: 600, fontSize: '15px' }}>{o.name}</div>
-                          <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{o.props}</div>
+                          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '2px' }}>{o.props}</div>
                         </div>
                         <div style={{ fontFamily: DEMO_MONO, fontWeight: 600, color: GREEN }}>{money(net)} net</div>
                       </div>
                     </button>
                     {open && (
-                      <div style={{ padding: '0 16px 14px', fontSize: '13px', color: MUTED, borderTop: `1px solid #1D3350` }}>
+                      <div style={{ padding: '0 16px 14px', fontSize: 'var(--fs-m,13px)', color: MUTED, borderTop: `1px solid #1D3350` }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Collected</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>{money(o.collected)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Repairs</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(o.repairs)}</span></div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Management fee ({o.feePct}%)</span><span style={{ fontFamily: DEMO_MONO, color: INK }}>−{money(fee)}</span></div>

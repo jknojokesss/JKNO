@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { Stages } from '../components/samples/TradePictures'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
@@ -23,7 +24,7 @@ const BIZ = 'Riverstone Roofing'
 const SIGNAL = '#8DB8FF'
 const SLATE = '#F3F6FB'
 const INK = '#F3F6FB'
-const STONE = '#8492A8'
+const STONE = '#94A2B8'
 const PAPER = '#081627'
 const WHITE = '#0E2138'
 const RULE = '#1D3350' // stone lightened for hairlines
@@ -151,7 +152,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
         *{box-sizing:border-box;margin:0;padding:0}
         html,body{background:${PAPER};max-width:100%}
         ${DEMO_RENDER_HINTS}
-        body{color:${SLATE};font-size:13px}
+        body{color:${SLATE};font-size:var(--fs-m,13px)}
         .shell{min-width:0;max-width:100%}
         table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
         h1,h2,h3{font-family:${serif};color:${INK};font-weight:600}
@@ -173,26 +174,26 @@ export default function RoofingPortal({ demoEmbed = false }) {
         .roof-cash-chart{flex:1.4 1 420px;min-width:0;max-width:100%}
         .roof-cash-aging{flex:1 1 340px;min-width:0;max-width:100%}
         .liab-card{flex:1 1 420px;min-width:360px}
-        .nbtn{display:block;width:100%;text-align:left;padding:10px 24px;border:none;background:transparent;color:#8492A8;font-size:12.5px;font-weight:500;letter-spacing:.02em;cursor:pointer;border-left:3px solid transparent}
+        .nbtn{display:block;width:100%;text-align:left;padding:10px 24px;border:none;background:transparent;color:#94A2B8;font-size:var(--fs-s2,12.5px);font-weight:500;letter-spacing:.02em;cursor:pointer;border-left:3px solid transparent}
         .nbtn:hover{color:${STONE}}
         .nbtn.on{color:#fff;background:rgba(255,255,255,.09)}
         .card{background:${WHITE};border:1px solid ${RULE};border-radius:3px}
-        .th{padding:6px 10px;font-size:12px;color:#8492A8;font-weight:500;text-align:left;white-space:nowrap}
+        .th{padding:6px 10px;font-size:var(--fs-s,12px);color:#94A2B8;font-weight:500;text-align:left;white-space:nowrap}
         .th.r{text-align:right}
-        .td{padding:8px 10px;color:${SLATE};font-size:12.5px;white-space:nowrap}
+        .td{padding:8px 10px;color:${SLATE};font-size:var(--fs-s2,12.5px);white-space:nowrap}
         .td.r{text-align:right}
         .td.ink{color:${INK}}
         .rowbtn{cursor:pointer}
         .rowbtn:hover td{background:#12294A}
         .seg{display:inline-flex;border:1px solid ${STONE};border-radius:3px;overflow:hidden}
-        .seg button{padding:6px 12px;border:none;background:${WHITE};color:${SLATE};font-size:12px;font-weight:500;cursor:pointer;border-right:1px solid ${RULE}}
+        .seg button{padding:6px 12px;border:none;background:${WHITE};color:${SLATE};font-size:var(--fs-s,12px);font-weight:500;cursor:pointer;border-right:1px solid ${RULE}}
         .seg button:last-child{border-right:none}
         .seg button.on{background:#fff;color:#07142A}
-        .flag{display:inline-block;color:#F0A08C;font-size:12px;font-weight:600;white-space:nowrap}
-        .ghost{border:1px solid ${STONE};background:${WHITE};color:${SLATE};font-size:12px;font-weight:600;letter-spacing:0;padding:4px 10px;border-radius:2px;cursor:pointer}
+        .flag{display:inline-block;color:#F0A08C;font-size:var(--fs-s,12px);font-weight:600;white-space:nowrap}
+        .ghost{border:1px solid ${STONE};background:${WHITE};color:${SLATE};font-size:var(--fs-s,12px);font-weight:600;letter-spacing:0;padding:4px 10px;border-radius:2px;cursor:pointer}
         .ghost:hover{border-color:${SLATE}}
         .clickable:hover{border-color:${SLATE}}
-        .chev{display:inline-block;width:14px;color:${MUTED};font-size:12px}
+        .chev{display:inline-block;width:14px;color:${MUTED};font-size:var(--fs-s,12px)}
         .bucket{cursor:pointer}
         .bucket:hover{background:#12294A}
         .bucket.on{background:#0B1B2F}
@@ -203,9 +204,12 @@ export default function RoofingPortal({ demoEmbed = false }) {
         @media(max-width:820px){
           .side{display:none}
           .main{padding:14px 14px 40px}
+          .seg{max-width:100%;overflow-x:auto}
+          .seg button{white-space:nowrap;flex:none;min-height:40px}
+          .roof-legend{white-space:normal!important}
           .topbar-sub{display:none}
           .mobilenav{display:flex;position:sticky;top:${embedded ? 34 : 72}px;z-index:9;background:#050F1C;overflow-x:auto;gap:2px;padding:0 8px;-webkit-overflow-scrolling:touch}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-size:12px;font-weight:600;padding:11px 10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-size:var(--fs-s,12px);font-weight:600;padding:11px 10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
           .mobilenav button.on{color:#fff;border-bottom-color:#fff}
           .job-margin-table .th:nth-child(n+5),.job-margin-table .td:nth-child(n+5){display:none}
           .job-margin-table .th:nth-child(9),.job-margin-table .td:nth-child(9){display:table-cell}
@@ -252,20 +256,20 @@ export default function RoofingPortal({ demoEmbed = false }) {
       <div className={`shell ${DEMO_PORTAL_ROOT_CLASS}`} id={embedded ? 'jk-embed-app' : undefined}>
         <aside className="side no-print jk-rail">
           <div className="jk-rail-brand"><b>Riverstone Roofing</b><span>Commercial roofing</span></div>
-          <button className="nbtn" onClick={() => setIntro(true)} style={{ fontSize: '13.5px' }}>The four questions</button>
+          <button className="nbtn" onClick={() => setIntro(true)} style={{ fontSize: 'var(--fs-m2,13.5px)' }}>The four questions</button>
           <div style={{ margin: '8px 10px 10px', borderTop: '1px solid rgba(201,196,184,.15)' }} />
           {NAV.map((n) => (
             <button key={n.id} className={'nbtn' + (tab === n.id ? ' on' : '')} onClick={() => { setTab(n.id); setExpanded(null) }}>{n.label}</button>
           ))}
-          <div style={{ margin: '16px 10px 6px', borderTop: '1px solid rgba(201,196,184,.15)', paddingTop: '16px', fontSize: '12px', color: '#A6B5CA', letterSpacing: '0' }}>For the sale</div>
+          <div style={{ margin: '16px 10px 6px', borderTop: '1px solid rgba(201,196,184,.15)', paddingTop: '16px', fontSize: 'var(--fs-s,12px)', color: '#A6B5CA', letterSpacing: '0' }}>For the sale</div>
           <button className={'nbtn' + (tab === 'buyer' ? ' on' : '')} onClick={() => setTab('buyer')} style={{ fontFamily: serif, fontSize: '14px' }}>Buyer Package</button>
         </aside>
 
         <main className="main">
-          <p className="no-print" style={{ fontSize: '12px', color: MUTED, marginBottom: '16px' }}>Sample, made-up numbers · as of {AS_OF_LABEL}</p>
+          <p className="no-print" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginBottom: '16px' }}>Sample, made-up numbers · as of {AS_OF_LABEL}</p>
           {intro && !embedded && M && <Intro M={M} onClose={closeIntro} />}
           {err && <div className="card" style={{ padding: '28px', color: INK }}>Couldn&rsquo;t load demo data: {err}</div>}
-          {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: '13px' }}>Loading job data…</div>}
+          {!err && !M && <div style={{ padding: '60px 0', color: MUTED, fontSize: 'var(--fs-m,13px)' }}>Loading job data…</div>}
           {M && tab === 'jobs' && <JobMargin M={M} groupBy={groupBy} setGroupBy={setGroupBy} jobFilter={jobFilter} setJobFilter={setJobFilter} expanded={expanded} setExpanded={setExpanded} />}
           {M && tab === 'wip' && <Wip M={M} />}
           {M && tab === 'cash' && <Cash M={M} />}
@@ -273,7 +277,7 @@ export default function RoofingPortal({ demoEmbed = false }) {
           {M && tab === 'buyer' && <Buyer M={M} />}
           {M && NEXT[tab] && (
             <div className="no-print" onClick={() => setTab(NEXT[tab].id)} style={{ marginTop: '28px', border: `1px solid ${RULE}`, background: WHITE, borderRadius: '3px', padding: '13px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', cursor: 'pointer' }}>
-              <span style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 500 }}>Next</span>
+              <span style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 500 }}>Next</span>
               <span style={{ fontFamily: serif, fontSize: '16px', fontWeight: 600, color: INK }}>{NEXT[tab].q} →</span>
             </div>
           )}
@@ -496,7 +500,7 @@ function Header({ q, lead, sub }) {
     <div style={{ marginBottom: '20px' }}>
       <h1 style={{ fontSize: '27px', letterSpacing: '-0.01em' }}>{q}</h1>
       {lead && <div style={{ color: INK, fontSize: '15px', fontWeight: 600, marginTop: '8px', maxWidth: '640px', lineHeight: 1.5 }}>{lead}</div>}
-      {sub && <div style={{ color: MUTED, fontSize: '13px', marginTop: '6px', maxWidth: '640px', lineHeight: 1.6 }}>{sub}</div>}
+      {sub && <div style={{ color: MUTED, fontSize: 'var(--fs-m,13px)', marginTop: '6px', maxWidth: '640px', lineHeight: 1.6 }}>{sub}</div>}
     </div>
   )
 }
@@ -515,7 +519,7 @@ function Intro({ M, onClose }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(3,8,16,.72)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px', overflowY: 'auto' }}>
       <div className="card" style={{ maxWidth: '680px', width: '100%', padding: '30px 34px 26px', boxShadow: 'none' }}>
-        <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '12px' }}>{BIZ}, a sample</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '12px' }}>{BIZ}, a sample</div>
         <p style={{ fontSize: '15px', color: INK, lineHeight: 1.55, marginBottom: '18px', maxWidth: '560px', fontWeight: 600 }}>
           AccuLynx runs the jobs. QuickBooks keeps the books. Neither one answers these four.
         </p>
@@ -523,12 +527,12 @@ function Intro({ M, onClose }) {
           {QS.map((x, i) => (
             <div key={x.id} className="card clickable" onClick={() => onClose(x.id)} style={{ padding: '14px 16px', cursor: 'pointer' }}>
               <div style={{ fontFamily: serif, fontSize: '15.5px', fontWeight: 700, color: INK, marginBottom: '6px' }}>{i + 1}. {x.q}</div>
-              <div style={{ fontSize: '12px', color: SLATE, lineHeight: 1.55 }}>{x.hook}</div>
+              <div style={{ fontSize: 'var(--fs-s,12px)', color: SLATE, lineHeight: 1.55 }}>{x.hook}</div>
             </div>
           ))}
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="ghost" style={{ background: '#fff', color: '#07142A', border: 'none', fontWeight: 600, padding: '9px 18px', fontSize: '12px' }} onClick={() => onClose('jobs')}>Start</button>
+          <button className="ghost" style={{ background: '#fff', color: '#07142A', border: 'none', fontWeight: 600, padding: '9px 18px', fontSize: 'var(--fs-s,12px)' }} onClick={() => onClose('jobs')}>Start</button>
         </div>
       </div>
     </div>
@@ -538,9 +542,9 @@ function Intro({ M, onClose }) {
 function Kpi({ k, v, sub, big, onClick }) {
   return (
     <div onClick={onClick} style={{ padding: '2px 0', flex: 1, minWidth: '150px', cursor: onClick ? 'pointer' : 'default' }}>
-      <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>{k}</div>
+      <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>{k}</div>
       <div style={{ fontFamily: serif, fontSize: big ? '30px' : '25px', fontWeight: 700, color: INK, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{v}</div>
-      {sub && <div style={{ fontSize: '12px', color: MUTED, marginTop: '5px' }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '5px' }}>{sub}</div>}
     </div>
   )
 }
@@ -568,13 +572,13 @@ function DraftInvoice({ d, onClose }) {
       <div style={{ padding: '18px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div>
-            <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700 }}>Bill to</div>
-            <div style={{ color: INK, fontWeight: 600, fontSize: '13.5px', marginTop: '3px' }}>{d.billTo}</div>
-            <div style={{ fontSize: '12px', color: SLATE }}>{d.jobLabel}</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700 }}>Bill to</div>
+            <div style={{ color: INK, fontWeight: 600, fontSize: 'var(--fs-m2,13.5px)', marginTop: '3px' }}>{d.billTo}</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', color: SLATE }}>{d.jobLabel}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700 }}>TERMS</div>
-            <div style={{ fontSize: '12.5px', color: SLATE, marginTop: '3px' }}>Net 30 · due {fmtD(addDays(AS_OF, 30).toISOString().slice(0, 10))}</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700 }}>TERMS</div>
+            <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: SLATE, marginTop: '3px' }}>Net 30 · due {fmtD(addDays(AS_OF, 30).toISOString().slice(0, 10))}</div>
           </div>
         </div>
         <table>
@@ -584,7 +588,7 @@ function DraftInvoice({ d, onClose }) {
             <tr style={{ background: '#0B1B2F' }}><td className="td ink" style={{ fontWeight: 700 }}>Total due</td><td className="td r ink" style={{ fontWeight: 700, fontFamily: serif, fontSize: '16px' }}>{money0(d.amount)}</td></tr>
           </tbody>
         </table>
-        <div style={{ fontSize: '12px', color: MUTED, lineHeight: 1.6, margin: '12px 0 16px' }}>
+        <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6, margin: '12px 0 16px' }}>
           Demo only. In production this draft lands in AccuLynx and syncs to QuickBooks.
         </div>
         <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
@@ -627,6 +631,21 @@ function JobMargin({ M, groupBy, setGroupBy, jobFilter, setJobFilter, expanded, 
       <Header q="Profit on every open job."
         lead={`${M.open.length} open jobs, ${money0(M.open.reduce((s, j) => s + j.cwc, 0))} under contract. ${openFlagged.length} are running over their estimate.`}
         sub="Estimated vs. actual cost, projected to completion at the current run rate." />
+      <div style={{ margin: '0 0 26px', maxWidth: '1100px' }}>
+        <Stages
+          title="Where each roof stands"
+          note="Every open job by how far along it is, from the job software and the supplier bills"
+          stages={[['Just started', 0, 0.25], ['Underway', 0.25, 0.6], ['Past halfway', 0.6, 0.9], ['Nearly done', 0.9, 1.01]].map(([name, lo, hi]) => {
+            const here = M.open.filter((j) => j.pct >= lo && j.pct < hi).sort((x, y) => y.cwc - x.cwc)
+            return {
+              name,
+              sub: `${here.length} ${here.length === 1 ? 'job' : 'jobs'} · ${moneyK(here.reduce((t, j) => t + j.cwc, 0))}`,
+              on: name === 'Nearly done',
+              items: here.slice(0, 3).map((j) => ({ a: j.name.split(' — ')[0], b: `${pct0(j.pct)} done · ${pct1(j.projMargin)} margin` })),
+            }
+          })}
+        />
+      </div>
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
         <Kpi k="Open jobs" v={M.open.length} sub={money0(M.open.reduce((s, j) => s + j.cwc, 0)) + ' under contract'} onClick={() => setJobFilter('open')} />
         <Kpi k="Running over estimate" v={openFlagged.length} sub="more than 5 points over" onClick={() => setJobFilter('flagged')} />
@@ -637,7 +656,7 @@ function JobMargin({ M, groupBy, setGroupBy, jobFilter, setJobFilter, expanded, 
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
         <div className="seg">{GROUPS.map(([id, label]) => <button key={id} className={groupBy === id ? 'on' : ''} onClick={() => setGroupBy(id)}>{label}</button>)}</div>
         <div className="seg">{[['flagged', 'Flagged only'], ['open', 'All open'], ['all', 'Open + closed']].map(([id, label]) => <button key={id} className={jobFilter === id ? 'on' : ''} onClick={() => setJobFilter(id)}>{label}</button>)}</div>
-        <div style={{ fontSize: '12px', color: MUTED }}>{rows.length} jobs · click a row for the cost breakdown</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>{rows.length} jobs · click a row for the cost breakdown</div>
       </div>
 
       <div className="card job-margin-table" style={{ overflowX: 'auto' }}>
@@ -664,7 +683,7 @@ function GroupRows({ g, groupBy, expanded, setExpanded }) {
     <>
       {g.key != null && (
         <tr style={{ background: '#0B1B2F' }}>
-          <td className="td ink" colSpan={8} style={{ fontWeight: 700, fontSize: '12px', letterSpacing: '0', textTransform: groupBy === 'type' ? 'capitalize' : 'none' }}>
+          <td className="td ink" colSpan={8} style={{ fontWeight: 700, fontSize: 'var(--fs-s,12px)', letterSpacing: '0', textTransform: groupBy === 'type' ? 'capitalize' : 'none' }}>
             {groupBy === 'type' ? TYPE_LABEL[g.key] || g.key : g.key} · {g.rows.length} jobs
           </td>
           <td className="td r" style={{ fontWeight: 700 }}>{pct1(g.rows.reduce((s, j) => s + j.projMargin * j.cwc, 0) / Math.max(1, g.rows.reduce((s, j) => s + j.cwc, 0)))}</td>
@@ -707,7 +726,7 @@ function DrillIn({ j }) {
   return (
     <div style={{ background: '#0E2138', padding: '16px 22px 18px', display: 'flex', gap: '36px', flexWrap: 'wrap' }}>
       <div style={{ minWidth: '320px', flex: 1 }}>
-        <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '10px' }}>Cost, estimated and actual{j.status !== 'completed' && ` at ${pct0(j.pct)} complete`}</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '10px' }}>Cost, estimated and actual{j.status !== 'completed' && ` at ${pct0(j.pct)} complete`}</div>
         {cats.map(([key, label]) => {
           const w = j.ws.find((x) => x.category === key)
           if (!w) return null
@@ -716,33 +735,33 @@ function DrillIn({ j }) {
           const hot = act > paceEst * 1.06
           return (
             <div key={key} style={{ display: 'grid', gridTemplateColumns: '86px 1fr 150px', gap: '10px', alignItems: 'center', marginBottom: '7px' }}>
-              <div style={{ fontSize: '12px', color: SLATE }}>{label}</div>
+              <div style={{ fontSize: 'var(--fs-s,12px)', color: SLATE }}>{label}</div>
               <div style={{ position: 'relative', height: '14px' }}>
                 <div style={{ position: 'absolute', inset: 0, width: `${(est / maxV) * 100}%`, background: STONE, opacity: .45, borderRadius: '1px' }} />
                 <div style={{ position: 'absolute', top: '3px', bottom: '3px', width: `${(act / maxV) * 100}%`, background: hot ? INK : SLATE, borderRadius: '1px' }} />
               </div>
-              <div style={{ fontSize: '12px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: hot ? INK : SLATE, fontWeight: hot ? 700 : 400 }}>
+              <div style={{ fontSize: 'var(--fs-s,12px)', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: hot ? INK : SLATE, fontWeight: hot ? 700 : 400 }}>
                 {money0(act)} <span style={{ color: MUTED, fontWeight: 400 }}>/ {money0(est)} est</span>
               </div>
             </div>
           )
         })}
-        <div style={{ fontSize: '12px', color: MUTED, marginTop: '8px' }}>Solid bar = actual to date · pale bar = full-job estimate{j.status !== 'completed' && ' · bold line = category pacing over estimate'}</div>
+        <div className="roof-legend" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '8px' }}>Solid bar = actual to date · pale bar = full-job estimate{j.status !== 'completed' && ' · bold line = category pacing over estimate'}</div>
       </div>
       <div style={{ minWidth: '260px' }}>
-        <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '10px' }}>What moved the number</div>
-        {j.cos.length === 0 && j.supps.length === 0 && <div style={{ fontSize: '12px', color: MUTED }}>No change orders or supplements on this job.</div>}
+        <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '10px' }}>What moved the number</div>
+        {j.cos.length === 0 && j.supps.length === 0 && <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>No change orders or supplements on this job.</div>}
         {j.cos.map((c) => (
-          <div key={'co' + c.id} style={{ fontSize: '12px', marginBottom: '6px' }}>
+          <div key={'co' + c.id} style={{ fontSize: 'var(--fs-s,12px)', marginBottom: '6px' }}>
             <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(c.amount))}</span> CO — {c.description} <span style={{ color: MUTED }}>({fmtD(c.approved_at)})</span>
           </div>
         ))}
         {j.supps.map((s) => (
-          <div key={'s' + s.id} style={{ fontSize: '12px', marginBottom: '6px' }}>
+          <div key={'s' + s.id} style={{ fontSize: 'var(--fs-s,12px)', marginBottom: '6px' }}>
             <span style={{ color: INK, fontWeight: 600 }}>{money0(Number(s.amount))}</span> supplement — {s.description} <span style={{ color: MUTED }}>({s.status}{s.status === 'approved' ? ' · NOT YET BILLED' : ''})</span>
           </div>
         ))}
-        <div style={{ marginTop: '12px', fontSize: '12px', color: SLATE }}>Crew: <b>{j.crew}</b> · PM: <b>{j.pm}</b> · {CLASS_LABEL[j.revenue_class]}</div>
+        <div style={{ marginTop: '12px', fontSize: 'var(--fs-s,12px)', color: SLATE }}>Crew: <b>{j.crew}</b> · PM: <b>{j.pm}</b> · {CLASS_LABEL[j.revenue_class]}</div>
       </div>
     </div>
   )
@@ -768,14 +787,14 @@ function Wip({ M }) {
       {/* SIGNAL use 3 of 3 (shared with the variance flag): the over/under-billed totals */}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
         <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: '1px solid #1D3350' }}>
-          <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Earned, not billed yet</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Earned, not billed yet</div>
           <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.under)}</div>
-          <div style={{ fontSize: '12px', color: MUTED, marginTop: '4px' }}>counted as earned on paper, but not in your bank yet</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>counted as earned on paper, but not in your bank yet</div>
         </div>
         <div className="card" style={{ padding: '14px 18px', flex: 1, minWidth: '190px', borderTop: '1px solid #1D3350' }}>
-          <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Billed ahead of the work</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 600, marginBottom: '6px' }}>Billed ahead of the work</div>
           <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 700, color: SIGNAL, fontVariantNumeric: 'tabular-nums' }}>{money0(t.over)}</div>
-          <div style={{ fontSize: '12px', color: MUTED, marginTop: '4px' }}>cash collected for work still to be done</div>
+          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>cash collected for work still to be done</div>
         </div>
         <Kpi k="Open contract value" v={moneyK(t.cwc)} sub={`${M.wip.length} jobs in progress`} />
         <Kpi k="Est. cost to complete" v={moneyK(t.etc)} sub="at current run rates" />
@@ -783,15 +802,15 @@ function Wip({ M }) {
 
       {actionable.length > 0 && (
         <div className="card" style={{ marginBottom: '18px' }}>
-          <SectionTitle t={`${actionable.length} jobs have earned revenue you haven't invoiced`} right={<span style={{ fontSize: '12px', color: MUTED }}>worth {money0(actionable.reduce((s, j) => s + j.under, 0))}</span>} />
+          <SectionTitle t={`${actionable.length} jobs have earned revenue you haven't invoiced`} right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>worth {money0(actionable.reduce((s, j) => s + j.under, 0))}</span>} />
           {actionable.map((j) => (
             <div key={j.id} className="rowbtn" onClick={() => draftFor(j)} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '9px 16px', borderTop: `1px solid ${RULE}`, cursor: 'pointer' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ color: INK, fontWeight: 600, fontSize: '12.5px' }}>{j.job_no}</span>
-                <span style={{ color: SLATE, fontSize: '12.5px' }}> — {j.name}</span>
-                <span style={{ color: MUTED, fontSize: '12px' }}> · {pct0(j.pct)} complete, billed {pct0(j.billed / Math.max(1, j.earned))} of earned</span>
+                <span style={{ color: INK, fontWeight: 600, fontSize: 'var(--fs-s2,12.5px)' }}>{j.job_no}</span>
+                <span style={{ color: SLATE, fontSize: 'var(--fs-s2,12.5px)' }}> — {j.name}</span>
+                <span style={{ color: MUTED, fontSize: 'var(--fs-s,12px)' }}> · {pct0(j.pct)} complete, billed {pct0(j.billed / Math.max(1, j.earned))} of earned</span>
               </div>
-              <div style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 700, fontSize: '13px' }}>{money0(j.under)}</div>
+              <div style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 700, fontSize: 'var(--fs-m,13px)' }}>{money0(j.under)}</div>
               <button className="ghost no-print" onClick={(e) => { e.stopPropagation(); draftFor(j) }}>Draft invoice</button>
             </div>
           ))}
@@ -803,7 +822,7 @@ function Wip({ M }) {
           <button className="ghost no-print" onClick={() => setShowSchedule(!showSchedule)}>{showSchedule ? 'COLLAPSE' : 'Show the full schedule'}</button>
         } />
         {!showSchedule && (
-          <div style={{ padding: '0 16px 14px', fontSize: '12px', color: MUTED }}>
+          <div style={{ padding: '0 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>
             The full job-by-job breakdown (contract, cost, earned, billed, ahead or behind) is one click away.
           </div>
         )}
@@ -881,7 +900,7 @@ function Cash({ M }) {
       </div>
 
       <div className="card" style={{ marginBottom: '18px', maxWidth: '100%' }}>
-        <SectionTitle t="Rolling 13-week forecast" right={<span style={{ fontSize: '12px', color: MUTED }}>expected collections vs. committed AP + payroll</span>} />
+        <SectionTitle t="Rolling 13-week forecast" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>expected collections vs. committed AP + payroll</span>} />
         <div style={{ padding: '4px 16px 14px' }}>
           <div className="roof-hscroll roof-hscroll--13wk">
           <svg viewBox="0 0 780 190" style={{ display: 'block' }}>
@@ -908,7 +927,7 @@ function Cash({ M }) {
             <text x={20} y={170} fontSize="9.5" fill={MUTED} fontFamily={sans}>cash balance →</text>
           </svg>
           </div>
-          <div style={{ fontSize: '12px', color: MUTED, marginTop: '4px' }}>
+          <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>
             Dark bars: money expected in (unpaid invoices plus claim timing). Stone bars: bills owed plus payroll. Net printed under each week; line is the running balance. <b style={{ color: SLATE }}>Click a week to see what lands in it.</b> Insurance claims in adjuster review are modeled at due + 45 days.{M.excludedAR > 0 && <> {moneyK(M.excludedAR)} of very late balances is left out from the forecast.</>}
           </div>
           {wk != null && (() => {
@@ -918,27 +937,27 @@ function Cash({ M }) {
             return (
               <div style={{ marginTop: '12px', borderTop: `1px solid ${RULE}`, paddingTop: '12px', display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 320px' }}>
-                  <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '8px' }}>
+                  <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '8px' }}>
                     Week of {w.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}, expected in: {money0(w.coll)}
                   </div>
-                  {ins.length === 0 && <div style={{ fontSize: '12px', color: MUTED }}>Nothing expected this week.</div>}
+                  {ins.length === 0 && <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>Nothing expected this week.</div>}
                   {ins.map((x, i2) => (
-                    <div key={i2} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12px', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
+                    <div key={i2} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: 'var(--fs-s,12px)', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><span style={{ color: INK, fontWeight: 600 }}>{x.label}</span> <span style={{ color: MUTED }}>· {x.why}</span></span>
                       <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{money0(x.amt)}</span>
                     </div>
                   ))}
                 </div>
                 <div style={{ flex: '1 1 320px' }}>
-                  <div style={{ fontSize: '12px', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '8px' }}>
+                  <div style={{ fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: MUTED, fontWeight: 700, marginBottom: '8px' }}>
                     GOING OUT · {money0(w.ap + w.payroll)}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-s,12px)', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
                     <span style={{ color: SLATE }}>Payroll — office + field run-rate</span>
                     <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600 }}>{money0(w.payroll)}</span>
                   </div>
                   {outs.map((x, i2) => (
-                    <div key={i2} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '12px', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
+                    <div key={i2} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: 'var(--fs-s,12px)', padding: '4px 0', borderBottom: `1px solid ${RULE}` }}>
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><span style={{ color: INK, fontWeight: 600 }}>{x.label}</span> <span style={{ color: MUTED }}>· {x.why}</span></span>
                       <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{money0(x.amt)}</span>
                     </div>
@@ -974,7 +993,7 @@ function Cash({ M }) {
               </g>
             </svg>
             </div>
-            <div style={{ fontSize: '12px', color: MUTED, marginTop: '4px' }}>The gap between the middle and right bars is your float. When signings spike (the {HAIL_MONTH} hail event), collections lag by a quarter — that&rsquo;s the working-capital squeeze that growth causes.</div>
+            <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>The gap between the middle and right bars is your float. When signings spike (the {HAIL_MONTH} hail event), collections lag by a quarter — that&rsquo;s the working-capital squeeze that growth causes.</div>
           </div>
         </div>
 
@@ -1003,20 +1022,20 @@ function Cash({ M }) {
             </tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED, lineHeight: 1.6 }}>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>
             A claim in adjuster review isn&rsquo;t &ldquo;past due&rdquo; the way an unpaid GC invoice is — chasing it like one wastes calls, and counting it as late overstates your problem. {moneyK(M.claimsInReview)} of the claim balance is in review right now.
           </div>
           <div style={{ borderTop: `1px solid ${RULE}` }}>
-            {sel && <div style={{ padding: '8px 16px 0', fontSize: '12px', color: SLATE, fontWeight: 600 }}>
+            {sel && <div style={{ padding: '8px 16px 0', fontSize: 'var(--fs-s,12px)', color: SLATE, fontWeight: 600 }}>
               {sel.row === 'claims' ? 'Insurance claims' : 'Trade AR'} · {buckets[sel.b]}{sel.b > 0 ? ' days past due' : ''} · {listed.length} invoices
             </div>}
             {listed.map((i) => (
-              <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '7px 16px', borderBottom: `1px solid ${RULE}`, fontSize: '12px' }}>
+              <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '7px 16px', borderBottom: `1px solid ${RULE}`, fontSize: 'var(--fs-s,12px)' }}>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.job ? i.job.name : ''}{i.claim_status === 'adjuster_review' && <span style={{ color: MUTED }}> · in review</span>}</span>
                 <span style={{ color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{money0(Number(i.amount))} · {i.pastDue > 0 ? `${i.pastDue}d past` : 'current'}</span>
               </div>
             ))}
-            <div style={{ padding: '8px 16px', fontSize: '12px', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'Oldest trade balances — worth a phone call this week. Click any column above to see who.'}</div>
+            <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>{sel ? 'Click the bucket again to clear the filter.' : 'Oldest trade balances — worth a phone call this week. Click any column above to see who.'}</div>
           </div>
         </div>
       </div>
@@ -1054,7 +1073,7 @@ function Liabilities({ M }) {
               </tr>
             ))}</tbody>
           </table>
-          {M.retainage.length > 9 && <div style={{ padding: '8px 16px', fontSize: '12px', color: MUTED }}>+ {M.retainage.length - 9} more jobs holding {money0(M.retainage.slice(9).reduce((s, r) => s + r.held, 0))}</div>}
+          {M.retainage.length > 9 && <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>+ {M.retainage.length - 9} more jobs holding {money0(M.retainage.slice(9).reduce((s, r) => s + r.held, 0))}</div>}
         </div>
 
         <div className="card liab-card">
@@ -1071,7 +1090,7 @@ function Liabilities({ M }) {
               </tr>
             ))}</tbody>
           </table>
-          {M.openAp.length > 12 && <div style={{ padding: '8px 16px', fontSize: '12px', color: MUTED }}>+ {M.openAp.length - 12} more bills</div>}
+          {M.openAp.length > 12 && <div style={{ padding: '8px 16px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>+ {M.openAp.length - 12} more bills</div>}
         </div>
 
         <div className="card liab-card">
@@ -1087,7 +1106,7 @@ function Liabilities({ M }) {
               </tr>
             ))}</tbody>
           </table>
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED }}>This is revenue you can&rsquo;t recognize and cash you&rsquo;ve already got — the classic way a roofer&rsquo;s bank balance flatters him.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>This is revenue you can&rsquo;t recognize and cash you&rsquo;ve already got — the classic way a roofer&rsquo;s bank balance flatters him.</div>
         </div>
 
         <div className="card liab-card">
@@ -1105,7 +1124,7 @@ function Liabilities({ M }) {
               </tr>
             ))}</tbody>
           </table>
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED }}>The carrier already approved every line. Click a line to draft the invoice.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED }}>The carrier already approved every line. Click a line to draft the invoice.</div>
         </div>
       </div>
       {draft && <DraftInvoice d={draft} onClose={() => setDraft(null)} />}
@@ -1131,11 +1150,11 @@ function Buyer({ M }) {
         <Header q="What a buyer sees first."
           lead={`${moneyK(M.adjEbitda)} adjusted yearly profit on ${moneyK(M.revT12)} of sales, written out line by line.`}
           sub="Profit with every adjustment explained, where sales come from, biggest customers, backlog, and cash tied up in jobs. Prints to PDF." />
-        <button className="ghost" style={{ background: '#fff', color: '#07142A', border: 'none', fontWeight: 600, padding: '9px 18px', fontSize: '12px' }} onClick={() => window.print()}>Export PDF</button>
+        <button className="ghost" style={{ background: '#fff', color: '#07142A', border: 'none', fontWeight: 600, padding: '9px 18px', fontSize: 'var(--fs-s,12px)' }} onClick={() => window.print()}>Export PDF</button>
       </div>
       <div className="print-only" style={{ marginBottom: '18px' }}>
         <h1 style={{ fontSize: '24px' }}>{BIZ} — Buyer Package</h1>
-        <div style={{ fontSize: '12px', color: MUTED, marginTop: '4px' }}>Prepared from job-level records · trailing twelve months through {T12_THROUGH_LABEL} · synthetic demo data</div>
+        <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '4px' }}>Prepared from job-level records · trailing twelve months through {T12_THROUGH_LABEL} · synthetic demo data</div>
       </div>
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
@@ -1156,7 +1175,7 @@ function Buyer({ M }) {
             <tr style={{ background: '#0B1B2F' }}><td className="td ink" style={{ fontWeight: 700 }}>Profit before loans, taxes and wear, as reported</td><td className="td r ink" style={{ fontWeight: 700 }}>{money0(M.ebitda)}</td></tr>
             {M.raw.addbacks.map((a) => (
               <tr key={a.id}>
-                <td className="td">+ {a.name}<div className="buyer-addback-note" style={{ fontSize: '12px', color: MUTED, whiteSpace: 'normal', marginTop: '2px' }}>{a.justification}</div></td>
+                <td className="td">+ {a.name}<div className="buyer-addback-note" style={{ fontSize: 'var(--fs-s,12px)', color: MUTED, whiteSpace: 'normal', marginTop: '2px' }}>{a.justification}</div></td>
                 <td className="td r" style={{ verticalAlign: 'top' }}>{money0(Number(a.annual_amount))}</td>
               </tr>
             ))}
@@ -1171,12 +1190,12 @@ function Buyer({ M }) {
 
       <div className="roof-buyer-row">
         <div className="card">
-          <SectionTitle t="Revenue quality" right={<span style={{ fontSize: '12px', color: MUTED }}>TTM invoiced</span>} />
+          <SectionTitle t="Revenue quality" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>TTM invoiced</span>} />
           {classes.map((c) => {
             const v = M.revByClass[c] || 0
             return (
               <div key={c} style={{ padding: '8px 16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', marginBottom: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-s2,12.5px)', marginBottom: '4px' }}>
                   <span style={{ color: INK, fontWeight: 600 }}>{CLASS_LABEL[c]}</span>
                   <span style={{ fontVariantNumeric: 'tabular-nums' }}>{moneyK(v)} · {pct0(v / Math.max(1, classTotal))}</span>
                 </div>
@@ -1184,11 +1203,11 @@ function Buyer({ M }) {
               </div>
             )
           })}
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED, lineHeight: 1.6 }}>Buyers discount storm revenue and pay up for the maintenance base. The honest split is here, not blended into one top line.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>Buyers discount storm revenue and pay up for the maintenance base. The honest split is here, not blended into one top line.</div>
         </div>
 
         <div className="card">
-          <SectionTitle t="Customer concentration — top 10" right={<span style={{ fontSize: '12px', color: MUTED }}>TTM invoiced</span>} />
+          <SectionTitle t="Customer concentration — top 10" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>TTM invoiced</span>} />
           <div className="roof-hscroll">
           <table className="buyer-cust-tbl">
             <thead><tr><th className="th">Customer</th><th className="th r">Revenue</th><th className="th r">%</th><th className="th r">Cum.</th></tr></thead>
@@ -1207,7 +1226,7 @@ function Buyer({ M }) {
                   {isOpen && (
                     <tr><td colSpan={4} style={{ padding: '4px 14px 10px 24px', borderBottom: `1px solid ${RULE}`, background: '#0E2138' }}>
                       {jobsFor.map((x) => (
-                        <div key={x.job.job_no} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: '12px', padding: '3px 0' }}>
+                        <div key={x.job.job_no} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: 'var(--fs-s,12px)', padding: '3px 0' }}>
                           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: SLATE }}>{x.job.job_no} · {x.job.name.split('—')[1] || x.job.name} <span style={{ color: MUTED }}>· {x.job.status.replace('_', ' ')}</span></span>
                           <span style={{ fontVariantNumeric: 'tabular-nums', color: INK, fontWeight: 600, whiteSpace: 'nowrap' }}>{moneyK(x.amt)}</span>
                         </div>
@@ -1234,7 +1253,7 @@ function Buyer({ M }) {
             ))}</tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED, lineHeight: 1.6 }}>Answers &ldquo;is the multi-state footprint real?&rdquo; before it&rsquo;s asked. It&rsquo;s real — and it&rsquo;s honestly weighted to Tennessee.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>Answers &ldquo;is the multi-state footprint real?&rdquo; before it&rsquo;s asked. It&rsquo;s real — and it&rsquo;s honestly weighted to Tennessee.</div>
         </div>
       </div>
 
@@ -1258,7 +1277,7 @@ function Buyer({ M }) {
         </div>
 
         <div className="card">
-          <SectionTitle t="Cash tied up in unpaid invoices" right={<span style={{ fontSize: '12px', color: MUTED }}>unpaid at month end</span>} />
+          <SectionTitle t="Cash tied up in unpaid invoices" right={<span style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>unpaid at month end</span>} />
           <div style={{ padding: '4px 16px 8px' }}>
             <svg viewBox="0 0 400 120" style={{ width: '100%', display: 'block' }}>
               {M.wcTrend.map((w, i) => (
@@ -1281,7 +1300,7 @@ function Buyer({ M }) {
             </tbody>
           </table>
           </div>
-          <div style={{ padding: '10px 16px 14px', fontSize: '12px', color: MUTED, lineHeight: 1.6 }}>The rise in unpaid invoices since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to cash. A buyer will model it either way; this shows you saw it first.</div>
+          <div style={{ padding: '10px 16px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, lineHeight: 1.6 }}>The rise in unpaid invoices since the {HAIL_MONTH} hail event isn&rsquo;t a collections failure — it&rsquo;s what insurance-driven growth does to cash. A buyer will model it either way; this shows you saw it first.</div>
         </div>
       </div>
     </div>

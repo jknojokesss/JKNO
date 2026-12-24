@@ -4,7 +4,7 @@ export const C = {
   card: '#0E2138',
   ink: '#F3F6FB',
   sub: '#A6B5CA',
-  muted: '#8492A8',
+  muted: '#94A2B8',
   hair: '#1D3350',
   line: 'rgba(170,200,255,.10)',
   red: '#F0A08C',
@@ -47,7 +47,7 @@ export function TieMark() {
 
 export const hcell = (align = 'left') => ({
   padding: '7px 12px',
-  fontSize: '12px',
+  fontSize: 'var(--fs-s,12px)',
   color: C.muted,
   background: '#0B1B2F',
   fontWeight: 400,
@@ -62,7 +62,7 @@ export const cell = (align = 'left', extra = {}) => ({
   padding: '9px 12px',
   borderBottom: `1px solid ${C.line}`,
   color: C.ink,
-  fontSize: '12px',
+  fontSize: 'var(--fs-s,12px)',
   fontFamily: ui,
   textAlign: align,
   ...extra,

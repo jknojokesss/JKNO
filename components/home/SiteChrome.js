@@ -2,6 +2,7 @@
 // homeStyles.js; pages other than the homepage get them through MarketingShell.
 //
 // The JK. mark stays Playfair Display, in the header and the footer.
+import { useState } from 'react'
 import { BOOKING_URL, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, NAV_LINKS } from '../../lib/marketing'
 
 export const SITE_FONTS =
@@ -16,6 +17,8 @@ export function Mark() {
 }
 
 export function SiteHeader({ current }) {
+  // Phones hide the row of links, so they get a Menu button that opens the same links as a list.
+  const [open, setOpen] = useState(false)
   return (
     <header>
       <div className="w">
@@ -30,11 +33,25 @@ export function SiteHeader({ current }) {
             </a>
           ))}
           <a href="/login">Log in</a>
+          <button type="button" className="menu-btn" aria-expanded={open} aria-controls="nj-menu" onClick={() => setOpen((v) => !v)}>
+            {open ? 'Close' : 'Menu'}
+          </button>
           <a className="btn" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
             Book a call
           </a>
         </nav>
       </div>
+      {open && (
+        <div className="menu" id="nj-menu">
+          {NAV_LINKS.map((l) => (
+            <a key={l.href} href={l.href} aria-current={current === l.href ? 'page' : undefined}>
+              {l.label}
+            </a>
+          ))}
+          <a href="/#contact" onClick={() => setOpen(false)}>Contact</a>
+          <a href="/login">Log in</a>
+        </div>
+      )}
     </header>
   )
 }

@@ -226,3 +226,18 @@ html:has(.marketing-site--jk) { background: #07142A; }
 .jk-rail .jk-rail-foot{font-family:inherit!important;font-size:12.5px!important;line-height:1.5!important;letter-spacing:0!important;text-transform:none!important;color:#8E9CB3!important;margin:14px 0 0!important;padding:14px 10px 0!important;border-top:1px solid rgba(170,200,255,.1)!important}
 .jk-rail nav button+button,.jk-rail>button+button{margin-top:2px!important}
 }
+
+/* Phones: the small print in the sample portals steps up a size. The samples read these variables. */
+@media(max-width:760px){:root{--fs-xs:13px;--fs-s:13.5px;--fs-s2:14px;--fs-m:14.5px;--fs-m2:15px}}
+.jk-rail .jk-rail-brand b{display:block;font-weight:590;color:#fff}
+.jk-rail .jk-rail-brand span{display:block;color:#A6B5CA;font-size:13px}
+/* Phones: a row of tabs that runs off the edge fades out on the right, so it reads as "there is more". */
+@media(max-width:860px){
+.mobilenav,.bl-mtabs,.jm-nav--tabs,.rl-mobilenav,.rm-mobilenav,.rp-mobilenav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);scrollbar-width:none}
+.mobilenav::after,.bl-mtabs::after,.jm-nav--tabs::after,.rl-mobilenav::after,.rm-mobilenav::after,.rp-mobilenav::after{content:"";flex:0 0 40px}
+.mobilenav button,.bl-mtabs button,.jm-nav--tabs button,.rl-mobilenav button,.rm-mobilenav button,.rp-mobilenav button,.rt-mobilenav button{min-height:40px;font-size:14px!important}
+}
+/* Phones: a table too wide for the screen scrolls sideways; the right edge fades so that is visible. */
+@media(max-width:760px){
+.table-scroll,.bl-table-scroll,.roof-hscroll,.rl-tablewrap,.rt-scroll,.jm-pnl-scroll,.job-margin-table,.liab-card{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 28px),rgba(0,0,0,.25))}
+}

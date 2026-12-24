@@ -41,7 +41,7 @@ export default function DemoBooksPanel({
   }
   const th = {
     fontFamily: monoFont,
-    fontSize: '12px',
+    fontSize: 'var(--fs-s,12px)',
     letterSpacing: '0',
     textTransform: 'none',
     color: muted,
@@ -50,7 +50,7 @@ export default function DemoBooksPanel({
     borderBottom: `1px solid ${border}`,
   }
   const td = {
-    fontSize: '13px',
+    fontSize: 'var(--fs-m,13px)',
     color: ink,
     padding: '10px',
     borderBottom: `1px solid ${border}`,
@@ -61,7 +61,7 @@ export default function DemoBooksPanel({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={card}>
         <div style={{ fontFamily: headFont, fontSize: '20px', fontWeight: 600, color: ink, marginBottom: '8px' }}>{title}</div>
-        <div style={{ fontSize: '13px', color: muted, lineHeight: 1.6, marginBottom: '16px' }}>{intro}</div>
+        <div style={{ fontSize: 'var(--fs-m,13px)', color: muted, lineHeight: 1.6, marginBottom: '16px' }}>{intro}</div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -82,7 +82,7 @@ export default function DemoBooksPanel({
                     ...td,
                     textAlign: 'right',
                     fontFamily: monoFont,
-                    fontSize: '12px',
+                    fontSize: 'var(--fs-s,12px)',
                     fontWeight: 600,
                     color: inSync ? green : warn,
                   }}
@@ -94,13 +94,13 @@ export default function DemoBooksPanel({
           </tbody>
         </table>
         {footnote && (
-          <p style={{ fontSize: '12px', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
+          <p style={{ fontSize: 'var(--fs-s,12px)', color: muted, marginTop: '14px', lineHeight: 1.5, marginBottom: 0 }}>{footnote}</p>
         )}
       </div>
       {bullets?.length ? (
         <div style={{ ...card, borderLeft: '1px solid #1D3350', maxWidth: '720px' }}>
-          <div style={{ fontFamily: monoFont, fontSize: '12px', letterSpacing: '0', color: muted, marginBottom: '8px' }}>Month-end (when you close)</div>
-          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: ink, lineHeight: 1.6 }}>
+          <div style={{ fontFamily: monoFont, fontSize: 'var(--fs-s,12px)', letterSpacing: '0', color: muted, marginBottom: '8px' }}>Month-end (when you close)</div>
+          <ul style={{ margin: 0, paddingLeft: '18px', fontSize: 'var(--fs-m,13px)', color: ink, lineHeight: 1.6 }}>
             {bullets.map((b) => (
               <li key={b}>{b}</li>
             ))}

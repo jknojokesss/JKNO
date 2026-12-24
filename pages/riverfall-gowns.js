@@ -66,14 +66,14 @@ export default function RiverfallGowns() {
   const totalOutstanding = ORDERS.reduce((s, o) => s + Math.max(0, balance(o)), 0)
   const alterationsPending = ORDERS.filter(o => o.alterations && !o.alterationsDone)
 
-  const hcell = (align = 'left') => ({ padding: '7px 14px', fontSize: '12px', color: MUTED, background: '#0B1B2F', fontWeight: 400, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: ui, textAlign: align })
-  const cell = (align = 'left', extra = {}) => ({ padding: '10px 14px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: '13px', fontFamily: ui, textAlign: align, ...extra })
+  const hcell = (align = 'left') => ({ padding: '7px 14px', fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', fontWeight: 400, letterSpacing: '0', textTransform: 'none', borderBottom: `1px solid ${BORDER}`, fontFamily: ui, textAlign: align })
+  const cell = (align = 'left', extra = {}) => ({ padding: '10px 14px', borderBottom: `1px solid #1D3350`, color: INK, fontSize: 'var(--fs-m,13px)', fontFamily: ui, textAlign: align, ...extra })
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ padding: '4px 0', flex: 1, minWidth: '140px' }}>
-      <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '8px' }}>{k}</div>
+      <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '8px' }}>{k}</div>
       <div style={{ fontFamily: serif, fontSize: '30px', fontWeight: 600, color: color || INK, lineHeight: 1 }}>{v}</div>
-      {sub && <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, marginTop: '5px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, marginTop: '5px' }}>{sub}</div>}
     </div>
   )
 
@@ -91,17 +91,17 @@ export default function RiverfallGowns() {
         .shell{display:flex;min-height:100vh}
         .side{width:210px;flex-shrink:0;background:${SIDEBAR};display:flex;flex-direction:column;padding:22px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
         .main{flex:1;min-width:0;padding:28px 32px 60px;overflow-y:auto}
-        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#A6B5CA;font-family:${ui};font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px;transition:background .15s,color .15s}
+        .nbtn{display:block;width:100%;text-align:left;padding:9px 13px;border-radius:4px;border:none;background:transparent;color:#A6B5CA;font-family:${ui};font-size:var(--fs-m,13px);font-weight:500;cursor:pointer;margin-bottom:2px;transition:background .15s,color .15s}
         .nbtn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
         .nbtn.on{background:rgba(255,255,255,.09);color:#fff}
-        .otab{padding:10px 18px;border-radius:4px;border:1.5px solid;cursor:pointer;font-family:${ui};font-size:13px;font-weight:600;transition:all .15s}
+        .otab{padding:10px 18px;border-radius:4px;border:1.5px solid;cursor:pointer;font-family:${ui};font-size:var(--fs-m,13px);font-weight:600;transition:all .15s}
         .kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
         .mobilenav{display:none}
         @media(max-width:700px){
           .side{display:none}
           .main{padding:16px 14px 48px}
           .mobilenav{display:flex;overflow-x:auto;gap:2px;padding:8px 10px;background:${SIDEBAR};position:sticky;top:0;z-index:9;-webkit-overflow-scrolling:touch}
-          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#8492A8;font-family:${ui};font-size:12px;font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
+          .mobilenav button{flex-shrink:0;border:none;background:transparent;color:#94A2B8;font-family:${ui};font-size:var(--fs-s,12px);font-weight:500;padding:8px 12px;border-radius:4px;cursor:pointer;white-space:nowrap}
           .mobilenav button.on{background:rgba(255,255,255,.1);color:#fff}
         }
       ` }} />
@@ -128,10 +128,10 @@ export default function RiverfallGowns() {
         <main className="main">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
-              <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '3px' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none', marginBottom: '3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: serif, fontSize: '22px', fontWeight: 600 }}>{NAV.find(n => n.id === tab)?.label}</div>
             </div>
-            <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', padding: '5px 12px', borderRadius: '20px' }}>Sample · JK No Jokes</div>
           </div>
 
           {/* ── ORDERS ── */}
@@ -225,14 +225,14 @@ export default function RiverfallGowns() {
                     return <>
                       <tr key={o.id} onClick={() => setExpanded(open ? null : o.id)}
                         style={{ background: open ? '#0E2138' : i % 2 ? '#0E2138' : '#0E2138', cursor: 'pointer' }}>
-                        <td style={cell('left', { fontFamily: mono, fontSize: '12px', color: MUTED })}>{o.id}</td>
+                        <td style={cell('left', { fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED })}>{o.id}</td>
                         <td style={cell('left', { fontWeight: 600 })}>{o.firstName} {o.lastName}</td>
                         <td style={cell('left', { color: MUTED })}>{fmtDate(o.event)}</td>
                         <td style={cell('right', { fontFamily: mono })}>{money(tot)}</td>
                         <td style={cell('right', { fontFamily: mono, color: GREEN })}>{money(paid)}</td>
                         <td style={cell('right', { fontFamily: mono, fontWeight: 600, color: bal > 0.01 ? RED : GREEN })}>{bal > 0.01 ? money(bal) : '✓ Paid'}</td>
                         <td style={{ ...cell('center') }}>
-                          {o.alterations && <span style={{ background: o.alterationsDone ? GREEN + '20' : AMBER + '20', color: o.alterationsDone ? GREEN : AMBER, padding: '2px 8px', borderRadius: '20px', fontSize: '12px', fontWeight: 500, whiteSpace: 'nowrap' }}>{o.alterationsDone ? 'Done' : 'Pending'}</span>}
+                          {o.alterations && <span style={{ background: o.alterationsDone ? GREEN + '20' : AMBER + '20', color: o.alterationsDone ? GREEN : AMBER, padding: '2px 8px', borderRadius: '20px', fontSize: 'var(--fs-s,12px)', fontWeight: 500, whiteSpace: 'nowrap' }}>{o.alterationsDone ? 'Done' : 'Pending'}</span>}
                         </td>
                       </tr>
                       {open && (
@@ -240,14 +240,14 @@ export default function RiverfallGowns() {
                           <td colSpan={7} style={{ background: '#0E2138', borderBottom: `1px solid ${BORDER}`, padding: '0 14px 16px' }}>
                             <div style={{ paddingTop: '12px', display: 'flex', gap: '32px', flexWrap: 'wrap' }}>
                               <div style={{ flex: 2, minWidth: '200px' }}>
-                                <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, letterSpacing: '0', marginBottom: '8px' }}>ITEMS</div>
+                                <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', marginBottom: '8px' }}>ITEMS</div>
                                 {o.items.map((it, j) => (
-                                  <div key={j} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0', borderBottom: j < o.items.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
+                                  <div key={j} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-m,13px)', padding: '4px 0', borderBottom: j < o.items.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
                                     <span>{it.desc}</span>
                                     <span style={{ fontFamily: mono }}>{money((it.qty || 1) * it.price)}</span>
                                   </div>
                                 ))}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: MUTED, padding: '4px 0', marginTop: '4px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-s,12px)', color: MUTED, padding: '4px 0', marginTop: '4px' }}>
                                   <span>Tax (8.875%)</span><span style={{ fontFamily: mono }}>{money(calcTax(o.items))}</span>
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '14px', padding: '8px 0', borderTop: `2px solid ${INK}`, marginTop: '4px' }}>
@@ -255,17 +255,17 @@ export default function RiverfallGowns() {
                                 </div>
                               </div>
                               <div style={{ flex: 1, minWidth: '160px' }}>
-                                <div style={{ fontFamily: mono, fontSize: '12px', color: MUTED, letterSpacing: '0', marginBottom: '8px' }}>Payments</div>
-                                {o.payments.length === 0 && <div style={{ fontSize: '12px', color: MUTED }}>No payments yet</div>}
+                                <div style={{ fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', marginBottom: '8px' }}>Payments</div>
+                                {o.payments.length === 0 && <div style={{ fontSize: 'var(--fs-s,12px)', color: MUTED }}>No payments yet</div>}
                                 {o.payments.map((p, j) => (
-                                  <div key={j} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', padding: '4px 0', borderBottom: `1px solid ${BORDER}` }}>
+                                  <div key={j} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-s,12px)', padding: '4px 0', borderBottom: `1px solid ${BORDER}` }}>
                                     <span style={{ color: MUTED }}>{fmtDate(p.date)} · {p.method}</span>
                                     <span style={{ fontFamily: mono, color: GREEN }}>{money(p.amount)}</span>
                                   </div>
                                 ))}
-                                {o.notes && <div style={{ marginTop: '12px', fontSize: '12px', color: MUTED, background: '#0B1B2F', borderRadius: '4px', padding: '8px 10px' }}>{o.notes}</div>}
+                                {o.notes && <div style={{ marginTop: '12px', fontSize: 'var(--fs-s,12px)', color: MUTED, background: '#0B1B2F', borderRadius: '4px', padding: '8px 10px' }}>{o.notes}</div>}
                                 {o.alterations && o.alterationsDue && (
-                                  <div style={{ marginTop: '10px', fontFamily: mono, fontSize: '12px', color: AMBER }}>ALT DUE: {fmtDate(o.alterationsDue)}</div>
+                                  <div style={{ marginTop: '10px', fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: AMBER }}>ALT DUE: {fmtDate(o.alterationsDue)}</div>
                                 )}
                               </div>
                             </div>
@@ -300,11 +300,11 @@ export default function RiverfallGowns() {
                   return (
                     <tr key={o.id} style={{ background: i % 2 ? '#0E2138' : '#0E2138' }}>
                       <td style={cell('left', { fontWeight: 600 })}>{o.firstName} {o.lastName}</td>
-                      <td style={cell('left', { fontFamily: mono, fontSize: '12px', color: MUTED })}>{o.id}</td>
+                      <td style={cell('left', { fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED })}>{o.id}</td>
                       <td style={cell('left', { color: MUTED })}>{fmtDate(o.event)}</td>
                       <td style={cell('right', { fontFamily: mono })}>{money(tot)}</td>
                       <td style={{ ...cell('center') }}>
-                        <span style={{ background: open ? RED + '18' : GREEN + '18', color: open ? RED : GREEN, padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 500 }}>{open ? 'Open' : 'Complete'}</span>
+                        <span style={{ background: open ? RED + '18' : GREEN + '18', color: open ? RED : GREEN, padding: '3px 10px', borderRadius: '20px', fontSize: 'var(--fs-s,12px)', fontWeight: 500 }}>{open ? 'Open' : 'Complete'}</span>
                       </td>
                     </tr>
                   )
@@ -322,7 +322,7 @@ export default function RiverfallGowns() {
               <Kpi k="Orders"          v={ORDERS.length}           sub="total orders" />
             </div>
             <div style={{ background: '#0E2138', border: `1px solid ${BORDER}`, borderRadius: '4px', overflow: 'hidden', marginBottom: '20px' }}>
-              <div style={{ padding: '12px 16px', borderBottom: `1px solid ${BORDER}`, fontFamily: mono, fontSize: '12px', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>Order Breakdown</div>
+              <div style={{ padding: '12px 16px', borderBottom: `1px solid ${BORDER}`, fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED, letterSpacing: '0', textTransform: 'none' }}>Order Breakdown</div>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead><tr>
                   <th style={hcell()}>Order</th><th style={hcell()}>Customer</th>
@@ -333,7 +333,7 @@ export default function RiverfallGowns() {
                   const tot = orderTotal(o), paid = sumPaid(o), bal = balance(o)
                   return (
                     <tr key={o.id} style={{ background: i % 2 ? '#0E2138' : '#0E2138' }}>
-                      <td style={cell('left', { fontFamily: mono, fontSize: '12px', color: MUTED })}>{o.id}</td>
+                      <td style={cell('left', { fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED })}>{o.id}</td>
                       <td style={cell()}>{o.firstName} {o.lastName}</td>
                       <td style={cell('right', { fontFamily: mono })}>{money(tot)}</td>
                       <td style={cell('right', { fontFamily: mono, color: GREEN })}>{money(paid)}</td>
@@ -388,12 +388,12 @@ export default function RiverfallGowns() {
                 </tr></thead>
                 <tbody>{ORDERS.filter(o => o.alterations).map((o, i) => (
                   <tr key={o.id} style={{ background: i % 2 ? '#0E2138' : '#0E2138' }}>
-                    <td style={cell('left', { fontFamily: mono, fontSize: '12px', color: MUTED })}>{o.id}</td>
+                    <td style={cell('left', { fontFamily: mono, fontSize: 'var(--fs-s,12px)', color: MUTED })}>{o.id}</td>
                     <td style={cell('left', { fontWeight: 600 })}>{o.firstName} {o.lastName}</td>
                     <td style={cell('left', { color: MUTED })}>{o.alterationsDue ? fmtDate(o.alterationsDue) : '—'}</td>
-                    <td style={cell('left', { color: MUTED, fontSize: '12px' })}>{o.notes || '—'}</td>
+                    <td style={cell('left', { color: MUTED, fontSize: 'var(--fs-s,12px)' })}>{o.notes || '—'}</td>
                     <td style={{ ...cell('center') }}>
-                      <span style={{ background: o.alterationsDone ? GREEN + '20' : AMBER + '20', color: o.alterationsDone ? GREEN : AMBER, padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 500 }}>
+                      <span style={{ background: o.alterationsDone ? GREEN + '20' : AMBER + '20', color: o.alterationsDone ? GREEN : AMBER, padding: '3px 10px', borderRadius: '20px', fontSize: 'var(--fs-s,12px)', fontWeight: 500 }}>
                         {o.alterationsDone ? 'Complete' : 'Pending'}
                       </span>
                     </td>

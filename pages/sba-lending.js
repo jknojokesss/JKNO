@@ -15,7 +15,7 @@ import { DEMO_HEAD, DEMO_MONO, DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_U
 // ─────────────────────────────────────────────────────────────────────────
 
 const DARK = '#050F1C', NAVY = '#050F1C', GREEN = '#5FD39A', BG = '#081627'
-const INK = '#F3F6FB', MUTED = '#A6B5CA', FAINT = '#8492A8', RED = '#F0A08C', CARD = '#0E2138'
+const INK = '#F3F6FB', MUTED = '#A6B5CA', FAINT = '#94A2B8', RED = '#F0A08C', CARD = '#0E2138'
 const BOOK = 'https://calendly.com/jk-jknojokes/30min'
 const BIZ = 'Riverbank Funding'
 
@@ -69,20 +69,20 @@ export default function SbaLending() {
 
   const tabs = [{ id: 'leads', label: 'Leads' }, { id: 'deals', label: 'Deals' }, { id: 'financials', label: 'Fees & books' }]
   const serif = { fontFamily: DEMO_HEAD }
-  const lbl = { fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1.5px', color: FAINT }
+  const lbl = { fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1.5px', color: FAINT }
   const card = { background: CARD, border: '1px solid #1D3350', borderRadius: '4px', padding: '16px' }
   const th = { fontFamily: DEMO_MONO, fontSize: '8px', letterSpacing: '1px', color: FAINT, textAlign: 'left', padding: '8px 10px', borderBottom: '1px solid #1D3350' }
-  const td = { fontSize: '12px', color: INK, padding: '9px 10px', borderBottom: '1px solid #1D3350', verticalAlign: 'top' }
-  const inp = { width: '100%', padding: '9px 10px', fontSize: '13px', fontFamily: DEMO_UI, border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138', color: INK, outline: 'none' }
+  const td = { fontSize: 'var(--fs-s,12px)', color: INK, padding: '9px 10px', borderBottom: '1px solid #1D3350', verticalAlign: 'top' }
+  const inp = { width: '100%', padding: '9px 10px', fontSize: 'var(--fs-m,13px)', fontFamily: DEMO_UI, border: '1px solid #1D3350', borderRadius: '4px', background: '#0E2138', color: INK, outline: 'none' }
 
   const Kpi = ({ k, v, sub, color }) => (
     <div style={{ flex: 1, minWidth: '150px', padding: '4px 0' }}>
       <div style={lbl}>{k}</div>
       <div style={{ ...serif, fontSize: '26px', fontWeight: 600, color: INK, lineHeight: 1.1, marginTop: '4px' }}>{v}</div>
-      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: color || MUTED, marginTop: '4px' }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: color || MUTED, marginTop: '4px' }}>{sub}</div>}
     </div>
   )
-  const addBtn = (on, setOn) => ({ background: on ? '#0B1B2F' : GREEN, color: on ? MUTED : '#fff', border: 'none', borderRadius: '4px', padding: '9px 14px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' })
+  const addBtn = (on, setOn) => ({ background: on ? '#0B1B2F' : GREEN, color: on ? MUTED : '#fff', border: 'none', borderRadius: '4px', padding: '9px 14px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px', cursor: 'pointer' })
 
   return (
     <>
@@ -90,24 +90,24 @@ export default function SbaLending() {
         <title>{BIZ} — Pipeline Dashboard Demo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
-        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}html body{background:${BG}}::placeholder{color:#8492A8}
+        <style>{`*{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}html{overflow-x:hidden}html body{background:${BG}}::placeholder{color:#94A2B8}
           .sb-shell{display:flex;min-height:100vh;min-width:0;max-width:100%;overflow-x:hidden}
           .sb-side{width:200px;flex-shrink:0;background:${DARK};display:flex;flex-direction:column;padding:20px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-          .sb-nav-btn{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:4px;border:none;background:transparent;color:#A6B5CA;font-family:${DEMO_UI};font-size:13px;cursor:pointer;margin-bottom:2px}
+          .sb-nav-btn{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:4px;border:none;background:transparent;color:#A6B5CA;font-family:${DEMO_UI};font-size:var(--fs-m,13px);cursor:pointer;margin-bottom:2px}
           .sb-nav-btn:hover{background:rgba(255,255,255,.06);color:#D3DCE9}
           .sb-nav-btn.on{background:rgba(255,255,255,.09);color:#fff}
           .sb-main{flex:1;min-width:0;padding:28px 28px 60px;max-width:100%;overflow-x:hidden}
           .bl-mtabs{display:none;position:sticky;z-index:18;background:${CARD};border-bottom:1px solid #1D3350;padding:8px 12px;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;scrollbar-width:none;margin-bottom:16px}
           .bl-mtabs::-webkit-scrollbar{display:none}
           .bl-mtabs::after{content:'';flex:0 0 8px}
-          .bl-mtab{flex-shrink:0;border:1px solid #1D3350;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;font-family:${DEMO_UI};cursor:pointer;background:${CARD};color:${MUTED};white-space:nowrap}
+          .bl-mtab{flex-shrink:0;border:1px solid #1D3350;border-radius:999px;padding:8px 16px;font-size:var(--fs-m,13px);font-weight:500;font-family:${DEMO_UI};cursor:pointer;background:${CARD};color:${MUTED};white-space:nowrap}
           .bl-mtab.on{background:#0B1B2F;border-color:${GREEN};color:${INK};font-weight:600}
           @media(max-width:640px){
             .sb-side{display:none}
             .sb-main{padding:16px 14px 48px}
             .sb-page-head{margin-bottom:12px!important}
             .bl-mtabs{display:flex;top:var(--demo-lobby-h, 56px)}
-            .bl-mtab{padding:8px 12px;font-size:12px}
+            .bl-mtab{padding:8px 12px;font-size:var(--fs-s,12px)}
             .sb-kpi-row>div{flex:1 1 calc(50% - 6px)!important;min-width:0!important}
           }`}</style>
       </Head>
@@ -123,16 +123,16 @@ export default function SbaLending() {
             ))}
           </nav>
           <p className="jk-rail-foot">Sample. Every number is made up.</p>
-          <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: '#F3F6FB', color: '#07142A', textDecoration: 'none', borderRadius: '4px', padding: '7px 12px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px' }}>Book a call</a>
+          <a href={BOOK} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', background: '#F3F6FB', color: '#07142A', textDecoration: 'none', borderRadius: '4px', padding: '7px 12px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px' }}>Book a call</a>
         </aside>
 
         <main className="sb-main">
           <div className="sb-page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'24px', flexWrap:'wrap', gap:'8px' }}>
             <div>
-              <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'12px', color:FAINT, letterSpacing: '0', textTransform: 'none', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
+              <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize: 'var(--fs-s,12px)', color:FAINT, letterSpacing: '0', textTransform: 'none', marginBottom:'3px' }}>December 2026 · as of Dec 15</div>
               <div style={{ fontFamily: DEMO_HEAD, fontSize:'22px', fontWeight:600, color:INK }}>{tabs.find(t=>t.id===tab)?.label || 'Dashboard'}</div>
             </div>
-            <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize:'12px', color:FAINT, background:'#0B1B2F', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
+            <div style={{ fontFamily:'Inter, system-ui, sans-serif', fontSize: 'var(--fs-s,12px)', color:FAINT, background:'#0B1B2F', padding:'5px 12px', borderRadius:'20px' }}>Sample · JK No Jokes</div>
           </div>
           <div className="bl-mtabs" role="tablist">
             {tabs.map((t) => (
@@ -210,24 +210,24 @@ export default function SbaLending() {
                   <input style={inp} placeholder="Phone or email" value={lf.contact} onChange={(e) => setLf({ ...lf, contact: e.target.value })} />
                   <input style={inp} placeholder="Note (what they need)" value={lf.note} onChange={(e) => setLf({ ...lf, note: e.target.value })} />
                 </div>
-                <button onClick={addLead} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>ADD TO "To call" →</button>
+                <button onClick={addLead} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px', cursor: 'pointer' }}>ADD TO "To call" →</button>
               </div>
             )}
 
             {/* To call — first contact */}
             <div style={card}>
-              <div style={{ ...serif, fontSize: '19px', fontWeight: 600, color: INK }}>To call <span style={{ fontSize: '13px', color: MUTED }}>({toCall.length})</span></div>
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ ...serif, fontSize: '19px', fontWeight: 600, color: INK }}>To call <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>({toCall.length})</span></div>
+              <div className="table-scroll" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '620px' }}>
                   <thead><tr>{['LEAD', 'CONTACT', 'NOTE', ''].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
                   <tbody>
                     {toCall.length === 0 && <tr><td colSpan={4} style={{ ...td, color: MUTED }}>All caught up — no first-calls waiting.</td></tr>}
                     {toCall.map((l) => (
                       <tr key={l.id}>
-                        <td style={td}><div style={{ fontWeight: 600 }}>{l.name}</div><div style={{ color: MUTED, fontSize: '12px' }}>{l.business}</div></td>
-                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: '12px' }}>{l.contact}</td>
+                        <td style={td}><div style={{ fontWeight: 600 }}>{l.name}</div><div style={{ color: MUTED, fontSize: 'var(--fs-s,12px)' }}>{l.business}</div></td>
+                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)' }}>{l.contact}</td>
                         <td style={{ ...td, color: MUTED }}>{l.note}</td>
-                        <td style={{ ...td, textAlign: 'right' }}><button onClick={() => markCalled(l.id)} style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '6px 12px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px', cursor: 'pointer', whiteSpace: 'nowrap' }}>✓ CALLED</button></td>
+                        <td style={{ ...td, textAlign: 'right' }}><button onClick={() => markCalled(l.id)} style={{ background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '6px 12px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px', cursor: 'pointer', whiteSpace: 'nowrap' }}>✓ CALLED</button></td>
                       </tr>
                     ))}
                   </tbody>
@@ -237,17 +237,17 @@ export default function SbaLending() {
 
             {/* Follow up */}
             <div style={card}>
-              <div style={{ ...serif, fontSize: '19px', fontWeight: 600, color: INK, marginBottom: '10px' }}>Follow up <span style={{ fontSize: '13px', color: MUTED }}>({followUp.length})</span></div>
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ ...serif, fontSize: '19px', fontWeight: 600, color: INK, marginBottom: '10px' }}>Follow up <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>({followUp.length})</span></div>
+              <div className="table-scroll" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '620px' }}>
                   <thead><tr>{['LEAD', 'CONTACT', 'Last spoke', 'NOTE'].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
                   <tbody>
                     {followUp.length === 0 && <tr><td colSpan={4} style={{ ...td, color: MUTED }}>No follow-ups yet.</td></tr>}
                     {followUp.map((l) => (
                       <tr key={l.id}>
-                        <td style={td}><div style={{ fontWeight: 600 }}>{l.name}</div><div style={{ color: MUTED, fontSize: '12px' }}>{l.business}</div></td>
-                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: '12px' }}>{l.contact}</td>
-                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: '12px' }}>{l.last}</td>
+                        <td style={td}><div style={{ fontWeight: 600 }}>{l.name}</div><div style={{ color: MUTED, fontSize: 'var(--fs-s,12px)' }}>{l.business}</div></td>
+                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)' }}>{l.contact}</td>
+                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)' }}>{l.last}</td>
                         <td style={{ ...td, color: MUTED }}>{l.note}</td>
                       </tr>
                     ))}
@@ -268,7 +268,7 @@ export default function SbaLending() {
             </div>
             <div style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                <div><div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK }}>Disbursed loans</div><div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED }}>Funded deals</div></div>
+                <div><div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK }}>Disbursed loans</div><div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED }}>Funded deals</div></div>
                 <button onClick={() => setAddingDeal((a) => !a)} style={addBtn(addingDeal)}>{addingDeal ? '✕ CANCEL' : '+ NEW DEAL'}</button>
               </div>
               {addingDeal && (
@@ -280,20 +280,20 @@ export default function SbaLending() {
                     <input style={inp} type="number" step="0.01" placeholder="Interest %" value={df.rate} onChange={(e) => setDf({ ...df, rate: e.target.value })} />
                     <input style={inp} type="date" placeholder="Maturity" value={df.maturity} onChange={(e) => setDf({ ...df, maturity: e.target.value })} />
                   </div>
-                  <button onClick={addDeal} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>ADD DEAL →</button>
+                  <button onClick={addDeal} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px', cursor: 'pointer' }}>ADD DEAL →</button>
                 </div>
               )}
-              <div style={{ overflowX: 'auto' }}>
+              <div className="table-scroll" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '640px' }}>
                   <thead><tr>{['CLIENT', 'CONTACT', 'AMOUNT', 'RATE', 'MATURITY'].map((h, i) => <th key={h} style={{ ...th, textAlign: i >= 2 && i <= 3 ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
                   <tbody>
                     {deals.map((d) => (
                       <tr key={d.id}>
                         <td style={{ ...td, fontWeight: 600 }}>{d.client}</td>
-                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: '12px' }}>{d.contact || '—'}</td>
+                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)' }}>{d.contact || '—'}</td>
                         <td style={{ ...td, textAlign: 'right', fontFamily: DEMO_MONO }}>{usd0(d.amount)}</td>
                         <td style={{ ...td, textAlign: 'right', fontFamily: DEMO_MONO }}>{d.rate ? d.rate + '%' : '—'}</td>
-                        <td style={{ ...td, fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED }}>{fmtDate(d.maturity)}</td>
+                        <td style={{ ...td, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED }}>{fmtDate(d.maturity)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -313,7 +313,7 @@ export default function SbaLending() {
             </div>
             <div style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                <div><div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK }}>Fees brought in</div><div style={{ fontFamily: DEMO_MONO, fontSize: '12px', color: MUTED }}>Fees this year</div></div>
+                <div><div style={{ ...serif, fontSize: '20px', fontWeight: 600, color: INK }}>Fees brought in</div><div style={{ fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', color: MUTED }}>Fees this year</div></div>
                 <button onClick={() => setAddingFee((a) => !a)} style={addBtn(addingFee)}>{addingFee ? '✕ CANCEL' : '+ ADD FEE'}</button>
               </div>
               {addingFee && (
@@ -323,17 +323,17 @@ export default function SbaLending() {
                     <input style={inp} type="number" placeholder="Fee $" value={ff.amount} onChange={(e) => setFf({ ...ff, amount: e.target.value })} />
                     <input style={inp} type="date" value={ff.date} onChange={(e) => setFf({ ...ff, date: e.target.value })} />
                   </div>
-                  <button onClick={addFee} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: '12px', letterSpacing: '1px', cursor: 'pointer' }}>ADD FEE →</button>
+                  <button onClick={addFee} style={{ marginTop: '12px', background: '#F3F6FB', color: '#07142A', border: 'none', borderRadius: '4px', padding: '10px 18px', fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)', letterSpacing: '1px', cursor: 'pointer' }}>ADD FEE →</button>
                 </div>
               )}
-              <div style={{ overflowX: 'auto' }}>
+              <div className="table-scroll" style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '440px' }}>
                   <thead><tr>{['SOURCE', 'DATE', 'FEE'].map((h, i) => <th key={h} style={{ ...th, textAlign: i === 2 ? 'right' : 'left' }}>{h}</th>)}</tr></thead>
                   <tbody>
                     {fees.map((f) => (
                       <tr key={f.id}>
                         <td style={{ ...td, fontWeight: 600 }}>{f.source}</td>
-                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: '12px' }}>{fmtDate(f.date)}</td>
+                        <td style={{ ...td, color: MUTED, fontFamily: DEMO_MONO, fontSize: 'var(--fs-s,12px)' }}>{fmtDate(f.date)}</td>
                         <td style={{ ...td, textAlign: 'right', fontFamily: DEMO_MONO, color: GREEN, fontWeight: 600 }}>{usd0(f.amount)}</td>
                       </tr>
                     ))}
