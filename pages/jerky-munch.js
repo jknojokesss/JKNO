@@ -1820,7 +1820,9 @@ export default function JerkyMunch() {
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
       <link rel="manifest" href="/jerky-munch.webmanifest" />
-      <style>{`html,body{background:${CREAM}}html{color-scheme:dark}`}</style>
+      {/* `html body`, not `body`: styles/globals.css also paints body (cream paper, black ink) and is
+          loaded after this tag in production, so an equal-strength rule here loses to it. */}
+      <style>{`html,html body{background:${CREAM}}html body{color:${INK}}html{color-scheme:dark}`}</style>
       <meta name="theme-color" content="#050F1C" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1951,7 +1953,7 @@ export default function JerkyMunch() {
         <meta name="apple-mobile-web-app-title" content="Jerky Munch" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-        <style>{`*{box-sizing:border-box;margin:0;padding:0}html{background:${CREAM};color-scheme:dark;scrollbar-color:#2B4567 ${CREAM};-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}body{background:${CREAM};font-family:'Inter',sans-serif;color:${INK}}::placeholder{color:#94A2B8}
+        <style>{`*{box-sizing:border-box;margin:0;padding:0}html{background:${CREAM};color-scheme:dark;scrollbar-color:#2B4567 ${CREAM};-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}html body{background:${CREAM};font-family:'Inter',sans-serif;color:${INK}}::placeholder{color:#94A2B8}
 .jm-shell{display:flex;min-height:100vh;align-items:stretch}
 .jm-side{width:236px;flex-shrink:0;background:#050F1C;color:#fff;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
 .jm-nav{display:flex;flex-direction:column;gap:3px;flex:1}
