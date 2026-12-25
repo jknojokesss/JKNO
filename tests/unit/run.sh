@@ -10,4 +10,5 @@ for t in jerkyVisit jerkyChecks jerkyInvoices jerkyInvoiceSend jerkyQboInvoices 
   npx esbuild tests/unit/$t.test.mjs --bundle --packages=external --platform=node --format=esm --outfile=$OUT/$t.mjs --log-level=error
   node $OUT/$t.mjs
 done
+node tests/unit/waTexting.mjs
 echo "ALL JERKY CONNECTOR TESTS PASSED"

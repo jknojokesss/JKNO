@@ -3,14 +3,14 @@ import LegalDoc from '../components/LegalDoc'
 const SECTIONS = [
   {
     heading: '1. Introduction',
-    body: 'JK No Jokes Financials ("we," "us," or "our") operates jknojokes.com and provides bookkeeping, client portals, and a WhatsApp assistant that answers from your books. This Privacy Policy explains what information we collect, how we use it, and which outside companies handle it for us.',
+    body: 'JK No Jokes Financials ("we," "us," or "our") operates jknojokes.com and provides bookkeeping, client portals, and an assistant that answers from your books over WhatsApp or text message. This Privacy Policy explains what information we collect, how we use it, and which outside companies handle it for us.',
   },
   {
     heading: '2. Information We Collect',
     items: [
       { label: 'Information you provide', bullets: ['Full name, email address, phone number, and business name', 'Financial and accounting data you share with us', 'Anything you send through the contact form on this site'] },
       { label: 'Information from the systems you connect', bullets: ['QuickBooks data for your company, including invoices, bills, customers, vendors, account balances, and bank and card transactions that already appear in your QuickBooks', 'Sales data from your register or sales system (for example Clover)', 'Supplier invoices and order records that you or your suppliers provide'] },
-      { label: 'Information from the WhatsApp assistant', bullets: ['Your phone number and the text of every message you send to the assistant, and every reply it sends', 'Photos and files you send, such as receipts, bills, and checks', 'Voice notes you send, and the written transcript made from them', 'If you message our number and you are not a client, we keep your phone number and the first part of your message'] },
+      { label: 'Information from the assistant (WhatsApp or text message)', bullets: ['Your phone number and the text of every message you send to the assistant, and every reply it sends', 'Photos and files you send, such as receipts, bills, and checks', 'Voice notes you send, and the written transcript made from them', 'If you message our number and you are not a client, we keep your phone number and the first part of your message'] },
       { label: 'Information collected automatically', bullets: ['Usage and log information when you use your client portal', 'Basic visit statistics for this website'] },
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS = [
     boldItems: [
       { label: 'Supabase', desc: 'database and file storage for your portal data, message logs, and files' },
       { label: 'Intuit QuickBooks', desc: 'your accounting records, which we read and, with your approval, write to' },
-      { label: 'Twilio', desc: 'delivers WhatsApp messages between you and the assistant, including photos, files, and voice notes' },
+      { label: 'Twilio', desc: 'delivers WhatsApp messages and text messages between you and the assistant, including photos, files, and voice notes' },
       { label: 'Anthropic', desc: 'the AI model that writes answers from your messages, files, and books' },
       { label: 'OpenAI', desc: 'turns voice notes into text' },
       { label: 'Clover and other register systems', desc: 'sales data, when you ask us to connect your register' },
@@ -52,33 +52,44 @@ const SECTIONS = [
     footer: 'Each of these companies has its own privacy policy governing how it handles data. We do not connect directly to your bank accounts.',
   },
   {
-    heading: '7. Data Sharing',
+    heading: '7. Text Messages (SMS)',
+    body: 'Clients can choose to use the assistant by text message and to get an automatic daily summary of their own numbers by text. We only text people who asked us to, and agreeing to texts is not a condition of doing business with us.',
+    bullets: [
+      'You agree by telling us directly that you want the texts and giving us the mobile number to use',
+      'You get up to one automatic summary a day, plus replies to the questions you send',
+      'Message and data rates may apply',
+      'Reply STOP to end all texts, START to turn them back on, or HELP for help. You can also call (917) 589-8455',
+    ],
+    footer: 'We do not sell or share your mobile number, your text message consent, or your messages with third parties or affiliates for marketing. They go only to the service providers listed above, to deliver and answer your texts.',
+  },
+  {
+    heading: '8. Data Sharing',
     body: 'We do not sell your personal or financial data to any third party. We only share data with the service providers listed above as necessary to operate our services. We may disclose your information if required by law or legal process.',
   },
   {
-    heading: '8. Sample Pages on This Website',
+    heading: '9. Sample Pages on This Website',
     body: 'The sample portals and demos on jknojokes.com use invented businesses and invented numbers. They do not show any client\'s data.',
   },
   {
-    heading: '9. Your Rights (New Jersey Residents)',
+    heading: '10. Your Rights (New Jersey Residents)',
     body: 'As a New Jersey resident you have the right to:',
     bullets: ['Access the personal data we hold about you', 'Request correction of inaccurate data', 'Request deletion of your data, including your WhatsApp message history', 'Opt out of any data sharing', 'Ask us to turn off the WhatsApp assistant for your number'],
     footer: 'To exercise any of these rights contact us at jk@jknojokes.com.',
   },
   {
-    heading: '10. Security',
+    heading: '11. Security',
     body: 'We take reasonable technical and organizational measures to protect your data including encryption, secure access controls, and regular security reviews. However no system is completely secure and we cannot guarantee absolute security. Anyone holding a phone that is set up for the assistant can ask it about your business, so tell us right away if a phone is lost or a person should no longer have access.',
   },
   {
-    heading: '11. Children\'s Privacy',
+    heading: '12. Children\'s Privacy',
     body: 'Our services are not directed at children under 13. We do not knowingly collect personal information from children.',
   },
   {
-    heading: '12. Changes to This Policy',
+    heading: '13. Changes to This Policy',
     body: 'We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the new policy on this page with an updated date.',
   },
   {
-    heading: '13. Contact Us',
+    heading: '14. Contact Us',
     body: 'If you have any questions about this Privacy Policy please contact us:',
     contact: true,
   },

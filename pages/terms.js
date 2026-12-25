@@ -46,6 +46,7 @@ const SECTIONS = [
       'Your messages and the data needed to answer them are processed by the outside providers named in our Privacy Policy',
       'It is provided through WhatsApp and Twilio, and it may be unavailable when those services or QuickBooks are unavailable',
       'You will not use it for anything unrelated to your own business',
+      'If you choose text messages (SMS), you agree to get replies to your questions and, if you asked for it, one automatic summary a day at the number you gave us. Message and data rates may apply. Reply STOP to end texts or HELP for help. Mobile carriers are not responsible for delayed or undelivered texts',
     ],
     footer: 'For anything important, confirm the number with us before you rely on it.',
   },
