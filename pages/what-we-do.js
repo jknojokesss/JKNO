@@ -28,7 +28,7 @@ const PARTS = [
   {
     title: 'Answers by text',
     lines: [
-      'Bookkeeping clients can ask on WhatsApp, or send a picture of a receipt.',
+      'Every portal comes with a WhatsApp assistant. Ask it a question, or send a picture of a receipt.',
       'It shows you what it will save, and waits for your yes.',
     ],
   },
