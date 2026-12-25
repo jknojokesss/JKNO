@@ -6,8 +6,8 @@
   "scope": "/jerky-munch",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2B2018",
-  "theme_color": "#2B2018",
+  "background_color": "#050F1C",
+  "theme_color": "#050F1C",
   "icons": [
     { "src": "/jerky-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/jerky-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
