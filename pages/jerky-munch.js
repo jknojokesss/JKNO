@@ -13,9 +13,11 @@ import { BOOKS_TZ, isoDateInTimeZone } from '../lib/jerkyBooksTz'
 import { roasMultiplier, roasLabel } from '../lib/jerkyRoas'
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell } from 'recharts'
 
-const CHAR = '#2B2018', SPICE = '#C8462C', KRAFT = '#A9763A', CREAM = '#F6F0E6'
-const INK = '#2B2018', MUTED = '#8A7A66', GREEN = '#3E7C4F', BORDER = '#E6DBC8', AMBER = '#C98A2A', RED = '#C03A22'
-const CARDBG = '#FFFDF9'
+// JK No Jokes navy. BTN is a main button's fill, BTNT the text on it (and on colored pills).
+const BTN = '#F3F6FB', BTNT = '#07142A', HAIR = 'rgba(170,200,255,.10)', PIE = ['#8DB8FF', '#4F6C93', '#5FD39A', '#D3DCE9', '#E5B96A']
+const CHAR = '#050F1C', SPICE = '#D3DCE9', KRAFT = '#F3F6FB', CREAM = '#081627'
+const INK = '#F3F6FB', MUTED = '#A6B5CA', GREEN = '#5FD39A', BORDER = '#1D3350', AMBER = '#E5B96A', RED = '#F0A08C'
+const CARDBG = '#0E2138'
 const BIZ = 'Jerky Munch'
 
 const money = formatJerkyMoney
@@ -55,9 +57,9 @@ const consignCompactPillStyle = (color, bg) => ({
 const consignBadge = (c) => {
   const v = consignVerbs(partnerDeliveryMode(c))
   if (!hasShelfBooks(c)) return { kind: 'empty', text: v.emptySent }
-  if (c.status === 'invalid') return { kind: 'pill', text: NUMBERS_DONT_ADD_UP, color: '#fff', bg: RED }
-  if (c.status === 'reconciled') return { kind: 'pill', text: 'Count matches', color: '#fff', bg: GREEN }
-  if (c.status === 'short') return { kind: 'pill', text: `${c.variance} missing vs count`, color: '#fff', bg: RED }
+  if (c.status === 'invalid') return { kind: 'pill', text: NUMBERS_DONT_ADD_UP, color: BTNT, bg: RED }
+  if (c.status === 'reconciled') return { kind: 'pill', text: 'Count matches', color: BTNT, bg: GREEN }
+  if (c.status === 'short') return { kind: 'pill', text: `${c.variance} missing vs count`, color: BTNT, bg: RED }
   if (c.status === 'over') return { kind: 'pill', text: `${-c.variance} over vs count`, color: INK, bg: AMBER + '33' }
   return { kind: 'metrics' }
 }
@@ -913,7 +915,7 @@ export default function JerkyMunch() {
         { id: 'e2e-ad2', channel: 'New channel', spend: 0, rev: 0, track: '', tracked: false },
       ])
       setExpenses([{ id: 'e2e-exp1', vendor: 'Restaurant depot', amt: 86.5, cat: 'Ingredients', pay: 'personal' }])
-      setPRODUCTS([{ name: 'Original', color: '#8A2E14', week: 8, month: 32 }])
+      setPRODUCTS([{ name: 'Original', color: '#8DB8FF', week: 8, month: 32 }])
       setStoreInvoices([])
       // Invented ledger: last month plus the current, half-filled month.
       const etMonth = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(0, 7)
@@ -1724,7 +1726,7 @@ export default function JerkyMunch() {
   const productMix = [
     { line: 'Jerky bags', units: bagsMonth, unit: 'bags', rev: revenue, color: KRAFT, to: 'direct' },
     { line: 'Jerky boards', units: boardsUnitsM, unit: 'boards', rev: boardsRevM, color: SPICE, to: 'direct' },
-    { line: 'Camp packages', units: campUnitsM, unit: 'packages', rev: campRevM, color: '#8A5A2B', to: 'direct' },
+    { line: 'Camp packages', units: campUnitsM, unit: 'packages', rev: campRevM, color: '#A6B5CA', to: 'direct' },
   ]
   const totalRevenue = productMix.reduce((s, p) => s + p.rev, 0)   // bags + boards + camp
   // P&L totals that include boards + camp (bag vars above stay bag-only for the
@@ -1804,7 +1806,7 @@ export default function JerkyMunch() {
   const rngMonthCount = rngB - rngA + 1
 
   const card = { background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '20px' }
-  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.7px', textTransform: 'uppercase', color: '#96866C' }
+  const lbl = { fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, letterSpacing: '0.7px', textTransform: 'uppercase', color: '#A6B5CA' }
   const inp = { padding: '10px 12px', fontSize: '14px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: CREAM, color: INK, outline: 'none', fontFamily: 'inherit', fontVariantNumeric: 'tabular-nums' }
   const consignInp = { ...inp, fontFamily: SANS, fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' }
   const big = { fontFamily: SANS, fontWeight: 700, letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums' }
@@ -1818,7 +1820,8 @@ export default function JerkyMunch() {
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
       <link rel="manifest" href="/jerky-munch.webmanifest" />
-      <meta name="theme-color" content="#2B2018" />
+      <style>{`html,body{background:${CREAM}}html{color-scheme:dark}`}</style>
+      <meta name="theme-color" content="#050F1C" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1835,16 +1838,16 @@ export default function JerkyMunch() {
       <div style={{ ...centered, background: CHAR, padding: '20px' }}>
         <div style={{ width: '100%', maxWidth: '360px', background: CARDBG, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '32px 28px' }}>
           <div style={{ ...big, fontSize: '28px', letterSpacing: '-0.5px', lineHeight: 1 }}>
-            <span style={{ color: SPICE }}>Jerky</span> <span style={{ color: '#E0863A' }}>Munch</span>
+            <span style={{ color: INK }}>Jerky</span> <span style={{ color: '#FFFFFF' }}>Munch</span>
           </div>
-          <div style={{ ...lbl, color: '#96866C', marginTop: '9px' }}>Sign in to your dashboard</div>
+          <div style={{ ...lbl, color: '#A6B5CA', marginTop: '9px' }}>Sign in to your dashboard</div>
           <div style={{ marginTop: '22px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <input value={loginEmail} onChange={e => setLoginEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') doLogin() }} type="email" placeholder="Email" autoComplete="email" style={{ ...inp, width: '100%' }} />
             <input value={loginPassword} onChange={e => setLoginPassword(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') doLogin() }} type="password" placeholder="Password" autoComplete="current-password" style={{ ...inp, width: '100%' }} />
             {loginError && <div style={{ color: RED, fontSize: '13px' }}>{loginError}</div>}
-            <button onClick={doLogin} style={{ background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '12px', ...btn, marginTop: '4px' }}>Sign in</button>
+            <button onClick={doLogin} style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '12px', ...btn, marginTop: '4px' }}>Sign in</button>
           </div>
-          <div style={{ fontFamily: MONO, fontSize: '10px', color: '#8A7A66', marginTop: '22px', lineHeight: 1.6 }}>Built &amp; maintained by <span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
+          <div style={{ fontFamily: MONO, fontSize: '10px', color: '#94A2B8', marginTop: '22px', lineHeight: 1.6 }}>Built &amp; maintained by <span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
         </div>
       </div>
     </>
@@ -1860,7 +1863,7 @@ export default function JerkyMunch() {
         {FontHead}
         <div style={{ minHeight: '100vh', background: CREAM, padding: '20px 16px 60px', maxWidth: '620px', margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <div style={{ ...big, fontSize: '22px' }}><span style={{ color: SPICE }}>Jerky</span> <span style={{ color: '#E0863A' }}>Munch</span></div>
+            <div style={{ ...big, fontSize: '22px' }}><span style={{ color: INK }}>Jerky</span> <span style={{ color: '#FFFFFF' }}>Munch</span></div>
             <button onClick={doSignOut} style={{ background: 'none', border: 'none', color: MUTED, fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Sign out</button>
           </div>
           <div style={{ ...big, fontSize: '18px', color: INK }}>Shelf counts</div>
@@ -1881,7 +1884,7 @@ export default function JerkyMunch() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <input value={val} onChange={e => setDraft(d => ({ ...d, [key]: e.target.value, [key + '_ok']: false }))} type="number" inputMode="numeric" placeholder="on shelf" style={{ ...inp, width: '92px', textAlign: 'center', fontSize: '16px' }} />
-                    <button onClick={async () => { await saveShelfCount(c.id, val); setDraft(d => ({ ...d, [key + '_ok']: true })) }} style={{ background: saved ? GREEN : CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '11px 16px', ...btn }}>{saved ? 'Saved ✓' : 'Save'}</button>
+                    <button onClick={async () => { await saveShelfCount(c.id, val); setDraft(d => ({ ...d, [key + '_ok']: true })) }} style={{ background: saved ? GREEN : BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px 16px', ...btn }}>{saved ? 'Saved ✓' : 'Save'}</button>
                   </div>
                 </div>
               </Fragment>
@@ -1896,14 +1899,14 @@ export default function JerkyMunch() {
     <div onClick={onClick} className={onClick ? 'jm-click' : undefined} style={{ ...card, flex: 1, minWidth: '150px', padding: '15px 17px', position: 'relative', ...(onClick ? { cursor: 'pointer' } : {}) }}>
       <div style={lbl}>{k}</div>
       <div style={{ ...big, fontSize: '29px', color: accent || INK, lineHeight: 1.15, marginTop: '4px' }}>{v}</div>
-      <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 400, color: '#A2937A', marginTop: '3px' }}>{sub}</div>
-      {onClick && <span style={{ position: 'absolute', top: '11px', right: '13px', color: '#C6B79A', fontSize: '15px', lineHeight: 1 }}>›</span>}
+      <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 400, color: '#94A2B8', marginTop: '3px' }}>{sub}</div>
+      {onClick && <span style={{ position: 'absolute', top: '11px', right: '13px', color: '#94A2B8', fontSize: '15px', lineHeight: 1 }}>›</span>}
     </div>
   )
   const MiniToggle = ({ value, onChange }) => (
     <div style={{ display: 'inline-flex', border: `1px solid ${BORDER}`, borderRadius: '2px', overflow: 'hidden', flexShrink: 0 }}>
       {[['week', 'Week'], ['month', 'Month']].map(([p, l]) => (
-        <button key={p} onClick={() => onChange(p)} style={{ padding: '4px 11px', border: 'none', background: value === p ? CHAR : 'transparent', color: value === p ? CREAM : MUTED, fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>{l}</button>
+        <button key={p} onClick={() => onChange(p)} style={{ padding: '4px 11px', border: 'none', background: value === p ? BTN : 'transparent', color: value === p ? BTNT : MUTED, fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>{l}</button>
       ))}
     </div>
   )
@@ -1916,9 +1919,9 @@ export default function JerkyMunch() {
   const Pill = ({ value, opts, map, onChange }) => (
     <select value={value} onClick={(e) => e.stopPropagation()} onChange={(e) => { e.stopPropagation(); onChange(e.target.value) }}
       style={{ appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', padding: '6px 26px 6px 12px', borderRadius: '2px', border: 'none',
-        fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, letterSpacing: '0.1px', color: '#fff',
-        background: `${map[value].color} url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 3.5L5 6.5L8 3.5' stroke='white' stroke-width='1.4' fill='none'/></svg>") no-repeat right 9px center` }}>
-      {opts.map(o => <option key={o.id} value={o.id} style={{ color: INK, background: '#fff' }}>{o.label}</option>)}
+        fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, letterSpacing: '0.1px', color: BTNT,
+        background: `${map[value].color} url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 3.5L5 6.5L8 3.5' stroke='%2307142A' stroke-width='1.4' fill='none'/></svg>") no-repeat right 9px center` }}>
+      {opts.map(o => <option key={o.id} value={o.id} style={{ color: INK, background: CREAM }}>{o.label}</option>)}
     </select>
   )
 
@@ -1941,21 +1944,21 @@ export default function JerkyMunch() {
         <meta name="twitter:description" content="Every consignment store, every sale, your real profit — one screen." />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="manifest" href="/jerky-munch.webmanifest" />
-        <meta name="theme-color" content="#2B2018" />
+        <meta name="theme-color" content="#050F1C" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Jerky Munch" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-        <style>{`*{box-sizing:border-box;margin:0;padding:0}html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}body{background:${CREAM};font-family:'Inter',sans-serif;color:${INK}}::placeholder{color:#A99A82}
+        <style>{`*{box-sizing:border-box;margin:0;padding:0}html{background:${CREAM};color-scheme:dark;scrollbar-color:#2B4567 ${CREAM};-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}body{background:${CREAM};font-family:'Inter',sans-serif;color:${INK}}::placeholder{color:#94A2B8}
 .jm-shell{display:flex;min-height:100vh;align-items:stretch}
-.jm-side{width:236px;flex-shrink:0;background:${CHAR};color:${CREAM};display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
+.jm-side{width:236px;flex-shrink:0;background:#050F1C;color:#fff;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh}
 .jm-nav{display:flex;flex-direction:column;gap:3px;flex:1}
-.jm-navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:2px;border:none;background:transparent;color:#B6A78C;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
-.jm-navbtn:hover{background:rgba(255,255,255,.08);color:${CREAM}}
+.jm-navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:2px;border:none;background:transparent;color:#C6D1E2;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
+.jm-navbtn:hover{background:rgba(190,215,255,.06);color:#fff}
 .jm-main{flex:1;min-width:0;max-width:1180px;padding:24px 30px 60px}
-.jm-click{transition:box-shadow .12s}.jm-click:hover{box-shadow:inset 0 0 0 1.5px ${SPICE}}
+.jm-click{transition:box-shadow .12s}.jm-click:hover{box-shadow:inset 0 0 0 1.5px #4F6C93}
 @media(max-width:860px){.jm-shell{flex-direction:column}.jm-side{width:auto;height:auto;position:static;flex-direction:column;padding:14px 12px}.jm-nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}.jm-navbtn{width:auto;padding:8px 15px;border-radius:2px;background:rgba(255,255,255,.07)}.jm-main{padding:18px 16px 52px;max-width:100%}}
 @media(max-width:600px){input,select,textarea{font-size:16px!important}button{min-height:40px}}
 .jm-consign input,.jm-consign select,.jm-consign textarea{font-family:'Inter',sans-serif!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
@@ -1963,10 +1966,10 @@ export default function JerkyMunch() {
 .jm-consign input[type=number],.jm-consign input[type=text],.jm-consign input[inputmode=decimal],.jm-consign input[inputmode=numeric]{font-family:'Inter',sans-serif!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
 .jm-consign-sticky{position:sticky;top:0;z-index:6;background:${CREAM};padding:8px 0 14px;margin-bottom:4px;border-bottom:1px solid ${BORDER}}
 .jm-consign-jump{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
-.jm-consign-jump button{text-align:left;padding:10px 12px;border:1px solid ${BORDER};border-radius:2px;background:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:${INK};cursor:pointer}
+.jm-consign-jump button{text-align:left;padding:10px 12px;border:1px solid ${BORDER};border-radius:2px;background:${CREAM};font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:${INK};cursor:pointer}
 .jm-consign-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
-.jm-consign-chip{flex:1 1 calc(20% - 7px);min-width:58px;min-height:44px;border-radius:4px;border:1px solid ${BORDER};background:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;padding:9px 4px;color:${INK}}
-.jm-consign-chip[data-active="1"]{border-color:${CHAR};background:${CHAR};color:${CREAM}}
+.jm-consign-chip{flex:1 1 calc(20% - 7px);min-width:58px;min-height:44px;border-radius:4px;border:1px solid ${BORDER};background:${CREAM};font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;padding:9px 4px;color:${INK}}
+.jm-consign-chip[data-active="1"]{border-color:${BTN};background:${BTN};color:${BTNT}}
 .jm-consign-card-head{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .jm-consign-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .jm-consign-card-aside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto;align-self:flex-start}
@@ -1980,7 +1983,7 @@ export default function JerkyMunch() {
 .jm-consign-metric-val{font-size:20px;font-weight:700;line-height:1.1}
 .jm-consign-metric-sub{font-size:11px;font-weight:600;line-height:1.15;white-space:nowrap}
 .jm-consign-ledger{border:1px solid ${BORDER};border-radius:2px;overflow:hidden;margin-bottom:16px}
-.jm-consign-ledger-row{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-top:1px solid ${CREAM};font-size:13px}
+.jm-consign-ledger-row{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-top:1px solid ${HAIR};font-size:13px}
 .jm-consign-ledger-mainline{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;line-height:1.35}
 .jm-consign-ledger-date{font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;color:${INK};font-size:13px;flex-shrink:0}
 .jm-consign-ledger-event{color:${INK};font-weight:500;font-size:13px}
@@ -1991,19 +1994,19 @@ export default function JerkyMunch() {
 .jm-consign input[type=date]{width:100%!important;max-width:100%!important;min-width:0!important;display:block;-webkit-min-logical-width:0;min-height:44px}
 .jm-consign input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .jm-consign-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.jm-consign-quick-actions button{flex:1 1 calc(33.33% - 6px);min-width:96px;min-height:44px;padding:10px 10px;border-radius:4px;border:1px solid ${BORDER};background:#fff;color:${INK};font-family:'Inter',sans-serif;font-size:11px;font-weight:700;line-height:1.25;cursor:pointer}
-.jm-consign-quick-actions button[data-variant="primary"]{background:${CHAR};color:${CREAM};border-color:${CHAR}}
+.jm-consign-quick-actions button{flex:1 1 calc(33.33% - 6px);min-width:96px;min-height:44px;padding:10px 10px;border-radius:4px;border:1px solid ${BORDER};background:${CREAM};color:${INK};font-family:'Inter',sans-serif;font-size:11px;font-weight:700;line-height:1.25;cursor:pointer}
+.jm-consign-quick-actions button[data-variant="primary"]{background:${BTN};color:${BTNT};border-color:${BTN}}
 .jm-consign-quick-actions button:disabled{opacity:.45;cursor:not-allowed}
 .jm-consign-quick-note{width:100%;font-size:11.5px;line-height:1.4;margin-top:2px}
 .jm-change textarea{font-family:'Inter',sans-serif;font-size:15px;line-height:1.45;resize:vertical;min-height:140px;width:100%;padding:12px 14px;border:1px solid ${BORDER};border-radius:2px;background:${CREAM};color:${INK};outline:none}
 .jm-change-list{border:1px solid ${BORDER};border-radius:2px;overflow:hidden}
-.jm-change-row{padding:14px 16px;border-top:1px solid ${CREAM};display:flex;flex-direction:column;gap:8px}
+.jm-change-row{padding:14px 16px;border-top:1px solid ${HAIR};display:flex;flex-direction:column;gap:8px}
 .jm-change-row:first-child{border-top:none}
 .jm-change-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .jm-change-row-page{font-size:12px;font-weight:600;color:${MUTED}}
 .jm-change-row-when{font-size:12px;color:${MUTED};font-variant-numeric:tabular-nums}
 .jm-change-row-text{font-size:14px;line-height:1.45;color:${INK}}
-.jm-change-reply{font-size:13px;line-height:1.45;color:${INK};background:#FFFDF9;border:1px solid ${BORDER};border-radius:2px;padding:10px 12px}
+.jm-change-reply{font-size:13px;line-height:1.45;color:${INK};background:#0B1B2F;border:1px solid ${BORDER};border-radius:2px;padding:10px 12px}
 .jm-change-reply-lbl{font-size:11px;font-weight:700;color:${MUTED};text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}`}</style>
       </Head>
 
@@ -2012,48 +2015,48 @@ export default function JerkyMunch() {
         <aside className="jm-side">
           <div style={{ padding: '2px 8px 16px' }}>
             <div style={{ ...big, fontSize: '25px', letterSpacing: '-0.5px', lineHeight: 1 }}>
-              <span style={{ color: SPICE }}>Jerky</span> <span style={{ color: '#E0863A' }}>Munch</span>
+              <span style={{ color: INK }}>Jerky</span> <span style={{ color: '#FFFFFF' }}>Munch</span>
             </div>
-            <div style={{ ...lbl, color: '#B6A78C', marginTop: '7px' }}>Dashboard</div>
+            <div style={{ ...lbl, color: '#C6D1E2', marginTop: '7px' }}>Dashboard</div>
           </div>
           <nav className="jm-nav">
             {TABS.map(([id, label]) => {
               const active = tab === id
               return (
                 <button key={id} className="jm-navbtn" onClick={() => { setTab(id); setExpanded(null) }}
-                  style={active ? { background: 'rgba(255,255,255,.12)', color: CREAM, boxShadow: `inset 3px 0 0 ${SPICE}` } : undefined}>
+                  style={active ? { background: 'rgba(190,215,255,.11)', color: '#FFFFFF', boxShadow: `inset 3px 0 0 #8DB8FF` } : undefined}>
                   {label}
                 </button>
               )
             })}
-            <div style={{ ...lbl, color: '#7A6A52', fontSize: '10px', margin: '16px 14px 6px' }}>Tools</div>
+            <div style={{ ...lbl, color: '#94A2B8', fontSize: '10px', margin: '16px 14px 6px' }}>Tools</div>
             {EXTRA.map(([id, label]) => {
               const active = tab === id
               return (
                 <button key={id} className="jm-navbtn" onClick={() => { setTab(id); setExpanded(null) }}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', ...(active ? { background: 'rgba(255,255,255,.12)', color: CREAM, boxShadow: `inset 3px 0 0 ${SPICE}` } : {}) }}>
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', ...(active ? { background: 'rgba(190,215,255,.11)', color: '#FFFFFF', boxShadow: `inset 3px 0 0 #8DB8FF` } : {}) }}>
                   <span>{label}</span>
                   {id === 'quickbooks'
-                    ? <span title={booksLoaded ? 'Books loaded' : 'Import books to sync'} style={{ width: '7px', height: '7px', borderRadius: '50%', background: booksLoaded ? '#4FbE6A' : '#8A7A66', flexShrink: 0 }} />
+                    ? <span title={booksLoaded ? 'Books loaded' : 'Import books to sync'} style={{ width: '7px', height: '7px', borderRadius: '50%', background: booksLoaded ? '#5FD39A' : '#94A2B8', flexShrink: 0 }} />
                     : id === 'askai'
-                      ? <span style={{ fontSize: '9px', fontWeight: 700, color: '#fff', background: SPICE, padding: '2px 6px', borderRadius: '2px', flexShrink: 0 }}>NEW</span>
+                      ? <span style={{ fontSize: '9px', fontWeight: 700, color: BTNT, background: SPICE, padding: '2px 6px', borderRadius: '2px', flexShrink: 0 }}>NEW</span>
                       : null}
                 </button>
               )
             })}
           </nav>
           <div style={{ padding: '12px 10px 0', borderTop: '1px solid rgba(255,255,255,.1)', marginTop: '8px' }}>
-            <div style={{ fontFamily: MONO, fontSize: '10px', color: '#8A7A66', lineHeight: 1.6 }}>Built &amp; maintained by<br /><span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
-            <div style={{ fontFamily: MONO, fontSize: '10px', color: '#8A7A66', lineHeight: 1.5, marginTop: '10px' }}>
+            <div style={{ fontFamily: MONO, fontSize: '10px', color: '#94A2B8', lineHeight: 1.6 }}>Built &amp; maintained by<br /><span style={{ color: SPICE, fontWeight: 600 }}>JK No Jokes Financials</span></div>
+            <div style={{ fontFamily: MONO, fontSize: '10px', color: '#94A2B8', lineHeight: 1.5, marginTop: '10px' }}>
               <span style={{ wordBreak: 'break-all' }}>{session?.user?.email}</span>
               <button onClick={doSignOut} style={{ display: 'block', marginTop: '4px', background: 'none', border: 'none', color: SPICE, fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}>Sign out</button>
-              <button onClick={() => { setShowChangePw(v => !v); setChangePwMsg(''); setNewPw(''); setNewPw2('') }} style={{ display: 'block', marginTop: '8px', background: 'none', border: 'none', color: '#8A7A66', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}>{showChangePw ? 'Cancel' : 'Change password'}</button>
+              <button onClick={() => { setShowChangePw(v => !v); setChangePwMsg(''); setNewPw(''); setNewPw2('') }} style={{ display: 'block', marginTop: '8px', background: 'none', border: 'none', color: '#94A2B8', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}>{showChangePw ? 'Cancel' : 'Change password'}</button>
               {showChangePw && (
                 <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                  <input type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="New password" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.15)', borderRadius: '2px', color: CREAM, padding: '6px 8px', fontSize: '11px', outline: 'none', fontFamily: 'inherit' }} />
-                  <input type="password" value={newPw2} onChange={e => setNewPw2(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') doChangePw() }} placeholder="Confirm new password" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.15)', borderRadius: '2px', color: CREAM, padding: '6px 8px', fontSize: '11px', outline: 'none', fontFamily: 'inherit' }} />
-                  <button onClick={doChangePw} style={{ background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '7px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>Save new password</button>
-                  {changePwMsg && <div style={{ fontSize: '10px', color: changePwMsg.includes('✓') ? '#7FB389' : '#E8927C', fontFamily: MONO, lineHeight: 1.4 }}>{changePwMsg}</div>}
+                  <input type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="New password" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.15)', borderRadius: '2px', color: INK, padding: '6px 8px', fontSize: '11px', outline: 'none', fontFamily: 'inherit' }} />
+                  <input type="password" value={newPw2} onChange={e => setNewPw2(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') doChangePw() }} placeholder="Confirm new password" style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.15)', borderRadius: '2px', color: INK, padding: '6px 8px', fontSize: '11px', outline: 'none', fontFamily: 'inherit' }} />
+                  <button onClick={doChangePw} style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '7px', fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>Save new password</button>
+                  {changePwMsg && <div style={{ fontSize: '10px', color: changePwMsg.includes('✓') ? '#5FD39A' : '#F0A08C', fontFamily: MONO, lineHeight: 1.4 }}>{changePwMsg}</div>}
                 </div>
               )}
             </div>
@@ -2077,7 +2080,7 @@ export default function JerkyMunch() {
                     type="button"
                     data-testid="jerky-change-request-btn"
                     onClick={() => { setChangeScreen('form'); setChangeMsg('') }}
-                    style={{ background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '10px 14px', ...btn }}
+                    style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '10px 14px', ...btn }}
                   >
                     Request a change
                   </button>
@@ -2124,7 +2127,7 @@ export default function JerkyMunch() {
                   disabled={changeBusy}
                   onClick={() => submitChangeRequest(changePageLabel(tab))}
                   data-testid="jerky-change-submit"
-                  style={{ background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '12px 18px', ...btn, opacity: changeBusy ? 0.65 : 1 }}
+                  style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '12px 18px', ...btn, opacity: changeBusy ? 0.65 : 1 }}
                 >
                   {changeBusy ? 'Sending…' : 'Send request'}
                 </button>
@@ -2147,7 +2150,7 @@ export default function JerkyMunch() {
           {changeScreen === 'mine' && (
             <div className="jm-change" data-testid="jerky-change-list-wrap" style={{ maxWidth: '720px' }}>
               {jerkyChangeRequestPreviewMockEnabled() ? (
-                <div style={{ ...card, marginBottom: '12px', padding: '12px 14px', background: '#FFF9ED', borderColor: AMBER + '66', fontSize: '13px', color: INK, lineHeight: 1.45 }} data-testid="jerky-change-sample-banner">
+                <div style={{ ...card, marginBottom: '12px', padding: '12px 14px', background: '#0B1B2F', borderColor: AMBER + '66', fontSize: '13px', color: INK, lineHeight: 1.45 }} data-testid="jerky-change-sample-banner">
                   Preview sample rows — not stored in the database.
                 </div>
               ) : null}
@@ -2184,7 +2187,7 @@ export default function JerkyMunch() {
               <button
                 type="button"
                 onClick={() => { setChangeScreen('form'); setChangeMsg('') }}
-                style={{ marginTop: '16px', background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '11px 16px', ...btn }}
+                style={{ marginTop: '16px', background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px 16px', ...btn }}
               >
                 Request a change
               </button>
@@ -2228,8 +2231,8 @@ export default function JerkyMunch() {
                           <CartesianGrid stroke={BORDER} vertical={false} />
                           <XAxis dataKey="name" tick={{ fontSize: 12, fill: MUTED }} axisLine={{ stroke: BORDER }} tickLine={false} />
                           <YAxis tickFormatter={(v) => '$' + Math.round(v / 1000) + 'k'} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
-                          <Tooltip formatter={(v) => m0(v)} contentStyle={{ fontSize: '12px', borderRadius: '2px', border: `1px solid ${BORDER}` }} />
-                          <Bar dataKey="Revenue" fill={KRAFT} radius={[2, 2, 0, 0]} maxBarSize={40} />
+                          <Tooltip formatter={(v) => m0(v)} itemStyle={{ color: INK }} labelStyle={{ color: MUTED }} cursor={{ fill: 'rgba(190,215,255,.06)' }} contentStyle={{ background: '#0B1B2F', fontSize: '12px', borderRadius: '2px', border: `1px solid ${BORDER}` }} />
+                          <Bar dataKey="Revenue" fill="#4F6C93" radius={[2, 2, 0, 0]} maxBarSize={40} />
                           <Line dataKey="Net" stroke={GREEN} strokeWidth={2.5} dot={{ r: 3, fill: GREEN }} />
                         </ComposedChart>
                       </ResponsiveContainer>
@@ -2243,14 +2246,14 @@ export default function JerkyMunch() {
                         <ResponsiveContainer>
                           <PieChart>
                             <Pie data={[['Invoiced wholesale', ovStmt.income.channels.invoiced], ['Private / Zelle', ovStmt.income.channels.private], ['Shopify (online)', ovStmt.income.channels.shopify], ['Consignment stores', ovStmt.income.channels.consignment], ['Store deposits', ovStmt.income.channels.deposits]].filter(d => d[1] > 0).map(d => ({ name: d[0], value: d[1] }))} dataKey="value" nameKey="name" innerRadius={48} outerRadius={80} paddingAngle={2} stroke="none">
-                              {[SPICE, KRAFT, GREEN, AMBER, '#8A5A2B'].map((c, i) => <Cell key={i} fill={c} />)}
+                              {PIE.map((c, i) => <Cell key={i} fill={c} />)}
                             </Pie>
-                            <Tooltip formatter={(v) => m0(v)} contentStyle={{ fontSize: '12px', borderRadius: '2px', border: `1px solid ${BORDER}` }} />
+                            <Tooltip formatter={(v) => m0(v)} itemStyle={{ color: INK }} labelStyle={{ color: MUTED }} cursor={{ fill: 'rgba(190,215,255,.06)' }} contentStyle={{ background: '#0B1B2F', fontSize: '12px', borderRadius: '2px', border: `1px solid ${BORDER}` }} />
                           </PieChart>
                         </ResponsiveContainer>
                       </div>
                       <div style={{ flex: 1, minWidth: '220px' }}>
-                        {[['Invoiced wholesale', ovStmt.income.channels.invoiced, SPICE], ['Private / Zelle', ovStmt.income.channels.private, KRAFT], ['Shopify (online)', ovStmt.income.channels.shopify, GREEN], ['Consignment stores', ovStmt.income.channels.consignment, AMBER], ['Store deposits', ovStmt.income.channels.deposits, '#8A5A2B']].map(([label, val, col]) => (
+                        {[['Invoiced wholesale', ovStmt.income.channels.invoiced, PIE[0]], ['Private / Zelle', ovStmt.income.channels.private, PIE[1]], ['Shopify (online)', ovStmt.income.channels.shopify, PIE[2]], ['Consignment stores', ovStmt.income.channels.consignment, PIE[3]], ['Store deposits', ovStmt.income.channels.deposits, PIE[4]]].map(([label, val, col]) => (
                           <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', fontSize: '13px' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: INK }}><span style={{ width: '10px', height: '10px', borderRadius: '2px', background: col, flexShrink: 0 }} />{label}</span>
                             <span style={{ fontFamily: MONO }}>{m0(val)}</span>
@@ -2262,12 +2265,12 @@ export default function JerkyMunch() {
                   </div>
                 </>
               ) : booksLoadError ? (
-                <div style={{ ...card, marginBottom: '16px', background: '#FDF3F0', borderColor: '#E8C4BC', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
+                <div style={{ ...card, marginBottom: '16px', background: 'rgba(240,160,140,.08)', borderColor: 'rgba(240,160,140,.35)', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
                   Could not load your QuickBooks ledger — {booksLoadError}.{' '}
                   <button type="button" onClick={retryLoadAll} style={{ background: 'none', border: 'none', padding: 0, color: SPICE, fontWeight: 600, cursor: 'pointer', font: 'inherit' }}>Try again</button>
                 </div>
               ) : (
-                <div style={{ ...card, marginBottom: '16px', background: '#EAF3EC', borderColor: '#CFE4D6', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
+                <div style={{ ...card, marginBottom: '16px', background: 'rgba(95,211,154,.08)', borderColor: 'rgba(95,211,154,.3)', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
                   Import your books on the <b style={{ cursor: 'pointer', color: SPICE }} onClick={() => setTab('quickbooks')}>QuickBooks</b> tab and your numbers show up here.
                 </div>
               )}
@@ -2280,14 +2283,14 @@ export default function JerkyMunch() {
                     if (!rows.length) return <div style={{ fontSize: '13px', color: MUTED, padding: '8px 0' }}>No consignment payments recorded yet.</div>
                     const max = rows[0].rev || 1
                     return rows.slice(0, 6).map((c, i) => (
-                    <div key={c.store} className="jm-click" onClick={() => setTab('consign')} style={{ padding: '9px 8px', borderTop: i ? `1px solid ${CREAM}` : 'none', cursor: 'pointer', borderRadius: '2px' }}>
+                    <div key={c.store} className="jm-click" onClick={() => setTab('consign')} style={{ padding: '9px 8px', borderTop: i ? `1px solid ${HAIR}` : 'none', cursor: 'pointer', borderRadius: '2px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
                         <span style={{ ...big, fontSize: '15px', color: INK }}>{m0(c.rev)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '2px', overflow: 'hidden' }}>
-                          <div style={{ width: `${Math.round(c.rev / max * 100)}%`, height: '100%', background: KRAFT }} />
+                        <div style={{ flex: 1, height: '6px', background: '#1D3350', borderRadius: '2px', overflow: 'hidden' }}>
+                          <div style={{ width: `${Math.round(c.rev / max * 100)}%`, height: '100%', background: '#8DB8FF' }} />
                         </div>
                         <span style={{ fontSize: '11px', color: MUTED, whiteSpace: 'nowrap' }}>{c.units} bags paid</span>
                       </div>
@@ -2301,13 +2304,13 @@ export default function JerkyMunch() {
                     if (!rows.length) return <div style={{ fontSize: '13px', color: MUTED, padding: '8px 0' }}>No direct sales recorded yet.</div>
                     const max = rows[0].rev || 1
                     return rows.map((d, i) => (
-                    <div key={d.who + i} style={{ padding: '9px 8px', borderTop: i ? `1px solid ${CREAM}` : 'none', borderRadius: '2px' }}>
+                    <div key={d.who + i} style={{ padding: '9px 8px', borderTop: i ? `1px solid ${HAIR}` : 'none', borderRadius: '2px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{d.who}</span>
                         <span style={{ ...big, fontSize: '15px', color: GREEN }}>{m0(d.rev)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ flex: 1, height: '6px', background: CREAM, borderRadius: '2px', overflow: 'hidden' }}>
+                        <div style={{ flex: 1, height: '6px', background: '#1D3350', borderRadius: '2px', overflow: 'hidden' }}>
                           <div style={{ width: `${Math.round(d.rev / max * 100)}%`, height: '100%', background: GREEN }} />
                         </div>
                         <span style={{ fontSize: '11px', color: MUTED, whiteSpace: 'nowrap' }}>{d.units} bags · {d.source}</span>
@@ -2331,7 +2334,7 @@ export default function JerkyMunch() {
               </div>
 
               {R.some(c => c.variance > 0) && (
-                <div style={{ ...card, marginBottom: '16px', background: '#FBEDE9', borderColor: '#E7C3B8' }}>
+                <div style={{ ...card, marginBottom: '16px', background: 'rgba(240,160,140,.08)', borderColor: 'rgba(240,160,140,.35)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                     <div style={{ ...lbl, color: RED }}>Missing from shelves</div>
                     <div style={{ fontSize: '13px', color: MUTED, lineHeight: 1.45, textAlign: 'right' }}>
@@ -2340,7 +2343,7 @@ export default function JerkyMunch() {
                     </div>
                   </div>
                   {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
-                    <div key={c.id} onClick={() => setExpanded(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid #F2D2CB' : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap' }}>
+                    <div key={c.id} onClick={() => setExpanded(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid rgba(240,160,140,.18)' : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap' }}>
                       <div>
                         <span style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{c.store}</span>
                         <span style={{ fontSize: '12px', color: MUTED }}> · {c.variance} bags · {c.diagnosis ? c.diagnosis : 'needs a diagnosis'}</span>
@@ -2372,7 +2375,7 @@ export default function JerkyMunch() {
               </div>
 
               {!adding ? (
-                <button onClick={() => setAdding(true)} style={{ width: '100%', background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a consignment partner</button>
+                <button onClick={() => setAdding(true)} style={{ width: '100%', background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a consignment partner</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New consignment partner</div>
@@ -2384,7 +2387,7 @@ export default function JerkyMunch() {
                   {addPartnerErr && <div style={{ color: RED, fontSize: '13px', marginTop: '10px' }}>{addPartnerErr}</div>}
                   <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                     <button onClick={() => { setAdding(false); setAddPartnerErr('') }} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-                    <button onClick={addPartner} style={{ flex: 2, background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>+ Add partner</button>
+                    <button onClick={addPartner} style={{ flex: 2, background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>+ Add partner</button>
                   </div>
                 </div>
               )}
@@ -2403,7 +2406,7 @@ export default function JerkyMunch() {
                 return (
                   <Fragment key={c.id}>
                   {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
-                  <div ref={el => { if (el) consignCardRefs.current[c.id] = el; else delete consignCardRefs.current[c.id] }} data-testid={`consign-card-${c.id}`} style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? CHAR : (c.status === 'short' ? '#E7C3B8' : BORDER) }}>
+                  <div ref={el => { if (el) consignCardRefs.current[c.id] = el; else delete consignCardRefs.current[c.id] }} data-testid={`consign-card-${c.id}`} style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? '#4F6C93' : (c.status === 'short' ? 'rgba(240,160,140,.35)' : BORDER) }}>
                     <div onClick={() => setExpanded(open ? null : c.id)} style={{ padding: '15px 18px', cursor: 'pointer' }}>
                       <div className="jm-consign-card-head">
                         <div className="jm-consign-card-top">
@@ -2451,7 +2454,7 @@ export default function JerkyMunch() {
                         </div>
                       </div>
                       {c.variance > 0 && c.diagnosis && (
-                        <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? '#FBEDE9' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? '#E7C3B8' : BORDER}`, borderRadius: '2px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                        <div style={{ marginTop: '10px', fontSize: '12.5px', color: c.diagnosis.includes('owes') ? RED : INK, background: c.diagnosis.includes('owes') ? 'rgba(240,160,140,.08)' : CREAM, border: `1px solid ${c.diagnosis.includes('owes') ? 'rgba(240,160,140,.35)' : BORDER}`, borderRadius: '2px', padding: '8px 11px', display: 'flex', alignItems: 'center', gap: '7px' }}>
                           <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: c.diagnosis.includes('owes') ? RED : KRAFT, flexShrink: 0 }} />
                           <span>Diagnosed: <b>{c.diagnosis}</b></span>
                         </div>
@@ -2459,7 +2462,7 @@ export default function JerkyMunch() {
                     </div>
 
                     {open && (
-                      <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}`, maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden' }}>
+                      <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${HAIR}`, maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden' }}>
                         {(() => {
                           const ledger = buildActivityLedger(c)
                           const dropVal = dv(c.id + '_dropPieces')
@@ -2587,7 +2590,7 @@ export default function JerkyMunch() {
                                         data-testid={`consign-pay-month-${c.id}`}
                                         value={payMonthSel(c.id, dateVal(c.id + '_visitDate'))}
                                         onChange={e => setDv(c.id + '_payMonth', e.target.value)}
-                                        style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: '#fff', color: INK }}
+                                        style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: CREAM, color: INK }}
                                       >
                                         {payMonthOptions(dateVal(c.id + '_visitDate')).map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
                                       </select>
@@ -2653,7 +2656,7 @@ export default function JerkyMunch() {
                                 data-testid={`consign-log-visit-${c.id}`}
                                 disabled={!visitCanSave}
                                 onClick={() => logVisit(c.id)}
-                                style={{ ...actionBtn, marginTop: '12px', background: SPICE, color: '#fff', opacity: !visitCanSave ? 0.45 : 1 }}
+                                style={{ ...actionBtn, marginTop: '12px', background: BTN, color: BTNT, opacity: !visitCanSave ? 0.45 : 1 }}
                               >
                                 {saving ? 'Saving…' : logSubmitLabel}
                               </button>
@@ -2664,7 +2667,7 @@ export default function JerkyMunch() {
                                   <div style={{ ...lbl, marginBottom: '8px' }}>Drop-offs (report)</div>
                                   <div style={{ border: `1px solid ${BORDER}`, borderRadius: '2px', overflow: 'hidden' }}>
                                     {dropReport.map((row, i) => (
-                                      <div key={row.logId || `${row.dateIso}-${row.pieces}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderTop: i ? `1px solid ${CREAM}` : 'none', fontSize: '13px' }}>
+                                      <div key={row.logId || `${row.dateIso}-${row.pieces}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', borderTop: i ? `1px solid ${HAIR}` : 'none', fontSize: '13px' }}>
                                         <span style={{ ...NUM, fontWeight: 600, color: INK }}>{row.dateIso ? fmtD(row.dateIso) : '—'}</span>
                                         <span style={{ color: MUTED, flex: 1 }}>{row.label}</span>
                                         <span style={{ ...NUM, fontWeight: 600, color: KRAFT }}>{row.pieces}</span>
@@ -2696,7 +2699,7 @@ export default function JerkyMunch() {
                                         {row.logId && !isJerkyPreviewOverlayLogId(row.logId) ? (
                                           <div className="jm-consign-ledger-actions">
                                             <button type="button" disabled={saving} onClick={() => openEditLog(c.id, row.logId, row.type)} style={{ background: CREAM, border: `1px solid ${BORDER}`, color: KRAFT }}>Edit</button>
-                                            <button type="button" disabled={saving} onClick={() => setDeleteConfirm({ partnerId: c.id, logId: row.logId, label: row.label, dateIso: row.dateIso })} style={{ background: '#FBEDE9', border: `1px solid #E7C3B8`, color: RED }}>Delete</button>
+                                            <button type="button" disabled={saving} onClick={() => setDeleteConfirm({ partnerId: c.id, logId: row.logId, label: row.label, dateIso: row.dateIso })} style={{ background: 'rgba(240,160,140,.08)', border: `1px solid rgba(240,160,140,.35)`, color: RED }}>Delete</button>
                                           </div>
                                         ) : null}
                                       </div>
@@ -2721,7 +2724,7 @@ export default function JerkyMunch() {
                           </div>
                         )}
 
-                        <details data-testid={`consign-settings-${c.id}`} style={{ marginTop: '18px', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '12px 14px', background: '#FFFDF9' }}>
+                        <details data-testid={`consign-settings-${c.id}`} style={{ marginTop: '18px', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '12px 14px', background: '#0B1B2F' }}>
                           <summary style={{ cursor: 'pointer', fontSize: '13px', fontWeight: 700, color: INK }}>Store settings &amp; relationship</summary>
                           <div style={{ marginTop: '14px' }}>
                             {!c.qbCustomerId && (
@@ -2775,7 +2778,7 @@ export default function JerkyMunch() {
                                   ? <><b style={{ color: INK }}>{fmtD(c.lastContact)}</b> ({daysSince(c.lastContact)} days ago)</>
                                   : <b style={{ color: INK }}>Haven&apos;t talked yet</b>}
                               </span>
-                              <button type="button" disabled={saving} onClick={() => upd(c.id, { lastContact: todayStr }, 'Spoke with the store')} style={{ background: KRAFT, color: '#fff', border: 'none', borderRadius: '2px', padding: '8px 13px', ...btn, fontSize: '12px', opacity: saving ? 0.5 : 1 }}>I talked to them today</button>
+                              <button type="button" disabled={saving} onClick={() => upd(c.id, { lastContact: todayStr }, 'Spoke with the store')} style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '8px 13px', ...btn, fontSize: '12px', opacity: saving ? 0.5 : 1 }}>I talked to them today</button>
                             </div>
                             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
                               <span style={{ fontSize: '13px', color: MUTED }}>Do they need more?</span>
@@ -2828,7 +2831,7 @@ export default function JerkyMunch() {
                 <KPI k="Collected" v={m0(collectedAR)} sub="invoices paid" accent={GREEN} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                <button disabled={syncing} onClick={() => syncInvoices(false)} style={{ background: 'none', color: CHAR, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '9px 15px', ...btn, fontSize: '13px', cursor: syncing ? 'default' : 'pointer' }}>{syncing ? 'Syncing…' : '↻ Sync with QuickBooks'}</button>
+                <button disabled={syncing} onClick={() => syncInvoices(false)} style={{ background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '9px 15px', ...btn, fontSize: '13px', cursor: syncing ? 'default' : 'pointer' }}>{syncing ? 'Syncing…' : '↻ Sync with QuickBooks'}</button>
                 {syncMsg && <span style={{ fontSize: '12px', color: MUTED }}>{syncMsg}</span>}
               </div>
               <input value={invSearch} onChange={e => { setInvSearch(e.target.value); setQbOnlyLimit(50) }} placeholder="Search customers" style={{ ...inp, width: '100%', marginBottom: '14px', boxSizing: 'border-box' }} />
@@ -2873,7 +2876,7 @@ export default function JerkyMunch() {
                             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                               <input list={`qbc_${c.id}`} value={linkPick[c.id] || ''} onChange={e => setLinkPick(v => ({ ...v, [c.id]: e.target.value }))} onFocus={loadQbCustomers} placeholder={qbCustomers ? 'Type a QuickBooks customer…' : 'Loading customers…'} style={{ ...inp, flex: '2 1 180px' }} />
                               <datalist id={`qbc_${c.id}`}>{(qbCustomers || []).map(qc => <option key={qc.id} value={qc.name} />)}</datalist>
-                              <button onClick={() => linkCustomer(c.id, c.store)} style={{ background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '10px 16px', ...btn }}>Link</button>
+                              <button onClick={() => linkCustomer(c.id, c.store)} style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '10px 16px', ...btn }}>Link</button>
                             </div>
                           </div>}
                       {(() => {
@@ -2905,12 +2908,12 @@ export default function JerkyMunch() {
                       )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '14px' }}>
                         <span style={{ fontSize: '14px', color: INK }}>Total <b>{m0(lineTotal)}</b></span>
-                        <button disabled={invBusy[c.id]} onClick={() => submitInvoice(c)} style={{ marginLeft: 'auto', background: invBusy[c.id] ? MUTED : SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '13px 20px', ...btn, cursor: invBusy[c.id] ? 'default' : 'pointer' }}>{invBusy[c.id] ? 'Creating…' : (form.send ? 'Create in QuickBooks & email' : 'Create in QuickBooks')}</button>
+                        <button disabled={invBusy[c.id]} onClick={() => submitInvoice(c)} style={{ marginLeft: 'auto', background: invBusy[c.id] ? MUTED : BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '13px 20px', ...btn, cursor: invBusy[c.id] ? 'default' : 'pointer' }}>{invBusy[c.id] ? 'Creating…' : (form.send ? 'Create in QuickBooks & email' : 'Create in QuickBooks')}</button>
                       </div>
                       {invResult[c.id] && (invResult[c.id].error
                         ? <div style={{ fontSize: '12.5px', color: RED, marginTop: '10px', lineHeight: 1.5 }}>{invResult[c.id].error}</div>
                         : <div style={{ fontSize: '12.5px', color: GREEN, marginTop: '10px', lineHeight: 1.5 }}>✓ {invResult[c.id].msg}</div>)}
-                      {!qbOnly && <p style={{ fontSize: '11px', color: '#A2937A', marginTop: '10px', lineHeight: 1.5 }}>Creates a real invoice in Efraim's QuickBooks and lists it here. “Mark paid” updates this view only — record the actual payment in QuickBooks.</p>}
+                      {!qbOnly && <p style={{ fontSize: '11px', color: '#94A2B8', marginTop: '10px', lineHeight: 1.5 }}>Creates a real invoice in Efraim's QuickBooks and lists it here. “Mark paid” updates this view only — record the actual payment in QuickBooks.</p>}
                     </>
                   )
                 }
@@ -2924,7 +2927,7 @@ export default function JerkyMunch() {
                   return (
                     <Fragment key={c.id}>
                       {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: idx === 0 ? '2px 0 10px' : '24px 0 10px', display: 'flex', alignItems: 'center', gap: '10px' }}>{c.region || 'Other'}<span style={{ flex: 1, height: '1px', background: BORDER }} /></div>}
-                      <div style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? CHAR : (anyOverdue ? '#E7C3B8' : BORDER) }}>
+                      <div style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? '#4F6C93' : (anyOverdue ? 'rgba(240,160,140,.35)' : BORDER) }}>
                         <div onClick={() => { const willOpen = !open; setExpanded(willOpen ? c.id : null); if (willOpen) ensurePricing(c.id, c.store) }} style={{ padding: '15px 18px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                           <div>
                             <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
@@ -2934,13 +2937,13 @@ export default function JerkyMunch() {
                             <div style={{ ...big, fontSize: '20px', color: balance > 0 ? KRAFT : GREEN }}>{m0(balance)}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <span style={{ fontSize: '11px', color: MUTED }}>outstanding</span>
-                              {anyOverdue && <span style={{ fontSize: '11px', fontWeight: 600, color: '#fff', background: RED, padding: '3px 9px', borderRadius: '2px', whiteSpace: 'nowrap' }}>Overdue</span>}
+                              {anyOverdue && <span style={{ fontSize: '11px', fontWeight: 600, color: BTNT, background: RED, padding: '3px 9px', borderRadius: '2px', whiteSpace: 'nowrap' }}>Overdue</span>}
                             </div>
                           </div>
                         </div>
 
                         {open && (
-                          <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}` }}>
+                          <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${HAIR}` }}>
                             <div style={{ ...lbl, margin: '14px 0 8px' }}>Invoices</div>
                             {mine.length === 0
                               ? <div style={{ fontSize: '13px', color: MUTED, padding: '4px 0 6px' }}>No invoices yet.</div>
@@ -2948,17 +2951,17 @@ export default function JerkyMunch() {
                                 const od = isOverdue(i)
                                 const pill = i.status === 'paid' ? { c: GREEN, t: 'Paid' } : od ? { c: RED, t: 'Overdue' } : { c: AMBER, t: 'Unpaid' }
                                 return (
-                                  <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 0', borderTop: ii ? `1px solid ${CREAM}` : 'none' }}>
+                                  <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 0', borderTop: ii ? `1px solid ${HAIR}` : 'none' }}>
                                     <div style={{ minWidth: '140px' }}>
-                                      <div style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{m0(i.amount)}<span style={{ fontFamily: MONO, fontSize: '11px', color: '#BFB096', marginLeft: '8px' }}>{fmtD(i.date)}</span></div>
+                                      <div style={{ fontWeight: 600, color: INK, fontSize: '14px' }}>{m0(i.amount)}<span style={{ fontFamily: MONO, fontSize: '11px', color: '#94A2B8', marginLeft: '8px' }}>{fmtD(i.date)}</span></div>
                                       <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px' }}>{i.description || (i.units && i.unitPrice ? `${i.units} × ${money(i.unitPrice)}` : '—')}{i.dueDate ? ` · due ${fmtD(i.dueDate)}` : ''}</div>
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                      {i.qbDocNumber && <span style={{ fontFamily: MONO, fontSize: '11px', color: '#BFB096' }}>#{i.qbDocNumber}</span>}
-                                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: '#fff', background: pill.c, padding: '4px 10px', borderRadius: '2px', whiteSpace: 'nowrap' }}>{pill.t}</span>
-                                      {i.qbInvoiceId && <button onClick={() => openInvoicePdf(i.id)} style={{ background: 'none', color: CHAR, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '6px 10px', ...btn, fontSize: '12px' }}>PDF</button>}
-                                      {i.qbInvoiceId && <button onClick={() => emailInvoice(i.id)} style={{ background: 'none', color: CHAR, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '6px 10px', ...btn, fontSize: '12px' }}>{i.sentAt ? 'Re-email' : 'Email'}</button>}
-                                      <button disabled={payBusy[i.id]} onClick={() => markInvoicePaid(i.id, i.status !== 'paid')} style={{ background: i.status === 'paid' ? 'none' : GREEN, color: i.status === 'paid' ? MUTED : '#fff', border: i.status === 'paid' ? `1px solid ${BORDER}` : 'none', borderRadius: '2px', padding: '6px 12px', ...btn, fontSize: '12px', cursor: payBusy[i.id] ? 'default' : 'pointer' }}>{payBusy[i.id] ? '…' : (i.status === 'paid' ? 'Mark unpaid' : 'Mark paid')}</button>
+                                      {i.qbDocNumber && <span style={{ fontFamily: MONO, fontSize: '11px', color: '#94A2B8' }}>#{i.qbDocNumber}</span>}
+                                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: BTNT, background: pill.c, padding: '4px 10px', borderRadius: '2px', whiteSpace: 'nowrap' }}>{pill.t}</span>
+                                      {i.qbInvoiceId && <button onClick={() => openInvoicePdf(i.id)} style={{ background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '6px 10px', ...btn, fontSize: '12px' }}>PDF</button>}
+                                      {i.qbInvoiceId && <button onClick={() => emailInvoice(i.id)} style={{ background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '6px 10px', ...btn, fontSize: '12px' }}>{i.sentAt ? 'Re-email' : 'Email'}</button>}
+                                      <button disabled={payBusy[i.id]} onClick={() => markInvoicePaid(i.id, i.status !== 'paid')} style={{ background: i.status === 'paid' ? 'none' : GREEN, color: i.status === 'paid' ? MUTED : BTNT, border: i.status === 'paid' ? `1px solid ${BORDER}` : 'none', borderRadius: '2px', padding: '6px 12px', ...btn, fontSize: '12px', cursor: payBusy[i.id] ? 'default' : 'pointer' }}>{payBusy[i.id] ? '…' : (i.status === 'paid' ? 'Mark unpaid' : 'Mark paid')}</button>
                                       {i.qbInvoiceId && i.status !== 'paid' && <button onClick={() => voidInvoice(i.id)} style={{ background: 'none', color: MUTED, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '6px 10px', ...btn, fontSize: '12px' }}>Void</button>}
                                     </div>
                                   </div>
@@ -2983,7 +2986,7 @@ export default function JerkyMunch() {
                   const open = expanded === rowId
                   const bal = Number(qc.balance) || 0
                   return (
-                    <div key={`${rowId}_${qc.id}`} style={{ ...card, padding: 0, marginBottom: '8px', overflow: 'hidden', borderColor: open ? CHAR : BORDER }}>
+                    <div key={`${rowId}_${qc.id}`} style={{ ...card, padding: 0, marginBottom: '8px', overflow: 'hidden', borderColor: open ? '#4F6C93' : BORDER }}>
                       <div onClick={() => {
                         const willOpen = !open
                         setExpanded(willOpen ? rowId : null)
@@ -2999,7 +3002,7 @@ export default function JerkyMunch() {
                         {bal > 0 && <div style={{ fontFamily: MONO, fontSize: '13px', color: KRAFT, whiteSpace: 'nowrap' }}>{m0(bal)} open in QuickBooks</div>}
                       </div>
                       {open && (
-                        <div style={{ padding: '0 16px 16px', borderTop: `1px solid ${CREAM}` }}>
+                        <div style={{ padding: '0 16px 16px', borderTop: `1px solid ${HAIR}` }}>
                           <div style={{ ...lbl, margin: '14px 0 8px' }}>New invoice</div>
                           <div style={{ background: CREAM, borderRadius: '2px', padding: '14px 16px' }}>
                             {renderNewInvoiceForm(c, { qbOnly: !existing })}
@@ -3027,7 +3030,7 @@ export default function JerkyMunch() {
                         <div style={{ ...lbl, color: MUTED, fontSize: '12px', margin: inv.length ? '24px 0 10px' : '8px 0 10px' }}>QuickBooks stores</div>
                         {qbBlocks}
                         {qbFiltered.length > qbOnlyLimit && (
-                          <button type="button" onClick={() => setQbOnlyLimit(n => n + 50)} style={{ background: 'none', color: CHAR, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '10px 16px', ...btn, fontSize: '13px', width: '100%', marginTop: '4px', cursor: 'pointer' }}>Show more</button>
+                          <button type="button" onClick={() => setQbOnlyLimit(n => n + 50)} style={{ background: 'none', color: INK, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '10px 16px', ...btn, fontSize: '13px', width: '100%', marginTop: '4px', cursor: 'pointer' }}>Show more</button>
                         )}
                       </>
                     )}
@@ -3052,7 +3055,7 @@ export default function JerkyMunch() {
               {!addingE ? (
                 <>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-                    <button onClick={() => fileRef.current && fileRef.current.click()} style={{ flex: 2, minWidth: '180px', background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '13px', ...btn }}>Import expenses (CSV)</button>
+                    <button onClick={() => fileRef.current && fileRef.current.click()} style={{ flex: 2, minWidth: '180px', background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '13px', ...btn }}>Import expenses (CSV)</button>
                     <button onClick={() => setAddingE(true)} style={{ flex: 1, minWidth: '150px', background: CARDBG, color: INK, border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '13px', ...btn }}>Add one manually</button>
                     <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={importCSV} style={{ display: 'none' }} />
                   </div>
@@ -3070,7 +3073,7 @@ export default function JerkyMunch() {
                   </div>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                     <button onClick={() => setAddingE(false)} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-                    <button onClick={addExpense} style={{ flex: 2, background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>Add expense</button>
+                    <button onClick={addExpense} style={{ flex: 2, background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>Add expense</button>
                   </div>
                 </div>
               )}
@@ -3082,7 +3085,7 @@ export default function JerkyMunch() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <span style={{ ...big, fontSize: '19px', color: RED }}>{m0(e.amt)}</span>
-                    <button onClick={() => removeExpense(e.id)} style={{ background: 'none', border: 'none', color: '#C9BBA0', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+                    <button onClick={() => removeExpense(e.id)} style={{ background: 'none', border: 'none', color: '#94A2B8', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}>×</button>
                   </div>
                 </div>
               ))}
@@ -3124,7 +3127,7 @@ export default function JerkyMunch() {
                               return (
                                 <td key={m.key} onClick={c ? () => setDrill({ title: `${v.name} — ${m.label}`, period: `${v.name} · ${m.label}`, rows: c.rows, total: c.amt }) : undefined}
                                   className={c ? 'jm-click' : undefined}
-                                  style={{ padding: '6px 8px', textAlign: 'right', fontFamily: MONO, color: c ? INK : '#C9BEAD', cursor: c ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+                                  style={{ padding: '6px 8px', textAlign: 'right', fontFamily: MONO, color: c ? INK : '#4F6C93', cursor: c ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
                                   {c ? m0(c.amt) : '—'}
                                 </td>
                               )
@@ -3152,7 +3155,7 @@ export default function JerkyMunch() {
                 <b style={{ color: INK }}>How each sale is traced to a channel:</b> a unique promo code per channel (IG10, NJFOODIE), the Meta/Google pixel on your Shopify store, or a “how’d you hear about us?” at checkout. Channels marked <b style={{ color: AMBER }}>“est.”</b> have no code yet — their ROI is a guess.
               </div>
               {!addingA ? (
-                <button onClick={() => setAddingA(true)} style={{ width: '100%', background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a channel</button>
+                <button onClick={() => setAddingA(true)} style={{ width: '100%', background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '13px', ...btn, marginBottom: '16px' }}>+ Add a channel</button>
               ) : (
                 <div style={{ ...card, marginBottom: '16px' }}>
                   <div style={{ ...lbl, marginBottom: '12px' }}>New ad channel</div>
@@ -3166,7 +3169,7 @@ export default function JerkyMunch() {
                   </div>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                     <button onClick={() => setAddingA(false)} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-                    <button onClick={addAd} style={{ flex: 2, background: SPICE, color: '#fff', border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>+ Add channel</button>
+                    <button onClick={addAd} style={{ flex: 2, background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn }}>+ Add channel</button>
                   </div>
                 </div>
               )}
@@ -3177,7 +3180,7 @@ export default function JerkyMunch() {
               {ads.slice().sort((a, b) => (roasMultiplier(b.spend, b.rev) || 0) - (roasMultiplier(a.spend, a.rev) || 0)).map(a => {
                 const roas = roasMultiplier(a.spend, a.rev) || 0, vd = verdict(roas), open = expanded === a.id
                 return (
-                  <div key={a.id} style={{ ...card, marginBottom: '10px', padding: 0, overflow: 'hidden', borderColor: open ? CHAR : BORDER }}>
+                  <div key={a.id} style={{ ...card, marginBottom: '10px', padding: 0, overflow: 'hidden', borderColor: open ? '#4F6C93' : BORDER }}>
                     <div onClick={() => setExpanded(open ? null : a.id)} style={{ padding: '16px 18px', cursor: 'pointer' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div>
@@ -3185,14 +3188,14 @@ export default function JerkyMunch() {
                           <div style={{ fontSize: '12.5px', color: MUTED, marginTop: '3px' }}>{m0(a.spend)} spent → {m0(a.rev)} back · <b style={{ color: vd.c }}>{roas.toFixed(1)}x{a.tracked ? '' : ' est.'}</b></div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: a.tracked ? KRAFT : AMBER, marginTop: '5px' }}><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: a.tracked ? KRAFT : AMBER, flexShrink: 0 }} />{a.track}</div>
                         </div>
-                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#fff', background: vd.c, padding: '5px 12px', borderRadius: '2px' }}>{vd.t}</span>
+                        <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: BTNT, background: vd.c, padding: '5px 12px', borderRadius: '2px' }}>{vd.t}</span>
                       </div>
-                      <div style={{ marginTop: '12px', height: '8px', background: CREAM, borderRadius: '2px', overflow: 'hidden', display: 'flex' }}>
+                      <div style={{ marginTop: '12px', height: '8px', background: '#1D3350', borderRadius: '2px', overflow: 'hidden', display: 'flex' }}>
                         <div style={{ width: `${Math.min(roas / 4 * 100, 100)}%`, background: vd.c }} />
                       </div>
                     </div>
                     {open && (
-                      <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${CREAM}` }}>
+                      <div style={{ padding: '0 18px 18px', borderTop: `1px solid ${HAIR}` }}>
                         <div style={{ ...lbl, margin: '14px 0 8px' }}>Update this month</div>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <div style={{ flex: 1, minWidth: '130px' }}>
@@ -3207,7 +3210,7 @@ export default function JerkyMunch() {
                         <div style={{ ...lbl, margin: '14px 0 6px' }}>How it's tracked</div>
                         <input value={a.track} onChange={e => setAdField(a.id, 'track', e.target.value)} placeholder="Promo code / pixel — leave blank if untracked" style={{ ...inp, width: '100%' }} />
                         <div style={{ display: 'flex', marginTop: '14px' }}>
-                          <button onClick={() => removeAd(a.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#C0392B', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>Delete channel</button>
+                          <button onClick={() => removeAd(a.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0A08C', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" }}>Delete channel</button>
                         </div>
                       </div>
                     )}
@@ -3222,7 +3225,7 @@ export default function JerkyMunch() {
             <>
               <div style={{ ...card, marginBottom: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '2px', background: '#2CA01C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', ...big, fontSize: '19px' }}>qb</div>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '2px', background: '#2CA01C', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', ...big, fontSize: '19px' }}>qb</div>
                   <div>
                     <div style={{ ...big, fontSize: '18px', color: INK }}>Your books, from QuickBooks</div>
                     <div style={{ fontSize: '12.5px', color: MUTED, marginTop: '2px' }}>Read straight from QuickBooks — your statements live on the Financials tab.</div>
@@ -3250,18 +3253,18 @@ export default function JerkyMunch() {
 
               {glPnl ? (
                 <>
-                  <div style={{ ...card, background: '#FBF3E7', borderColor: '#EAD9BD', fontSize: '12.5px', color: INK, lineHeight: 1.5, marginBottom: '14px' }}>
+                  <div style={{ ...card, background: '#0B1B2F', borderColor: '#1D3350', fontSize: '12.5px', color: INK, lineHeight: 1.5, marginBottom: '14px' }}>
                     Ledger synced nightly from QuickBooks · current through <b>{glAsOf}</b> · {glPnl.rowCount.toLocaleString()} transactions · {coaTx.length} accounts. The current month is still filling in{glPnl.usedCoA ? '' : ' — and no Chart of Accounts is loaded yet, so categorization is best-guess'}.
                   </div>
                   {glPnl.unclassified.length > 0 && (
-                    <div style={{ ...card, marginBottom: '14px', background: '#FDECEA', borderColor: '#F5C6C0', fontSize: '12.5px', color: INK }}>
+                    <div style={{ ...card, marginBottom: '14px', background: 'rgba(240,160,140,.08)', borderColor: 'rgba(240,160,140,.35)', fontSize: '12.5px', color: INK }}>
                       {glPnl.unclassified.length} account(s) not in the Chart of Accounts — import an updated CoA to categorize them: <span style={{ fontFamily: MONO }}>{glPnl.unclassified.map(u => u.account).join(', ')}</span>
                     </div>
                   )}
-                  <button onClick={() => setTab('financials')} style={{ background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '13px 20px', ...btn }}>View P&amp;L, Balance Sheet &amp; Cash Flow →</button>
+                  <button onClick={() => setTab('financials')} style={{ background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '13px 20px', ...btn }}>View P&amp;L, Balance Sheet &amp; Cash Flow →</button>
                 </>
               ) : (
-                <div style={{ ...card, background: '#EAF3EC', borderColor: '#CFE4D6', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
+                <div style={{ ...card, background: 'rgba(95,211,154,.08)', borderColor: 'rgba(95,211,154,.3)', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
                   Drop your Chart of Accounts and General Ledger in above. Your P&amp;L, Balance Sheet, and Cash Flow then live on the <b>Financials</b> tab.
                 </div>
               )}
@@ -3272,18 +3275,18 @@ export default function JerkyMunch() {
           {!changeScreen && tab === 'financials' && (
             <>
               {!glPnl ? (
-                <div style={{ ...card, background: '#EAF3EC', borderColor: '#CFE4D6', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
+                <div style={{ ...card, background: 'rgba(95,211,154,.08)', borderColor: 'rgba(95,211,154,.3)', fontSize: '13.5px', color: INK, lineHeight: 1.55 }}>
                   No books loaded yet. Import your Chart of Accounts and General Ledger on the <b style={{ cursor: 'pointer', color: SPICE }} onClick={() => setTab('quickbooks')}>QuickBooks</b> tab, then your statements appear here.
                 </div>
               ) : (
                 <>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                     {[['pnl', 'Profit & Loss'], ['bs', 'Balance Sheet'], ['cf', 'Cash Flow']].map(([id, label]) => (
-                      <button key={id} onClick={() => setFinView(id)} style={{ background: finView === id ? CHAR : CARDBG, color: finView === id ? CREAM : INK, border: `1px solid ${finView === id ? CHAR : BORDER}`, borderRadius: '2px', padding: '9px 16px', ...btn }}>{label}</button>
+                      <button key={id} onClick={() => setFinView(id)} style={{ background: finView === id ? BTN : CARDBG, color: finView === id ? BTNT : INK, border: `1px solid ${finView === id ? BTN : BORDER}`, borderRadius: '2px', padding: '9px 16px', ...btn }}>{label}</button>
                     ))}
                   </div>
 
-                  <div style={{ ...card, background: '#FBF3E7', borderColor: '#EAD9BD', fontSize: '12px', color: INK, lineHeight: 1.5, marginBottom: '14px' }}>
+                  <div style={{ ...card, background: '#0B1B2F', borderColor: '#1D3350', fontSize: '12px', color: INK, lineHeight: 1.5, marginBottom: '14px' }}>
                     As of <b>{glAsOf}</b> · synced nightly from QuickBooks (the current month is still filling in).
                   </div>
 
@@ -3325,7 +3328,7 @@ export default function JerkyMunch() {
                       const drillable = opts.accounts && !cmp
                       return (
                         <div key={label} onClick={drillable ? () => openDrill(label, opts.accounts) : undefined} className={drillable ? 'jm-click' : undefined} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: opts.indent ? '4px 6px 4px 16px' : '6px', borderTop: opts.top ? `1px solid ${BORDER}` : 'none', borderRadius: '2px', cursor: drillable ? 'pointer' : 'default' }}>
-                          <span style={{ fontSize: '13px', color: opts.indent ? MUTED : INK, fontWeight: opts.bold ? 700 : 400 }}>{label}{drillable && <span style={{ color: '#C9BBA0', fontSize: '11px' }}> ›</span>}</span>
+                          <span style={{ fontSize: '13px', color: opts.indent ? MUTED : INK, fontWeight: opts.bold ? 700 : 400 }}>{label}{drillable && <span style={{ color: '#94A2B8', fontSize: '11px' }}> ›</span>}</span>
                           {cells(a, b, opts.kind, opts.bold)}
                         </div>
                       )
@@ -3387,13 +3390,13 @@ export default function JerkyMunch() {
                           {catHeader('expense', 'Operating expenses', stmtA.expenses.total, B && B.expenses.total, 'cost')}
                           {finExpand.expense && expKeys.map(a => line(a, stmtA.expenses.map[a] || 0, B && (B.expenses.map[a] || 0), { indent: true, kind: 'cost', accounts: [a] }))}
 
-                          <div style={{ marginTop: '12px', borderTop: `2px solid ${CHAR}`, paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ marginTop: '12px', borderTop: `2px solid ${BORDER}`, paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ ...big, fontSize: '15px', color: INK }}>Net income</span>
                             {cmp
                               ? cells(stmtA.net, B.net, 'result', true)
                               : <span style={{ ...big, fontSize: '17px', fontFamily: MONO, color: stmtA.net >= 0 ? GREEN : RED }}>{stmtA.net < 0 ? `(${m0(Math.abs(stmtA.net))})` : m0(stmtA.net)}</span>}
                           </div>
-                          <div style={{ marginTop: '10px', fontSize: '11.5px', color: MUTED }}>Amounts in <span style={{ color: RED }}>(red parentheses)</span> reduce profit; income and gross/net profit are shown in the black/green.</div>
+                          <div style={{ marginTop: '10px', fontSize: '11.5px', color: MUTED }}>Amounts in <span style={{ color: RED }}>(red parentheses)</span> reduce profit; income and gross/net profit are shown in the white/green.</div>
                         </div>
                       </>
                     )
@@ -3402,7 +3405,7 @@ export default function JerkyMunch() {
                   {/* ---- Balance Sheet ---- */}
                   {finView === 'bs' && glBS && (
                     <div style={{ ...card }}>
-                      {!glBS.balanced && <div style={{ marginBottom: '10px', padding: '8px 10px', background: '#FDECEA', border: '1px solid #F5C6C0', borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>This Balance Sheet is out of balance by <b style={{ fontFamily: MONO }}>{m0(glBS.check)}</b> — the nightly QuickBooks sync will re-pull; if it persists, the ledger needs a look.</div>}
+                      {!glBS.balanced && <div style={{ marginBottom: '10px', padding: '8px 10px', background: 'rgba(240,160,140,.08)', border: '1px solid rgba(240,160,140,.35)', borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>This Balance Sheet is out of balance by <b style={{ fontFamily: MONO }}>{m0(glBS.check)}</b> — the nightly QuickBooks sync will re-pull; if it persists, the ledger needs a look.</div>}
                       {qbBS && (
                         <div style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: `1px solid ${BORDER}` }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
@@ -3424,7 +3427,7 @@ export default function JerkyMunch() {
                           <div style={{ marginTop: '8px', fontSize: '12px', color: qbBS.balanced ? GREEN : RED }}>
                             {qbBS.balanced ? '✓ Balanced' : 'Out of balance in QuickBooks'}
                           </div>
-                          <div style={{ marginTop: '10px', padding: '8px 10px', background: Math.abs(glBS.totalAssets - qbBS.totalAssets) < 1 ? '#F1F7F1' : '#FDECEA', border: `1px solid ${Math.abs(glBS.totalAssets - qbBS.totalAssets) < 1 ? '#CBE3CB' : '#F5C6C0'}`, borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>
+                          <div style={{ marginTop: '10px', padding: '8px 10px', background: Math.abs(glBS.totalAssets - qbBS.totalAssets) < 1 ? 'rgba(95,211,154,.08)' : 'rgba(240,160,140,.08)', border: `1px solid ${Math.abs(glBS.totalAssets - qbBS.totalAssets) < 1 ? 'rgba(95,211,154,.3)' : 'rgba(240,160,140,.35)'}`, borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>
                             {Math.abs(glBS.totalAssets - qbBS.totalAssets) < 1
                               ? <>✓ This portal&rsquo;s ledger reconciles to QuickBooks exactly — total assets {m0(qbBS.totalAssets)} on both.</>
                               : <>Portal ledger shows {m0(glBS.totalAssets)} in assets vs {m0(qbBS.totalAssets)} in QuickBooks — a difference of <b style={{ fontFamily: MONO }}>{m0(glBS.totalAssets - qbBS.totalAssets)}</b>. The nightly sync will re-pull; if it persists, the ledger needs a look.</>}
@@ -3445,7 +3448,7 @@ export default function JerkyMunch() {
                       <Row l="Net income (current period)" v={m0(glBS.netIncome)} />
                       <Row l="Total equity" v={m0(glBS.totalEquity)} bold top />
 
-                      <div style={{ marginTop: '14px', borderTop: `2px solid ${CHAR}`, paddingTop: '10px' }}>
+                      <div style={{ marginTop: '14px', borderTop: `2px solid ${BORDER}`, paddingTop: '10px' }}>
                         <Row l="Total liabilities + equity" v={m0(glBS.totalLiabEquity)} bold />
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '12px', color: glBS.balanced ? GREEN : RED }}>
                           <span>{glBS.balanced ? '✓ Balanced (assets = liabilities + equity)' : 'Out of balance — check the ledger'}</span>
@@ -3458,7 +3461,7 @@ export default function JerkyMunch() {
                   {/* ---- Cash Flow ---- */}
                   {finView === 'cf' && glCF && (
                     <div style={{ ...card }}>
-                      {glBS && !glBS.balanced && <div style={{ marginBottom: '10px', padding: '8px 10px', background: '#FDECEA', border: '1px solid #F5C6C0', borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>The ledger is out of balance, so cash flow may be off — the nightly QuickBooks sync will re-pull.</div>}
+                      {glBS && !glBS.balanced && <div style={{ marginBottom: '10px', padding: '8px 10px', background: 'rgba(240,160,140,.08)', border: '1px solid rgba(240,160,140,.35)', borderRadius: '2px', fontSize: '12px', color: INK, lineHeight: 1.5 }}>The ledger is out of balance, so cash flow may be off — the nightly QuickBooks sync will re-pull.</div>}
                       <div style={{ ...lbl, color: KRAFT, marginBottom: '4px' }}>Cash flow{glAsOf ? ` — through ${glAsOf}` : ''}</div>
                       <Row l="Beginning cash" v={m0(glCF.beginningCash)} />
                       <Row l="Operating (sales, collections, expenses)" v={m0(glCF.operating)} />
@@ -3479,7 +3482,7 @@ export default function JerkyMunch() {
       </div>
 
       {drill && (
-        <div onClick={() => setDrill(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(43,32,24,.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px', zIndex: 60, overflowY: 'auto' }}>
+        <div onClick={() => setDrill(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(2,8,18,.7)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '40px 16px', zIndex: 60, overflowY: 'auto' }}>
           <div onClick={e => e.stopPropagation()} style={{ background: CARDBG, borderRadius: '2px', maxWidth: '640px', width: '100%', padding: '20px', boxShadow: '0 12px 44px rgba(0,0,0,.28)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px' }}>
               <div style={{ ...big, fontSize: '17px', color: INK }}>{drill.title}</div>
@@ -3498,7 +3501,7 @@ export default function JerkyMunch() {
                       key={key}
                       type="button"
                       onClick={() => setDrillSort(s => (s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }))}
-                      style={{ background: active ? CHAR : CARDBG, color: active ? CREAM : INK, border: `1px solid ${active ? CHAR : BORDER}`, borderRadius: '2px', padding: '5px 10px', fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: '12px', letterSpacing: '0.05px', cursor: 'pointer', flexShrink: 1, minWidth: 0 }}
+                      style={{ background: active ? BTN : CARDBG, color: active ? BTNT : INK, border: `1px solid ${active ? BTN : BORDER}`, borderRadius: '2px', padding: '5px 10px', fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: '12px', letterSpacing: '0.05px', cursor: 'pointer', flexShrink: 1, minWidth: 0 }}
                     >{label}</button>
                   )
                 })}
@@ -3521,8 +3524,8 @@ export default function JerkyMunch() {
       )}
 
       {deleteConfirm && (
-        <div role="dialog" aria-modal="true" aria-labelledby="jm-delete-title" data-testid="consign-delete-confirm" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(43,32,24,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(43,32,24,0.18)' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="jm-delete-title" data-testid="consign-delete-confirm" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(2,8,18,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(0,0,0,.4)' }}>
             <div id="jm-delete-title" style={{ ...big, fontSize: '18px', color: INK, marginBottom: '10px' }}>Delete this activity?</div>
             <p style={{ fontSize: '13.5px', color: MUTED, lineHeight: 1.5, marginBottom: '6px' }}>
               {deleteConfirm.dateIso ? fmtD(deleteConfirm.dateIso) + ' · ' : ''}<b style={{ color: INK }}>{deleteConfirm.label}</b>
@@ -3530,30 +3533,30 @@ export default function JerkyMunch() {
             <p style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.45, marginBottom: '18px' }}>This removes the log entry and rolls back its effect on sent, paid, pickup, or shelf-count totals. You can&apos;t undo this.</p>
             <div style={{ display: 'flex', gap: '10px' }}>
               <button type="button" disabled={!!updBusy[deleteConfirm.partnerId]} onClick={() => setDeleteConfirm(null)} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-              <button type="button" disabled={!!updBusy[deleteConfirm.partnerId]} onClick={() => deleteLogEntry(deleteConfirm.partnerId, deleteConfirm.logId)} style={{ flex: 1, background: RED, color: '#fff', border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[deleteConfirm.partnerId] ? 0.45 : 1 }}>{updBusy[deleteConfirm.partnerId] ? 'Deleting…' : 'Delete'}</button>
+              <button type="button" disabled={!!updBusy[deleteConfirm.partnerId]} onClick={() => deleteLogEntry(deleteConfirm.partnerId, deleteConfirm.logId)} style={{ flex: 1, background: RED, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[deleteConfirm.partnerId] ? 0.45 : 1 }}>{updBusy[deleteConfirm.partnerId] ? 'Deleting…' : 'Delete'}</button>
             </div>
           </div>
         </div>
       )}
 
       {renameStore && (
-        <div role="dialog" aria-modal="true" aria-labelledby="jm-rename-title" data-testid="consign-rename-dialog" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(43,32,24,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(43,32,24,0.18)' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="jm-rename-title" data-testid="consign-rename-dialog" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(2,8,18,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(0,0,0,.4)' }}>
             <div id="jm-rename-title" style={{ ...big, fontSize: '18px', color: INK, marginBottom: '12px' }}>Rename store</div>
             <p style={{ fontSize: '12.5px', color: MUTED, lineHeight: 1.45, marginBottom: '12px' }}>Updates this store&apos;s name in Jerky Munch only — QuickBooks is not changed.</p>
             <ConsignLabeledInput label="Store name" value={renameStore.name} onChange={e => { setRenameStore(v => ({ ...v, name: e.target.value })); setRenameErr('') }} type="text" autoComplete="off" />
             {renameErr && <div style={{ color: RED, fontSize: '13px', marginTop: '8px' }}>{renameErr}</div>}
             <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
               <button type="button" disabled={!!updBusy[renameStore.partnerId]} onClick={() => { setRenameStore(null); setRenameErr('') }} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-              <button type="button" disabled={!!updBusy[renameStore.partnerId]} onClick={saveStoreRename} style={{ flex: 1, background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[renameStore.partnerId] ? 0.45 : 1 }}>{updBusy[renameStore.partnerId] ? 'Saving…' : 'Save name'}</button>
+              <button type="button" disabled={!!updBusy[renameStore.partnerId]} onClick={saveStoreRename} style={{ flex: 1, background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[renameStore.partnerId] ? 0.45 : 1 }}>{updBusy[renameStore.partnerId] ? 'Saving…' : 'Save name'}</button>
             </div>
           </div>
         </div>
       )}
 
       {editLog && (
-        <div role="dialog" aria-modal="true" aria-labelledby="jm-edit-title" data-testid="consign-edit-dialog" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(43,32,24,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(43,32,24,0.18)' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="jm-edit-title" data-testid="consign-edit-dialog" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(2,8,18,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ ...card, width: '100%', maxWidth: '400px', boxShadow: '0 12px 40px rgba(0,0,0,.4)' }}>
             <div id="jm-edit-title" style={{ ...big, fontSize: '18px', color: INK, marginBottom: '12px' }}>Edit activity</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
               <ConsignLabeledInput label="Date" value={editLog.dateIso} onChange={e => setEditLog(v => ({ ...v, dateIso: e.target.value }))} type="date" />
@@ -3572,7 +3575,7 @@ export default function JerkyMunch() {
                       data-testid="consign-edit-pay-month"
                       value={editLog.forMonth || 'none'}
                       onChange={e => setEditLog(v => ({ ...v, forMonth: e.target.value }))}
-                      style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: '#fff', color: INK }}
+                      style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px', fontSize: '15px', border: `1px solid ${BORDER}`, borderRadius: '2px', background: CREAM, color: INK }}
                     >
                       {payMonthOptions(editLog.dateIso).map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
                     </select>
@@ -3583,7 +3586,7 @@ export default function JerkyMunch() {
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
               <button type="button" disabled={!!updBusy[editLog.partnerId]} onClick={() => setEditLog(null)} style={{ flex: 1, background: 'none', border: `1px solid ${BORDER}`, borderRadius: '2px', padding: '11px', ...btn, color: MUTED }}>Cancel</button>
-              <button type="button" disabled={!!updBusy[editLog.partnerId]} onClick={saveEditLog} style={{ flex: 1, background: CHAR, color: CREAM, border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[editLog.partnerId] ? 0.45 : 1 }}>{updBusy[editLog.partnerId] ? 'Saving…' : 'Save edit'}</button>
+              <button type="button" disabled={!!updBusy[editLog.partnerId]} onClick={saveEditLog} style={{ flex: 1, background: BTN, color: BTNT, border: 'none', borderRadius: '2px', padding: '11px', ...btn, opacity: updBusy[editLog.partnerId] ? 0.45 : 1 }}>{updBusy[editLog.partnerId] ? 'Saving…' : 'Save edit'}</button>
             </div>
           </div>
         </div>
