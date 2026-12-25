@@ -1,94 +1,68 @@
-// GET /api/cron/wa-brief — the 7 AM WhatsApp text (vercel.json, 12:00 UTC).
+// GET /api/cron/wa-brief — the automatic morning summary (vercel.json, 12:00 UTC:
+// 7 AM New York in winter, 8 AM in summer).
 //
-// For every active bookkeeper number (owner, not staff) it builds the brief in
-// code from QuickBooks (lib/botBooks.js#brief — no model, so no made-up
-// numbers) and sends it through Twilio. Mondays add last week's profit and top
-// customers / items.
+// Goes only to numbers with daily_summary switched on, not paused by the owner,
+// and never on Shabbos or Yom Tov. Builds each summary in code (lib/waSummary.js),
+// puts it in wa_outbox, then wakes the `wa-send` edge function, which holds the
+// Twilio login and decides text or template. dedupe_key means one per number per
+// day, however many times this runs.
 //
-// WhatsApp only lets a business text first with an approved template. So:
-//   * owner wrote to the bot in the last 24h  → the full brief as a normal text;
-//   * otherwise, and WA_BRIEF_TEMPLATE_SID set → the template, {{1}} = one-line
-//     summary; they reply "brief" for the full thing;
-//   * otherwise → skipped, and the run says so. Nothing is ever sent twice a day
-//     (wa_messages is checked for today's brief first).
-// ?key=CRON_SECRET to run by hand; &dry=1 returns the texts without sending.
-// Cron routes require CRON_SECRET (fails closed).
+// ?dry=1 returns the texts without queueing anything. &all=1 (dry only) also shows
+// what numbers that are switched off would get.
+// Requires CRON_SECRET (Bearer, or ?key=); fails closed.
 import { supabaseAdmin } from '../../../lib/supabaseAdmin'
-import { connect, brief, allowedClients } from '../../../lib/botBooks'
+import { buildSummary, isRestDay } from '../../../lib/waSummary'
 
 export const config = { maxDuration: 300 }
 const todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
-const TAG = '☀️'
-
-// Plain text messages have no bold, so *word* would show its asterisks.
-export const plainText = (t) => String(t || '').replace(/(^|[\s(])\*(\S[^*\n]*?)\*(?=[\s.,!?:;)]|$)/gm, '$1$2')
-
-async function twilioSend(to, fields, sms = false) {
-  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN
-  const from = sms ? (process.env.TWILIO_SMS_FROM || String(process.env.TWILIO_WA_FROM || '').replace(/^whatsapp:/, '')) : process.env.TWILIO_WA_FROM
-  if (!sid || !token || !from) throw new Error('Twilio is not configured (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WA_FROM).')
-  if (sms) {
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST',
-      headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ From: from, To: to, ...fields }),
-    })
-    if (!r.ok) throw new Error(`Twilio ${r.status}: ${(await r.text()).slice(0, 200)}`)
-    return
-  }
-  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-    method: 'POST',
-    headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ From: from.startsWith('whatsapp:') ? from : `whatsapp:${from}`, To: `whatsapp:${to}`, ...fields }),
-  })
-  if (!r.ok) throw new Error(`Twilio ${r.status}: ${(await r.text()).slice(0, 200)}`)
-}
 
 export default async function handler(req, res) {
   const secret = process.env.CRON_SECRET
   const auth = req.headers.authorization || ''
   if (!secret || !(auth === `Bearer ${secret}` || req.query.key === secret)) return res.status(401).json({ error: 'unauthorized' })
   const dry = req.query.dry === '1'
+  const all = dry && req.query.all === '1'
   const today = todayET()
-  const weekly = new Date(today + 'T12:00:00Z').getUTCDay() === 1
+  if (!dry && isRestDay(today)) return res.status(200).json({ ok: true, today, skipped: 'Shabbos or Yom Tov' })
 
-  const { data: numbers, error } = await supabaseAdmin.from('wa_authorized_numbers')
-    .select('*').eq('handler', 'books').eq('active', true)
+  let q = supabaseAdmin.from('wa_authorized_numbers').select('*').eq('active', true)
+  if (!all) q = q.eq('daily_summary', true)
+  const { data: numbers, error } = await q
   if (error) return res.status(500).json({ error: error.message })
 
-  const allowed = allowedClients()
   const out = []
-  const cache = {}
-  for (const n of numbers || []) {
-    const row = { phone: n.phone_e164.slice(-4), client: n.books_client }
+  const built = {}
+  let queued = 0
+  for (const w of numbers || []) {
+    const row = { phone: w.phone_e164.slice(-4), client: w.books_client || w.handler, channel: w.channel }
     try {
-      if (n.books_role === 'staff' || !allowed.includes(n.books_client)) { out.push({ ...row, skipped: 'not an owner number for an enabled client' }); continue }
-      const dayStart = new Date(today + 'T00:00:00-05:00').toISOString()
-      const { data: sentToday } = await supabaseAdmin.from('wa_messages').select('id').eq('phone_e164', n.phone_e164).eq('direction', 'out').gte('created_at', dayStart).like('body', `${TAG}%`).limit(1)
-      if (sentToday && sentToday.length && !dry) { out.push({ ...row, skipped: 'already sent today' }); continue }
-      cache[n.books_client] = cache[n.books_client] || await brief(await connect(n.books_client), { today, weekly })
-      const b = cache[n.books_client]
-      const text = `${TAG} ${b.text}`
-      const since = new Date(Date.now() - 23.5 * 3600 * 1000).toISOString()
-      const { data: recentIn } = await supabaseAdmin.from('wa_messages').select('id').eq('phone_e164', n.phone_e164).eq('direction', 'in').gte('created_at', since).limit(1)
-      const open = !!(recentIn && recentIn.length)
-      const tpl = process.env.WA_BRIEF_TEMPLATE_SID
-      // A number that texts by plain SMS has no 24-hour window and no template.
-      if (n.channel === 'sms') {
-        if (dry) { out.push({ ...row, how: 'sms', text: plainText(text) }); continue }
-        await twilioSend(n.phone_e164, { Body: plainText(text).slice(0, 1500) }, true)
-        await supabaseAdmin.from('wa_messages').insert({ direction: 'out', phone_e164: n.phone_e164, client_id: n.client_id, authorized: true, body: text })
-        out.push({ ...row, sent: 'sms' }); continue
-      }
-      if (dry) { out.push({ ...row, how: open ? 'text' : tpl ? 'template' : 'skip', text }); continue }
-      if (open) await twilioSend(n.phone_e164, { Body: text.slice(0, 1500) })
-      else if (tpl) await twilioSend(n.phone_e164, { ContentSid: tpl, ContentVariables: JSON.stringify({ 1: b.summaryLine }) })
-      else { out.push({ ...row, skipped: 'no chat in 24h and no template set' }); continue }
-      await supabaseAdmin.from('wa_messages').insert({ direction: 'out', phone_e164: n.phone_e164, client_id: n.client_id, authorized: true, body: open ? text : `${TAG} ${b.summaryLine}` })
-      out.push({ ...row, sent: open ? 'text' : 'template' })
+      if (w.books_role === 'staff') { out.push({ ...row, skipped: 'staff number' }); continue }
+      if (w.summary_paused_at) { out.push({ ...row, skipped: 'they paused it' }); continue }
+      const sms = w.channel === 'sms'
+      if (!dry && sms && (w.sms_opted_out_at || !w.sms_consent_at)) { out.push({ ...row, skipped: w.sms_opted_out_at ? 'replied STOP' : 'no SMS consent on record' }); continue }
+      const s = await (built[row.client] ||= buildSummary(w, today))
+      if (s.skip) { out.push({ ...row, skipped: s.skip }); continue }
+      const body = sms ? `JK No Jokes Financials, daily summary for ${s.sms}\nReply with any question. Reply STOP to end.` : s.text
+      if (dry) { out.push({ ...row, body, label: s.label, line: s.line }); continue }
+      const { error: e } = await supabaseAdmin.from('wa_outbox').insert({
+        kind: 'message', dedupe_key: `summary:${today}:${w.phone_e164}`, phone_e164: w.phone_e164, channel: sms ? 'sms' : 'whatsapp',
+        body, template_vars: { 1: s.label, 2: s.line },
+      })
+      if (e && e.code === '23505') { out.push({ ...row, skipped: 'already sent today' }); continue }
+      if (e) throw new Error(e.message)
+      queued++
+      out.push({ ...row, queued: true })
     } catch (e) {
       out.push({ ...row, error: String(e.message || e).slice(0, 300) })
     }
   }
-  return res.status(200).json({ ok: true, today, weekly, results: out })
+  let sender = null
+  if (queued) {
+    try {
+      const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/functions/v1/wa-send`, { method: 'POST', signal: AbortSignal.timeout(120000) })
+      sender = await r.json()
+    } catch (e) { sender = { error: String(e.message || e).slice(0, 200) } }
+  }
+  if (out.some((r) => r.error) || sender?.error || sender?.failed) console.error('wa-brief', JSON.stringify({ out: out.map(({ body, line, ...r }) => r), sender }))
+  return res.status(200).json({ ok: true, today, results: out, sender })
 }
