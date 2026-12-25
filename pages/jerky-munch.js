@@ -11,6 +11,7 @@ import { jerkyChangeRequestPreviewMockEnabled, JERKY_PREVIEW_CHANGE_REQUEST_SAMP
 import { formatJerkyMoney } from '../lib/jerkyMoney'
 import { BOOKS_TZ, isoDateInTimeZone } from '../lib/jerkyBooksTz'
 import { roasMultiplier, roasLabel } from '../lib/jerkyRoas'
+import { storeDisplayName } from '../lib/jerkyStoreName'
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell } from 'recharts'
 
 // JK No Jokes navy. BTN is a main button's fill, BTNT the text on it (and on colored pills).
@@ -679,7 +680,7 @@ export default function JerkyMunch() {
     if (lock && lock.soldUnpaid === qty && lock.price === unitPrice) return
     if (consignBillBusy[c.id]) return
     if (!window.confirm(
-      `Create a QuickBooks invoice for ${c.store}?\n\n${qty} bags × ${money2(unitPrice)} = ${money2(qty * unitPrice)}\n\nThis only creates the invoice. Shelf counts and consignment history stay exactly as they are.`,
+      `Create a QuickBooks invoice for ${storeDisplayName(c.store)}?\n\n${qty} bags × ${money2(unitPrice)} = ${money2(qty * unitPrice)}\n\nThis only creates the invoice. Shelf counts and consignment history stay exactly as they are.`,
     )) return
     setConsignBillBusy((b) => ({ ...b, [c.id]: true }))
     setConsignBillResult((r) => ({ ...r, [c.id]: null }))
@@ -1884,7 +1885,7 @@ export default function JerkyMunch() {
                 {showHeader && <div style={{ ...lbl, color: SPICE, fontSize: '12px', margin: i === 0 ? '2px 0 8px' : '20px 0 8px' }}>{c.region || 'Other'}</div>}
                 <div style={{ ...card, padding: '14px 16px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                   <div>
-                    <div style={{ fontWeight: 590, color: INK, fontSize: '16px' }}>{c.store}</div>
+                    <div style={{ fontWeight: 590, color: INK, fontSize: '16px' }}>{storeDisplayName(c.store)}</div>
                     <div style={{ fontSize: '11.5px', color: MUTED, marginTop: '2px' }}>{c.countedDate ? `last counted ${fmtD(c.countedDate)}` : 'never counted'}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2308,7 +2309,7 @@ export default function JerkyMunch() {
                     return rows.slice(0, 6).map((c, i) => (
                     <div key={c.store} className="jm-click" onClick={() => setTab('consign')} style={{ padding: '9px 8px', borderTop: i ? `1px solid ${HAIR}` : 'none', cursor: 'pointer', borderRadius: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-                        <span style={{ fontWeight: 590, color: INK, fontSize: '14px' }}>{c.store}</span>
+                        <span style={{ fontWeight: 590, color: INK, fontSize: '14px' }}>{storeDisplayName(c.store)}</span>
                         <span style={{ ...big, fontSize: '15px', color: INK }}>{m0(c.rev)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2368,7 +2369,7 @@ export default function JerkyMunch() {
                   {R.filter(c => c.variance > 0).sort((a, b) => b.varVal - a.varVal).map((c, i) => (
                     <div key={c.id} onClick={() => setExpanded(c.id)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: i ? '1px solid rgba(240,160,140,.18)' : 'none', cursor: 'pointer', gap: '8px', flexWrap: 'wrap' }}>
                       <div>
-                        <span style={{ fontWeight: 590, color: INK, fontSize: '14px' }}>{c.store}</span>
+                        <span style={{ fontWeight: 590, color: INK, fontSize: '14px' }}>{storeDisplayName(c.store)}</span>
                         <span style={{ fontSize: '12px', color: MUTED }}> · {c.variance} bags · {c.diagnosis ? c.diagnosis : 'needs a diagnosis'}</span>
                       </div>
                       <span style={{ ...big, fontSize: '15px', color: RED }}>{money(c.varVal)}</span>
@@ -2390,7 +2391,7 @@ export default function JerkyMunch() {
                   <div className="jm-consign-jump" data-testid="consign-store-jump">
                     {consignJumpMatches.map(c => (
                       <button key={c.id} type="button" onClick={() => openConsignStore(c.id)}>
-                        {c.store}{c.region ? ` · ${c.region}` : ''}
+                        {storeDisplayName(c.store)}{c.region ? ` · ${c.region}` : ''}
                       </button>
                     ))}
                   </div>
@@ -2434,7 +2435,7 @@ export default function JerkyMunch() {
                       <div className="jm-consign-card-head">
                         <div className="jm-consign-card-top">
                           <div style={{ minWidth: 0, flex: '1 1 auto' }}>
-                            <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
+                            <div style={{ ...big, fontSize: '20px', color: INK }}>{storeDisplayName(c.store)}</div>
                             <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px', lineHeight: 1.45 }}>
                               <span data-testid={`consign-price-${c.id}`}>{money2(c.price)}/bag</span>
                             </div>
@@ -2821,7 +2822,7 @@ export default function JerkyMunch() {
                                 <>
                                   <button type="button" disabled={closeDisabled} onClick={() => {
                                     if (closeDisabled) return
-                                    if (window.confirm(`Close out cycle ${c.cycle || 1} for ${c.store}? This settles the ${c.variance > 0 ? c.variance + ' missing vs count' : 'books'} and starts fresh at ${shelfNow} on the shelf.`)) closeOut(c.id)
+                                    if (window.confirm(`Close out cycle ${c.cycle || 1} for ${storeDisplayName(c.store)}? This settles the ${c.variance > 0 ? c.variance + ' missing vs count' : 'books'} and starts fresh at ${shelfNow} on the shelf.`)) closeOut(c.id)
                                   }} style={{ width: '100%', background: 'none', color: closeDisabled ? MUTED : INK, border: `1px solid ${BORDER}`, borderRadius: '4px', padding: '12px', ...btn, cursor: closeDisabled ? 'not-allowed' : 'pointer', opacity: closeDisabled ? 0.55 : 1 }}>Close out this cycle →</button>
                                   {closeNeedDx && <p style={{ fontSize: '12px', color: AMBER, marginTop: '7px' }}>Pick a reason for the gap vs your shelf count before closing out.</p>}
                                 </>
@@ -2953,7 +2954,7 @@ export default function JerkyMunch() {
                       <div style={{ ...card, padding: 0, marginBottom: '12px', overflow: 'hidden', borderColor: open ? '#4F6C93' : (anyOverdue ? 'rgba(240,160,140,.35)' : BORDER) }}>
                         <div onClick={() => { const willOpen = !open; setExpanded(willOpen ? c.id : null); if (willOpen) ensurePricing(c.id, c.store) }} style={{ padding: '15px 18px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
                           <div>
-                            <div style={{ ...big, fontSize: '20px', color: INK }}>{c.store}</div>
+                            <div style={{ ...big, fontSize: '20px', color: INK }}>{storeDisplayName(c.store)}</div>
                             <div style={{ fontSize: '12px', color: MUTED, marginTop: '3px' }}>{mine.length} invoice{mine.length === 1 ? '' : 's'} · {mine.filter(i => i.status === 'unpaid').length} open</div>
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
@@ -3019,7 +3020,7 @@ export default function JerkyMunch() {
                         }
                       }} style={{ padding: '12px 16px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
                         <div style={{ minWidth: 0, flex: '1 1 200px' }}>
-                          <div style={{ fontWeight: 590, color: INK, fontSize: '15px', wordBreak: 'break-word' }}>{qc.name}</div>
+                          <div style={{ fontWeight: 590, color: INK, fontSize: '15px', wordBreak: 'break-word' }}>{storeDisplayName(qc.name)}</div>
                           {qc.email && <div style={{ fontSize: '12px', color: MUTED, marginTop: '2px', wordBreak: 'break-word' }}>{qc.email}</div>}
                         </div>
                         {bal > 0 && <div style={{ fontFamily: MONO, fontVariantNumeric: 'tabular-nums', fontSize: '13px', color: KRAFT, whiteSpace: 'nowrap' }}>{m0(bal)} open in QuickBooks</div>}
