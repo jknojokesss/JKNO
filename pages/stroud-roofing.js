@@ -634,7 +634,7 @@ function JobMargin({ M, groupBy, setGroupBy, jobFilter, setJobFilter, expanded, 
               name,
               sub: `${here.length} ${here.length === 1 ? 'job' : 'jobs'} · ${moneyK(here.reduce((t, j) => t + j.cwc, 0))}`,
               on: name === 'Nearly done',
-              items: here.slice(0, 3).map((j) => ({ a: j.name.split(', ')[0], b: `${pct0(j.pct)} done · ${pct1(j.projMargin)} margin` })),
+              items: here.map((j) => ({ a: j.name.split(', ')[0], b: `${pct0(j.pct)} done · ${pct1(j.projMargin)} margin` })),
             }
           })}
         />

@@ -13,7 +13,7 @@ import Link from 'next/link'
 import SiteIcon from './SiteIcon'
 import { useRouter } from 'next/router'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
-import { Mark, SiteFooter, SiteHeader, SITE_FONTS } from './home/SiteChrome'
+import { Mark, SiteFooter, SiteHeader, SITE_FONTS, WhatsAppButton } from './home/SiteChrome'
 import { HOME_CSS } from './home/homeStyles'
 import { SAMPLE_COUNT } from '../lib/sampleList'
 import { startHomeSample } from './home/homeSample'
@@ -181,10 +181,11 @@ export default function HomeNewLook({ title, description }) {
               <a className="btn" href="#trades">
                 Open a sample portal
               </a>
-              <a className="btn ghost" href={CONTACT_PHONE_HREF}>
-                Call or text {CONTACT_PHONE}
-              </a>
+              <WhatsAppButton />
             </div>
+            <p className="orcall">
+              Or call or text <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
+            </p>
           </div>
         </div>
 
@@ -257,7 +258,7 @@ export default function HomeNewLook({ title, description }) {
         <section className="w ask" id="ask">
           <div>
             <h2>Or text it.</h2>
-            <p className="sub">Ask on WhatsApp. It answers from the same numbers. Comes with the bookkeeping.</p>
+            <p className="sub">Ask on WhatsApp. It answers from the same numbers. Comes with every portal.</p>
             <div className="qs" id="qs" />
           </div>
           <div className="chat" aria-live="polite">
@@ -281,7 +282,7 @@ export default function HomeNewLook({ title, description }) {
                   {name} <em>{people.length}</em>
                 </h3>
                 <ul>
-                  {people.slice(0, 3).map((p) => (
+                  {people.map((p) => (
                     <li key={p.id}>
                       {p.name}
                       <span>{p.role}</span>
@@ -348,6 +349,7 @@ export default function HomeNewLook({ title, description }) {
             <div className="tel">
               <small>Call or text</small>
               <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
+              <WhatsAppButton />
             </div>
           </div>
           <div className="w write" id="contact">

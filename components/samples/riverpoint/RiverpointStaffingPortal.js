@@ -174,7 +174,7 @@ function TodayTab({ open, go, sentNow }) {
               name: st,
               sub: plural(here.length, 'person'),
               on: st === 'Interviewing',
-              items: here.slice(0, 3).map((t) => ({ a: t.name, b: t.role })),
+              items: here.map((t) => ({ a: t.name, b: t.role })),
             }
           })}
         />

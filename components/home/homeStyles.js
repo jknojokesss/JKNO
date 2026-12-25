@@ -33,10 +33,15 @@ export const HOME_CSS = `
 .nj .btn.ghost:hover{box-shadow:inset 0 0 0 1px rgba(170,200,255,.34)}
 .nj header .menu-btn,.nj header .menu{display:none}
 .nj header .btn{height:36px;padding:0 14px;font-size:14px;color:#07142A}
-.nj .hero{padding-top:clamp(48px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:72px;align-items:end}
+.nj .hero{padding-top:clamp(48px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);column-gap:64px;align-items:end}
 .nj h1{font-weight:590;font-size:clamp(38px,4.7vw,66px);line-height:1.04;letter-spacing:-.03em;max-width:10.5em}
 .nj .lead{font-size:clamp(16.5px,1.25vw,17.5px);line-height:1.58;color:var(--t2);max-width:33em;letter-spacing:-.006em}
 .nj .cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
+.nj .btn.wa{gap:9px;background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line2)}
+.nj .btn.wa:hover{box-shadow:inset 0 0 0 1px rgba(170,200,255,.34)}
+.nj .btn.wa svg{color:var(--ok);flex:none}
+.nj .orcall{margin-top:16px;font-size:15px;color:var(--t3)}
+.nj .orcall a{color:var(--t1);white-space:nowrap}
 .nj .crm .sub{max-width:34em;line-height:1.6}
 .nj .steps{margin-top:44px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}
 .nj .steps>li{border-top:2px solid var(--line2);padding-top:14px}
@@ -141,7 +146,8 @@ export const HOME_CSS = `
 .nj .end{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:72px;align-items:end;padding-top:clamp(72px,8vw,120px);padding-bottom:clamp(48px,5vw,72px)}
 .nj .end p{margin-top:22px;font-size:clamp(17px,1.45vw,19px);line-height:1.6;color:var(--t2);max-width:31em}
 .nj .tel small{display:block;font-size:14px;color:var(--t3)}
-.nj .tel a{display:block;margin-top:4px;font-size:clamp(38px,4.6vw,60px);font-weight:590;letter-spacing:-.035em;line-height:1.05}
+.nj .tel .btn.wa{margin-top:22px}
+.nj .tel a:not(.btn){display:block;margin-top:4px;font-size:clamp(38px,4.6vw,60px);font-weight:590;letter-spacing:-.035em;line-height:1.05}
 .nj footer{background:var(--deep);border-top:1px solid var(--line)}
 .nj footer .w{display:flex;justify-content:space-between;gap:20px;padding-top:24px;padding-bottom:28px;font-size:13px;color:var(--t4)}
 @media (max-width:1000px){

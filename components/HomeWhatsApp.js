@@ -1,4 +1,4 @@
-// Homepage section for the WhatsApp assistant that comes with bookkeeping.
+// Homepage section for the WhatsApp assistant that comes with every portal.
 //
 // The offer is bookkeeping done by a person; the assistant is included, never
 // sold on its own. Keep that order in the copy. The chat is drawn in CSS (no
@@ -50,7 +50,7 @@ export default function HomeWhatsApp() {
           <p className="m-jk-story__kicker">Included with bookkeeping</p>
           <h2 className="m-jk-story__title">I do your books. You ask your questions on WhatsApp.</h2>
           <p className="m-jk-story__body">
-            Every bookkeeping client gets a WhatsApp assistant. Text it the way you would text a person.
+            Every portal comes with a WhatsApp assistant. Text it the way you would text a person.
             No app to download and no login to remember.
           </p>
           <ul className="m-jk-wa__points">
