@@ -42,7 +42,7 @@ async function sendMessage(row: Row, s: Record<string, string>): Promise<Outcome
   if (error) throw new Error("lookup: " + error.message);
   if (!who) return { status: "skipped", error: "not an active number" };
   const api = `https://api.twilio.com/2010-04-01/Accounts/${s.account_sid}/Messages.json`;
-  const log = (body: string) => db.from("wa_messages").insert({ direction: "out", phone_e164: row.phone_e164, client_id: who.client_id, authorized: true, body });
+  const log = (body: string) => db.from("wa_messages").insert({ direction: "out", phone_e164: row.phone_e164, client_id: who.client_id, authorized: true, body, channel: row.channel });
 
   if (row.channel === "sms") {
     if (who.sms_opted_out_at) return { status: "skipped", error: "replied STOP" };
