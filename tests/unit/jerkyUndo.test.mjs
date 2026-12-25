@@ -56,6 +56,10 @@ assert.ok((await removeEntry(db, { store: 'Seasons Lakewood', entry_id: 'manual'
   assert.equal((await updateStore(d2, { store: 'Owes', restock: 'soon' })).heads_up, undefined) }
 let u = await twoStep(updateStore, { store: 'Seasons Lakewood', price_per_bag: 6, restock: 'now' }); assert.deepEqual(u.r.previous, { price_per_bag: 5, restock: 'good' })
 u = await twoStep(updateStore, { store: 'Seasons Lakewood', ...u.r.previous }); assert.equal(db.T.consignment_partners[0].price, 5); assert.equal(db.T.consignment_partners[0].restock, 'good')
+// area: only the region changes, and `previous` puts it back
+{ const was = db.T.consignment_partners[0].region || '', price = db.T.consignment_partners[0].price
+  u = await twoStep(updateStore, { store: 'Seasons Lakewood', area: 'Test Area' }); assert.deepEqual(u.r.previous, { area: was }); assert.equal(db.T.consignment_partners[0].region, 'Test Area'); assert.equal(db.T.consignment_partners[0].price, price)
+  u = await twoStep(updateStore, { store: 'Seasons Lakewood', ...u.r.previous }); assert.equal(db.T.consignment_partners[0].region, was); delete db.T.consignment_partners[0].region }
 db.T.consignment_log.length = 0   // the two "Set price" notes are real history in the app; cleared here only to compare lists
 let pr = await setStoreProfile(db, { store: 'Seasons Lakewood', usual_days: 60, payer_names: ['SL Foods'] }); assert.deepEqual(pr.previous, { payer_names: [], pay_method: '', usual_days: null, notes: '' })
 pr = await setStoreProfile(db, { store: 'Seasons Lakewood', usual_days: 45 }); assert.equal(pr.previous.usual_days, 60); assert.deepEqual(pr.previous.payer_names, ['SL Foods'])
