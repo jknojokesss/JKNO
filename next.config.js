@@ -4,6 +4,10 @@ const { MOVED_SAMPLES } = require('./lib/movedSamples')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The shared samples are refreshed on the server from this file (lib/sampleText.js), so it has to ship with them.
+  experimental: {
+    outputFileTracingIncludes: { '/shared-sample/[slug]': ['./public/try.html'] },
+  },
   // Preview-only demo logs (e.g. Evergreen Lakewood sold row). Never on production (`VERCEL_ENV`).
   env: {
     NEXT_PUBLIC_JERKY_CONSIGN_PREVIEW_OVERLAY:
@@ -32,9 +36,10 @@ const nextConfig = {
         { source: '/mca', destination: '/mca.html' },
         // Website copy of the booth: pick an industry, see a sample. /try/<industry> opens one directly.
         { source: '/try', destination: '/try.html' },
+        { source: '/try/other', destination: '/shared-sample/other' },
         { source: '/try/:ind', destination: '/try.html' },
-        // Each industry sample under its own regular address (lib/trySamples.js).
-        ...Object.values(TRY_SAMPLE_PATHS).map((source) => ({ source, destination: '/try.html' })),
+        // Each industry sample under its own regular address (lib/trySamples.js), with its own title and text (lib/sampleText.js).
+        ...Object.values(TRY_SAMPLE_PATHS).map((source) => ({ source, destination: `/shared-sample${source}` })),
         { source: '/.well-known/oauth-protected-resource', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-authorization-server', destination: '/api/jerky/oauth/metadata?doc=server' },

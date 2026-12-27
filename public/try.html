@@ -3940,7 +3940,7 @@ window.JK_OPEN=function(k,name,mm,mode){
   /* Open the sample in one step, before anything is painted. This used to click through the booth's own screens on timers, which showed the welcome screen and the industry picker for a moment first. */
   try{
     window.JK_OPEN(hit[0],hit[1],hit[2],view);
-    var cl=document.createElement("link");cl.rel="canonical";cl.href="https://www.jknojokes.com"+location.pathname.replace(/\/+$/,"");document.head.appendChild(cl);
+    if(!document.querySelector('link[rel="canonical"]')){var cl=document.createElement("link");cl.rel="canonical";cl.href="https://www.jknojokes.com"+location.pathname.replace(/\/+$/,"");document.head.appendChild(cl)}
     document.title=hit[1]+" | Sample portal | JK No Jokes";
     root.className+=" jk-sample";
   }catch(e){}
