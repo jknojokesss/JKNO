@@ -149,6 +149,11 @@ Two kinds:
   `pages/gowns-on-third.js`), listed in `EXISTING_DEMOS` in
   `lib/industryDemos.js`. May be Supabase-backed.
 
+**AI assistants must be able to read every tab.** They don't run or click the page, so
+each sample also carries its tabs as text that browsers hide. Shared samples do this
+themselves (`lib/sampleText.js`). After changing a sample with its own page, run
+`node scripts/save-sample-screens.mjs` (site running locally) or the saved text goes stale.
+
 To build a new bespoke prospect demo, use the `prospect-demo` skill
 (`.claude/skills/prospect-demo/`).
 
