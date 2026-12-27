@@ -1,0 +1,129 @@
+// Saves the words on every tab of the samples that have their own page, into
+// data/sample-screens.json. pages/_document.js puts them in the page as sent.
+//
+// These pages arrive with only their first tab drawn; the rest appear when a
+// visitor clicks. An AI assistant asked about the tire sample could not see
+// Orders at all and marked it as missing. (The samples in public/try.html had
+// the same problem and are handled by lib/sampleText.js.)
+//
+// Run it after changing any of these samples, with the site running locally:
+//   npx next dev -p 3111
+//   node scripts/save-sample-screens.mjs            save
+//   node scripts/save-sample-screens.mjs --check    only say which samples changed
+// The samples are pinned to a fixed date, so the result does not depend on today.
+import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright'
+
+const BASE = process.env.BASE_URL || 'http://localhost:3111'
+const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/sample-screens.json')
+const RAIL = '.jk-rail nav button'
+
+// page -> the buttons that switch its tabs
+const SAMPLES = {
+  '/hall-on-fulton': RAIL,
+  '/pruitt-staffing': RAIL,
+  '/quimby-property-management': RAIL,
+  '/stroud-roofing': '.jk-rail button',
+  '/colfax-auto-leasing': RAIL,
+  '/hobart-tire': RAIL,
+  '/demo': RAIL,
+  '/odell-imports': RAIL,
+  '/gowns-on-third': RAIL,
+  '/appliance-repair': RAIL,
+  '/kittredge-fence': '.qbnav button',
+  '/sba-lending': RAIL,
+  '/ar-desk': null,
+  '/operations-portal': null,
+}
+
+// Runs in the page: what is on screen now, as headings, paragraphs and tables.
+function readScreen() {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const tidy = (s) => s.replace(/\s+/g, ' ').trim()
+  const SKIP = 'svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
+  const shown = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && !e.matches(SKIP) }
+  const inline = (e) => getComputedStyle(e).display === 'inline' && ![...e.children].some((c) => shown(c) && !inline(c))
+  const line = (e) => {
+    let out = ''
+    for (const n of e.childNodes) {
+      if (n.nodeType === 3) out += n.textContent
+      else if (n.nodeType === 1 && shown(n)) out += inline(n) ? line(n) : ` ${line(n)} `
+    }
+    return out
+  }
+  const html = (e) => {
+    if (!shown(e)) return ''
+    if (e.tagName === 'TABLE') {
+      return `<table>${[...e.rows].filter(shown).map((r) => `<tr>${[...r.cells].filter(shown).map((c) => `<${c.tagName.toLowerCase()}>${esc(tidy(line(c)))}</${c.tagName.toLowerCase()}>`).join('')}</tr>`).join('')}</table>\n`
+    }
+    if (/^H[1-6]$/.test(e.tagName)) { const t = tidy(line(e)); return t ? `<h4>${esc(t)}</h4>\n` : '' }
+    // A flex row of short pieces (label, amount, status) reads as one line.
+    const flat = e.tagName === 'BUTTON' || ![...e.children].some((c) => shown(c) && [...c.children].some((g) => shown(g) && !inline(g)))
+    const row = flat && (e.tagName === 'BUTTON' || /flex|grid/.test(getComputedStyle(e).display)) && !e.querySelector('h1,h2,h3,h4,table,p')
+    let out = ''
+    let run = ''
+    const flush = () => { const t = tidy(run); if (t) out += `<p>${esc(t)}</p>\n`; run = '' }
+    for (const n of e.childNodes) {
+      if (n.nodeType === 3) run += n.textContent
+      else if (n.nodeType !== 1 || !shown(n)) continue
+      else if (inline(n)) run += line(n)
+      else if (row) run += ` ${line(n)} `
+      else { flush(); out += html(n) }
+    }
+    flush()
+    return out
+  }
+  return html(document.getElementById('__next'))
+}
+
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York' })
+await context.route((url) => url.origin !== new URL(BASE).origin, (route) => route.abort())
+
+async function readSample(address, tabs) {
+  const page = await context.newPage()
+  const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500) }
+  await open(address)
+  const screens = []
+  if (!tabs) screens.push({ title: address === '/operations-portal' ? 'All businesses' : 'Statements', body: await page.evaluate(readScreen) })
+  else {
+    // The fence sample opens on a home screen that is not one of its tabs.
+    if (address === '/kittredge-fence') screens.push({ title: 'Home', body: await page.evaluate(readScreen) })
+    const names = await page.locator(tabs).evaluateAll((all) => all.map((b) => b.textContent.replace(/\s+/g, ' ').replace(/\s*\d+$/, '').trim()))
+    if (!names.length) throw new Error(`${address}: found no tabs`)
+    for (let i = 0; i < names.length; i++) {
+      await page.locator(tabs).nth(i).evaluate((b) => b.click())
+      await page.waitForTimeout(150)
+      screens.push({ title: names[i], body: await page.evaluate(readScreen) })
+    }
+  }
+  if (address === '/operations-portal') {
+    await open('/operations-portal?desk=operations')
+    screens.push({ title: 'Operations Center', body: await page.evaluate(readScreen) })
+  }
+  await page.close()
+  for (const s of screens) if (s.body.length < 200) throw new Error(`${address}, ${s.title}: almost nothing on the screen`)
+  const bodies = new Set(screens.slice(address === '/kittredge-fence' ? 1 : 0).map((s) => s.body))
+  if (bodies.size !== screens.length - (address === '/kittredge-fence' ? 1 : 0)) throw new Error(`${address}: two tabs read the same, so a click did not switch`)
+  // Drawn when the page arrives, so already in the page as sent. The fence sample shows its first tab beside its home screen.
+  return screens.map((s, i) => (i === 0 || (address === '/kittredge-fence' && i === 1) ? { title: s.title, onArrival: true } : s))
+}
+
+const result = {}
+try {
+  for (const [address, tabs] of Object.entries(SAMPLES)) result[address] = await readSample(address, tabs)
+} finally {
+  await browser.close()
+}
+
+if (process.argv.includes('--check')) {
+  const saved = JSON.parse(readFileSync(OUT, 'utf8'))
+  const changed = Object.keys(result).filter((k) => JSON.stringify(saved[k]) !== JSON.stringify(result[k]))
+  console.log(changed.length ? `Changed since last saved: ${changed.join(', ')}` : 'All saved screens match the samples.')
+  process.exitCode = changed.length ? 1 : 0
+} else {
+  writeFileSync(OUT, JSON.stringify(result, null, 1) + '\n')
+  for (const [k, v] of Object.entries(result)) console.log(k, v.filter((s) => s.body).map((s) => `${s.title} (${s.body.replace(/<[^>]+>/g, ' ').split(/\s+/).length})`).join(', '))
+}
