@@ -32,8 +32,8 @@ export default function About() {
             You deal with me. Nothing goes live until it matches QuickBooks.
           </p>
           <p className="m-about-p">
-            My background is finance, in healthcare, real estate and e-commerce. The samples here use made-up names.
-            The portals my clients sign in to run on their own books.
+            I come from finance. I&rsquo;ve worked in healthcare, real estate and e-commerce. The samples here use made-up
+            names. The portals my clients sign in to run on their own books.
           </p>
           <p className="m-about-p m-about-p--proof">
             <strong>References:</strong> Ask on a call. I can point you at owners already set up this way. Public demos are
@@ -44,7 +44,7 @@ export default function About() {
             Each login sees only its own company.
           </p>
           <p className="m-about-p" style={{ marginBottom: '28px' }}>
-            If margin, inventory, and the profit-and-loss live in three places and never agree, that&rsquo;s what I fix.
+            If your margin, inventory and profit-and-loss live in three places and never agree, that&rsquo;s what I fix.
           </p>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <button type="button" className="m-btn m-btn--primary m-btn--pop" onClick={() => router.push('/#contact')}>Tell me what you need</button>
