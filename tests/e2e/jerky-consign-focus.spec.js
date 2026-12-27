@@ -86,7 +86,7 @@ async function runViewport(browser, viewport, tag) {
 
   await scope.locator('summary', { hasText: /Store settings/i }).click()
   await page.waitForTimeout(200)
-  const priceInput = scope.locator('[data-testid="consign-price-e2e-active"]')
+  const priceInput = scope.locator('input[data-testid="consign-price-e2e-active"]')
   await priceInput.click()
   await priceInput.fill('')
   for (const ch of '4.50') {
@@ -152,7 +152,7 @@ async function testDoubleSubmitDrop(page, tag) {
   const saveBtn = scope.locator('[data-testid="consign-log-visit-e2e-first"]')
   await saveBtn.dblclick({ delay: 30 })
   await page.waitForTimeout(1200)
-  const totalDropped = await scope.locator('[data-testid="consign-total-dropped"]').textContent()
+  const totalDropped = await scope.locator('[data-testid="consign-card-e2e-first"] [data-testid="consign-total-dropped"]').textContent()
   check(`${tag}: one drop-off saved (42 sent, not 84)`, /Total dropped 42\b/.test(totalDropped || ''))
 }
 
