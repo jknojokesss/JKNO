@@ -86,6 +86,9 @@ const reg = { sales: 1840.4, tickets: 9, new_tires: { sold: 6, sales: 900 }, top
 const prof = { new_tires: { tires: 5, profit: 310.2 }, estimated_tires: 0, no_cost: { tires: 1 } }
 const r = S.reydelLines(reg, prof, '2026-12-24')
 assert.match(r.text, /\*Register:\* \$1,840 on 9 tickets/); assert.match(r.line, /1 tire left out, no Weldon price yet/); assert.doesNotMatch(r.line, /\n|\*/)
+const best = (t) => /Best seller:\* (\S+),/.exec(S.reydelLines({ ...reg, top_tire_sizes: t }, prof, '2026-12-24').text)?.[1]
+assert.equal(best([{ name: 'A', sold: 2 }, { name: 'B', sold: 4 }]), 'B') // most tires, not most dollars
+assert.equal(best([{ name: 'A', sold: 2 }, { name: 'B', sold: 2 }]), undefined) // a tie names nobody
 assert.ok(S.reydelLines({ ...reg, tickets: 0 }, prof, '2026-12-19').skip)
 assert.ok(S.adarLines([], '2026-12-24').skip, 'stale data is not sent as yesterday')
 assert.match(S.gownsLines({ money_in: 100, new_orders: 1, new_orders_total: 900 }, { appointments: [{ customer: 'A', time: '2 PM' }], still_owed: { orders: 2, total: 50 } }, '2026-12-25', '2026-12-27').text, /Money in Friday, Dec 25:\* \$100, 1 new order for \$900/)
