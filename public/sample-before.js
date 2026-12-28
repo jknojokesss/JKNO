@@ -15,7 +15,9 @@
      and "Show me" fills in what comes after it. A row starting with "=" has a plain label in front ("=Brisket").
      The typing stops partway through, which is the point.
    - to: the screen that waits behind the popup (a screen number in try.html, the tab's name on a page of its own).
-   - find: the card it leads to. A selector, or [selector, words it holds]. */
+   - find: the card it leads to. A selector, or [selector, words it holds...]. tap: it opens when tapped, so "Show me" opens it
+     (a selector if only part of it can be tapped). opens: the line to outline on
+     the screen that tap opens. up: the outline goes around the box the card sits in. */
 (function (root, make) {
   var api = make()
   if (typeof module === 'object' && module.exports) module.exports = api
@@ -65,6 +67,188 @@
       form: ['Cost sheet', ['=Factory', '$48,200'], ['=Freight', '$2,9~$2,950'], ['=Duty', '~$1,690']],
       to: 'Purchase orders', find: ['tr,.ph-list>*', 'PO-2841'],
     },
+    'etta-home-goods': {
+      now: 'Right now, an Amazon payout comes in short and somebody goes line by line to find out why.',
+      then: 'In your portal, the difference is already found, with what each piece is for.',
+      paper: ['Amazon payout, Dec 3', '$1,850 less than the orders<br>Which fee was it?<br>Which order was it?'],
+      form: ['Going line by line', ['=Storage fee', '$1,240'], ['=Refund', '$6~$610'], ['=Left to find', '~$0']],
+      to: 15, find: CARD,
+    },
+    'pasko-plumbing': {
+      now: 'Right now, the tech writes up the call on a slip and the office types the bill from it.',
+      then: 'In your portal, the bill is ready when the tech is done. You look it over and send it.',
+      paper: ['Mike’s slip, no heat', 'Service call<br>2 hours labor<br>Ignitor, flame sensor'],
+      form: ['Bill for Ortiz', ['=Service call', '$120'], ['=Labor', '$2~$290'], ['=Parts', '~$140']],
+      to: 15, find: CARD,
+    },
+    'burdick-landscaping': {
+      now: 'Right now, a new customer calls and somebody pulls out the map to see which day you’re nearby.',
+      then: 'In your portal, the new stop is already matched to the day your truck is in the area.',
+      paper: ['On the map', 'Tuesday, near Ashford<br>Thursday, near Delgado<br>Friday, other side of town'],
+      form: ['New customer, Delgado', ['=Service', 'Weekly'], ['=Best day', 'Thu~Thursday'], ['=Room', '~2 open stops']],
+      to: 15, find: CARD,
+    },
+    'hatch-moyer-advisors': {
+      now: 'Right now, at the end of the month everybody tries to remember what they worked on, so the bill can go out.',
+      then: 'In your portal, the hours are already on the bill, client by client.',
+      paper: ['Notes on the desk', 'Castellane, year-end, long<br>Castellane, payroll thing<br>Castellane, bank called'],
+      form: ['Bill for Castellane', ['=Year-end', '3 hours'], ['=Payroll', '2 h~2 hours'], ['=Bank call', '~45 minutes']],
+      to: 15, find: CARD,
+    },
+    'selby-family-dental': {
+      now: 'Right now, a claim comes back and somebody digs through the chart to write the appeal.',
+      then: 'In your portal, the appeal is already written, with the authorization and the visit notes attached.',
+      paper: ['Letter from the insurance', 'Visit on Nov 14<br>Not approved<br>Authorization missing'],
+      form: ['Appeal letter', ['=Visit', 'Nov 14'], ['=Authorization', '447~44718'], ['=Notes', '~Attached']],
+      to: 15, find: CARD,
+    },
+    'arden-street-school': {
+      now: 'Right now, a parent asks about a spot and somebody pulls the class lists to count heads.',
+      then: 'In your portal, the open spots are already counted, class by class.',
+      paper: ['Class lists', 'Pre-1A, two pages<br>Kindergarten, two pages<br>Playgroup, one page'],
+      form: ['Pre-1A', ['=Seats', '22'], ['=On the list', '2~20'], ['=Open', '~2']],
+      to: 15, find: ['#page [data-qo]', 'Pre-1A'],
+    },
+    'salon-214': {
+      now: 'Right now, somebody flips back through the appointment book to see who’s due for color.',
+      then: 'In your portal, who’s due is already on the list, with the text written.',
+      paper: ['Appointment book', 'Marchetti, color<br>Barros, balayage<br>Osei, blowout'],
+      form: ['Last time in', ['=Marchetti', '7 weeks ago'], ['=Barros', '5 w~5 weeks ago'], ['=Osei', '~3 weeks ago']],
+      to: 15, find: CARD,
+    },
+    'seventh-street-fund': {
+      now: 'Right now, somebody adds up what each donor gave this year, one donor at a time, to write the receipts.',
+      then: 'In your portal, every donor’s year is already added up and the receipts are written.',
+      paper: ['Rosner family, 2026', 'March, $180<br>June, $360<br>September, $500'],
+      form: ['Year-end receipt', ['=Donor', 'Rosner family'], ['=Total', '$1,0~$1,040'], ['=Next donor', '~2 of 142']],
+      to: 15, find: CARD,
+    },
+    'averill-home-care': {
+      now: 'Right now, an aide calls out at 6 in the morning and somebody starts down the phone list.',
+      then: 'In your portal, who’s free for that shift is already found, with the text written.',
+      paper: ['Phone list', 'Maria, no answer<br>Ana, afternoons only<br>Rivka, not called yet'],
+      form: ['Cover for Mr. Adler', ['=Shift', '8 to 2'], ['=Tried', 'Maria, A~Maria, Ana'], ['=Found', '~Rivka']],
+      to: 15, find: CARD,
+    },
+    'kaplow-aba': {
+      now: 'Right now, somebody opens every session, one by one, to see if the BCBA signed the note.',
+      then: 'In your portal, the ones still missing a signature are already listed, with the text to the BCBA.',
+      paper: ['This week’s sessions', 'Dovid K., Monday<br>Dovid K., Tuesday<br>Shira L., Tuesday'],
+      form: ['Is it signed?', ['=Dovid, Monday', 'No'], ['=Dovid, Tuesday', 'N~No'], ['=Shira, Tuesday', '~Yes']],
+      to: 15, find: CARD,
+    },
+    'suite-5-therapy': {
+      now: 'Right now, somebody counts visits on a calendar to know when a plan of care runs out.',
+      then: 'In your portal, the visits are already counted, and the note to the doctor is written.',
+      paper: ['Mr. Weiss, PT', 'October, 9 visits<br>November, 8 visits<br>December, 4 visits'],
+      form: ['Plan of care', ['=Approved', '24 visits'], ['=Used', '2~21'], ['=Left', '~3']],
+      to: 15, find: CARD,
+    },
+    'calloway-funding': {
+      now: 'Right now, a merchant asks for a payoff letter and somebody adds up every payment to get the number.',
+      then: 'In your portal, the payoff number is already worked out and the letter is written.',
+      paper: ['Payments, Brindle Pizza', 'October, $15,000<br>November, $4,960<br>December, $2,320'],
+      form: ['Payoff letter', ['=To pay back', '$33,750'], ['=Paid so far', '$22~$22,280'], ['=Payoff', '~$11,470']],
+      to: 15, find: CARD,
+    },
+    'sorrell-brokerage': {
+      now: 'Right now, somebody goes back through every funded deal to work out what each broker gets.',
+      then: 'In your portal, each broker’s deals and commission are already added up.',
+      paper: ['Funded this week', 'Monday, 2 deals<br>Tuesday, 3 deals<br>Thursday, 2 deals'],
+      form: ['Commission sheet', ['=Avi, 3 deals', '$2,400'], ['=Shloimy, 2 deals', '$1,9~$1,900'], ['=Moshe, 1 deal', '~$800']],
+      to: 15, find: CARD,
+    },
+    'hall-on-fulton': {
+      now: 'Right now, somebody holds the kitchen’s plate count next to the booking sheet to see if extra plates went out.',
+      then: 'In your portal, the two counts are already compared, and the extra plates are ready to bill.',
+      paper: ['Kitchen count, Nov 25', 'Fischer–Hirsch wedding<br>498 plates went out'],
+      form: ['Booking sheet', ['=Booked', '460'], ['=Extra', '3~38'], ['=At $52 each', '~$1,976']],
+      to: 'Balances', find: ['tr', 'Fischer–Hirsch'],
+    },
+    'pruitt-staffing': {
+      now: 'Right now, a job comes in and somebody scrolls through every résumé to see who fits.',
+      then: 'In your portal, who fits is already picked out, with the text to them written.',
+      paper: ['New job, just emailed in', 'Medical receptionist<br>Freehold, days<br>$21 an hour'],
+      form: ['Résumé 14 of 60', ['=Does', 'Receptionist'], ['=Lives near', 'Monm~Monmouth'], ['=Wants', '~$20 an hour']],
+      to: 'Matches', find: ['*', 'Yolanda Reyes', 'Text it to Yolanda'],
+    },
+    'hobart-tire': {
+      now: 'Right now, somebody digs up the supplier’s invoice to know what you made on a set of tires.',
+      then: 'In your portal, the ticket and the tire invoice are already matched, so the profit is right there.',
+      paper: ['Ticket, Dec 12', '4 × 245/70R17<br>Plus alignment<br>Sold for $620.00'],
+      form: ['What did we make?', ['=Sold for', '$620.00'], ['=Tires cost', '$34~$340.00'], ['=Profit', '~$280.00']],
+      to: 'Orders', find: ['*', '245/70R17 A/T', '$280.00'],
+    },
+    'demo': {
+      now: 'Right now, you come back from the stores with a page of counts and write up a statement for each one.',
+      then: 'In your portal, you put in the count and the store’s statement is written.',
+      paper: ['Counted on the shelf', 'Midtown Market, 6 left<br>Hillside Grocery, 6 left<br>Parkway Foods, 14 left'],
+      form: ['Statement, Midtown', ['=Sold', '16'], ['=Each', '$8.~$8.50'], ['=Total', '~$136.00']],
+      to: 'Consignment', find: ['*', 'Midtown Market', 'Store statement'],
+    },
+    'quimby-property-management': {
+      now: 'Right now, at the end of the month somebody builds each owner’s statement, building by building.',
+      then: 'In your portal, every owner’s statement builds itself. You look it over and send it.',
+      paper: ['Pine Gardens, December', 'Rent in, $41,850<br>Repair bills, $4,820<br>Your fee, 8%'],
+      form: ['Statement, Radcliffe LP', ['=Rent', '$41,850'], ['=Repairs', '$4,8~$4,820'], ['=To the owner', '~$33,682']],
+      to: 'Owner statements', find: ['*', 'Radcliffe LP', '$33,682'], up: true, tap: true,
+    },
+    'gowns-on-third': {
+      now: 'Right now, a Zelle comes in with no order number and somebody goes through the book to see whose gown it is.',
+      then: 'In your portal, the payment is already on the right order.',
+      paper: ['Zelle, just came in', '$1,000<br>From P. Patel<br>Note: gown'],
+      form: ['Looking in the order book', ['=G-004', 'Not her'], ['=G-005', 'Not h~Not her'], ['=G-006', '~Priya Patel']],
+      to: 'Orders', find: ['tr', 'Priya Patel'],
+    },
+    'appliance-repair': {
+      now: 'Right now, somebody goes through the parts bills to figure out which repair each part was for.',
+      then: 'In your portal, every part is already on the repair it was bought for.',
+      paper: ['Parts bill', 'Run capacitors, $240<br>Contactor, $170<br>Hot surface igniter, $88'],
+      form: ['Which job was it?', ['=Capacitors', 'Oakwood Apts'], ['=Contactor', 'Oakw~Oakwood Apts'], ['=Igniter', '~Tony’s Diner']],
+      to: 'Jobs', find: ['tr', 'Oakwood Apartments'], tap: 'td',
+    },
+    'kittredge-fence': {
+      now: 'Right now, the crew hands in their hours on a scrap of paper and the office works out which job it was.',
+      then: 'In your portal, the crew’s hours go straight onto the right job.',
+      paper: ['Scrap of paper, Dec 4', 'Miguel, 8<br>Danny, 8<br>The white fence, back yard'],
+      form: ['Hours by job', ['=Job', 'Delgado'], ['=Miguel', '8~8 hours'], ['=Danny', '~8 hours']],
+      to: 'Time', find: ['button', 'Delgado backyard'], tap: true, opens: ['*', 'Crew time', '30 hours', '$1,260'],
+    },
+    'stroud-roofing': {
+      now: 'Right now, you find out what a roof made after it’s done, when somebody adds up the bills.',
+      then: 'In your portal, you see it on every roof while the crew is still up there.',
+      paper: ['The folder for SR-2422', 'Shingle bills<br>Crew hours<br>Dumpster and permit'],
+      form: ['Adding it up', ['=Contract', '$45,850'], ['=Spent', '$34,~$34,750'], ['=Margin', '~17.6%']],
+      to: 'Job Margin', find: ['tr', 'SR-2422'],
+    },
+    'colfax-auto-leasing': {
+      now: 'Right now, you keep your own notebook of which deals the bank paid and what your cut is on each.',
+      then: 'In your portal, every deal, how long it’s been at the bank and your commission are on one list.',
+      paper: ['Your notebook', 'Weiss, RAV4<br>Kramer, Camry<br>Goldberg, CR-V'],
+      form: ['Commission', ['=Weiss', '$125'], ['=Kramer', '$3~$322'], ['=Goldberg', '~$94']],
+      to: 'Getting paid', find: ['tr', 'David Kramer'],
+    },
+    'ar-desk': {
+      now: 'Right now, somebody makes every customer’s statement by hand, one at a time.',
+      then: 'In your portal, all 24 are already made. You check the list and press Send once.',
+      paper: ['Statements to make', 'Orchard Lane, 4 invoices<br>Brightside, 4 invoices<br>21 more after that'],
+      form: ['Statement 3 of 24', ['=Customer', 'Fairview Schools'], ['=Invoices', '3'], ['=Total', '$34,~$34,760']],
+      find: 'button.primary',
+    },
+    'sba-lending': {
+      now: 'Right now, leads come in from the website, the phone and referrals, and you keep them on sticky notes.',
+      then: 'In your portal, they’re all on one list, with who to call first.',
+      paper: ['Sticky notes', 'Hector R., called 4:50<br>Tom, his bookkeeper sent him<br>Bell Boutique, website'],
+      form: ['Call list', ['=First', 'Hector Ruiz'], ['=Then', 'Maria G~Maria Gonzalez'], ['=After that', '~Dave Kim']],
+      to: 'Leads', find: ['.opb-item', 'Hector Ruiz'],
+    },
+    'lipkins-market': {
+      now: 'Right now, paying a brand means counting the shelf to work out what sold.',
+      then: 'In your portal, the register already knows what sold, and what to pay each brand.',
+      paper: ['Sweet Table, drop-off slip', 'Chocolate gift boxes<br>24 dropped off<br>$11.00 each'],
+      form: ['Counting the shelf', ['=On the shelf', '8'], ['=So we sold', '1~16'], ['=Pay them', '~$176.00']],
+      to: 'To pay brands', find: ['*', 'Sweet Table', '$176.00'],
+    },
   }
 
   function cells(row) {
@@ -91,12 +275,18 @@
   function start(w, slug, behind, show, gone) {
     var b = ENTRIES[slug], tm = null, dead = false, filled = false
     var still = !window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches
-    function card() {
-      var f = b.find
+    function card(f) {
+      f = f || b.find
       if (typeof f === 'string') return document.querySelector(f)
-      return [].filter.call(document.querySelectorAll(f[0]), function (e) { return e.offsetParent && e.textContent.indexOf(f[1]) >= 0 }).pop()
+      return [].filter.call(document.querySelectorAll(f[0]), function (e) {
+        return e.offsetParent && !w.contains(e) && f.slice(1).every(function (t) { return e.textContent.indexOf(t) >= 0 })
+      }).pop()
     }
-    function mark() { var c = card(); if (c) c.setAttribute('data-lead', '') ; return c }
+    function mark() {
+      var c = card()
+      if (c) (b.up ? c.parentElement : c).setAttribute('data-lead', '')
+      return c
+    }
     if (show && b.to) show(b.to)
     mark()
     var tm2 = setTimeout(mark, 120)
@@ -134,8 +324,14 @@
       filled = true
       clearTimeout(tm); car.remove();
       [].forEach.call(w.querySelectorAll('.bff u'), function (u) { u.className = ''; u.textContent = u.getAttribute('data-f') })
-      var c = mark(), r = c && c.getBoundingClientRect()
-      if (r && (r.top < 60 || r.bottom > innerHeight)) c.scrollIntoView({ block: r.height > innerHeight * 0.8 ? 'start' : 'center' })
+      var c = mark()
+      if (c && b.tap) (b.tap === true ? c : c.querySelector(b.tap)).click()
+      function bring(e) {
+        var r = e && e.getBoundingClientRect()
+        if (r && (r.top < 60 || r.bottom > innerHeight)) e.scrollIntoView({ block: r.height > innerHeight * 0.8 ? 'start' : 'center' })
+      }
+      bring(c)
+      if (b.opens) setTimeout(function () { var o = card(b.opens); if (o) { o.setAttribute('data-lead', 'line'); bring(o) } }, 80)
       setTimeout(shut, still ? 0 : 650)
     })
     try { w.querySelector('.bfb').focus({ preventScroll: true }) } catch (e) {}
@@ -202,7 +398,7 @@
 }
 @media(max-width:380px){#before{padding:8px}#before .bfb{padding:18px 16px 16px}#before h2{font-size:24px}#before .bfp{margin:12px 0;gap:8px}}
 @media(prefers-reduced-motion:reduce){#before,#before .bfb{transition:none}#before .bff s{animation:none}}
-[data-lead]{scroll-margin:76px}.op-boxes[data-lead]{outline:0!important}[data-lead]:not(.qw){outline:1px solid #8DB8FF;outline-offset:-1px;border-radius:8px}tr[data-lead]{border-radius:0}
+[data-lead]{scroll-margin:76px}.op-boxes[data-lead]{outline:0!important}[data-lead]:not(.qw){outline:1px solid #8DB8FF;outline-offset:-1px;border-radius:8px}tr[data-lead]{border-radius:0;position:relative;z-index:1}.opb-item[data-lead]{outline-offset:8px;border-radius:2px}[data-lead="line"]:not(.qw){outline-offset:6px;border-radius:4px}@media(max-width:760px){.job-margin-table tr[data-lead]:not(.qw){outline:0}.job-margin-table tr[data-lead] td{box-shadow:inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}.job-margin-table tr[data-lead] td:nth-child(1){box-shadow:inset 1px 0 #8DB8FF,inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}.job-margin-table tr[data-lead] td:nth-child(9){box-shadow:inset -1px 0 #8DB8FF,inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}}
 `
   return { ENTRIES: ENTRIES, CSS: CSS, html: html, start: start, open: open }
 })

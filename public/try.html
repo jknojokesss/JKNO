@@ -3088,12 +3088,29 @@ var L={
 whole:{i:3,s:"Order came in by email",amt:4050,lines:[["40 cases","Spring water",1920],["25 cases","Potato chips",1350],["10 cases","Paper cups",780]],msg:2,sub:"Orders to check, orders ready to ship, and store balances.",ok:"Order saved to your books."},
 /* 500 lb x $0.55 and 250 lb x $0.88 a month make the $495. */
 food:{i:0,s:"Two prices up 11% on this week's bill",amt:495,lines:[["$5.55","Ground beef, was $5.00","+11%"],["$8.88","Brisket, was $8.00","+11%"],["Menu","House lasagna, brisket sandwich",""]],d:[["Ground beef","$5.00 to $5.55 a pound"],["Brisket","$8.00 to $8.88 a pound"],["Dishes using them","House lasagna, brisket sandwich"]],msg:1,ok:"New prices saved to food cost."},
-retail:{i:0,s:"Running low, reorder is written",lines:[[String((r.w[0][1].match(/sells (\d+)/)||[])[1]||""),"sold in a week",""],["12","left on the floor",""],["300","on the reorder","10 days to arrive"]],ok:"Reorder added to bills to pay."}
+retail:{i:0,s:"Running low, reorder is written",lines:[[String((r.w[0][1].match(/sells (\d+)/)||[])[1]||""),"sold in a week",""],["12","left on the floor",""],["300","on the reorder","10 days to arrive"]],ok:"Reorder added to bills to pay."},
+ecom:{i:2,s:"Checked against the orders",lines:[["Fee","Storage, December",1240],["Refund","Taken back by Amazon",610]],ok:"Payout matched in your books."},
+fence:{i:1,s:"Finished today, bill is ready",amt:550,lines:[["1","Service call",120],["2 hrs","Labor, Mike",290],["2","Ignitor and flame sensor",140]],msg:1,ok:"Bill saved to your books."},
+land:{i:3,s:"New customer, matched to a route day",lines:[["Day","Thursday, the truck is nearby",""],["Room","2 open stops that day",""]],msg:2,sub:"New stops to place, renewals to lock in, and route gaps to fill.",ok:"Added to the Thursday route."},
+prof:{i:2,s:"November hours, already on the bill",amt:1150,lines:[["3 hrs","Year-end planning",600],["2 hrs","Payroll questions",400],["45 min","Call with their bank",150]],msg:1,sub:"Time to bill, invoices to send, and retainers to renew.",ok:"Bill saved to your books."},
+med:{i:0,s:"Not approved, authorization was missing",lines:[["Found","Authorization 44718",""],["Notes","Nov 14 visit, attached",""],["Appeal","Written, 28 days left to send",""]],ok:"Appeal saved with the claim."},
+salon:{i:0,s:"Due for color, not booked yet",lines:[["Last in","7 weeks ago",""],["Open","Rosa, 2:00 today",""]],msg:1,ok:"Marked to book."},
+nonprofit:{i:3,s:"Added up from the books, ready to send",lines:[["142","Donors gave this year",""],["142","Receipts written",""]],msg:1,sub:"Receipts to send, donors to thank, and dedications open.",ok:"Receipts saved with each donor."},
+agency:{i:0,s:"Aide called out, cover is found",lines:[["Shift","Today, 8 to 2",""],["Free","Rivka, there last week too",""]],ok:"Rivka is on the shift."},
+aba:{i:0,s:"3 notes waiting for the BCBA",lines:[["3","Sessions not signed yet",""],["9 hrs","Can be billed once signed",""]],ok:"Marked for the BCBA."},
+therapy:{i:2,s:"Plan of care is almost used up",lines:[["24","Visits approved",""],["21","Used so far",""],["3","Left",""]],msg:2,sub:"Plans of care to renew, notes to sign, and visits to bill.",ok:"Renewal started."},
+/* $25,000 at 1.35 is $33,750; the sample has $22,280 of it paid. */
+mca:co==="Sorrell Brokerage"?{i:2,s:"7 deals funded this week",amt:5700,lines:[["3 deals","Avi",2400],["2 deals","Shloimy",1900],["1 deal","Moshe",800],["1 deal","Chaim",600]],msg:2,sub:"Commissions to pay, payoffs to close, and deals to fund.",ok:"Commissions added to bills to pay."}:
+ {i:0,s:"Payoff worked out, letter is ready",amt:11470,lines:[["Total","To pay back",33750],["Paid","So far",22280]],msg:1,sub:"Payoffs to close, brokers to pay, and deposits to match.",ok:"Payoff saved with the deal."}
 }[k];
+/* The school's popup leads to the open spots at the top, so the message about them goes first. */
+if(k==="truck")r.m.unshift(r.m.splice(2,1)[0]);
 if(k==="gc"){var w0=r.w[0],dn=parseInt(w0[4][0][1],10),bl=parseInt(w0[4][1][1],10),ct=w0[2]/(dn-bl)*100;L={i:0,s:"Next draw, put together and ready to check",lines:[[dn+"%","Work done",Math.round(ct*dn/100)],[bl+"%","Billed already",Math.round(ct*bl/100)],["14","Photos of the finished work","Attached"]],ok:"Draw added to what's owed to you."}}
 if(L){var ld=r.w.splice(L.i,1)[0];ld[1]=L.s;if(L.amt)ld[2]=L.amt;if(L.cap)ld.cap=L.cap;ld.lines=L.lines;ld.done=L.ok;QLIVE[ld[3]]=1;
  ld[4]=L.d||L.lines.map(function(l){return typeof l[2]==="number"?[l[1],l[0]+", "+usd(l[2])]:[l[1],l[0]+(l[2]?", "+l[2].toLowerCase():"")]});
  r.w.forEach(function(x){if(x.cap==="past due")x.cap="to collect"});r.w.unshift(ld);if(L.msg)r.m.unshift(r.m.splice(L.msg,1)[0]);if(L.sub)r.s=L.sub}
+/* These screens are the first thing a visitor sees now, so the messages stay easygoing. */
+r.m.forEach(function(x){x[1]=x[1].replace("is past due","is still open").replace("are past due","are still open").replace(" and past due","")});
 return r}
 function bookTag(s){s=s||"";var M=[[/A\/R|clears|payment|customers owe/i,"Owed to you"],[/liability/i,"Deposit held"],[/A\/P|what you owe/i,"Bills to pay"],[/inventory|stock|balance sheet/i,"Inventory"],[/job cost|actual cost|cost posts|redo cost|food cost|prime cost|margin/i,"Job cost"],[/contract|lease|recurring|retainer|renewal/i,"Contract"],[/owner statement/i,"Owner statement"],[/pledge/i,"Pledges"],[/income|sales/i,"Income"]];for(var i=0;i<M.length;i++)if(M[i][0].test(s))return "→ "+M[i][1];return "→ Books"}
 function msgAmt(c,m){var who=m[0].replace(/'s .*/,"").split(/[ ·]/)[0].toLowerCase();for(var i=0;i<c.w.length;i++){if(c.w[i][0].toLowerCase().indexOf(who)===0&&c.w[i].cash)return c.w[i][2]}return 0}

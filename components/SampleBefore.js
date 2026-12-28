@@ -15,10 +15,11 @@ const seen = new Set()
 
 // The same tab can be in the side menu and in the phone menu; either switches it.
 function openTab(name) {
-  const tab = [...document.querySelectorAll('nav button, .jk-rail button, .mobilenav button')].find(
+  const tab = [...document.querySelectorAll('nav button, .jk-rail button, .mobilenav button, .qbnav button')].find(
     (b) => b.textContent.replace(/\s*\d+$/, '').trim() === name,
   )
-  if (tab) tab.click()
+  // Already on it: a click would only close what the sample opens by itself (the roofing sample's first job).
+  if (tab && !tab.classList.contains('on')) tab.click()
 }
 
 function Popup({ slug }) {

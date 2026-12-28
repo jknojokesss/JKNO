@@ -82,9 +82,17 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York' })
 await context.route((url) => url.origin !== new URL(BASE).origin, (route) => route.abort())
 
+// The popup switches the sample to its own tab as it starts, so it has to be finished before the tabs are read.
+async function closePopup(page) {
+  if (!(await page.locator('#before').count())) return
+  await page.waitForFunction(() => [...document.getElementById('before').parentElement.children].some((e) => e.inert))
+  await page.keyboard.press('Escape')
+  await page.locator('#before').waitFor({ state: 'detached' })
+}
+
 async function readSample(address, tabs) {
   const page = await context.newPage()
-  const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500) }
+  const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500); await closePopup(page) }
   await open(address)
   const screens = []
   if (!tabs) screens.push({ title: address === '/operations-portal' ? 'All businesses' : 'Statements', body: await page.evaluate(readScreen) })
