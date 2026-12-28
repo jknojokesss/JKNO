@@ -9,7 +9,7 @@
    Writing an entry:
    - Pick a small annoyance everybody in that trade knows, and a job the sample visibly takes care of. If the sentence would
      fit another trade, it is the wrong sentence. Keep it about work, never about debts or late payers.
-   - now / then: the two sentences. go: the button.
+   - now / then: the two sentences. then starts with "In your portal," and the popup puts "The solution:" in front. go: the button.
    - paper: what is being copied from. [caption, line, line...]. A line starting with "-" is left out on phones.
    - form: what is being filled in by hand. [caption, row, row...]. A cell starting with "~" stays empty until "Show me"
      fills it in; every entry ends on one. A row starting with "=" has a plain label in front ("=Brisket").
@@ -268,7 +268,7 @@
       '<div class="bfm' + (b.form[1][0].charAt(0) === '=' ? ' rw' : '') + '"><span class="bfc">' + b.paper[0] + '</span>' + b.paper.slice(1).map(function (l) {
         return l.charAt(0) === '-' ? '<p class="bfd">' + l.slice(1) + '</p>' : '<p>' + l + '</p>'
       }).join('') + '</div><div class="bff"><span class="bfc">' + b.form[0] + '</span>' + b.form.slice(1).map(cells).join('') + '</div></div>' +
-      '<div class="bfa"><p data-say>' + b.then + '</p><div class="bfn"><button type="button" class="bfx">Skip to the portal</button>' +
+      '<div class="bfa"><p data-say>The solution: i' + b.then.slice(1) + '</p><div class="bfn"><button type="button" class="bfx">Skip to the portal</button>' +
       '<button type="button" class="bfg">' + (b.go || 'Show me') + '</button></div></div></div>'
   }
 
@@ -360,10 +360,10 @@
 #before.out{opacity:0;pointer-events:none}
 #before,#before *{box-sizing:border-box}
 #before *{letter-spacing:0;text-transform:none}
-#before .bfb{position:relative;margin:auto;width:100%;max-width:900px;padding:44px 48px 42px;background:#0A1A30;border:1px solid #34537C;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.5);transition:transform .28s ease}
+#before .bfb{position:relative;margin:auto;width:100%;max-width:900px;padding:38px 48px 36px;background:#0A1A30;border:1px solid #34537C;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.5);transition:transform .28s ease}
 #before.out .bfb{transform:translateY(-10px)}
 #before h2{font:590 38px/1.18 "Inter",system-ui,sans-serif;letter-spacing:-.028em;text-align:left;margin:0;text-wrap:balance}
-#before .bfn{display:flex;gap:10px;flex:none}
+#before .bfn{display:flex;gap:10px;margin-top:24px}
 #before .bfx{border:1px solid #34537C;border-radius:5px;color:#D3DCE9;font:500 17px/1 "Inter",sans-serif;padding:18px 20px;white-space:nowrap}
 #before .bfx:hover{border-color:#8DB8FF;color:#F3F6FB}
 #before .bfp{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:32px 0 32px}
@@ -379,8 +379,8 @@
 #before .bff s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:#F08A4B;animation:bfk 1.1s steps(1) infinite}
 @keyframes bfk{50%{opacity:0}}
 @media(max-width:360px){#before .bff u{padding:0 7px;font-size:14px}}
-#before .bfa{display:flex;align-items:center;justify-content:space-between;gap:32px}
-#before .bfa p{margin:0;font:400 20px/1.4 "Inter",sans-serif;color:#D3DCE9;text-wrap:balance}
+#before .bfa{display:block}
+#before .bfa p{margin:0;font:590 26px/1.25 "Inter",sans-serif;letter-spacing:-.02em;color:#F3F6FB;text-wrap:balance}
 #before .bfg{flex:none;background:#F3F6FB;color:#07142A;border-radius:5px;font:590 18px/1 "Inter",sans-serif;padding:18px 28px}
 #before .bfg:hover{background:#fff}
 #before .bfb:focus{outline:none}
@@ -396,11 +396,10 @@
  #before .bfc{margin-bottom:6px}#before .bfm p{margin-bottom:4px}
  #before .bff i{margin-top:6px}
  #before .bfm.rw p{line-height:1.5}
- #before .bfa{display:block}
- #before .bfa p{font-size:17.5px}
+ #before .bfa p{font-size:20px}
  #before .bfn{margin-top:14px}#before .bfx{font-size:16px;padding:17px 14px}#before .bfg{flex:1}
 }
-@media(max-width:380px){#before{padding:8px}#before .bfb{padding:18px 16px 16px}#before h2{font-size:24px}#before .bfp{margin:12px 0;gap:8px}}
+@media(max-width:380px){#before{padding:8px}#before .bfb{padding:18px 16px 16px}#before h2{font-size:23px}#before .bfa p{font-size:17px}#before .bfp{margin:10px 0;gap:8px}}
 @media(prefers-reduced-motion:reduce){#before,#before .bfb{transition:none}#before .bff s{animation:none}}
 [data-lead]{scroll-margin:76px}.op-boxes[data-lead]{outline:0!important}[data-lead]:not(.qw){outline:1px solid #8DB8FF;outline-offset:-1px;border-radius:8px}tr[data-lead]{border-radius:0;position:relative;z-index:1}.opb-item[data-lead]{outline-offset:8px;border-radius:2px}[data-lead="line"]:not(.qw){outline-offset:6px;border-radius:4px}@media(max-width:760px){.job-margin-table tr[data-lead]:not(.qw){outline:0}.job-margin-table tr[data-lead] td{box-shadow:inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}.job-margin-table tr[data-lead] td:nth-child(1){box-shadow:inset 1px 0 #8DB8FF,inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}.job-margin-table tr[data-lead] td:nth-child(9){box-shadow:inset -1px 0 #8DB8FF,inset 0 1px #8DB8FF,inset 0 -1px #8DB8FF}}
 `

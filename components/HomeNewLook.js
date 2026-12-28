@@ -173,9 +173,8 @@ export default function HomeNewLook({ title, description }) {
 
       <main id="top">
         <div className="w hero">
-          <h1>Right now, somebody in your office types the same invoice in three times.</h1>
           <HomeBefore />
-          <h2>
+          <h2 className="one">
             All the software you run. <span>One portal.</span>
           </h2>
           <div>
