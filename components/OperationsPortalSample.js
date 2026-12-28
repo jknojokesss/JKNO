@@ -9,7 +9,8 @@ const RUNWAY = runwaySummary()
 const roofingBills = OPS_SAMPLE.payables.filter((p) => p.entity === 'Stroud & Sons Roofing' && p.due.startsWith('2026-12'))
 
 /**
- * What an owner with several businesses lands on. Each row carries that
+ * What an owner with several businesses lands on: four boxes, which Jonathan
+ * asked to have back after a plain list replaced them. Each box carries that
  * business's own numbers (the same ones its sample shows when opened) and the
  * tools they come from, so it reads as one owner's morning, not a menu.
  */
@@ -61,20 +62,22 @@ html body{background:#081627}
 .op h1{font-size:34px;line-height:1.14;letter-spacing:-.028em;max-width:20em}
 .op h2{font-size:21px;letter-spacing:-.018em;margin-bottom:12px}
 .op small{display:block;font-size:14px;color:#A6B5CA}
-.op-wrap{max-width:960px;margin:0 auto;padding:36px 24px 64px}
+.op-wrap{max-width:1040px;margin:0 auto;padding:32px 24px 56px}
 .op-meta{font-size:15px;color:#A6B5CA;margin-bottom:10px}
 .op-lead,.oc-lead{font-size:16px;max-width:38em;margin-top:12px!important}
-.op-list{margin-top:36px}
-.op-biz{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 48px;padding:26px 0!important;text-decoration:none}
-.op-biz__t{font-size:22px;font-weight:590;letter-spacing:-.02em;color:#F3F6FB}
-.op-biz__k,.op-biz__n{color:#A6B5CA}
-.op-biz__r{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0!important;color:#C6D1E2}
-.op-biz__r span{display:inline-flex;align-items:center;gap:6px}
-.op-biz__r span:before{content:"";width:6px;height:6px;border-radius:50%;background:#5FD39A}
-.op-biz__o{display:inline-block;margin-top:10px!important;color:#F3F6FB;font-weight:590;text-decoration:underline;text-decoration-color:#4A648A;text-underline-offset:4px}
-.op-biz:hover .op-biz__o{text-decoration-color:#F3F6FB}
-.op-biz__s{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}
-.op-biz__s b{display:block;font-size:25px;letter-spacing:-.02em;margin-top:2px}
+.op-boxes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0 22px!important}
+.op-box{display:flex;flex-direction:column;padding:22px 24px 24px!important;background:#0E2138;border:1px solid #2B4567;border-radius:8px;text-decoration:none;transition:border-color .15s}
+.op-box:hover{border-color:#5B7BA8}
+.op-box__t{font-size:22px;font-weight:590;letter-spacing:-.02em;line-height:1.25;color:#F3F6FB}
+.op-box__k{color:#A6B5CA}
+.op-box__r{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px!important;font-size:14px;color:#C6D1E2}
+.op-box__r span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.op-box__r span:before{content:"";width:6px;height:6px;border-radius:50%;background:#5FD39A}
+.op-box__s{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;margin-top:18px!important}
+.op-box__s b{display:block;font-size:27px;line-height:1.2;letter-spacing:-.025em;margin-top:3px}
+.op-box__n{margin:14px 0 18px!important;color:#C6D1E2}
+.op-box__o{margin-top:auto!important;padding:11px 14px!important;border-radius:5px;background:#F3F6FB;color:#07142A;font-weight:590;text-align:center;transition:background .15s}
+.op-box:hover .op-box__o{background:#fff}
 .oc{max-width:960px;margin:0 auto!important;padding:28px 24px 72px!important}
 .oc-back{display:inline-block;margin-bottom:22px!important;font-size:15px;text-underline-offset:4px;text-decoration-color:#4A648A}
 .oc section{margin-top:52px}
@@ -109,10 +112,10 @@ html body{background:#081627}
   .op h1{font-size:29px}
   .op-wrap,.oc{padding-left:18px!important;padding-right:18px!important}
   .op-wrap{padding-top:26px}
-  .op-biz{display:flex;flex-direction:column;align-items:flex-start;padding:22px 0!important}
-  .op-biz>div:first-child{display:contents}
-  .op-biz__s{order:1;width:100%;margin-top:14px!important}
-  .op-biz__o{order:2;margin-top:14px!important}
+  .op-boxes{grid-template-columns:1fr;gap:14px;margin-top:22px!important}
+  .op-box{padding:18px 18px 20px!important}
+  .op-box__s b{font-size:25px}
+  .op-box__o{padding:12px 14px!important}
   .oc-cash,.oc-item{display:block}
   .oc-item .oc-facts{margin-top:8px}
   .oc-item{padding:14px 0!important}
@@ -133,19 +136,17 @@ function Hub() {
         Each business keeps its own software and its own QuickBooks. The owner sees all of them here, and can ask about
         any of them on WhatsApp.
       </p>
-      <nav className="op-list" aria-label="Businesses">
+      <nav className="op-boxes" aria-label="Businesses">
         {BUSINESSES.map((b) => (
-          <Link key={b.title} href={b.href} className="op-biz">
-            <div>
-              <div className="op-biz__t">{b.title}</div>
-              <div className="op-biz__k">{b.kind}</div>
-              <div className="op-biz__r">{b.reads.map((r) => <span key={r}>{r}</span>)}</div>
-              <div className="op-biz__n">{b.note}</div>
-              <span className="op-biz__o">{b.open}</span>
-            </div>
-            <div className="op-biz__s">
+          <Link key={b.title} href={b.href} className="op-box">
+            <div className="op-box__t">{b.title}</div>
+            <div className="op-box__k">{b.kind}</div>
+            <div className="op-box__r">{b.reads.map((r) => <span key={r}>{r}</span>)}</div>
+            <div className="op-box__s">
               {b.stats.map(([k, v]) => <div key={k}><small>{k}</small><b>{v}</b></div>)}
             </div>
+            <div className="op-box__n">{b.note}</div>
+            <span className="op-box__o">{b.open}</span>
           </Link>
         ))}
       </nav>
