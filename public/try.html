@@ -2780,7 +2780,7 @@ mfg:["QuickBooks","Dealer statements","Texts & WhatsApp"],salon:["QuickBooks","B
 agency:["QuickBooks","HHAeXchange","Payroll"],mca:["QuickBooks","Bank deposits","Orgmeter","Gmail"],therapy:["QuickBooks","WebPT","Payroll"],aba:["QuickBooks","CentralReach","Payroll"],other:["Your forms","QuickBooks","Texts & WhatsApp","Gmail"]};
 var QCAP={"roof": [["claim value", 1], ["estimate", 1], ["to invoice", 1], ["change order", 1]], "fence": [["quote", 1], ["to bill", 1], ["plan renewal", 1], ["parts over", 0]], "gc": [["draw", 1], ["change order", 1], ["retainage", 1], ["sub invoice", 0]], "land": [["per year", 1], ["per year", 1], ["past due", 1], ["per year", 1]], "ecom": [["owed by Amazon", 1], ["ad spend this month", 0], ["short", 1], ["stock value", 0]], "re": [["rent / month", 1], ["rent / month", 1], ["late rent", 1], ["late rent", 1]], "food": [["cost increase / mo", 0], ["sales this month", 0], ["quote", 1], ["over target", 0]], "prof": [["past due", 1], ["past due", 1], ["to bill", 1], ["retainer / mo", 1]], "med": [["denied", 1], ["visits at risk", 0], ["denied", 1], ["patient balances", 1]], "retail": [["reorder cost", 0], ["stock value", 0], ["credit owed", 1], ["stock value", 0]], "whole": [["past due", 1], ["past due", 1], ["short-paid", 1], ["order value", 1]], "truck": [["tuition due", 1], ["scholarship", 1], ["deposit", 1], ["to split", 0]], "mfg": [["commission", 1], ["deposit", 1], ["lease ending", 1], ["registration", 0]], "salon": [["visit", 1], ["visit", 1], ["no-show fee", 1], ["visit", 1]], "auto": [["estimate", 1], ["estimate", 1], ["redo cost", 0], ["past due", 1]], "nonprofit": [["pledge balance", 1], ["pledge balance", 1], ["given", 0], ["", 0]], "agency": [["missed shift", 1], ["to bill", 1], ["authorization", 1], ["paid short", 1]],"mca": [["payoff", 1], ["missed", 1], ["commission", 1], ["to match", 0]],"therapy": [["copay", 1], ["to bill", 1], ["plan of care", 0], ["paid short", 1]],"aba": [["unsigned notes", 1], ["to refile", 1], ["reauthorization", 1], ["session", 0]], "other": [["booking", 1], ["booking", 1], ["booking", 1], ["past due", 1]]};
 var QBT={"roof": ["Job revenue", "Contract", "Owed to you", "Job revenue"], "fence": ["Contract", "Owed to you", "Plan income", "Job cost"], "gc": ["Owed to you", "Contract", "Retainage", "Bills to pay"], "land": ["Contract", "Contract", "Owed to you", "Contract"], "ecom": ["Other income", "Ad expense", "Payout check", "Inventory"], "re": ["Rent income", "Rent income", "Owed to you", "Owed to you"], "food": ["Food cost", "Food cost", "Deposit held", "Labor"], "prof": ["Owed to you", "Owed to you", "Unbilled time", "Contract"], "med": ["Owed to you", "Owed, at risk", "Owed to you", "Patient balances"], "retail": ["Bills to pay", "Inventory", "Vendor credit", "Inventory"], "whole": ["Owed to you", "Owed to you", "Owed to you", "Sales"], "truck": ["Owed to you", "Scholarship", "Owed to you", "Bills to pay"], "mfg": ["Owed to you", "Customer deposit", "Lease ending", "Bills to pay"], "salon": ["Sales", "Sales", "Other income", "Sales"], "auto": ["Repair order", "Repair order", "Job cost", "Owed to you"], "nonprofit": ["Pledges", "Pledges", "Contributions", "Donor receipts"], "agency": ["Visits", "Owed to you", "Authorization", "Owed to you"],"mca": ["Owed to you", "Owed to you", "Commission", "Owed to you"],"therapy": ["Owed to you", "Owed to you", "Plan of care", "Visit"],"aba": ["Session", "Owed to you", "Authorization", "Owed to you"], "other": ["Sales", "Sales", "Sales", "Owed to you"]};
-var QLIVE={"QuickBooks":1,"Amazon":1,"Sellerboard":1};
+var QLIVE={"QuickBooks":1,"Amazon":1,"Sellerboard":1,"Order email":1};
 var SYSD={"QuickBooks":"Your books: income, bills, the bank and open invoices","Amazon":"Orders, fees, payouts and reimbursements","Sellerboard":"Profit by product after fees and ads","Shopify":"Online orders and refunds","ShipStation":"Shipping cost on every order","AccuLynx":"Jobs, estimates, claims and crews","CompanyCam":"Job photos","Texts & WhatsApp":"Messages to and from your customers","Jobber":"Jobs, quotes, routes and crews","Procore":"Projects, draws and change orders","Gmail":"Emails turned into items on your list","Google Maps":"Route stops and drive time","AppFolio":"Rent roll, leases and late rent","Zillow leads":"People asking about your open units","Toast":"Sales by dish and labor hours","Supplier invoices":"Price changes on what you buy","Stripe":"Client payments","Clearinghouse":"Claims, denials and payments","EHR":"Visits and authorizations","Shopify POS":"Sales and stock by item","Order email":"Orders your stores send by email","Load board":"Loads, rates and lanes","ELD":"Miles and hours by truck","Factoring":"Advances on delivered loads","Shop floor":"Order progress and hours","Supplier email":"Material ship dates","Booking app":"Appointments, no-shows and rebooks","Square":"Card payments and tips","Tekmetric":"Repair orders, estimates and parts","Donation page":"Gifts and pledges","Harvest":"Hours by project and person","Slack":"Hand-offs between your team","Your forms":"New inquiries"};
 var ASKX={
  ecom:["200 bamboo organizers came in today.","200 Bamboo Organizers received today. Save it?","Saved. Stock and cost updated."],
@@ -3080,7 +3080,10 @@ try{
   if(Q_){M_.w[1][0]=Q_[0];M_.w[1][1]="Quoted "+Q_[1]+" hrs · at "+Q_[2]+" so far";M_.w[1][2]=Q_[3];M_.f[1][2]=Q_[0]}
   M_.f[0][2]="Catch up "+L0.n.toLowerCase();M_.f[2][2]=L0.n;M_.m[0][0]=L0.n+" customer";M_.m[0][1]="Heads up: your order is running "+_pl(Math.max(1,L0.eta-L0.due),"day")+" behind. The castings were late. Sorry for the delay."}
 }catch(e){}
-var r=C[k]||C.other,cp=QCAP[k]||[];r.w.forEach(function(x,i){x.cap=cp[i]?cp[i][0]:"";x.cash=cp[i]?cp[i][1]:1;x.bt=(QBT[k]||[])[i]});return r}
+var r=C[k]||C.other,cp=QCAP[k]||[];r.w.forEach(function(x,i){x.cap=cp[i]?cp[i][0]:"";x.cash=cp[i]?cp[i][1]:1;x.bt=(QBT[k]||[])[i]});
+/* Wholesale: the emailed order comes first and shows its lines, because the opening screen in front of the sample (JK_BEFORE, end of file) leads to it. 40 x $48, 25 x $54 and 10 x $78 make the $4,050. */
+if(k==="whole"){var od=r.w.splice(3,1)[0];od[1]="Order came in by email";od[2]=4050;od.lines=[["40 cases","Spring water",1920],["25 cases","Potato chips",1350],["10 cases","Paper cups",780]];od[4]=od.lines.map(function(l){return [l[1],l[0]+", "+usd(l[2])]});r.w.forEach(function(x){if(x.cap==="past due")x.cap="to collect"});r.w.unshift(od);r.m.unshift(r.m.splice(2,1)[0]);r.s="Orders to check, orders ready to ship, and store balances."}
+return r}
 function bookTag(s){s=s||"";var M=[[/A\/R|clears|payment|customers owe/i,"Owed to you"],[/liability/i,"Deposit held"],[/A\/P|what you owe/i,"Bills to pay"],[/inventory|stock|balance sheet/i,"Inventory"],[/job cost|actual cost|cost posts|redo cost|food cost|prime cost|margin/i,"Job cost"],[/contract|lease|recurring|retainer|renewal/i,"Contract"],[/owner statement/i,"Owner statement"],[/pledge/i,"Pledges"],[/income|sales/i,"Income"]];for(var i=0;i<M.length;i++)if(M[i][0].test(s))return "→ "+M[i][1];return "→ Books"}
 function msgAmt(c,m){var who=m[0].replace(/'s .*/,"").split(/[ ·]/)[0].toLowerCase();for(var i=0;i<c.w.length;i++){if(c.w[i][0].toLowerCase().indexOf(who)===0&&c.w[i].cash)return c.w[i][2]}return 0}
 function qdata(){var key=state.company+"|"+state.ind;if(!state.qd||state.qd.key!==key){if(/^(whole|retail|mfg)$/.test(state.ind)){var _R=R,_c=state.cards,_u=USED;try{PAGE[6](state.d)}catch(e){}R=_R;state.cards=_c;USED=_u}state.qd={key:key,c:qcfg(state.ind,state.company),g:{},sent:{}}}return state.qd}
@@ -3091,7 +3094,7 @@ PAGE[15]=function(d){var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
   '<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div></div>'+
   '<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>'+
   '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+'"><div class="qc"><h4>'+esc(c.wL)+'<small>'+c.w.length+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
- c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+'" data-qw="'+i+'"><div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+'</p><div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
+ c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+'" data-qw="'+i+'"><div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+usd(l[2])+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
  h+='</div><div class="qc"><h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
  c.f.forEach(function(x,i){h+='<div class="qo" data-qo="'+i+'"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><i>'+esc(x[2])+'</i></div>'});
  h+='</div><div class="qc"><h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
@@ -3100,7 +3103,7 @@ PAGE[15]=function(d){var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||state.page!==15)return;var x,Q=state.qd;if(!Q)return;
  if(t.closest("[data-qchg]")){openChange();return}
  if(t.closest("[data-qreq]")){reqDrawer();bump();return}
- if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];rerender();bump();return}
+ if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];rerender();if(Q.g[p[0]]==="ok"&&Q.c.w[p[0]].lines)toast("Order saved to your books. Sample only.");bump();return}
  if((x=t.closest("[data-qsend]"))){var i=+x.getAttribute("data-qsend"),m=Q.c.m[i];Q.sent[i]=1;rerender();bump();var am=m[2]?msgAmt(Q.c,m):0;
   try{toast(am?usd(am)+" marked as asked for. Demo only, nothing went out.":"Marked as sent. Demo only, nothing went out.")}catch(er){}return}
  if((x=t.closest("[data-qcopy]"))){var mm=Q.c.m[+x.getAttribute("data-qcopy")];try{var _cp=navigator.clipboard.writeText(mm[1]);if(_cp&&_cp.catch)_cp.catch(function(){})}catch(er){}x.textContent="Copied";bump();return}
@@ -3800,6 +3803,7 @@ function bump(){clearTimeout(idle);return;idle=setTimeout(function(){go("welcome
 ["touchstart","pointerdown","keydown","input"].forEach(function(ev){document.addEventListener(ev,bump,{passive:true})});
 
 /* Website: open one industry's sample in a single step, without passing through the welcome, picker or name screens. Used by the direct-link script at the end of the page. */
+window.JK_SHOW=function(n){showPage(n)};
 window.JK_OPEN=function(k,name,mm,mode){
   if(mode==="crm"||mode==="all"){state.mode=mode;if(typeof pkMode==="function")pkMode()}
   state.ind=k;state.mm=mm?1:0;var c=$("company");c.value=name;chk();
@@ -3917,6 +3921,94 @@ window.JK_OPEN=function(k,name,mm,mode){
 <a class="trysite" href="/">&larr; Back to jknojokes.com</a>
 <style>.trysite{position:absolute;top:12px;right:14px;z-index:60;font:600 14px/1 "Inter",sans-serif;color:#8DB8FF;background:rgba(16,21,28,.85);border:1px solid #2B4567;border-radius:999px;padding:9px 14px;text-decoration:none}.trysite:hover{border-color:#8DB8FF;color:#F3F6FB}body>.trysite{display:none}#s-dash .topbar a.rq{text-decoration:none}</style>
 <script>(function(){function add(){var sp=document.querySelector('#s-dash .topbar>span:last-child');if(!sp||sp.querySelector('.tryback'))return;var a=document.createElement('a');a.className='rq tryback';a.href='/';a.textContent='\u2190 Back to site';sp.insertBefore(a,sp.firstChild)}function cp(){var a0=document.querySelector('body>.trysite');[].forEach.call(document.querySelectorAll('.screen:not(#s-dash)'),function(sc){if(!sc.querySelector('.trysite')){var c=a0.cloneNode(true);c.addEventListener('click',function(e){e.stopPropagation()});sc.appendChild(c)}})}function both(){add();cp()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",both);else both()})();</script>
+<style id="jk-before">
+/* The opening screen in front of a sample: the job as it is done by hand now, then a way in to the same job in the portal. */
+#before{position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;background:#07142A;font-family:"Inter",system-ui,sans-serif;color:#F3F6FB;transition:opacity .28s ease;-webkit-overflow-scrolling:touch}
+#before.out{opacity:0;pointer-events:none}
+#before *{letter-spacing:0;text-transform:none}
+#before .bfb{position:relative;margin:auto;width:100%;max-width:1136px;padding:88px 48px 56px}
+#before .bft{position:absolute;top:0;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:20px 48px}
+#before .bft b{font:700 30px/1 "Playfair","Playfair Display",Georgia,serif;color:#F3F6FB}#before .bft b i{font-style:normal;color:#F08A4B}
+#before h2{font:590 52px/1.14 "Inter",system-ui,sans-serif;letter-spacing:-.028em;text-align:left;margin:0;text-wrap:balance}
+#before .bfx{min-height:44px;padding:0 0 0 16px;font:500 16px/1 "Inter",sans-serif;color:#B7C4D8}
+#before .bfx:hover{color:#F3F6FB}
+#before .bfp{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:44px 0 40px}
+#before .bfp>div{background:#0B1D35;border:1px solid #1D3350;border-radius:6px;padding:24px 26px;font:400 18px/1.55 "Inter",sans-serif;color:#D3DCE9;min-width:0}
+#before .bfc{display:block;font:400 15px/1.4 "Inter",sans-serif;color:#A6B5CA;margin-bottom:12px}
+#before .bfm p{margin:0 0 10px}#before .bfm p:last-child{margin:0}
+#before .bff i{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-top:8px;font-style:normal}
+#before .bff u{display:block;text-decoration:none;height:42px;line-height:40px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#07142A;color:#F3F6FB;white-space:nowrap;overflow:hidden}
+#before .bff u.at{border-color:#8DB8FF}
+#before .bff s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:#F08A4B;animation:bfk 1.1s steps(1) infinite}
+@keyframes bfk{50%{opacity:0}}
+#before .bfa{display:flex;align-items:center;justify-content:space-between;gap:32px}
+#before .bfa p{margin:0;font:400 23px/1.4 "Inter",sans-serif;color:#D3DCE9;text-wrap:balance}
+#before .bfg{flex:none;background:#F3F6FB;color:#07142A;border-radius:5px;font:590 19px/1 "Inter",sans-serif;padding:20px 30px}
+#before .bfg:hover{background:#fff}
+#before .bfb:focus{outline:none}
+#before button:focus-visible{outline:2px solid #8DB8FF;outline-offset:3px}
+#s-dash .qln{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;margin:12px 0 4px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9}
+#s-dash .qln b{font-weight:500;color:#F3F6FB}#s-dash .qln em{font-style:normal;text-align:right}
+#s-dash .qw.lead .qt strong{text-align:right}#s-dash .qw.lead [data-qg$="|ok"]{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}
+#s-dash .qw.lead{border-color:#8DB8FF!important}
+@media(max-width:760px){
+ #before .bfb{margin:0;min-height:100%;max-width:none;padding:68px 20px 4px;display:flex;flex-direction:column}
+ #before h2{font-size:29px;line-height:1.2}
+ #before .bft{padding:10px 20px}#before .bft b{font-size:26px}
+ #before .bfp{grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0}
+ #before .bfp>div{padding:11px 16px 12px;font-size:16px;line-height:1.5}#before .bff u{height:34px;line-height:32px}#before .bfm p:last-child{display:none}#before .bfm p:nth-last-child(2){margin:0}
+ #before .bfc{margin-bottom:6px}#before .bfm p{margin-bottom:4px}
+ #before .bff i{margin-top:6px}
+ #before .bfa{display:block;margin-top:auto;position:sticky;bottom:0;background:#07142A;padding:4px 0 16px}
+ #before .bfa p{font-size:18px}
+ #before .bfg{display:block;width:100%;margin-top:14px}
+}
+@media(max-width:380px){#before h2{font-size:26px}#before .bfp{margin:14px 0 12px}}
+@media(prefers-reduced-motion:reduce){#before{transition:none}#before .bff s{animation:none}}
+</style>
+<script>
+/* What a stranger sees first: the job done by hand, in plain words, then the same job in the portal.
+   One entry per industry. No entry, no opening screen. "to" is the screen the button opens, "find" the card it points at.
+   Pick a job the sample visibly takes care of. Keep it about work, never about debts or late payers. */
+(function(){
+  var B={whole:{
+    now:"Right now, a store emails an order and somebody in your office types it all in again.",
+    then:"In your portal, the order is already filled in. You look it over and tap once.",
+    go:"Show me",to:15,find:"#page .qw",
+    pic:'<div class="bfm"><span class="bfc">Email from Morrow Mart</span><p>Hi, for Thursday please:</p><p>40 cases spring water<br>25 cases potato chips<br>10 cases paper cups</p><p>Thanks!</p></div>'+
+        '<div class="bff"><span class="bfc">New order, Morrow Mart</span><i><u data-t="40"></u><u data-t="Spring water"></u></i><i><u data-t="25"></u><u data-t="Potato ch" data-f="Potato chips"></u></i><i><u data-f="10"></u><u data-f="Paper cups"></u></i></div>'}};
+  window.JK_BEFORE=function(k){
+    var b=B[k];if(!b)return;
+    var dash=document.getElementById("s-dash"),w=document.createElement("div");
+    w.id="before";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","bfh");
+    w.innerHTML='<div class="bft"><b>JK<i>.</i></b><button class="bfx">Skip to the portal</button></div><div class="bfb" tabindex="-1"><h2 id="bfh" data-say></h2><div class="bfp" aria-hidden="true">'+b.pic+'</div><div class="bfa"><p data-say></p><button class="bfg"></button></div></div>';
+    w.querySelector("h2").textContent=b.now;w.querySelector(".bfa p").textContent=b.then;w.querySelector(".bfg").textContent=b.go;
+    document.body.appendChild(w);dash.inert=true;
+    /* Types into the form at an office pace and stops partway through, which is the point. */
+    var f=[].slice.call(w.querySelectorAll("[data-t]")),car=document.createElement("s"),tm=null;
+    function put(u,n){u.textContent=u.getAttribute("data-t").slice(0,n)}
+    function at(u){f.forEach(function(x){x.classList.toggle("at",x===u)});u.appendChild(car)}
+    var still=!window.matchMedia||matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if(still){f.forEach(function(u){put(u,99)});at(f[f.length-1])}
+    else{var i=0,n=0;at(f[0]);(function step(){var u=f[i];n++;put(u,n);at(u);
+      if(n<u.getAttribute("data-t").length)tm=setTimeout(step,110);
+      else if(++i<f.length){n=0;tm=setTimeout(step,420)}})()}
+    function shut(){if(w.gone)return;w.gone=1;clearTimeout(tm);dash.inert=false;document.removeEventListener("keydown",key,true);w.className="out";setTimeout(function(){w.remove()},300)}
+    function key(e){if(e.key==="Escape"){e.preventDefault();shut()}}
+    document.addEventListener("keydown",key,true);
+    w.querySelector(".bfx").addEventListener("click",shut);
+    /* The change itself: the rest of the order fills in at once, then the portal opens on that same order. */
+    w.querySelector(".bfg").addEventListener("click",function(){
+      if(w.done)return;w.done=1;clearTimeout(tm);car.remove();
+      [].forEach.call(w.querySelectorAll(".bff u"),function(u){u.className="";u.textContent=u.getAttribute("data-f")||u.getAttribute("data-t")});
+      window.JK_SHOW(b.to);
+      var c=document.querySelector(b.find);if(c){c.classList.add("lead");if(innerWidth<=760)c.scrollIntoView({block:"center"})}
+      setTimeout(shut,still?0:650);
+    });
+    try{w.querySelector(".bfb").focus({preventScroll:true})}catch(e){}
+  };
+})();
+</script>
 <script>
 (function(){
   var MAP={"ecommerce":["ecom","Etta Home Goods"],"real-estate":["re","Corvane Properties"],"roofing":["roof","Ashgrove Roofing"],
@@ -3944,6 +4036,8 @@ window.JK_OPEN=function(k,name,mm,mode){
     document.title=hit[1]+" | Sample portal | JK No Jokes";
     root.className+=" jk-sample";
   }catch(e){}
+  /* Built before the first paint, so the portal never flashes on its own first. */
+  try{if(window.JK_BEFORE)window.JK_BEFORE(hit[0])}catch(e){}
   /* The other screens (request form, thank-you) are needed again once the sample is up. */
   if(document.getElementById("s-dash").classList.contains("on"))lift();else{lift();try{go("welcome")}catch(e){}}
 })();
