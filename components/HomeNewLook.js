@@ -1,5 +1,6 @@
-// The homepage. One screen idea: the tools a business already runs feed one
-// portal, shown as a working sample for four kinds of business, then the same
+// The homepage. It opens with the job somebody does by hand today and the
+// answer to it on the same screen (home/HomeBefore.js). Then the tools a
+// business already runs feed one portal, shown as a working sample for four kinds of business, then the same
 // numbers by text, the CRM, the books, the list of samples and how to reach
 // Jonathan.
 //
@@ -14,6 +15,7 @@ import SiteIcon from './SiteIcon'
 import { useRouter } from 'next/router'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import { Mark, SiteFooter, SiteHeader, SITE_FONTS, WhatsAppButton } from './home/SiteChrome'
+import HomeBefore from './home/HomeBefore'
 import { HOME_CSS } from './home/homeStyles'
 import { SAMPLE_COUNT } from '../lib/sampleList'
 import { startHomeSample } from './home/homeSample'
@@ -171,7 +173,11 @@ export default function HomeNewLook({ title, description }) {
 
       <main id="top">
         <div className="w hero">
-          <h1>All the software you run. One portal.</h1>
+          <h1>Right now, somebody in your office types the same invoice in three times.</h1>
+          <HomeBefore />
+          <h2>
+            All the software you run. <span>One portal.</span>
+          </h2>
           <div>
             <p className="lead">
               I put your register, supplier, QuickBooks and phone into one portal. Text your books on WhatsApp. Keep

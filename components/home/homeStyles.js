@@ -34,7 +34,20 @@ export const HOME_CSS = `
 .nj header .menu-btn,.nj header .menu{display:none}
 .nj header .btn{height:36px;padding:0 14px;font-size:14px;color:#07142A}
 .nj .hero{padding-top:clamp(48px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);column-gap:64px;align-items:end}
-.nj h1{font-weight:590;font-size:clamp(38px,4.7vw,66px);line-height:1.04;letter-spacing:-.03em;max-width:10.5em}
+.nj h1{font-weight:590;font-size:clamp(31px,3.9vw,54px);line-height:1.08;letter-spacing:-.03em;max-width:17em;grid-column:1/-1;text-wrap:balance}
+.nj .hero h2{font-size:clamp(28px,3.3vw,46px);line-height:1.1;align-self:start}
+.nj .hero h2 span{display:block}
+.nj .now{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;margin:34px 0 44px}
+.nj .now>div{background:#0A1A33;box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;padding:18px 22px 20px}
+.nj .now small{display:block;font-size:15px;color:var(--t3);margin-bottom:12px}
+.nj .now dl{font-size:18px;line-height:1.4}
+.nj .now dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0}
+.nj .now dt{color:var(--t2)}
+.nj .now .typed div{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:center;margin-top:8px;font-size:17px}
+.nj .now .typed b{font-weight:440;color:var(--t2)}
+.nj .now u{display:block;height:38px;line-height:36px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#0E2138;text-decoration:none;white-space:nowrap;overflow:hidden}
+.nj .now s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:var(--or);animation:njk 1.1s steps(1) infinite}
+@keyframes njk{50%{opacity:0}}
 .nj .lead{font-size:clamp(16.5px,1.25vw,17.5px);line-height:1.58;color:var(--t2);max-width:33em;letter-spacing:-.006em}
 .nj .cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
 .nj .btn.wa{gap:9px;background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line2)}
@@ -174,6 +187,15 @@ export const HOME_CSS = `
 .nj footer .foot p a{display:inline-block;padding:6px 0;font-size:15px}
 }
 @media (max-width:760px){
+.nj .hero{padding-top:30px;row-gap:0}
+.nj .hero h2{margin-bottom:14px}
+.nj .now{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}
+.nj .now>div{padding:12px 14px 13px}
+.nj .now small{margin-bottom:6px}
+.nj .now dl{font-size:16px}
+.nj .now dl div{padding:2px 0}
+.nj .now .typed div{grid-template-columns:92px minmax(0,1.1fr) minmax(0,1fr);gap:7px;font-size:16px;margin-top:6px}
+.nj .now u{height:34px;line-height:32px;padding:0 9px}
 .nj .srcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nj .src{padding:13px 13px 14px}
 .nj .src h3 em{display:none}
@@ -198,6 +220,7 @@ export const HOME_CSS = `
 }
 @media (prefers-reduced-motion:reduce){
 .nj,.nj *{transition:none!important}
+.nj .now s{animation:none}
 }
 .nj .open{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:44px;align-items:end;padding:8px 26px 0}
 .nj .open small{display:block;font-size:13px;color:var(--t3)}

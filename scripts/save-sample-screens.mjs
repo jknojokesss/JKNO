@@ -42,7 +42,7 @@ const SAMPLES = {
 function readScreen() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const tidy = (s) => s.replace(/\s+/g, ' ').trim()
-  const SKIP = 'svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
+  const SKIP = '#before,svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
   const shown = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && !e.matches(SKIP) }
   const inline = (e) => getComputedStyle(e).display === 'inline' && ![...e.children].some((c) => shown(c) && !inline(c))
   const line = (e) => {
