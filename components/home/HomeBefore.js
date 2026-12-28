@@ -13,11 +13,11 @@ const INVOICE = [
   ['Total', '$418.00'],
 ]
 
-// What somebody types, where. The last one is left half done, on purpose.
+// What somebody types, where. It finishes the last number: left at "$41", Jonathan read it as a wrong total.
 const TYPED = [
   ['Stock sheet', '225/65R17', '4 in'],
   ['Register', '225/65R17', '$104.50'],
-  ['QuickBooks', '88213', '$41'],
+  ['QuickBooks', '88213', '$418.00'],
 ]
 
 export default function HomeBefore() {
@@ -37,6 +37,7 @@ export default function HomeBefore() {
       n += 1
       cells[i].firstChild.textContent = words[i].slice(0, n)
       cells[i].appendChild(caret)
+      cells.forEach((c, k) => c.classList.toggle('at', k === i))
       if (n < words[i].length) timer = setTimeout(step, 85)
       else if (i + 1 < cells.length) { i += 1; n = 0; timer = setTimeout(step, i % 2 ? 260 : 520) }
     }
@@ -67,7 +68,7 @@ export default function HomeBefore() {
           <div key={where}>
             <b>{where}</b>
             <u>{a}</u>
-            <u>
+            <u className={i === TYPED.length - 1 ? 'at' : undefined}>
               {b}
               {i === TYPED.length - 1 && <s />}
             </u>
