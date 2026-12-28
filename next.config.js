@@ -6,7 +6,7 @@ const nextConfig = {
   reactStrictMode: true,
   // The shared samples are refreshed on the server from this file (lib/sampleText.js), so it has to ship with them.
   experimental: {
-    outputFileTracingIncludes: { '/shared-sample/[slug]': ['./public/try.html'] },
+    outputFileTracingIncludes: { '/shared-sample/[slug]': ['./public/try.html', './public/sample-before.js'] },
   },
   // Preview-only demo logs (e.g. Evergreen Lakewood sold row). Never on production (`VERCEL_ENV`).
   env: {

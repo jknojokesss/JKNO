@@ -42,7 +42,7 @@ const SAMPLES = {
 function readScreen() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const tidy = (s) => s.replace(/\s+/g, ' ').trim()
-  const SKIP = 'svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
+  const SKIP = '#before,svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
   const shown = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && !e.matches(SKIP) }
   const inline = (e) => getComputedStyle(e).display === 'inline' && ![...e.children].some((c) => shown(c) && !inline(c))
   const line = (e) => {
@@ -82,9 +82,17 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York' })
 await context.route((url) => url.origin !== new URL(BASE).origin, (route) => route.abort())
 
+// The popup switches the sample to its own tab as it starts, so it has to be finished before the tabs are read.
+async function closePopup(page) {
+  if (!(await page.locator('#before').count())) return
+  await page.waitForFunction(() => [...document.getElementById('before').parentElement.children].some((e) => e.inert))
+  await page.keyboard.press('Escape')
+  await page.locator('#before').waitFor({ state: 'detached' })
+}
+
 async function readSample(address, tabs) {
   const page = await context.newPage()
-  const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500) }
+  const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500); await closePopup(page) }
   await open(address)
   const screens = []
   if (!tabs) screens.push({ title: address === '/operations-portal' ? 'All businesses' : 'Statements', body: await page.evaluate(readScreen) })
