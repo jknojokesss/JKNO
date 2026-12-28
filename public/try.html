@@ -3081,7 +3081,7 @@ try{
   M_.f[0][2]="Catch up "+L0.n.toLowerCase();M_.f[2][2]=L0.n;M_.m[0][0]=L0.n+" customer";M_.m[0][1]="Heads up: your order is running "+_pl(Math.max(1,L0.eta-L0.due),"day")+" behind. The castings were late. Sorry for the delay."}
 }catch(e){}
 var r=C[k]||C.other,cp=QCAP[k]||[];r.w.forEach(function(x,i){x.cap=cp[i]?cp[i][0]:"";x.cash=cp[i]?cp[i][1]:1;x.bt=(QBT[k]||[])[i]});
-/* Wholesale: the emailed order comes first and shows its lines, because the opening screen in front of the sample (JK_BEFORE, end of file) leads to it. 40 x $48, 25 x $54 and 10 x $78 make the $4,050. */
+/* Wholesale: the emailed order comes first and shows its lines, because the popup in front of the sample (JK_BEFORE, end of file) leads to it. 40 x $48, 25 x $54 and 10 x $78 make the $4,050. */
 if(k==="whole"){var od=r.w.splice(3,1)[0];od[1]="Order came in by email";od[2]=4050;od.lines=[["40 cases","Spring water",1920],["25 cases","Potato chips",1350],["10 cases","Paper cups",780]];od[4]=od.lines.map(function(l){return [l[1],l[0]+", "+usd(l[2])]});r.w.forEach(function(x){if(x.cap==="past due")x.cap="to collect"});r.w.unshift(od);r.m.unshift(r.m.splice(2,1)[0]);r.s="Orders to check, orders ready to ship, and store balances."}
 return r}
 function bookTag(s){s=s||"";var M=[[/A\/R|clears|payment|customers owe/i,"Owed to you"],[/liability/i,"Deposit held"],[/A\/P|what you owe/i,"Bills to pay"],[/inventory|stock|balance sheet/i,"Inventory"],[/job cost|actual cost|cost posts|redo cost|food cost|prime cost|margin/i,"Job cost"],[/contract|lease|recurring|retainer|renewal/i,"Contract"],[/owner statement/i,"Owner statement"],[/pledge/i,"Pledges"],[/income|sales/i,"Income"]];for(var i=0;i<M.length;i++)if(M[i][0].test(s))return "→ "+M[i][1];return "→ Books"}
@@ -3922,28 +3922,29 @@ window.JK_OPEN=function(k,name,mm,mode){
 <style>.trysite{position:absolute;top:12px;right:14px;z-index:60;font:600 14px/1 "Inter",sans-serif;color:#8DB8FF;background:rgba(16,21,28,.85);border:1px solid #2B4567;border-radius:999px;padding:9px 14px;text-decoration:none}.trysite:hover{border-color:#8DB8FF;color:#F3F6FB}body>.trysite{display:none}#s-dash .topbar a.rq{text-decoration:none}</style>
 <script>(function(){function add(){var sp=document.querySelector('#s-dash .topbar>span:last-child');if(!sp||sp.querySelector('.tryback'))return;var a=document.createElement('a');a.className='rq tryback';a.href='/';a.textContent='\u2190 Back to site';sp.insertBefore(a,sp.firstChild)}function cp(){var a0=document.querySelector('body>.trysite');[].forEach.call(document.querySelectorAll('.screen:not(#s-dash)'),function(sc){if(!sc.querySelector('.trysite')){var c=a0.cloneNode(true);c.addEventListener('click',function(e){e.stopPropagation()});sc.appendChild(c)}})}function both(){add();cp()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",both);else both()})();</script>
 <style id="jk-before">
-/* The opening screen in front of a sample: the job as it is done by hand now, then a way in to the same job in the portal. */
-#before{position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;background:#07142A;font-family:"Inter",system-ui,sans-serif;color:#F3F6FB;transition:opacity .28s ease;-webkit-overflow-scrolling:touch}
+/* The popup in front of a sample: the job as it is done by hand now, then a way in to the same job in the portal.
+   The portal stays visible behind it on purpose. It was a full screen for a day; the owner wanted the portal showing. */
+#before{position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;padding:24px;background:rgba(3,9,18,.42);font-family:"Inter",system-ui,sans-serif;color:#F3F6FB;transition:opacity .28s ease;-webkit-overflow-scrolling:touch}
 #before.out{opacity:0;pointer-events:none}
 #before *{letter-spacing:0;text-transform:none}
-#before .bfb{position:relative;margin:auto;width:100%;max-width:1136px;padding:88px 48px 56px}
-#before .bft{position:absolute;top:0;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:20px 48px}
-#before .bft b{font:700 30px/1 "Playfair","Playfair Display",Georgia,serif;color:#F3F6FB}#before .bft b i{font-style:normal;color:#F08A4B}
-#before h2{font:590 52px/1.14 "Inter",system-ui,sans-serif;letter-spacing:-.028em;text-align:left;margin:0;text-wrap:balance}
-#before .bfx{min-height:44px;padding:0 0 0 16px;font:500 16px/1 "Inter",sans-serif;color:#B7C4D8}
-#before .bfx:hover{color:#F3F6FB}
-#before .bfp{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:44px 0 40px}
-#before .bfp>div{background:#0B1D35;border:1px solid #1D3350;border-radius:6px;padding:24px 26px;font:400 18px/1.55 "Inter",sans-serif;color:#D3DCE9;min-width:0}
+#before .bfb{position:relative;margin:auto;width:100%;max-width:900px;padding:44px 48px 42px;background:#0A1A30;border:1px solid #34537C;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.5);transition:transform .28s ease}
+#before.out .bfb{transform:translateY(-10px)}
+#before h2{font:590 38px/1.18 "Inter",system-ui,sans-serif;letter-spacing:-.028em;text-align:left;margin:0;text-wrap:balance}
+#before .bfn{display:flex;gap:10px;flex:none}
+#before .bfx{border:1px solid #34537C;border-radius:5px;color:#D3DCE9;font:500 17px/1 "Inter",sans-serif;padding:18px 20px;white-space:nowrap}
+#before .bfx:hover{border-color:#8DB8FF;color:#F3F6FB}
+#before .bfp{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:32px 0 32px}
+#before .bfp>div{background:#07142A;border:1px solid #1D3350;border-radius:6px;padding:20px 22px;font:400 17px/1.5 "Inter",sans-serif;color:#D3DCE9;min-width:0}
 #before .bfc{display:block;font:400 15px/1.4 "Inter",sans-serif;color:#A6B5CA;margin-bottom:12px}
 #before .bfm p{margin:0 0 10px}#before .bfm p:last-child{margin:0}
-#before .bff i{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-top:8px;font-style:normal}
-#before .bff u{display:block;text-decoration:none;height:42px;line-height:40px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#07142A;color:#F3F6FB;white-space:nowrap;overflow:hidden}
+#before .bff i{display:grid;grid-template-columns:60px 1fr;gap:8px;margin-top:8px;font-style:normal}
+#before .bff u{display:block;text-decoration:none;height:40px;line-height:38px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#0E2138;color:#F3F6FB;white-space:nowrap;overflow:hidden}
 #before .bff u.at{border-color:#8DB8FF}
 #before .bff s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:#F08A4B;animation:bfk 1.1s steps(1) infinite}
 @keyframes bfk{50%{opacity:0}}
 #before .bfa{display:flex;align-items:center;justify-content:space-between;gap:32px}
-#before .bfa p{margin:0;font:400 23px/1.4 "Inter",sans-serif;color:#D3DCE9;text-wrap:balance}
-#before .bfg{flex:none;background:#F3F6FB;color:#07142A;border-radius:5px;font:590 19px/1 "Inter",sans-serif;padding:20px 30px}
+#before .bfa p{margin:0;font:400 20px/1.4 "Inter",sans-serif;color:#D3DCE9;text-wrap:balance}
+#before .bfg{flex:none;background:#F3F6FB;color:#07142A;border-radius:5px;font:590 18px/1 "Inter",sans-serif;padding:18px 28px}
 #before .bfg:hover{background:#fff}
 #before .bfb:focus{outline:none}
 #before button:focus-visible{outline:2px solid #8DB8FF;outline-offset:3px}
@@ -3952,23 +3953,24 @@ window.JK_OPEN=function(k,name,mm,mode){
 #s-dash .qw.lead .qt strong{text-align:right}#s-dash .qw.lead [data-qg$="|ok"]{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}
 #s-dash .qw.lead{border-color:#8DB8FF!important}
 @media(max-width:760px){
- #before .bfb{margin:0;min-height:100%;max-width:none;padding:68px 20px 4px;display:flex;flex-direction:column}
- #before h2{font-size:29px;line-height:1.2}
- #before .bft{padding:10px 20px}#before .bft b{font-size:26px}
- #before .bfp{grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0}
- #before .bfp>div{padding:11px 16px 12px;font-size:16px;line-height:1.5}#before .bff u{height:34px;line-height:32px}#before .bfm p:last-child{display:none}#before .bfm p:nth-last-child(2){margin:0}
+ #before{padding:14px}
+ #before .bfb{padding:22px 18px 18px}
+ #before h2{font-size:26px;line-height:1.2}
+ #before .bfp{grid-template-columns:minmax(0,1fr);gap:10px;margin:16px 0}
+ #before .bfp>div{padding:11px 14px 12px;font-size:16px}#before .bff u{height:34px;line-height:32px}
+ #before .bfm p:last-child{display:none}#before .bfm p:nth-last-child(2){margin:0}
  #before .bfc{margin-bottom:6px}#before .bfm p{margin-bottom:4px}
  #before .bff i{margin-top:6px}
- #before .bfa{display:block;margin-top:auto;position:sticky;bottom:0;background:#07142A;padding:4px 0 16px}
- #before .bfa p{font-size:18px}
- #before .bfg{display:block;width:100%;margin-top:14px}
+ #before .bfa{display:block}
+ #before .bfa p{font-size:17.5px}
+ #before .bfn{margin-top:14px}#before .bfx{font-size:16px;padding:17px 14px}#before .bfg{flex:1}
 }
-@media(max-width:380px){#before h2{font-size:26px}#before .bfp{margin:14px 0 12px}}
-@media(prefers-reduced-motion:reduce){#before{transition:none}#before .bff s{animation:none}}
+@media(max-width:380px){#before{padding:8px}#before .bfb{padding:18px 16px 16px}#before h2{font-size:24px}#before .bfp{margin:12px 0;gap:8px}}
+@media(prefers-reduced-motion:reduce){#before,#before .bfb{transition:none}#before .bff s{animation:none}}
 </style>
 <script>
 /* What a stranger sees first: the job done by hand, in plain words, then the same job in the portal.
-   One entry per industry. No entry, no opening screen. "to" is the screen the button opens, "find" the card it points at.
+   One entry per industry. No entry, no popup. "to" is the screen that waits behind the popup, "find" the card it leads to.
    Pick a job the sample visibly takes care of. Keep it about work, never about debts or late payers. */
 (function(){
   var B={whole:{
@@ -3981,8 +3983,11 @@ window.JK_OPEN=function(k,name,mm,mode){
     var b=B[k];if(!b)return;
     var dash=document.getElementById("s-dash"),w=document.createElement("div");
     w.id="before";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","bfh");
-    w.innerHTML='<div class="bft"><b>JK<i>.</i></b><button class="bfx">Skip to the portal</button></div><div class="bfb" tabindex="-1"><h2 id="bfh" data-say></h2><div class="bfp" aria-hidden="true">'+b.pic+'</div><div class="bfa"><p data-say></p><button class="bfg"></button></div></div>';
+    w.innerHTML='<div class="bfb" tabindex="-1"><h2 id="bfh" data-say></h2><div class="bfp" aria-hidden="true">'+b.pic+'</div><div class="bfa"><p data-say></p><div class="bfn"><button class="bfx">Skip to the portal</button><button class="bfg"></button></div></div></div>';
     w.querySelector("h2").textContent=b.now;w.querySelector(".bfa p").textContent=b.then;w.querySelector(".bfg").textContent=b.go;
+    /* The screen it leads to is already open behind it, with the card in place. */
+    window.JK_SHOW(b.to);
+    var c=document.querySelector(b.find);if(c){c.classList.add("lead")}
     document.body.appendChild(w);dash.inert=true;
     /* Types into the form at an office pace and stops partway through, which is the point. */
     var f=[].slice.call(w.querySelectorAll("[data-t]")),car=document.createElement("s"),tm=null;
@@ -3997,12 +4002,11 @@ window.JK_OPEN=function(k,name,mm,mode){
     function key(e){if(e.key==="Escape"){e.preventDefault();shut()}}
     document.addEventListener("keydown",key,true);
     w.querySelector(".bfx").addEventListener("click",shut);
-    /* The change itself: the rest of the order fills in at once, then the portal opens on that same order. */
+    /* The change itself: the rest of the order fills in at once, then the popup lifts off that same order. */
     w.querySelector(".bfg").addEventListener("click",function(){
       if(w.done)return;w.done=1;clearTimeout(tm);car.remove();
       [].forEach.call(w.querySelectorAll(".bff u"),function(u){u.className="";u.textContent=u.getAttribute("data-f")||u.getAttribute("data-t")});
-      window.JK_SHOW(b.to);
-      var c=document.querySelector(b.find);if(c){c.classList.add("lead");if(innerWidth<=760)c.scrollIntoView({block:"center"})}
+      if(c&&innerWidth<=760)c.scrollIntoView({block:"center"});
       setTimeout(shut,still?0:650);
     });
     try{w.querySelector(".bfb").focus({preventScroll:true})}catch(e){}
