@@ -2955,8 +2955,8 @@ whole:{t:"Today's accounts",s:"Stores to collect from, orders to hold, and reord
   ["Ashworth Foods","Short-paid last invoice",a(4,12),"QuickBooks",[["Reason","Says one case damaged"]],"Credit memo or collect the balance."],
   ["Ashcombe Pantry","Reorder by email",a(80,140),"Order email",[["Items","12 lines"]],"Invoice posts when it ships."]],
  f:[["Ashcombe Pantry","In stock","Ship today"],["Larkhaven Deli","Pays on time","Ship today"],["Tarrant Grocer","Over limit","Hold until paid"]],
- m:[["Tarrant Grocer","Your account is 61 days past due. We will ship your new order once the attached balance is paid.",1,"QuickBooks"],
-  ["Pellridge Market","A reminder that the attached invoice is past due. Pay by bank transfer here.",1,"QuickBooks"],
+ m:[["Tarrant Grocer","Your new order is packed. Once the attached invoice is taken care of, it goes on the truck.",1,"QuickBooks"],
+  ["Pellridge Market","Here is another copy of your invoice. You can pay by bank transfer here.",1,"QuickBooks"],
   ["Ashcombe Pantry","Got your order. It ships today and the invoice is attached.",0,"Gmail"]]},
 truck:{t:"Today's office",s:"Families to remind, tours to book, and tuition to post.",wL:"Waiting on you",fL:"Open spots",mL:"Ready to send",
  w:[["Weiss family","Two months behind on tuition",a(40,60),"QuickBooks",[["Children","3"],["Plan","Monthly"]],"Payment clears what families owe you."],
@@ -3057,7 +3057,7 @@ try{
  if(k==="whole"&&XP.whole){var A=XP.whole.A,l0=A[0],l1=A[1],sp_=A[5],ok=A[A.length-1],ok2=A[A.length-2],W_=C.whole;
   W_.w[0][0]=l0.n;W_.w[0][1]="Oldest invoice is "+l0.days+" days old";W_.w[0][2]=l0.o;W_.w[1][0]=l1.n;W_.w[1][1]="Oldest invoice is "+l1.days+" days old";W_.w[1][2]=l1.o;W_.w[2][0]=sp_.n;W_.w[3][0]=ok.n;
   W_.f[0][0]=ok.n;W_.f[1][0]=ok2.n;W_.f[2][0]=l0.n;
-  W_.m[0][0]=l0.n;W_.m[0][1]="Your oldest invoice is "+(l0.days-30)+" days past its due date. We will ship your new order as soon as it is paid.";W_.m[1][0]=l1.n;W_.m[2][0]=ok.n}
+  W_.m[0][0]=l0.n;W_.m[1][0]=l1.n;W_.m[2][0]=ok.n}
  if(k==="prof"&&XP.prof){var Cp=XP.prof.C,o0=Cp[0],o1=Cp[1],un=Cp.slice().sort(function(a,b){return b.wip-a.wip}),re_=Cp[Cp.length-1],Y=C.prof;
   Y.w[0][0]=o0.n;Y.w[0][1]="Invoices more than 60 days old";Y.w[0][2]=o0.b[2]+o0.b[3];Y.w[0][4]=[["Retainer",usd(o0.fee)+"/mo"],["All open invoices",usd(o0.tot)]];
   Y.w[1][0]=o1.n;Y.w[1][1]="Invoices more than 60 days old";Y.w[1][2]=o1.b[2]+o1.b[3];Y.w[1][4]=[["Retainer",usd(o1.fee)+"/mo"],["All open invoices",usd(o1.tot)]];
