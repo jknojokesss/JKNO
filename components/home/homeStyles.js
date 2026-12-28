@@ -35,19 +35,21 @@ export const HOME_CSS = `
 .nj header .btn{height:36px;padding:0 14px;font-size:14px;color:#07142A}
 .nj .hero{padding-top:clamp(48px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);column-gap:64px;align-items:end}
 .nj h1{font-weight:590;font-size:clamp(31px,3.9vw,54px);line-height:1.08;letter-spacing:-.03em;max-width:17em;grid-column:1/-1;text-wrap:balance}
-.nj .hero h2{font-size:clamp(28px,3.3vw,46px);line-height:1.1;align-self:start}
-.nj .hero h2 span{display:block}
-.nj .now{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;margin:34px 0 44px}
-.nj .now>div{background:#0A1A33;box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;padding:18px 22px 20px}
+.nj .hero .one{font-size:clamp(28px,3.3vw,46px);line-height:1.1;align-self:start}
+.nj .hero .one span{display:block}
+.nj .now{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;column-gap:28px;row-gap:26px;margin-bottom:52px}
+.nj .now h1,.nj .now h2{grid-column:auto;font-weight:590;font-size:clamp(27px,3vw,42px);line-height:1.12;letter-spacing:-.03em;max-width:none;text-wrap:balance;margin:0;align-self:start}
+.nj .now .pic{background:#0A1A33;box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;padding:18px 22px 20px}
+.nj .now .done{box-shadow:inset 0 0 0 1px #8DB8FF}
 .nj .now small{display:block;font-size:15px;color:var(--t3);margin-bottom:12px}
-.nj .now dl{font-size:18px;line-height:1.4}
-.nj .now dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0}
-.nj .now dt{color:var(--t2)}
-.nj .now .typed div{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:center;margin-top:8px;font-size:17px}
-.nj .now .typed b{font-weight:440;color:var(--t2)}
+.nj .now .pic>div{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:center;margin-top:8px;font-size:17px}
+.nj .now .pic b{font-weight:440;color:var(--t2)}
+.nj .now span{display:flex;align-items:center;justify-content:space-between;gap:6px;height:38px;padding:0 0 0 12px;white-space:nowrap}
+.nj .now svg{color:var(--ok);flex:none}
 .nj .now u{display:block;height:38px;line-height:36px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#0E2138;text-decoration:none;white-space:nowrap;overflow:hidden}
 .nj .now u.at{border-color:#8DB8FF}
 .nj .now s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:var(--or);animation:njk 1.1s steps(1) infinite}
+@media(max-width:1020px){.nj .now .pic>div{grid-template-columns:88px minmax(0,1.1fr) minmax(0,1fr);gap:6px;font-size:15px}.nj .now .pic{padding:16px 16px 18px}.nj .now u{padding:0 8px}.nj .now span{padding-left:8px}}
 @keyframes njk{50%{opacity:0}}
 .nj .lead{font-size:clamp(16.5px,1.25vw,17.5px);line-height:1.58;color:var(--t2);max-width:33em;letter-spacing:-.006em}
 .nj .cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px}
@@ -189,13 +191,14 @@ export const HOME_CSS = `
 }
 @media (max-width:760px){
 .nj .hero{padding-top:30px;row-gap:0}
-.nj .hero h2{margin-bottom:14px}
-.nj .now{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}
-.nj .now>div{padding:12px 14px 13px}
+.nj .hero .one{margin-bottom:14px}
+.nj .now{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;row-gap:16px;margin-bottom:34px}
+.nj .now h2{margin:14px 0 0}
+.nj .now .pic{padding:12px 14px 13px}
 .nj .now small{margin-bottom:6px}
-.nj .now dl{font-size:16px}
-.nj .now dl div{padding:2px 0}
-.nj .now .typed div{grid-template-columns:92px minmax(0,1.1fr) minmax(0,1fr);gap:7px;font-size:16px;margin-top:6px}
+.nj .now .pic>div{grid-template-columns:92px minmax(0,1.1fr) minmax(0,1fr);gap:7px;font-size:16px;margin-top:6px}
+.nj .now span{height:34px;padding-left:9px}
+@media(max-width:350px){.nj .now .pic{padding:12px 10px 13px}.nj .now small{font-size:14px}.nj .now .pic>div{grid-template-columns:70px minmax(0,1.05fr) minmax(0,1fr);gap:4px;font-size:13.5px}.nj .now u{padding:0 5px}.nj .now span{padding-left:6px}.nj .now span{padding-left:4px;gap:2px}.nj .now svg{width:12px}}
 .nj .now u{height:34px;line-height:32px;padding:0 9px}
 .nj .srcs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nj .src{padding:13px 13px 14px}
