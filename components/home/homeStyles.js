@@ -46,6 +46,7 @@ export const HOME_CSS = `
 .nj .now .typed div{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:center;margin-top:8px;font-size:17px}
 .nj .now .typed b{font-weight:440;color:var(--t2)}
 .nj .now u{display:block;height:38px;line-height:36px;padding:0 12px;border:1px solid #2B4567;border-radius:4px;background:#0E2138;text-decoration:none;white-space:nowrap;overflow:hidden}
+.nj .now u.at{border-color:#8DB8FF}
 .nj .now s{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:var(--or);animation:njk 1.1s steps(1) infinite}
 @keyframes njk{50%{opacity:0}}
 .nj .lead{font-size:clamp(16.5px,1.25vw,17.5px);line-height:1.58;color:var(--t2);max-width:33em;letter-spacing:-.006em}
