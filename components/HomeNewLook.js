@@ -16,6 +16,7 @@ import { useRouter } from 'next/router'
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '../lib/marketing'
 import { Mark, SiteFooter, SiteHeader, SITE_FONTS, WhatsAppButton } from './home/SiteChrome'
 import HomeBefore from './home/HomeBefore'
+import HomeMissing from './home/HomeMissing'
 import { HOME_CSS } from './home/homeStyles'
 import { SAMPLE_COUNT } from '../lib/sampleList'
 import { startHomeSample } from './home/homeSample'
@@ -259,6 +260,8 @@ export default function HomeNewLook({ title, description }) {
             <Link href="/demos">All {SAMPLE_COUNT} samples</Link>
           </div>
         </div>
+
+        <HomeMissing />
 
         <section className="w ask" id="ask">
           <div>

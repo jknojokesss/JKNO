@@ -442,4 +442,22 @@ export const HOME_CSS = `
 .nj .form .failed,.nj .sent{grid-column:1/3;font-size:15px;color:var(--t1);margin:0}
 @media (max-width:1000px){.nj .write{grid-template-columns:1fr;row-gap:28px}}
 @media (max-width:560px){.nj .form{grid-template-columns:1fr}.nj .form label.wide,.nj .form .failed{grid-column:1}}
+.nj .miss .pairs{margin-top:44px;display:grid;row-gap:52px}
+.nj .miss .pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:64px;align-items:start}
+.nj .miss h3{font-size:15px;font-weight:500;color:var(--t2);margin-bottom:10px}
+.nj .miss .qb{background:#0A1A33;box-shadow:inset 0 0 0 1px var(--line2);border-radius:6px;padding:18px 22px}
+.nj .miss .qb p{display:flex;justify-content:space-between;gap:16px;font-size:17px;line-height:1.4;color:var(--t2)}
+.nj .miss .qb p+p{margin-top:10px}
+.nj .miss .qb b{font-weight:440;color:var(--t1);white-space:nowrap}
+.nj .miss .add .got{font-size:clamp(26px,2.7vw,36px);font-weight:590;line-height:1.15;letter-spacing:-.025em}
+.nj .miss .add .how{margin-top:9px;font-size:17px;color:var(--t2)}
+.nj .miss .sit{margin-top:60px;font-size:clamp(22px,2.6vw,34px);line-height:1.34;letter-spacing:-.02em;color:var(--t2);max-width:27em;font-weight:440}
+.nj .miss .sit b{color:var(--t1);font-weight:590}
+@media (max-width:760px){
+.nj .miss .pairs{margin-top:32px;row-gap:40px}
+.nj .miss .pair{grid-template-columns:1fr;row-gap:20px}
+.nj .miss .qb{padding:14px 16px}
+.nj .miss .qb p{font-size:16px}
+.nj .miss .sit{margin-top:44px}
+}
 `
