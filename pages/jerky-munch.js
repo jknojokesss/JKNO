@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { jerkySupabase } from '../lib/supabaseJerky'
 import { buildPnl, buildBalanceSheet, buildCashFlow, periodPnl, buildAdSpend } from '../lib/jerkyGL'
 import { loadQboStatements, balanceSheetAsOf, monthLabel } from '../lib/qboStatements'
-import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPayLogNote, defaultPayMonth, payMonthLabel, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
+import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, dropsSincePayment, todayInNewYork, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPayLogNote, defaultPayMonth, payMonthLabel, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
 import { buildConsignWhatsAppSummary, buildConsignStoreStatementPrintHtml } from '../lib/consignStatement'
 import { mergeJerkyPreviewConsignOverlays, isJerkyPreviewOverlayLogId } from '../lib/jerkyPreviewConsignOverlay'
 import { jerkyChangeRequestStatusLabel, jerkyChangeRequestStatusPillStyle } from '../lib/jerkyChangeRequests'
@@ -70,6 +70,9 @@ const ConsignStoreMetrics = ({ c }) => {
   const m = buildConsignMetrics(c)
   const price = Number(c.price) || 0
   const unpaidVal = m.soldUnpaid * price
+  const today = todayInNewYork()
+  const drops = dropsSincePayment(c, today)
+  const year = today.slice(0, 4)
   return (
     <div
       data-testid="consign-store-metrics"
@@ -96,11 +99,20 @@ const ConsignStoreMetrics = ({ c }) => {
           </div>
         </div>
       </div>
+      {m.totalDropped > 0 ? (
+        <div data-testid="consign-since-paid" className="jm-consign-metric-footer" style={{ ...NUM, color: INK }}>
+          {drops.lastPayDate
+            ? <><b style={{ fontWeight: 590 }}>{drops.sincePaid}</b> dropped since paid {formatCalendarDate(drops.lastPayDate)}</>
+            : 'No payment yet'}
+          {' · '}<b style={{ fontWeight: 590 }}>{drops.thisMonth}</b>{drops.lastPayDate ? '' : ' dropped'} this month
+        </div>
+      ) : null}
       {(m.totalDropped > 0 || m.openingShelf > 0) ? (
         <div data-testid="consign-total-dropped" className="jm-consign-metric-footer" style={NUM}>
           {m.openingShelf > 0
             ? `Started with ${m.openingShelf} · Total dropped ${m.totalDropped}`
             : `Total dropped ${m.totalDropped}`}
+          {` · Sold in ${year}: ${m.soldByYear[year] || 0}`}
         </div>
       ) : null}
     </div>
