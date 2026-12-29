@@ -157,6 +157,8 @@ async function testDoubleSubmitDrop(page, tag) {
   check(`${tag}: one drop-off saved (42 sent, not 84)`, /Total dropped 42\b/.test(totalDropped))
   const sincePaid = (await scope.locator('[data-testid="consign-since-paid"]').allTextContents()).join(' | ')
   check(`${tag}: never-paid store says so and counts this month`, /No payment yet · 42 put in this month/.test(sincePaid))
+  const labels = await scope.locator('[data-testid="consign-shelf-label"]').allTextContents()
+  check(`${tag}: only the counted store says "On shelf"`, labels.filter(t => t === 'On shelf').length === 1 && labels.filter(t => t === 'Not paid for yet').length === labels.length - 1)
 }
 
 async function main() {

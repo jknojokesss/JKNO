@@ -73,6 +73,8 @@ const ConsignStoreMetrics = ({ c }) => {
   const today = todayInNewYork()
   const drops = dropsSincePaidMonth(c, today)
   const year = today.slice(0, 4)
+  // Never counted: what's left is pieces not paid for, and some have already sold, so don't call it "On shelf".
+  const counted = !!(m.lastCountDate || c.countedDate)
   return (
     <div
       data-testid="consign-store-metrics"
@@ -80,9 +82,9 @@ const ConsignStoreMetrics = ({ c }) => {
     >
       <div className="jm-consign-metrics-grid">
         <div className="jm-consign-metric-col">
-          <span className="jm-consign-metric-label">On shelf</span>
+          <span className="jm-consign-metric-label" data-testid="consign-shelf-label">{counted ? 'On shelf' : 'Not paid for yet'}</span>
           <div className="jm-consign-metric-val-wrap jm-consign-metric-val-wrap--solo">
-            <span className="jm-consign-metric-val" style={{ ...NUM, color: KRAFT }}>{safeOnShelf(m.onShelf)}</span>
+            <span className="jm-consign-metric-val" style={{ ...NUM, color: KRAFT }}>{safeOnShelf(counted ? m.onShelf : drops.unpaid)}</span>
           </div>
         </div>
         <div className="jm-consign-metric-col">
