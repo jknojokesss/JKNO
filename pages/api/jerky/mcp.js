@@ -45,7 +45,7 @@ const TOOLS = [
   // ── start here ──
   tool('daily_brief', 'What needs attention today: checks to deposit, checks coming this week, stores past their usual pay time, open invoices, consignment money owed, stores needing restock. Use for "what\'s going on", "anything I need to do today".'),
   tool('list_stores', 'Every store: consignment or invoice store, price per bag, the names it pays under, how it pays, its usual days to pay.'),
-  tool('store_status', 'One store in depth — expected on the shelf, sold but not yet paid, dropped off since the last payment, last count, recent entries (with entry ids) — or, with no store, a one-line position for every store. Same math as the app\'s Consignment tab.', { store: STORE }),
+  tool('store_status', 'One store in depth — expected on the shelf, sold but not yet paid, pieces put in since the last month paid for, last count, recent entries (with entry ids) — or, with no store, a one-line position for every store. Same math as the app\'s Consignment tab.', { store: STORE }),
 
   // ── consignment visits ──
   tool('log_visit', 'Record a consignment store visit: pieces dropped off (or shipped), a payment received, pieces picked up, pieces sold, a shelf count. Send only what he told you; never invent a number.' + TWO, {
@@ -116,7 +116,8 @@ const INSTRUCTIONS = [
   'Tools marked TWO STEPS save nothing on the first call. Read the preview back in one or two plain sentences and wait for a clear yes before sending the confirm_token. If he changes anything, start over with a fresh preview.',
   'Emails: when he asks you to check his email for checks or payment notices, read them with his email connector, then record each with log_check (a post-dated check) or log_payment_notice (money announced but not arrived). A notice is not a payment.',
   'A check that has been deposited, or money that has landed, still has to be recorded as a payment: log_visit for a consignment store, mark_invoice_paid for an invoice.',
-  'After a drop-off, or when he asks how much he left at a store, lead with dropped_since_last_payment and say the payment date ("70 pieces since they paid Dec 21"). It goes by the day they paid, not the month the payment covered, so it is not the same as pieces not yet paid for. If last_payment_date is empty the store has not paid yet; say so. dropped_this_month and sold_this_year are there if he wants them. Give the all-time total_dropped only if he asks for it.',
+  'After a drop-off, or when he asks how much he left at a store, lead with put_in_since_paid_month and counting_since, then the month it is paid through: "29 pieces put in since December 1 (paid through November)". A payment covers a month, usually the one before it arrived, so the count starts over on the 1st of the next month; do not count from the day they paid. If older_pieces_not_paid_for is above 0 you may add it separately ("plus 30 older pieces not paid for yet"); never add it into the since number. If counting_since is empty the store has not paid yet; say so and give total_dropped. dropped_this_month and sold_this_year are there if he wants them. Otherwise give the all-time total_dropped only if he asks for it.',
+  'Do not say how many pieces are on the shelf unless he asks or a shelf count was logged. With no count, some of those pieces have already sold and nobody knows how many.',
   'Speak plainly: dollars and pieces, no ids, no tool names. Dates like "Feb 14".',
 ].join('\n')
 

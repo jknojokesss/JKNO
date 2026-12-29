@@ -3,7 +3,7 @@ import Head from 'next/head'
 import { jerkySupabase } from '../lib/supabaseJerky'
 import { buildPnl, buildBalanceSheet, buildCashFlow, periodPnl, buildAdSpend } from '../lib/jerkyGL'
 import { loadQboStatements, balanceSheetAsOf, monthLabel } from '../lib/qboStatements'
-import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, dropsSincePayment, todayInNewYork, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPayLogNote, defaultPayMonth, payMonthLabel, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
+import { recon, missingSummary, buildActivityLedger, buildConsignMetrics, buildDropReport, dropsSincePaidMonth, todayInNewYork, safeOnShelf, hasDropActivity, hasShelfBooks, hasLoggedConsignmentActivity, paymentPiecesFromCheck, partnerStateAfterLogDelete, partnerStateAfterLogReplace, parseLogEvent, formatDropLogNote, buildPayLogNote, formatPayLogNote, defaultPayMonth, payMonthLabel, formatPickupLogNote, formatStartingCountLogNote, formatCountLogNote, formatSoldLogNote, formatCalendarDate, isoDateOnly, consignStoreRenameError, partnerDeliveryMode, consignVerbs } from '../lib/consignmentRecon'
 import { buildConsignWhatsAppSummary, buildConsignStoreStatementPrintHtml } from '../lib/consignStatement'
 import { mergeJerkyPreviewConsignOverlays, isJerkyPreviewOverlayLogId } from '../lib/jerkyPreviewConsignOverlay'
 import { jerkyChangeRequestStatusLabel, jerkyChangeRequestStatusPillStyle } from '../lib/jerkyChangeRequests'
@@ -71,8 +71,10 @@ const ConsignStoreMetrics = ({ c }) => {
   const price = Number(c.price) || 0
   const unpaidVal = m.soldUnpaid * price
   const today = todayInNewYork()
-  const drops = dropsSincePayment(c, today)
+  const drops = dropsSincePaidMonth(c, today)
   const year = today.slice(0, 4)
+  // Never counted: what's left is pieces not paid for, and some have already sold, so don't call it "On shelf".
+  const counted = !!(m.lastCountDate || c.countedDate)
   return (
     <div
       data-testid="consign-store-metrics"
@@ -80,9 +82,9 @@ const ConsignStoreMetrics = ({ c }) => {
     >
       <div className="jm-consign-metrics-grid">
         <div className="jm-consign-metric-col">
-          <span className="jm-consign-metric-label">On shelf</span>
+          <span className="jm-consign-metric-label" data-testid="consign-shelf-label">{counted ? 'On shelf' : 'Not paid for yet'}</span>
           <div className="jm-consign-metric-val-wrap jm-consign-metric-val-wrap--solo">
-            <span className="jm-consign-metric-val" style={{ ...NUM, color: KRAFT }}>{safeOnShelf(m.onShelf)}</span>
+            <span className="jm-consign-metric-val" style={{ ...NUM, color: KRAFT }}>{safeOnShelf(counted ? m.onShelf : drops.unpaid)}</span>
           </div>
         </div>
         <div className="jm-consign-metric-col">
@@ -101,10 +103,15 @@ const ConsignStoreMetrics = ({ c }) => {
       </div>
       {m.totalDropped > 0 ? (
         <div data-testid="consign-since-paid" className="jm-consign-metric-footer" style={{ ...NUM, color: INK }}>
-          {drops.lastPayDate
-            ? <><b style={{ fontWeight: 590 }}>{drops.sincePaid}</b> dropped since paid {formatCalendarDate(drops.lastPayDate)}</>
+          {drops.since
+            ? <><b style={{ fontWeight: 590 }}>{drops.sincePieces}</b> put in since {formatCalendarDate(drops.since)} · paid through {payMonthLabel(drops.paidThrough).split(' ')[0]}</>
             : 'No payment yet'}
-          {' · '}<b style={{ fontWeight: 590 }}>{drops.thisMonth}</b>{drops.lastPayDate ? '' : ' dropped'} this month
+          {drops.since.slice(0, 7) !== today.slice(0, 7) ? <>{' · '}<b style={{ fontWeight: 590 }}>{drops.thisMonth}</b> put in this month</> : null}
+        </div>
+      ) : null}
+      {drops.olderUnpaid > 0 ? (
+        <div data-testid="consign-older-unpaid" className="jm-consign-metric-footer" style={NUM}>
+          {drops.olderUnpaid} from before {formatCalendarDate(drops.since)} not paid for yet
         </div>
       ) : null}
       {(m.totalDropped > 0 || m.openingShelf > 0) ? (
