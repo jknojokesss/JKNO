@@ -33,7 +33,7 @@ const SAMPLES = {
   '/gowns-on-third': RAIL,
   '/appliance-repair': RAIL,
   '/wickham': RAIL,
-  '/kittredge-fence': '.qbnav button',
+  '/kittredge-fence': '.kf-nav button',
   '/sba-lending': RAIL,
   '/ar-desk': null,
   '/operations-portal': null,
@@ -43,7 +43,7 @@ const SAMPLES = {
 function readScreen() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const tidy = (s) => s.replace(/\s+/g, ' ').trim()
-  const SKIP = '#before,svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.qbnav,.bl-mtabs'
+  const SKIP = '#before,svg,style,script,input,textarea,select,.m-sample-lobby,.jk-rail,.kf-side,.kf-top,.qbnav,.bl-mtabs'
   const shown = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && !e.matches(SKIP) }
   const inline = (e) => getComputedStyle(e).display === 'inline' && ![...e.children].some((c) => shown(c) && !inline(c))
   const line = (e) => {
@@ -98,14 +98,24 @@ async function readSample(address, tabs) {
   const screens = []
   if (!tabs) screens.push({ title: address === '/operations-portal' ? 'All businesses' : 'Statements', body: await page.evaluate(readScreen) })
   else {
-    // The fence sample opens on a home screen that is not one of its tabs.
-    if (address === '/kittredge-fence') screens.push({ title: 'Home', body: await page.evaluate(readScreen) })
     const names = await page.locator(tabs).evaluateAll((all) => all.map((b) => b.textContent.replace(/\s+/g, ' ').replace(/\s*\d+$/, '').trim()))
     if (!names.length) throw new Error(`${address}: found no tabs`)
     for (let i = 0; i < names.length; i++) {
       await page.locator(tabs).nth(i).evaluate((b) => b.click())
       await page.waitForTimeout(150)
       screens.push({ title: names[i], body: await page.evaluate(readScreen) })
+    }
+    // The fence sample has more tabs inside QuickBooks, and a second login for the crew.
+    if (address === '/kittredge-fence') {
+      const inside = page.locator('.qbnav button')
+      for (let i = 1; i < await inside.count(); i++) {
+        await inside.nth(i).evaluate((b) => b.click())
+        await page.waitForTimeout(150)
+        screens.push({ title: `QuickBooks, ${await inside.nth(i).textContent()}`, body: await page.evaluate(readScreen) })
+      }
+      await page.locator('.kf-role button').nth(1).evaluate((b) => b.click())
+      await page.waitForTimeout(150)
+      screens.push({ title: 'Crew login', body: await page.evaluate(readScreen) })
     }
   }
   if (address === '/operations-portal') {
@@ -114,10 +124,10 @@ async function readSample(address, tabs) {
   }
   await page.close()
   for (const s of screens) if (s.body.length < 200) throw new Error(`${address}, ${s.title}: almost nothing on the screen`)
-  const bodies = new Set(screens.slice(address === '/kittredge-fence' ? 1 : 0).map((s) => s.body))
-  if (bodies.size !== screens.length - (address === '/kittredge-fence' ? 1 : 0)) throw new Error(`${address}: two tabs read the same, so a click did not switch`)
-  // Drawn when the page arrives, so already in the page as sent. The fence sample shows its first tab beside its home screen.
-  return screens.map((s, i) => (i === 0 || (address === '/kittredge-fence' && i === 1) ? { title: s.title, onArrival: true } : s))
+  const bodies = new Set(screens.map((s) => s.body))
+  if (bodies.size !== screens.length) throw new Error(`${address}: two tabs read the same, so a click did not switch`)
+  // The first tab is drawn when the page arrives, so it is already in the page as sent.
+  return screens.map((s, i) => (i === 0 ? { title: s.title, onArrival: true } : s))
 }
 
 const result = {}
