@@ -210,10 +210,10 @@
     },
     'wickham': {
       now: 'Right now, the address is in a text, the price is in your head and the parts receipt is in the truck.',
-      then: 'In your portal, it’s all on the job, because you said it once on WhatsApp.',
+      then: 'In your portal, it’s all on the job. You can do it through WhatsApp too.',
       paper: ['The kitchen light job', 'Address: in a text<br>Price: you said it on the phone<br>Light: receipt in the truck'],
       form: ['Adding it up at night', ['=Price', '$220'], ['=Parts', '$40'], ['=Hours', '~2']],
-      to: 'WhatsApp', find: ['.hr-msg', 'the light in my kitchen'],
+      to: 'Today', find: ['.hr-row', 'Leah Brandt'],
     },
     'kittredge-fence': {
       now: 'Right now, the crew hands in their hours on a scrap of paper and the office works out which job it was.',
