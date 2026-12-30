@@ -329,6 +329,9 @@
       [].forEach.call(w.querySelectorAll('.bff u'), function (u) { u.className = ''; u.textContent = u.getAttribute('data-f') })
       var c = mark()
       if (c && b.tap) (b.tap === true ? c : c.querySelector(b.tap)).click()
+      /* On a phone the distributor's orders are folded to one line each; this opens the one the popup is about. */
+      var fold = c && c.querySelector('.fb[aria-expanded="false"]')
+      if (fold && fold.offsetParent) fold.click()
       function bring(e) {
         var r = e && e.getBoundingClientRect()
         if (r && (r.top < 60 || r.bottom > innerHeight)) e.scrollIntoView({ block: r.height > innerHeight * 0.8 ? 'start' : 'center' })
