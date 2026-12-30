@@ -51,8 +51,8 @@
       now: 'Right now, sending a draw means digging up the percent done, the last bill and the job photos.',
       then: 'In your portal, the draw is already put together. You look it over and send it.',
       paper: ['Where it all is', 'Percent done: the job software<br>Last bill: QuickBooks<br>Photos: the super’s phone'],
-      form: ['Next draw, Okafor', ['=Work done', '58%'], ['=Billed already', '41%'], ['=This draw', '~$96,135']],
-      to: 15, find: CARD,
+      form: ['Next draw, Okafor', ['=Work done', '$279,600'], ['=Billed already', '$210,000'], ['=This draw', '~$69,600']],
+      to: 'Today', find: ['.kf-r', 'Next draw, Okafor addition'], tap: '.kf-b', opens: ['.kf-kv', 'This draw', '$69,600'],
     },
     'operations-portal': {
       now: 'Right now, checking on each business means another program and another password.',
@@ -218,9 +218,9 @@
     'kittredge-fence': {
       now: 'Right now, the crew hands in their hours on a scrap of paper and the office works out which job it was.',
       then: 'In your portal, the crew’s hours go straight onto the right job.',
-      paper: ['Scrap of paper, Dec 4', 'Miguel, 8<br>Danny, 8<br>The white fence, back yard'],
+      paper: ['Scrap of paper, Dec 28', 'Miguel, 8<br>Danny, 8<br>The white fence, back yard'],
       form: ['Hours by job', ['=Job', 'Delgado'], ['=Miguel', '8 hours'], ['=Danny', '~8 hours']],
-      to: 'Time', find: ['button', 'Delgado backyard'], tap: true, opens: ['*', 'Crew time', '30 hours', '$1,260'],
+      to: 'Today', find: ['.kf-r', 'Delgado backyard'], tap: '.kf-l', opens: ['.kf-kv', 'Crew time', '30 hours', '$1,260'],
     },
     'stroud-roofing': {
       now: 'Right now, you find out what a roof made after it’s done, when somebody adds up the bills.',

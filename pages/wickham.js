@@ -5,6 +5,10 @@
 // and everything said there lands on the job, the day and the money screens.
 // Every step can also be done by hand in the portal.
 //
+// The chat looks like WhatsApp itself (light, green bubbles) and the portal is
+// navy with its own bar on top. Both were navy at first and the owner could not
+// tell which one he was looking at. Keep the two apart.
+//
 // One job is one record from first text to paid. Its stage is the only thing
 // that decides what can be done next, in the chat and in the portal, so the two
 // can never disagree:
@@ -76,12 +80,13 @@ const START = {
   cash: 9640,
   other: [],
   seq: 10,
+  clock: 566,
   ctx: 'brandt',
   chat: [
-    { id: 1, bot: true, t: 'Good morning. You have 3 jobs today. First is Miriam Adler at 8:30, the bedroom door.' },
-    { id: 2, voice: true, t: 'Adler’s door is done. Twelve for hinges, one hour.' },
-    { id: 3, bot: true, t: 'Saved on Miriam’s job.', rows: [['Price', '$160'], ['Parts', '$12'], ['Time', '1 hour'], ['You made', '$148']], see: 'adler' },
-    { id: 4, bot: true, t: 'New text from Leah Brandt:', quote: 'Hi, the light in my kitchen stopped working. Can you come fix it?', job: 'brandt', at: 'lead', acts: [['Ask for the address', 'ask']] },
+    { id: 1, tm: 450, bot: true, t: 'Good morning. You have 3 jobs today. First is Miriam Adler at 8:30, the bedroom door.' },
+    { id: 2, tm: 562, voice: true, t: 'Adler’s door is done. Twelve for hinges, one hour.' },
+    { id: 3, tm: 562, bot: true, t: 'Saved on Miriam’s job.', rows: [['Price', '$160'], ['Parts', '$12'], ['Time', '1 hour'], ['You made', '$148']], see: 'adler' },
+    { id: 4, tm: 566, bot: true, t: 'New text from Leah Brandt:', quote: 'Hi, the light in my kitchen stopped working. Can you come fix it?', job: 'brandt', at: 'lead', acts: [['Ask for the address', 'ask']] },
   ],
 }
 
@@ -152,7 +157,7 @@ html body{background:#081627}
 .hr-body{flex:1;min-height:0;display:flex}
 .hr-side{display:none}
 .hr-main{flex:1;min-width:0;overflow-y:auto;padding:20px 18px 32px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
-.hr-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--deep)}
+.hr-chat{flex:1;min-width:0;display:flex;flex-direction:column}
 .hr[data-tab=chat] .hr-main{display:none}
 .hr:not([data-tab=chat]) .hr-chat{display:none}
 .hr .mobilenav::after{display:none}
@@ -160,6 +165,9 @@ html body{background:#081627}
 .hr .mobilenav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 10px;font-size:14px;color:var(--mut);position:relative;min-height:58px}
 .hr .mobilenav svg{width:23px;height:23px}
 .hr .mobilenav button.on{color:var(--ink);font-weight:590}
+.hr .mobilenav button:not(:first-child).on{background:#12294A}
+.hr .mobilenav button:first-child{border-right:1px solid var(--line2);color:#5FD3A6}
+.hr .mobilenav button:first-child.on{background:#008069;color:#fff}
 .hr .mobilenav i{position:absolute;top:5px;left:calc(50% + 8px);min-width:19px;height:19px;border-radius:10px;background:var(--or);color:#07142A;font:590 13px/19px ${DEMO_UI};text-align:center}
 /* rows */
 .hr-list{border-top:1px solid var(--line)}
@@ -202,31 +210,53 @@ button.hr-row:hover b{text-decoration:underline;text-decoration-color:var(--line
 .hr-texts .hr-bub.me{background:#234A7E}
 .hr-texts{display:flex;flex-direction:column;gap:8px}
 .hr-texts .sys{font-size:15.5px;color:var(--mut)}
-.hr-log{flex:1;overflow-y:auto;padding:16px 14px 18px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* WhatsApp: its own colors on purpose, see the note at the top */
+.hr-chat{color:#111B21;background:#EFEAE2}
+.hr .hr-chat :focus-visible{outline-color:#008069}
+.hr-ch{display:flex;align-items:center;gap:11px;flex:none;padding:9px 14px;background:#008069;color:#fff}
+.hr-ch>i{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:#07142A;font:700 16px/40px 'Playfair Display',Georgia,serif;text-align:center}
+.hr-ch>div{flex:1}.hr-ch b{display:block;font-size:18px;font-weight:590;line-height:1.25}.hr-ch span{font-size:15px;color:#E3F6F0}
+.hr .hr-ch button{color:#fff;min-height:44px;padding:0 4px;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}
+.hr-log{flex:1;overflow-y:auto;padding:16px 12px 16px;display:flex;flex-direction:column;gap:7px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .hr-log>:first-child{margin-top:auto}
-.hr-log blockquote{margin-top:7px;padding-left:11px;border-left:2px solid var(--line2);color:var(--text)}
-.hr-bub .hr-kv{padding:7px 0;gap:28px}.hr-bub .hr-kv:first-of-type{margin-top:6px}.hr-bub .hr-kv:last-of-type{border-bottom:0}
-.hr-bub .link{display:block;padding:8px 0 2px;min-height:36px}
-.hr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:-2px}
-.hr-acts .btn{min-height:48px}
-.hr-wave{display:flex;align-items:center;gap:2.5px;height:24px;margin-bottom:5px}
-.hr-wave i{width:3px;border-radius:2px;background:#8FD3BE}
-.hr-wave span{font-size:14.5px;color:#BFE3D7;margin-left:8px}
+.wa-b{position:relative;max-width:86%;width:fit-content;min-width:108px;padding:8px 11px 24px;border-radius:9px;border-top-left-radius:0;background:#fff;box-shadow:0 1px 1px rgba(11,20,26,.16);line-height:1.4;overflow-wrap:anywhere}
+.wa-b::before{content:"";position:absolute;top:0;left:-7px;border:7px solid transparent;border-top-color:#fff;border-right-width:0}
+.wa-b.me{margin-left:auto;background:#D9FDD3;border-radius:9px;border-top-right-radius:0}
+.wa-b.me::before{left:auto;right:-7px;border-top-color:#D9FDD3;border-right-width:7px;border-left-width:0}
+.wa-t{position:absolute;right:10px;bottom:5px;display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.2;color:#54656F;white-space:nowrap}
+.wa-b blockquote{margin:7px 0 3px;padding:7px 10px;border-left:4px solid #06A77D;border-radius:5px;background:#F2F5F6;color:#3B4A54}
+.wa-rows{margin:5px 0 3px}
+.wa-b .hr-kv{padding:6px 0;gap:30px;border-color:#E4E8EA}.wa-b .hr-kv:last-child{border:0}.wa-b .hr-kv span{color:#54656F}.wa-b .hr-kv b{color:#111B21;font-weight:590}
+.hr .wa-card{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;margin:8px 0 5px;padding:10px 13px;min-height:54px;border-radius:6px;background:#0E2138;color:#F3F6FB;line-height:1.3}
+.wa-card small{display:block;font-size:14px;color:#A6B5CA}.wa-card b{font-size:24px;font-weight:400;line-height:1}
+.hr .wa-card:hover{background:#16304F}
+.wa-acts{display:grid;gap:5px;width:86%;max-width:340px}
+.hr .wa-acts button{min-height:48px;padding:10px 14px;border-radius:9px;background:#fff;box-shadow:0 1px 1px rgba(11,20,26,.16);color:#00735E;font-weight:590;text-align:center}
+@media(hover:hover){.hr .wa-acts button:hover,.hr .hr-more button:hover{background:#F2F5F6}}
+.hr-wave{display:flex;align-items:center;gap:2.5px;height:24px;margin-bottom:4px}
+.hr-wave i{width:3px;border-radius:2px;background:#4B7F73}
+.hr-wave span{font-size:14.5px;color:#54656F;margin-left:8px}
 @keyframes hrw{50%{transform:scaleY(.35)}}
 .hr-wave.live i{animation:hrw .6s ease-in-out infinite}
-.hr-ch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none;padding:12px 16px;border-bottom:1px solid var(--line)}
-.hr-ch b{display:block;font-size:18px;font-weight:590;color:var(--ink);line-height:1.25}.hr-ch span{font-size:15px;color:var(--mut)}
-.hr-in{flex:none;padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--deep)}
-.hr-say{display:flex!important;align-items:center;gap:12px;width:100%;border:1px solid var(--line2)!important;border-radius:8px;padding:10px 12px!important;margin-bottom:10px;color:var(--ink)!important;min-height:58px;line-height:1.3}
-.hr-say small{display:block;font-size:14.5px;color:var(--mut)}
-.hr-say svg{flex:none;width:26px;height:26px;color:#8FD3BE}
-.hr-more{margin:-4px 0 8px}
-.hr-more button{display:block;width:100%;color:var(--ink);min-height:46px;border-bottom:1px solid var(--line)}
+.hr-in{flex:none;padding:8px 10px 10px}
+.hr .hr-say{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border-radius:12px;padding:9px 9px 9px 15px;margin-bottom:8px;background:#fff;color:#111B21;min-height:60px;line-height:1.3;box-shadow:0 1px 1px rgba(11,20,26,.16)}
+.hr-say small{display:block;font-size:14.5px;color:#54656F}
+.hr-say i,.hr .wa-type button{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#008F72;color:#fff}
+.hr-say svg{width:25px;height:25px}.wa-type svg{width:22px;height:22px;margin-left:3px}
+.hr-more{margin-bottom:8px;border-radius:12px;background:#fff;overflow:hidden}
+.hr .hr-more button{display:block;width:100%;padding:0 15px;color:#111B21;min-height:48px;border-bottom:1px solid #E4E8EA}
+.wa-type{display:flex;gap:8px}
 .hr-type{display:flex;gap:8px}
 .hr input,.hr select{width:100%;min-height:50px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);padding:10px 14px;font-size:17px;color:var(--ink)}
+.hr .wa-type input{min-height:48px;border:0;border-radius:24px;background:#fff;color:#111B21;padding:10px 18px}
+.hr .wa-type input::placeholder{color:#5E6D76}
+.hr-chat [data-lead]:not(.qw){outline:0}
 .hr select{appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A6B5CA' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 .hr ::placeholder{color:#94A2B8;opacity:1}
 .hr-type .btn{flex:none;padding:10px 16px}
+/* the portal's own bar, phone only: the side menu says it on a computer */
+.hr-bar{position:sticky;top:-20px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-20px -18px 18px;padding:13px 18px;background:#12294A;border-bottom:1px solid var(--line2)}
+.hr-bar b{font-size:17px;font-weight:590;color:var(--ink)}.hr-bar span{font-size:15px;color:var(--mut)}
 /* week */
 .hr-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 6px}
 .hr-week button{text-align:center;padding:8px 0;border-radius:6px;font-size:15px;color:var(--mut);min-height:64px;border:1px solid transparent}
@@ -258,6 +288,7 @@ button.hr-row:hover b{text-decoration:underline;text-decoration-color:var(--line
  .hr-side{display:flex;flex-direction:column;width:200px;flex:none;padding:20px 12px;overflow-y:auto}
  .hr:not([data-tab=chat]) .hr-chat,.hr-chat{display:flex;flex:none;width:clamp(360px,33vw,460px);order:2;border-left:1px solid var(--line)}
  .hr[data-tab=chat] .hr-main,.hr-main{display:block;padding:28px clamp(24px,4vw,56px) 40px}
+ .hr-bar{display:none}
  .hr-main>*{max-width:720px}
  .hr-foot{position:static;margin:24px 0 0;padding:0;border:0;background:none}.hr-foot .btn{flex:none;min-width:200px}
  .hr-call .btn{flex:none;padding:9px 18px}
@@ -310,8 +341,10 @@ export default function HomeRepair() {
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const get = (id) => live.current.jobs.find((j) => j.id === id)
   const edit = (id, patch) => change((d) => ({ ...d, jobs: d.jobs.map((j) => (j.id === id ? { ...j, ...(typeof patch === 'function' ? patch(j) : patch) } : j)) }))
-  const post = (...ms) => change((d) => ({ ...d, seq: d.seq + ms.length, chat: [...d.chat, ...ms.map((m, i) => ({ id: d.seq + i + 1, ...m }))] }))
+  const post = (...ms) => change((d) => ({ ...d, seq: d.seq + ms.length, clock: Math.min(d.clock + 1, 1439), chat: [...d.chat, ...ms.map((m, i) => ({ id: d.seq + i + 1, tm: Math.min(d.clock + 1, 1439), ...m }))] }))
   const bot = (t, more) => post({ bot: true, t, ...more })
+  // The clock on the messages moves with the day: to the reminder, then to the end of the job.
+  const passTo = (m) => change((d) => ({ ...d, clock: Math.max(d.clock, Math.min(m, 1430)) }))
   const text = (id, m) => edit(id, (j) => ({ msgs: [...j.msgs, m] }))
   const about = (id) => { change((d) => ({ ...d, ctx: id })); if (wide()) setOpen(id) }
 
@@ -398,6 +431,7 @@ export default function HomeRepair() {
     if (d !== TODAY || moved) return
     later(5500, () => {
       if (get(id).stage !== 'booked') return
+      passTo(time - 16)
       bot(`Reminder: ${first(j)} at ${clock(time)}. ${j.addr}.`, { job: id, at: 'booked', acts: [['I’m on my way', 'going']] })
       setNote({ t: `${first(j)} at ${clock(time)}`, s: `Time to leave. ${j.addr}`, act: 'On my way', go: () => going(id), stay: 9000 })
     })
@@ -567,6 +601,9 @@ export default function HomeRepair() {
   const say = (t, voice) => {
     const v = t.trim(); if (!v || rec) return
     setDraft('')
+    const h = readHours(digits(v))
+    const j = findJob(digits(v), live.current.jobs, (x) => ['booked', 'going'].includes(x.stage)) || get(live.current.ctx)
+    if (h && j && j.day === TODAY && ['booked', 'going'].includes(j.stage)) passTo(j.time + h * 60)
     if (!voice) { post({ t: v }); later(500, () => heard(v)); return }
     setRec(v)
     later(1500, () => { setRec(null); post({ voice: true, t: v }); later(600, () => heard(v)) })
@@ -730,22 +767,22 @@ export default function HomeRepair() {
   const pending = canAct(db.chat[db.chat.length - 1])
   const chat = (
     <section className="hr-chat" aria-label="WhatsApp chat">
-      <header className="hr-ch"><div><b>Your assistant</b><span>On WhatsApp. Talk or type.</span></div><button type="button" className="link" aria-expanded={tips} onClick={() => setTips(!tips)}>{tips ? 'Close' : 'More to try'}</button></header>
+      <header className="hr-ch"><i aria-hidden="true">JK</i><div><b>Your assistant</b><span>WhatsApp</span></div><button type="button" aria-expanded={tips} onClick={() => setTips(!tips)}>{tips ? 'Close' : 'More to try'}</button></header>
       <div className="hr-log" ref={log} aria-live="polite">
         {db.chat.map((m) => (
-          <Msg key={m.id} m={m} acts={canAct(m)} onAct={(a) => doIt(m, a)} onSee={() => see(m.see)} />
+          <Msg key={m.id} m={m} job={m.see && jobs.find((j) => j.id === m.see)} acts={canAct(m)} onAct={(a) => doIt(m, a)} onSee={() => see(m.see)} />
         ))}
-        {rec && <div className="hr-bub me"><Wave live /></div>}
+        {rec && <div className="wa-b me"><Wave live /></div>}
       </div>
       <div className="hr-in">
-        {line && !rec && !pending && !tips && <button type="button" className="hr-say" onClick={() => say(line, true)}><Mic /><span><small>Tap to send this voice note</small>“{line}”</span></button>}
+        {line && !rec && !pending && !tips && <button type="button" className="hr-say" onClick={() => say(line, true)}><span><small>Tap to send this voice note</small>“{line}”</span><i><Mic /></i></button>}
         {tips && !rec && <div className="hr-more">
           {['What’s my day?', 'What’s still coming in?', 'What did I make this month?', 'Gas, 52 dollars'].map((t) => <button type="button" key={t} onClick={() => { setTips(false); say(t) }}>{t}</button>)}
           {!jobs.some((j) => j.name === 'Sam Whitlock') && <button type="button" onClick={() => { setTips(false); say('Forwarded: Hi, it’s Sam Whitlock, 12 Alder Court. My bathroom fan got really loud. Can you look at it?') }}>Forward a text from your own phone</button>}
         </div>}
-        <form className="hr-type" onSubmit={(e) => { e.preventDefault(); say(draft) }}>
+        <form className="wa-type" onSubmit={(e) => { e.preventDefault(); say(draft) }}>
           <input aria-label="Message your assistant" placeholder={line && !pending ? 'Or type it' : 'Type a message'} value={draft} onChange={(e) => setDraft(e.target.value)} enterKeyHint="send" autoComplete="off" />
-          <button type="submit" className="btn">Send</button>
+          <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.500l18.500-8.500L3 3.500V10l12 2-12 2z" /></svg></button>
         </form>
       </div>
     </section>
@@ -767,7 +804,7 @@ export default function HomeRepair() {
             <div className="jk-rail-brand"><b>Wickham</b><span>Home repair</span></div>
             <nav>{TABS.slice(1).map(([id, l]) => <button type="button" key={id} className={(tab === 'chat' ? 'today' : tab) === id ? 'on' : ''} onClick={() => goTab(id)}>{l}</button>)}</nav>
           </aside>
-          <main className="hr-main" ref={main}>{J ? jobScreen : tab === 'jobs' ? jobsScreen : tab === 'money' ? moneyScreen : todayScreen}</main>
+          <main className="hr-main" ref={main}><div className="hr-bar"><b>Wickham Home Repair</b><span>Your portal</span></div>{J ? jobScreen : tab === 'jobs' ? jobsScreen : tab === 'money' ? moneyScreen : todayScreen}</main>
           {chat}
         </div>
         <nav className="mobilenav" aria-label="Screens">
@@ -810,17 +847,18 @@ function month(jobs) {
 }
 const mapLink = (j) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.addr)}`
 
-function Msg({ m, acts, onAct, onSee }) {
+function Msg({ m, job, acts, onAct, onSee }) {
   return (
     <>
-      <div className={`hr-bub hr-msg${m.bot ? '' : ' me'}`}>
+      <div className={`wa-b hr-msg${m.bot ? '' : ' me'}`}>
         {m.voice && <Wave secs={Math.min(9, 2 + Math.round(m.t.length / 14))} />}
         {m.t}
         {m.quote && <blockquote>{m.quote}</blockquote>}
-        {m.rows && m.rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}
-        {m.see && <button type="button" className="link" onClick={onSee}>See it in the portal</button>}
+        {m.rows && <div className="wa-rows">{m.rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}</div>}
+        {m.see && job && <button type="button" className="wa-card" onClick={onSee}><span><small>In your portal</small>{job.missed ? job.phone : job.name}, {job.what.toLowerCase()}</span><b aria-hidden="true">›</b></button>}
+        <span className="wa-t">{clock(m.tm)}{!m.bot && <svg viewBox="0 0 18 11" width="17" height="11" fill="none" stroke="#4FB6EC" strokeWidth="1.6" aria-hidden="true"><path d="M1 6l3.500 3.500L11 1.500M7.500 8.500l1 1L16 1.500" /></svg>}</span>
       </div>
-      {acts && <div className="hr-acts">{m.acts.map((a, i) => <button type="button" key={a[0]} className={`btn${i === 0 ? ' w' : ''}`} onClick={() => onAct(a)}>{a[0]}</button>)}</div>}
+      {acts && <div className="wa-acts">{m.acts.map((x) => <button type="button" key={x[0]} onClick={() => onAct(x)}>{x[0]}</button>)}</div>}
     </>
   )
 }
