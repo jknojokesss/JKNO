@@ -80,7 +80,7 @@
       then: 'In your portal, the bill is ready when the tech is done. You look it over and send it.',
       paper: ['Mike’s slip, no heat', 'Service call<br>2 hours labor<br>Ignitor, flame sensor'],
       form: ['Bill for Ortiz', ['=Service call', '$120'], ['=Labor', '$290'], ['=Parts', '~$140']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['.kf-r', 'Bill for Elena Ortiz'], tap: '.kf-b', opens: ['.kf-kv', 'The bill', '$550'],
     },
     'burdick-landscaping': {
       now: 'Right now, a new customer calls and somebody pulls out the map to see which day you’re nearby.',

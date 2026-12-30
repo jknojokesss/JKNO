@@ -4,8 +4,9 @@ import { useRouter } from 'next/router'
 import SampleHead from '../components/SampleHead'
 import { isDemoEmbedQuery } from '../lib/demoEmbed'
 import DemoFontLinks from '../components/DemoFontLinks'
-import { DEMO_PORTAL_ROOT_CLASS, DEMO_UI as ui } from '../lib/demoFonts'
+import { DEMO_PORTAL_ROOT_CLASS } from '../lib/demoFonts'
 import DemoLobby from '../components/DemoLobby'
+import { Act, BORDER, CARD, CLOSED, F, Go, HORIZON, INK, KV, MUTED, Money$, OPEN_DAYS, Pick, RED, TODAY, WEEKS, Who, dayName, dshort, fmt, input, names, num, plus, sum, weekday } from '../components/workdayParts'
 import CSS from '../lib/workdayCss'
 
 /* ─── Brannock Builders, general contractor sample ────────────────────────────
@@ -28,24 +29,8 @@ import CSS from '../lib/workdayCss'
    ────────────────────────────────────────────────────────────────────── */
 
 const BIZ = 'Brannock Builders'
-const INK = '#F3F6FB', CARD = '#0E2138', BORDER = '#1D3350', MUTED = '#A6B5CA', RED = '#F0A08C'
 const RATE = 48 // what an hour of our own crew costs
 
-const fmt = (n) => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US')
-const sum = (list, f) => list.reduce((t, x) => t + f(x), 0)
-const num = (v) => +(parseFloat(String(v).replace(/[$,]/g, '')) || 0).toFixed(2)
-const names = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1])
-
-const TODAY = '2026-12-30', HORIZON = '2027-01-26'
-const CLOSED = { '2027-01-01': "New Year's Day" }
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const dshort = (d) => (d ? `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8)}` : '')
-const at = (d) => new Date(d + 'T12:00:00Z')
-const plus = (d, n) => { const x = at(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
-const weekday = (d) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][at(d).getUTCDay()]
-const dayName = (d) => (d === TODAY ? 'Today' : d === plus(TODAY, 1) ? 'Tomorrow' : `${weekday(d)}, ${dshort(d)}`)
-const WEEKS = ['2026-12-28', '2027-01-04', '2027-01-11'].map((m) => [0, 1, 2, 3, 4].map((n) => plus(m, n)))
-const OPEN_DAYS = WEEKS.flat().filter((d) => d >= TODAY && !CLOSED[d])
 const TIMES = ['7:30 AM', '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '1:00 PM', '2:00 PM', '3:00 PM']
 
 const CREW = ['Luis M.', 'Kevin D.', 'Andre W.']
@@ -176,23 +161,6 @@ const live = (j) => ['Working on it', 'Done'].includes(j.status)
 const subsToCome = (jobs, bills) => sum(jobs.filter(live), (j) => sum(j.lines.filter((l) => l.sub), (l) => Math.max(0, (l.agreed * l.done) / 100 - sum(bills.filter((b) => b.jobId === j.id && b.line === l.id && b.who === l.sub), (b) => b.amount))))
 const visitTitle = (v, j) => (v.inspection ? `${lineOf(j, v.line).name} inspection` : lineOf(j, v.line).name)
 
-/* ─── Small parts ─────────────────────────────────────────────────────── */
-
-const input = { width: '100%', fontFamily: ui, fontSize: 17, padding: '14px', borderRadius: 5, border: `1px solid ${BORDER}`, background: CARD, color: INK, outline: 'none' }
-const Go = ({ children, onClick, disabled, quiet }) => (
-  <button disabled={disabled} onClick={onClick} style={{ width: '100%', minHeight: 54, borderRadius: 5, fontWeight: 600, fontSize: 16.5, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1, border: `1px solid ${quiet ? '#34537C' : INK}`, background: quiet ? 'transparent' : INK, color: quiet ? INK : '#07142A', marginTop: quiet ? 10 : 0 }}>{children}</button>
-)
-const F = ({ t, children, note }) => <label style={{ display: 'block', marginBottom: 18 }}><span style={{ display: 'block', fontWeight: 600, fontSize: 17, marginBottom: 8 }}>{t}</span>{children}{note && <small style={{ display: 'block', color: MUTED, fontSize: 15, marginTop: 7 }}>{note}</small>}</label>
-const Pick = ({ value, onChange, list, first }) => <select style={input} value={value} onChange={(e) => onChange(e.target.value)}>{first && <option value="">{first}</option>}{list.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o}>{o}</option>))}</select>
-const Money$ = ({ value, onChange, big }) => <input style={{ ...input, ...(big ? { fontSize: 26, fontWeight: 600 } : {}) }} inputMode="decimal" placeholder="$0" value={value} onChange={(e) => onChange(e.target.value)} />
-const KV = ({ k, v, sum: s, children }) => <div className={`kf-kv${s ? ' sum' : ''}`}><span>{k}{children}</span><b>{v}</b></div>
-const Act = ({ t, s, b, go, w, name }) => <div className="kf-r act"><span>{name ? <button className="kf-l" onClick={name}>{t}</button> : <b>{t}</b>}{s && <small>{s}</small>}</span>{b && <button className={`kf-b${w ? ' w' : ''}`} onClick={go}>{b}</button>}</div>
-// "Somebody else" lets a new name in, so a picker is never a dead end.
-function Who({ t, list, value, onChange }) {
-  const [typed, setTyped] = useState(false)
-  return <F t={t}>{typed ? <input style={input} autoFocus placeholder="Name" value={value} onChange={(e) => onChange(e.target.value)} />
-    : <select style={input} value={value} onChange={(e) => { if (e.target.value === '+') { setTyped(true); onChange('') } else onChange(e.target.value) }}><option value="">Pick one</option>{list.map((o) => <option key={o}>{o}</option>)}<option value="+">Somebody else</option></select>}</F>
-}
 const Step = ({ value, onChange, label }) => (
   <span className="gc-step"><button aria-label={`${label}, less done`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - 10))}>−</button><b>{value}%</b><button aria-label={`${label}, more done`} disabled={value >= 100} onClick={() => onChange(Math.min(100, value + 10))}>+</button></span>
 )

@@ -35,6 +35,7 @@ const SAMPLES = {
   '/wickham': RAIL,
   '/kittredge-fence': '.kf-nav button',
   '/brannock-builders': '.kf-nav button',
+  '/pasko-plumbing': '.kf-nav button',
   '/sba-lending': RAIL,
   '/ar-desk': null,
   '/operations-portal': null,
@@ -118,9 +119,10 @@ async function readSample(address, tabs) {
       await page.waitForTimeout(150)
       screens.push({ title: 'Crew login', body: await page.evaluate(readScreen) })
     }
-    // The contractor sample: the other lists inside QuickBooks, then the super's and the customer's logins.
-    if (address === '/brannock-builders') {
-      const inside = page.locator('.gc-tabs button')
+    // The contractor and the plumber: the other lists inside QuickBooks, then the other two logins.
+    const logins = { '/brannock-builders': ['Super login', 'Customer login'], '/pasko-plumbing': ['Office login', 'Tech login'] }[address]
+    if (logins) {
+      const inside = page.locator('.gc-tabs button,.pp-tabs button')
       for (let i = 1; i < await inside.count(); i++) {
         const name = await inside.nth(i).textContent()
         if (name === 'Expenses') continue // empty until a bill is paid
@@ -128,7 +130,7 @@ async function readSample(address, tabs) {
         await page.waitForTimeout(150)
         screens.push({ title: `QuickBooks, ${name}`, body: await page.evaluate(readScreen) })
       }
-      for (const [i, title] of [[1, 'Super login'], [2, 'Customer login']]) {
+      for (const [i, title] of logins.map((t, k) => [k + 1, t])) {
         await page.locator('.kf-role button').nth(i).evaluate((b) => b.click())
         await page.waitForTimeout(150)
         screens.push({ title, body: await page.evaluate(readScreen) })
