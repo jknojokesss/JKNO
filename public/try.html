@@ -3111,23 +3111,43 @@ if(L){var ld=r.w.splice(L.i,1)[0];ld[1]=L.s;if(L.amt)ld[2]=L.amt;if(L.cap)ld.cap
  r.w.forEach(function(x){if(x.cap==="past due")x.cap="to collect"});r.w.unshift(ld);if(L.msg)r.m.unshift(r.m.splice(L.msg,1)[0]);if(L.sub)r.s=L.sub}
 /* These screens are the first thing a visitor sees now, so the messages stay easygoing. */
 r.m.forEach(function(x){x[1]=x[1].replace("is past due","is still open").replace("are past due","are still open").replace(" and past due","")});
+/* The wholesale screen is the day's orders next to the cash. Balances have their own tab, so they are not repeated here. */
+if(k==="whole"&&XP.whole){var o1=r.w[0],sp0=r.w[3],St=XP.whole.A,mo=o1[0],pe=St.filter(function(a){return a.n!==mo&&a.n!==sp0[0]&&a.days<=30})[0].n;
+ o1.ord=1;
+ /* 20 x $44 and 8 x $36 make the $1,168; 6 x $45 make the $270. */
+ var o2=[pe,"Order came in by email, 4 cases short",1168,"Order email",[["Orange juice","20 cases, $880"],["Napkins","8 of 12 cases, $288"],["Still to come","4 cases of napkins, on the next delivery"]],"Posts to sales once it ships."];
+ o2.cap="order value";o2.bt=o1.bt;o2.ord=1;o2.done="Order saved to your books. The 4 cases stay on the list.";o2.lines=[["20 cases","Orange juice",880],["8 cases","Napkins, 12 ordered",288]];
+ var dl=["Paper towels, this morning's delivery","44 of the 50 cases came in",270,"QuickBooks",[["Ordered","50 cases"],["Came in","44 cases"],["Billed for","50 cases"]],"Comes off the supplier bill as a credit."];
+ dl.cap="credit due";dl.bt="Bills to pay";dl.done="Credit saved against the supplier bill.";
+ r.w=[o1,o2,dl,sp0];r.t="Today's orders";r.s="Orders to check, what ships today, and your cash for the next four weeks.";r.wL="Orders to check";r.fL="Shipping today";
+ r.f=[[mo,"75 cases, all in stock","Ship today"],[pe,"28 cases, 4 more to follow","Ship today"]].concat(r.f.filter(function(x){return x[0]!==mo&&x[0]!==pe}).slice(0,2));
+ r.m=r.m.filter(function(x){return x[0]===mo||x[0]===St[0].n});r.m.splice(1,0,[pe,"Got your order. The orange juice and 8 cases of napkins ship today. The other 4 cases come on the next delivery.",0,"Gmail"])}
 return r}
 function bookTag(s){s=s||"";var M=[[/A\/R|clears|payment|customers owe/i,"Owed to you"],[/liability/i,"Deposit held"],[/A\/P|what you owe/i,"Bills to pay"],[/inventory|stock|balance sheet/i,"Inventory"],[/job cost|actual cost|cost posts|redo cost|food cost|prime cost|margin/i,"Job cost"],[/contract|lease|recurring|retainer|renewal/i,"Contract"],[/owner statement/i,"Owner statement"],[/pledge/i,"Pledges"],[/income|sales/i,"Income"]];for(var i=0;i<M.length;i++)if(M[i][0].test(s))return "→ "+M[i][1];return "→ Books"}
 function msgAmt(c,m){var who=m[0].replace(/'s .*/,"").split(/[ ·]/)[0].toLowerCase();for(var i=0;i<c.w.length;i++){if(c.w[i][0].toLowerCase().indexOf(who)===0&&c.w[i].cash)return c.w[i][2]}return 0}
 function qdata(){var key=state.company+"|"+state.ind;if(!state.qd||state.qd.key!==key){if(/^(whole|retail|mfg)$/.test(state.ind)){var _R=R,_c=state.cards,_u=USED;try{PAGE[6](state.d)}catch(e){}R=_R;state.cards=_c;USED=_u}state.qd={key:key,c:qcfg(state.ind,state.company),g:{},sent:{}}}return state.qd}
 var QSTRIP={salon:1,auto:1,truck:1,re:1,land:1,roof:1,fence:1,food:1,nonprofit:1,agency:1,mfg:1,mca:1,therapy:1,aba:1,other:1};
+/* Wholesale only: what is in the bank, what has to go out and when, what is coming in, what that leaves. */
+function cashAhead(d,Q){var c=d.cash,out=c.ahead.reduce(function(s,b){return s+b[2]},0),ok=0,wk=[[],[],[],[]],t0=new Date();
+ Q.c.w.forEach(function(x,i){if(x.ord&&Q.g[i]==="ok")ok+=x[2]});
+ c.ahead.forEach(function(b){wk[Math.min(3,Math.floor(b[3]/7))].push(b)});
+ var day=function(n){return fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n))},inn=c.arTotal+ok,ln=function(cl,a,b,v,x){return '<div class="cal'+cl+'"><span>'+a+(b?'<small'+(x?' class="x"':'')+'>'+b+'</small>':'')+'</span><b>'+v+'</b></div>'};
+ return ['<div class="qc cash1"><h4>Your cash, next 4 weeks</h4><div class="cardw pn">'+ln(" big","In the bank today","",usd(c.bal))+ln("","Coming in",ok?"Open invoices, plus the orders you just checked":"From open invoices","+ "+usd(inn))+ln("","Going out","Suppliers, payroll and other bills","− "+usd(out),1)+ln(" end","Left on "+day(27),"Once those invoices are in, before new orders",usd(c.bal+inn-out))+'</div></div>',
+  '<div class="qc cash2"><h4>Payments coming up</h4><div class="cardw pn">'+wk.map(function(w,i){if(!w.length)return "";return '<div class="cawk"><span>'+(i?day(i*7)+" to "+day(i*7+6):"Next 7 days")+'</span><b>'+usd(w.reduce(function(s,b){return s+b[2]},0))+'</b></div>'+w.map(function(b){return '<div class="capay"><i>'+b[1]+'</i><span>'+esc(b[0])+'</span><b>'+usd(b[2])+'</b></div>'}).join("")}).join("")+'</div></div>']}
 PAGE[15]=function(d){var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
  tot=c.w.reduce(function(s,x){return s+(x.cash?x[2]:0)},0),onw=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?msgAmt(c,m):0)},0),srt=Object.keys(Q.g).length,snt=Object.keys(Q.sent).length,moved=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?c.w[i]?c.w[i][2]:0:0)},0);
- var h='<div class="qh"><div><h2 class="pt">'+esc(c.t)+'</h2><div class="psub">'+esc(c.s)+'</div></div>'+
-  '<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div></div>'+
-  '<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>'+
-  '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+'"><div class="qc"><h4>'+esc(c.wL)+'<small>'+c.w.length+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
+ var oc=state.ind==="whole"&&d.cash&&d.cash.ahead?cashAhead(d,Q):null;
+ var qs='<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>';
+ var h='<div class="qh"><div><h2 class="pt">'+esc(oc?"Today's orders and cash":c.t)+'</h2><div class="psub">'+esc(c.s)+'</div></div>'+
+  (oc?'':'<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div>')+'</div>'+
+  (oc?'':qs)+
+  '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+(oc?" ocash":"")+'">'+(oc?oc[0]+oc[1]:"")+'<div class="qc'+(oc?" ord":"")+'"><h4>'+esc(c.wL)+'<small>'+c.w.length+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
  c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+'" data-qw="'+i+'"><div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+(typeof l[2]==="number"?usd(l[2]):esc(l[2]))+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
- h+='</div><div class="qc"><h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
+ h+='</div><div class="qc'+(oc?" shp":"")+'"><h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
  c.f.forEach(function(x,i){h+='<div class="qo" data-qo="'+i+'"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><i>'+esc(x[2])+'</i></div>'});
- h+='</div><div class="qc"><h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
+ h+='</div><div class="qc'+(oc?" snd":"")+'"><h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
  c.m.forEach(function(x,i){var s=Q.sent[i];h+='<div class="qm'+(s?" sent":"")+'"><div class="qt"><b>To: '+esc(x[0])+'</b><i>'+esc(x[3])+'</i></div><p>'+esc(x[1])+'</p><div class="qb">'+(s?'<span>Sent ✓</span>':'<button data-qcopy="'+i+'">Copy</button><button class="go" data-qsend="'+i+'">Send</button>')+'</div></div>'});
- return h+'</div></div><p class="note2 qnote">Sample data. In your portal these come from your own tools, and nothing goes out until you tap Send.</p>'};
+ return h+'</div></div>'+(oc?qs:'')+'<p class="note2 qnote">Sample data. In your portal these come from your own tools, and nothing goes out until you tap Send.</p>'};
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||state.page!==15)return;var x,Q=state.qd;if(!Q)return;
  if(t.closest("[data-qchg]")){openChange();return}
  if(t.closest("[data-qreq]")){reqDrawer();bump();return}
@@ -3740,9 +3760,16 @@ function build(){
   var net=rr(P*rf(.5,1.1),10),cin=rr(Rv*rf(.94,1),10);
   var bn=pick(BILLN[state.ind]||["Payroll","Rent","Supplier invoices","Insurance","Credit card","Sales tax","Equipment lease"],5),bi=[.16,.07,.12,.03,.05],bills=[];
   bn.forEach(function(n,i){var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+2+i*3);bills.push([n,fmtDay(dt),rr(Rv*bi[i]*rf(.8,1.2),10)])});
+  /* The wholesale sample opens on orders and cash, so its payments follow its own P&L: two payrolls a month, suppliers inside cost of goods,
+     rent on the 1st. "bills" stays the next 14 days, which the reports use; "ahead" is all four weeks. No R() here, it would move every number after it. */
+  var ahead=null;if(state.ind==="whole"){var pm=function(n,off,amt){var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),w=t.getDay();if(w===6)off+=2;if(w===0)off+=1;return [n,fmtDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()+off)),rr(amt,10),off]},
+    fri=3+((5-new Date(now.getFullYear(),now.getMonth(),now.getDate()+3).getDay()+7)%7),d1=now.getDate()===1?0:Math.round((new Date(now.getFullYear(),now.getMonth()+1,1)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5),pay=d.fin.opex[0][1]/2,wh=d.fin.opex[1][1];
+   ahead=[pm("Beverage supplier",2,cogs*.3),pm("Snack and paper supplier",6,cogs*.125),pm("Payroll",fri,pay),pm("Truck lease",10,wh*.35),pm("Beverage supplier",16,cogs*.3),pm("Insurance",18,d.fin.opex[2][1]),pm("Snack and paper supplier",20,cogs*.125),pm("Payroll",fri+14,pay)];
+   if(d1<=25)ahead.push(pm("Warehouse rent",d1,wh*.65));
+   ahead.sort(function(a,b){return a[3]-b[3]});bills=ahead.filter(function(b){return b[3]<=14}).map(function(b){return b.slice(0,3)})}
   var arT=kpiNum(d,["Receivables","Open invoices","Outstanding"]);if(arT==null)arT=rr(Rv*rf(.2,.4),100);
   var _ah=hash(state.ind+"|ar"),_a1=.52+(_ah%12)/100,_a2=.2+((_ah>>>3)%6)/100,_a3=.07+((_ah>>>5)%5)/100;var ap=split(arT,[_a1,_a2,_a3,1-_a1-_a2-_a3]);
-  d.cash={bal:bal,series:series(bal),cin:cin,cout:cin-net,net:net,bills:bills,arTotal:arT,ar:[["Current",ap[0]],["1–30 days",ap[1]],["31–60 days",ap[2]],["Over 60",ap[3]]]};
+  d.cash={ahead:ahead,bal:bal,series:series(bal),cin:cin,cout:cin-net,net:net,bills:bills,arTotal:arT,ar:[["Current",ap[0]],["1–30 days",ap[1]],["31–60 days",ap[2]],["Over 60",ap[3]]]};
   d.cash.series[5]=bal;
   /* month so far and last 7 days */
   var dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),frac=Math.max(now.getDate(),4)/dim,cr=cogs/Rv,tk=TICK[state.ind];
@@ -3953,6 +3980,18 @@ window.JK_OPEN=function(k,name,mm,mode){
 #s-dash .qln{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;margin:12px 0 4px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9}
 #s-dash .qln b{font-weight:500;color:#F3F6FB}#s-dash .qln em{font-style:normal;text-align:right}
 #s-dash .qw[data-lead] .qt strong{text-align:right}#s-dash .qw[data-lead] [data-qg$="|ok"]{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}
+/* Orders and cash side by side (wholesale). On a phone: the cash in four lines, the orders, then the payments by date. */
+#s-dash .qg.ocash{display:grid;align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 28px;grid-template-areas:"o c" "o p" "o s" "m m";grid-template-rows:auto auto 1fr}
+#s-dash .ocash .ord{grid-area:o}#s-dash .ocash .cash1{grid-area:c}#s-dash .ocash .cash2{grid-area:p}#s-dash .ocash .shp{grid-area:s}#s-dash .ocash .snd{grid-area:m}
+#s-dash .ocash ~ .qsrc{margin-top:26px}#s-dash .ocash .qf{flex-wrap:wrap}#s-dash .ocash .qt strong{text-align:right}#s-dash .cal span{flex:1;min-width:0}
+#s-dash .ocash .cardw{margin:0;padding:6px 18px}
+#s-dash .cal,#s-dash .capay,#s-dash .cawk{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums}
+#s-dash .cal{padding:11px 0;border-top:1px solid var(--rule)}#s-dash .cal:first-child{border-top:0}
+#s-dash .cal small{display:block;font-size:14px;color:#A6B5CA}#s-dash .cal b{font-weight:600;font-size:18px;color:#F3F6FB;white-space:nowrap}
+#s-dash .cal.big b,#s-dash .cal.end b{font-size:24px;letter-spacing:-.01em}#s-dash .cal.big span,#s-dash .cal.end span{color:#F3F6FB;font-weight:500}#s-dash .cal small{font-weight:400}
+#s-dash .cawk{padding:14px 0 4px;color:#A6B5CA;font-size:14.5px}#s-dash .cawk b{font-weight:500}#s-dash .capay+.cawk{border-top:1px solid var(--rule);margin-top:8px}
+#s-dash .capay{padding:5px 0}#s-dash .capay:last-child{padding-bottom:12px}#s-dash .capay i{font-style:normal;color:#A6B5CA;flex:0 0 56px}#s-dash .capay span{flex:1;min-width:0}#s-dash .capay b{font-weight:500;color:#F3F6FB}
+@media(max-width:900px){#s-dash .cal small.x{display:none}html body #s-dash .qg.ocash{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "o" "p" "s" "m";grid-template-rows:none}}
 #s-dash .qw[data-lead]{border-color:#8DB8FF!important}
 </style>
 <script src="/sample-before.js"></script>
