@@ -2,8 +2,10 @@
 //
 // The link opens straight into the portal and everything is done here by hand.
 // It used to have a WhatsApp chat beside it that did the same steps. The owner
-// found the two together confusing, so the chat is out and one line says it all
-// works through WhatsApp too. The version with the chat is on the branch
+// found the two together confusing, so the chat is out. One closed-off section on
+// Today shows what WhatsApp does: a voice note, and the job it filled in. It is a
+// picture, not a second place to click around in. No opening popup on this one,
+// the owner asked for it to open straight on the day. The version with the chat is on the branch
 // wickham-with-whatsapp-chat.
 //
 // One job is one record from first text to paid. Its stage is the only thing
@@ -103,7 +105,6 @@ html body{background:#081627}
 /* rows */
 .hr-list{border-top:1px solid var(--line)}
 .hr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;padding:14px 0;border-bottom:1px solid var(--line)!important;align-items:baseline}
-.hr .hr-row[data-lead]{outline-offset:6px}
 .hr-row.t{grid-template-columns:82px minmax(0,1fr) auto}
 .hr-row b{font-weight:590;color:var(--ink);font-size:18px}
 .hr-row time{color:var(--ink);font-size:17px;white-space:nowrap}
@@ -173,7 +174,21 @@ button.hr-row:hover b{text-decoration:underline;text-decoration-color:var(--line
 .hr-note b{font-weight:590;font-size:17px}.hr-note span{font-size:16px;line-height:1.35;grid-column:1}
 .hr-note div{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:2px}
 .hr-note button{color:#0B3E8F!important;font-weight:590;min-height:36px;padding:4px 6px!important;text-align:right!important}
-.hr .hr-wa{margin-top:14px;font-size:16px}
+.hr-wa{margin-top:26px;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.hr .hr-wa h2{margin:0;padding:12px 16px;background:#008069;color:#fff;font-size:18px}
+.wa-chat{padding:14px 14px 16px;background:#EFEAE2;color:#111B21;display:flex;flex-direction:column;gap:8px}
+.wa-b{position:relative;max-width:90%;width:fit-content;padding:9px 12px 25px;border-radius:9px;border-top-left-radius:0;background:#fff;box-shadow:0 1px 1px rgba(11,20,26,.16);line-height:1.4}
+.wa-b.me{margin-left:auto;background:#D9FDD3;border-radius:9px;border-top-right-radius:0}
+.wa-b::before{content:"";position:absolute;top:0;left:-7px;border:7px solid transparent;border-top-color:#fff;border-right-width:0}
+.wa-b.me::before{left:auto;right:-7px;border-top-color:#D9FDD3;border-right-width:7px;border-left-width:0}
+.wa-t{position:absolute;right:10px;bottom:5px;display:flex;align-items:center;gap:4px;font-size:13px;line-height:1.2;color:#54656F}
+.wa-v{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.wa-v svg{flex:none;width:22px;height:22px;color:#54656F}.wa-v div{display:flex;align-items:center;gap:2.5px;height:26px}
+.wa-v i{width:3px;border-radius:2px;background:#4B7F73}.wa-v span{font-size:14px;color:#54656F}
+.hr .wa-job{display:block;width:100%;padding:14px 16px 8px;background:var(--panel)}
+.wa-job small{display:block;font-size:15px;color:var(--mut)}.wa-job strong{display:flex;justify-content:space-between;font-size:18px;font-weight:590;color:var(--ink);margin-bottom:4px}
+.wa-job .hr-kv{padding:8px 0}.wa-job .hr-kv:last-child{border:0}
+.hr-wa+p{margin-top:12px}
 .hr-tag{font-size:15px;color:var(--mut);margin-top:26px}
 @media(prefers-reduced-motion:reduce){.hr *{animation:none!important}}
 @media(min-width:861px){
@@ -196,6 +211,7 @@ const ICON = {
   money: 'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM6 9v0M18 15v0',
 }
 const TABS = [['today', 'Today'], ['jobs', 'Jobs'], ['money', 'Money']]
+const HEIGHTS = [8, 14, 20, 11, 17, 23, 13, 9, 19, 15, 22, 10, 16, 21, 12, 8, 18, 13]
 const KV = ({ k, v, sum, mark }) => <div className={`hr-kv${sum ? ' sum' : ''}`}><span>{k}</span><b key={mark ? String(v) : 'v'} className={mark ? 'new' : ''}>{v}</b></div>
 
 export default function HomeRepair() {
@@ -344,6 +360,7 @@ export default function HomeRepair() {
   const coming = waiting.reduce((n, j) => n + j.price, 0)
   const out = GOING_OUT.reduce((n, g) => n + g.a, 0)
   const M = month(jobs)
+  const said = jobs.find((j) => j.id === 'adler')
   const RIGHT = { done: 'Bill it', billed: 'Billed', paid: 'Paid' }
   const people = jobs.filter((j) => ['lead', 'addr'].includes(j.stage) || (j.stage === 'ok' && j.script))
 
@@ -373,9 +390,25 @@ export default function HomeRepair() {
           </div>
         </section>
       )}
-      <p className="hr-wa">Everything here can be done through WhatsApp too. Send a text or a voice note, and it’s saved on the job.</p>
-      {people.length > 0 && <><h2>New customers</h2><div className="hr-list">{people.map((j) => <Row key={j.id} j={j} right={j.stage === 'ok' ? 'Pick a time' : j.stage === 'addr' ? 'Needs a price' : j.asked ? 'Asked' : j.missed ? 'Missed call' : 'New text'} sub={j.what} />)}</div></>}
+      <section className="hr-wa">
+        <h2>Or just say it on WhatsApp</h2>
+        <div className="wa-chat">
+          <div className="wa-b me">
+            <div className="wa-v" aria-label="Voice note, 6 seconds"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg><div aria-hidden="true">{HEIGHTS.map((h, i) => <i key={i} style={{ height: h }} />)}</div><span>0:06</span></div>
+            “Adler’s door is done. Twelve for hinges, one hour.”
+            <span className="wa-t">9:22 AM<svg viewBox="0 0 18 11" width="17" height="11" fill="none" stroke="#4FB6EC" strokeWidth="1.6" aria-hidden="true"><path d="M1 6l3.500 3.500L11 1.500M7.500 8.500l1 1L16 1.500" /></svg></span>
+          </div>
+          <div className="wa-b">Saved on Miriam Adler’s job. Want me to send the bill?<span className="wa-t">9:22 AM</span></div>
+        </div>
+        <button type="button" className="wa-job" onClick={() => setOpen('adler')}>
+          <small>What it saved in your portal</small>
+          <strong>{said.name}<span aria-hidden="true">›</span></strong>
+          <KV k="Parts" v={usd(said.parts)} /><KV k="Time" v={hrs(said.hours)} /><KV k="You made" v={usd(made(said))} />
+        </button>
+      </section>
+      <p>Same way to book a job, send a bill or ask who hasn’t paid.</p>
       </div><div>
+      {people.length > 0 && <><h2>New customers</h2><div className="hr-list">{people.map((j) => <Row key={j.id} j={j} right={j.stage === 'ok' ? 'Pick a time' : j.stage === 'addr' ? 'Needs a price' : j.asked ? 'Asked' : j.missed ? 'Missed call' : 'New text'} sub={j.what} />)}</div></>}
       <h2>The day</h2>
       <div className="hr-list">{todays.map((j) => <Row key={j.id} j={j} time right={RIGHT[j.stage] || usd(j.price)} sub={j.what} />)}</div>
       <h2>Your cash</h2>
