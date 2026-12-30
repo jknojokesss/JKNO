@@ -83,7 +83,7 @@ const START = {
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}${DEMO_RENDER_HINTS}
 html body{background:#081627}
-.hr{--bg:#081627;--panel:#0E2138;--deep:#050F1C;--line:#1D3350;--line2:#34537C;--ink:#F3F6FB;--text:#D3DCE9;--mut:#A6B5CA;--blue:#8DB8FF;--or:#F5935A;
+.hr{--bg:#081627;--panel:#0E2138;--deep:#050F1C;--line:#22395A;--line2:#34537C;--tap:#2F6FE4;--soft:#16325A;--edge:#5C8FDB;--ink:#F3F6FB;--text:#D3DCE9;--mut:#B9C7DA;--blue:#8DB8FF;--or:#F5935A;
  color:var(--text);font:400 17px/1.45 ${DEMO_UI};background:var(--bg);display:flex;flex-direction:column;height:calc(100vh - var(--top,57px));height:calc(100dvh - var(--top,57px));overflow:hidden}
 .hr button,.hr input,.hr select{font:inherit;color:inherit}
 .hr button{cursor:pointer;background:none;border:0;text-align:left}
@@ -190,6 +190,28 @@ button.hr-row:hover b{text-decoration:underline;text-decoration-color:var(--line
 .wa-job .hr-kv{padding:8px 0}.wa-job .hr-kv:last-child{border:0}
 .hr-wa+p{margin-top:12px}
 .hr-tag{font-size:15px;color:var(--mut);margin-top:26px}
+/* What can be tapped. Blue means tap, orange means it needs him, and nothing else
+   uses either: solid blue is the main step, blue edge is any other button, a raised
+   list with blue arrows opens a job. Plain lines on the page are only to read. */
+.hr .btn{background:var(--soft);border-color:var(--edge);color:#CFE1FF}
+.hr .btn.w,.hr .btn.w:hover{background:var(--tap);border-color:var(--tap);color:#fff}
+.hr-list:has(>.hr-row){background:var(--panel);border:1px solid var(--line2);border-radius:8px}
+.hr-row{grid-template-columns:minmax(0,1fr) auto 12px;padding:14px}
+.hr-row.t{grid-template-columns:78px minmax(0,1fr) auto 12px}
+.hr .hr-row:last-child{border-bottom:0!important}
+.hr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-self:center;color:var(--blue);font-size:26px;line-height:1;text-align:right}
+.hr-row small{grid-column:1/-2}.hr-row.t small{grid-column:2/-2}
+.hr-row em.need{color:#FFB184}
+.hr-next .big::after{content:" ›";color:var(--blue)}
+.wa-job strong span{color:var(--blue);font-size:26px;line-height:1}
+.hr-steps i.on{background:#C5D2E4}
+.hr-bub.me{background:#2B3A50}
+.hr-week button{border-color:var(--line2);background:var(--panel)}
+.hr-week button.on{background:var(--tap);border-color:var(--tap);color:#fff}.hr-week .on b{color:#fff}.hr-week .has.on u{background:#fff}
+.hr-pick button{background:var(--soft);border-color:var(--edge)!important}
+.hr-pick button.on{background:var(--tap)!important;border-color:var(--tap)!important}.hr-pick .on small{color:#fff}
+.hr input,.hr select{background-color:#050F1C;border-color:#5A6C86}
+.hr .mobilenav button.on svg{color:var(--blue)}
 @media(prefers-reduced-motion:reduce){.hr *{animation:none!important}}
 @media(min-width:861px){
  .hr{font-size:16px}
@@ -367,9 +389,10 @@ export default function HomeRepair() {
   const RIGHT = { done: 'Bill it', billed: 'Billed', paid: 'Paid' }
   const people = jobs.filter((j) => ['lead', 'addr'].includes(j.stage) || (j.stage === 'ok' && j.script))
 
+  const NEEDS = ['New text', 'Missed call', 'Needs a price', 'Pick a time', 'Said yes, pick a time', 'Bill it']
   const Row = ({ j, time, right, sub }) => (
     <button type="button" className={`hr-row${time ? ' t' : ''}${time && isDone(j) ? ' past' : ''}`} onClick={() => setOpen(j.id)}>
-      {time && <time>{clock(j.time)}</time>}<b>{j.missed ? j.phone : j.name}</b><em>{right}</em><small>{sub}</small>
+      {time && <time>{clock(j.time)}</time>}<b>{j.missed ? j.phone : j.name}</b><em className={NEEDS.includes(right) ? 'need' : ''}>{right}</em><small>{sub}</small>
     </button>
   )
   const STATUS = { lead: 'New text', addr: 'Needs a price', priced: 'Price sent', ok: 'Said yes, pick a time', booked: 'Booked', going: 'On the way', done: 'Done, not billed', billed: 'Billed', paid: 'Paid' }
