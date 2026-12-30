@@ -1000,6 +1000,7 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
   <aside class="side">
     <div class="brandrow"><div class="bmark" id="bmark"></div><div><b id="sname"></b><small id="sind"></small></div><button type="button" class="phm" id="phm" aria-expanded="false" aria-controls="nav">Menu</button></div>
     <nav id="nav"></nav>
+    <div class="feed" id="feed"></div>
     <div class="sidefoot">
       <div class="who"><span class="badge">SAMPLE</span><span>Sample portal · not real data</span></div>
       <div class="sync"><i></i><span id="synctx">Books synced nightly</span></div>
@@ -2477,10 +2478,10 @@ V2("whole",function(sp,d){
  setAR(d,[["0 to 30 days",30],["31 to 45 days",45],["46 to 60 days",60],["Over 60 days",999]].map(function(b,i,all){var lo=i?all[i-1][1]:-1;return [b[0],A.reduce(function(t,a){return t+(a.days>lo&&a.days<=b[1]?old(a):0)+(i?0:a.nw||0)},0)]}),"invoice");
  var owes=A.map(function(a){return '<div class="ow"'+cdA({t:a.n,rows:[["Open balance",usd(a.o)],["Oldest invoice",a.days+" days"],["Paid this quarter",usd(a.paid)]],note:"A statement for this account is ready to send in one tap."})+'><div class="owh"><b>'+esc(a.n)+'</b><span>'+usd(a.o)+' · '+a.days+' days</span></div>'+mb(a.days/65*100,a.days>30?"var(--red)":"#8DB8FF")+'</div>'}).join("");
  var paid=A.slice().sort(function(a,b){return b.paid-a.paid}).slice(0,5).map(function(a){return '<div class="ow"'+cdA({t:a.n,rows:[["Paid this quarter",usd(a.paid)]],note:"Pays on time."})+'><div class="owh"><b>'+esc(a.n)+'</b><span>'+usd(a.paid)+'</span></div>'+mb(a.paid/Math.max.apply(null,A.map(function(x){return x.paid}))*100,"#5FD39A")+'</div>'}).join("");
- return mk(sp,"Who owes you","Open balances by store, oldest first.",[["Open balances",usd(owe)],["Over 30 days",usd(late.reduce(function(a,x){return a+old(x)},0))],["Accounts",String(A.length)],["Statements ready",String(late.length)]],
+ return mk(sp,"Who owes you","",[["Open balances",usd(owe)],["Over 30 days",usd(late.reduce(function(a,x){return a+old(x)},0))]],
   W(q2("Which stores still owe you?","Gold is owed. Green is paid.")+(function(){var mxo=Math.max.apply(null,A.map(function(a){return a.o}));
    return '<div class="cardw pn wlw"><div class="wlax"><span></span><div><i style="left:0">Invoiced today</i><i style="left:23.1%">15 days</i><i class="tm" style="left:46.2%">Net 30: due</i><i style="left:69.2%">45</i><i style="left:92.3%">60</i></div><span></span></div>'+
-    A.map(function(a){var lt=a.days>30,sz=10+Math.round(a.o/mxo*16);return '<div class="wl'+(lt?' lt':'')+'"'+cdA({t:a.n,rows:[["Open balance",usd(a.o)],["Oldest invoice",_pl(a.days,"day")],["Paid this quarter",usd(a.paid)]],note:lt?"Past terms. A statement for this account is ready to send in one tap.":"Inside terms."})+'><div class="wln"><b>'+esc(a.n)+'</b></div><div class="wlt"><u style="left:46.2%"></u><i style="width:'+Math.min(100,a.days/65*100).toFixed(1)+'%"></i><s style="left:'+Math.min(100,a.days/65*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px"></s></div><div class="wlv"><b>'+usd(a.o)+'</b><span>'+_pl(a.days,"day")+'</span></div></div>'}).join("")+'<p class="wlk">Each dot is a store. The further right, the longer its oldest invoice has waited. Bigger dots are bigger balances.</p></div><div class="cardw pn" style="margin-top:1.4vh"><div class="hrow"><h3 class="hd">Paid most this quarter</h3></div>'+paid+'</div>'})()),
+    A.map(function(a){var lt=a.days>30,sz=10+Math.round(a.o/mxo*16);return '<div class="wl'+(lt?' lt':'')+'"'+cdA({t:a.n,rows:[["Open balance",usd(a.o)],["Oldest invoice",_pl(a.days,"day")],["Paid this quarter",usd(a.paid)]],note:lt?"Past terms. A statement for this account is ready to send in one tap.":"Inside terms."})+'><div class="wln"><b>'+esc(a.n)+'</b></div><div class="wlt"><u style="left:46.2%"></u><i style="width:'+Math.min(100,a.days/65*100).toFixed(1)+'%"></i><s style="left:'+Math.min(100,a.days/65*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px"></s></div><div class="wlv"><b>'+usd(a.o)+'</b><span>'+_pl(a.days,"day")+'</span></div></div>'}).join("")+'</div><div class="cardw pn" style="margin-top:1.4vh"><div class="hrow"><h3 class="hd">Paid most this quarter</h3></div>'+paid+'</div>'})()),
   ["Who should get a statement today?","<b>"+late.length+"</b> accounts have an invoice past the 30-day terms, <b>"+usd(late.reduce(function(a,x){return a+old(x)},0))+"</b> together. Sending statements to them first brings in the most."]);}
  });
 
@@ -2670,7 +2671,7 @@ food:["Menu margin","Which dishes sell and which ones pay, plus food and labor a
 prof:["Client balances","What is open with each client, how old it is, and work not billed yet."],
 med:["Claims by payer","What each payer was billed, how fast they pay, and which claims to fix."],
 retail:["Sell-through","What is selling, what is sitting on the shelf, and the cash in it."],
-whole:["Store balances","What is open with each store, how old it is, and who paid this quarter."],
+whole:["Store balances",""],
 truck:["Tuition by family","Each family’s plan, monthly tuition and open balance."],
 mfg:["Deals by dealer","Every lease signed, the commission on it, and whether the dealer paid."],
 salon:["Today's chairs","Who is booked, where the gaps are, and how many clients rebook."],
@@ -3115,9 +3116,8 @@ if(L){var ld=r.w.splice(L.i,1)[0];ld[1]=L.s;if(L.amt)ld[2]=L.amt;if(L.cap)ld.cap
 r.m.forEach(function(x){x[1]=x[1].replace("is past due","is still open").replace("are past due","are still open").replace(" and past due","")});
 /* The wholesale screens are one set of orders, stock and deliveries (WH below). Balances have their own tab, so they are not repeated here. */
 if(k==="whole"&&XP.whole){var o1=r.w[0],sp0=r.w[3],St=XP.whole.A,wh=r.wh=makeWH(St,o1[0],sp0[0]);
- r.w=[whCard(wh,wh.o[0]),whCard(wh,wh.o[1]),whDel(wh.del[0]),sp0];
- r.t="Today's orders";r.s="Orders to check, what ships today, and your cash for the next four weeks.";r.wL="Orders to check";r.fL="Shipping today";
- r.m=r.m.filter(function(x){return x[0]===wh.o[0].s||x[0]===St[0].n});r.m.splice(1,0,[wh.o[1].s,"Got your order. The orange juice and 8 cases of napkins ship today. The other 4 cases come on the next delivery.",0,"Gmail"])}
+ wh.sp.a=sp0[2]||450;r.w=wh.o.slice(0,3).map(function(o){return whCard(wh,o)});
+ r.t="Today's orders";r.m=[]}
 return r}
 function bookTag(s){s=s||"";var M=[[/A\/R|clears|payment|customers owe/i,"Owed to you"],[/liability/i,"Deposit held"],[/A\/P|what you owe/i,"Bills to pay"],[/inventory|stock|balance sheet/i,"Inventory"],[/job cost|actual cost|cost posts|redo cost|food cost|prime cost|margin/i,"Job cost"],[/contract|lease|recurring|retainer|renewal/i,"Contract"],[/owner statement/i,"Owner statement"],[/pledge/i,"Pledges"],[/income|sales/i,"Income"]];for(var i=0;i<M.length;i++)if(M[i][0].test(s))return "→ "+M[i][1];return "→ Books"}
 function msgAmt(c,m){var who=m[0].replace(/'s .*/,"").split(/[ ·]/)[0].toLowerCase();for(var i=0;i<c.w.length;i++){if(c.w[i][0].toLowerCase().indexOf(who)===0&&c.w[i].cash)return c.w[i][2]}return 0}
@@ -3128,7 +3128,7 @@ var QSTRIP={salon:1,auto:1,truck:1,re:1,land:1,roof:1,fence:1,food:1,nonprofit:1
    balance; checking a delivery in adds the cases and takes anything missing off the supplier's next payment. Nothing is kept twice. */
 function makeWH(St,mo,sq){var pe=St.filter(function(a){return a.n!==mo&&a.n!==sq&&a.days<=30})[0].n,br=St.filter(function(a){return a.n!==mo&&a.n!==sq&&a.n!==pe&&a.days<=30})[0]||St[1],
  it=[["Spring water",310,48,31],["Potato chips",180,54,38],["Paper cups",64,78,55],["Orange juice",96,44,31],["Napkins",8,36,24],["Paper towels",12,62,45],["Iced tea",142,40,28],["Ground coffee",38,96,71],["Trash bags",57,62,44]].map(function(x){return {n:x[0],on:x[1],p:x[2],c:x[3],log:[["Shelf count",x[1],-2]]}});
- return {it:it,inv:10482,o:[{id:0,s:mo,src:"Order came in by email",st:"check",l:[[0,40],[1,25],[2,10]]},{id:1,s:pe,src:"Order came in by email",st:"check",l:[[3,20],[4,12]]},{id:2,s:br.n,src:"Phoned in yesterday",st:"pack",l:[[6,24],[7,6]]},{id:3,s:St[0].n,src:"On hold until the last invoice is paid",st:"hold",l:[[0,30],[8,10]]}],
+ return {it:it,inv:10482,sp:{s:sq,a:450},o:[{id:0,s:mo,src:"Emailed at 7:12 this morning",st:"check",l:[[0,40],[1,25],[2,10]]},{id:1,s:pe,src:"Emailed last night",st:"check",l:[[3,20],[4,12]]},{id:2,s:br.n,src:"Phoned in yesterday",st:"pack",l:[[6,24],[7,6]]},{id:3,s:St[0].n,src:"Waiting on the last invoice",st:"hold",l:[[0,30],[8,10]]}],
   del:[{id:0,sup:"Snack and paper supplier",w:0,l:[[5,50]],hint:[44]},{id:1,sup:"Snack and paper supplier",w:1,l:[[4,60],[2,40]]}]}}
 function whNow(){return qdata().c.wh}
 function whCs(n){return n+(n===1?" case":" cases")}
@@ -3138,9 +3138,7 @@ function whShort(W,o){var f=whFit(W,o);return o.l.reduce(function(t,x,i){return 
 function whHeld(W,i){return W.o.reduce(function(t,o){return t+(o.st==="ship"?0:o.l.reduce(function(a,x){return a+(x[0]===i?x[1]:0)},0))},0)}
 function whDue(W,i){return W.del.reduce(function(t,d){return t+(d.in?0:d.l.reduce(function(a,x){return a+(x[0]===i?x[1]:0)},0))},0)}
 function whSum(W,o){return o.st==="ship"?o.l.map(function(x,i){return o.q[i]?whCs(o.q[i])+" "+W.it[x[0]].n.toLowerCase():""}).filter(Boolean).join(", "):o.l.map(function(x){return whCs(x[1])+" "+W.it[x[0]].n.toLowerCase()}).join(", ")}
-function whCard(W,o){var f=whFit(W,o),sh=whShort(W,o),c=[o.s,o.src+(sh?", "+whCs(sh)+" short":""),whAmt(W,o,f),"Order email",o.l.map(function(x,i){var t=W.it[x[0]];return [t.n,(f[i]<x[1]?f[i]+" of ":"")+whCs(x[1])+", "+usd(f[i]*t.p)]}),"Goes to packing. The invoice is made from what ships."];
- c.cap=sh?"ready to ship":"order value";c.cash=0;c.bt="Sales";c.oid=o.id;c.done="Order checked. It is ready to pack.";c.lines=o.l.map(function(x,i){var t=W.it[x[0]];return [whCs(f[i]),t.n+(f[i]<x[1]?", "+x[1]+" ordered":""),f[i]*t.p]});return c}
-function whDel(D){var W=null,c=["Paper towels delivery","50 cases on the bill, count them in",0,"QuickBooks",[["Supplier",D.sup],["On the bill","50 cases"]],"Adds to stock. Anything missing comes off the supplier bill."];c.cap="";c.cash=0;c.bt="Stock and bills";c.did=D.id;return c}
+function whCard(W,o){var c=[o.s,o.src,whAmt(W,o,whFit(W,o)),"Order email",[],""];c.cap="";c.cash=0;return c}
 function whStep(k,v,mx){return '<div class="wxs"><button type="button" data-wxd="-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="0"'+(mx!=null?' max="'+mx+'"':'')+' value="'+v+'" data-wxq="'+k+'"><button type="button" data-wxd="1" aria-label="One more">+</button></div>'}
 function whRow(n,sub,k,v,mx){return '<div class="wxr"><div><b>'+esc(n)+'</b><small>'+sub+'</small></div>'+whStep(k,v,mx)+'</div>'}
 function whVals(){return [].map.call($("dbody").querySelectorAll("[data-wxq]"),function(e){return Math.max(0,Math.min(parseInt(e.value,10)||0,e.max===""?9999:+e.max))})}
@@ -3148,71 +3146,79 @@ function whPack(id){var W=whNow(),o=W.o[id];state.wx={k:"pack",id:id};
  drawer("Pack for "+o.s,'<p class="note2">'+(o.st==="hold"?"This one is on hold. Shipping it takes it off hold.":"Count what goes in. Anything short stays on the list for the next delivery.")+'</p>'+o.l.map(function(x,i){var t=W.it[x[0]];return whRow(t.n,whCs(x[1])+" ordered, "+t.on+" in stock",i,Math.min(x[1],t.on),Math.min(x[1],t.on))}).join("")+'<div class="wxf"><div class="wxt" id="wxt"></div><button class="btn wxgo" data-wx="ship">Ship it and send the invoice</button></div>');whTot()}
 function whRecv(id){var W=whNow(),D=W.del[id];state.wx={k:"recv",id:id};
  drawer("Check in the delivery",'<p class="note2">'+esc(D.sup)+". Count what came off the truck.</p>"+D.l.map(function(x,i){var t=W.it[x[0]];return whRow(t.n,whCs(x[1])+" on the bill",i,D.hint?D.hint[i]:x[1],x[1])}).join("")+'<div class="wxf"><div class="wxt" id="wxt"></div><button class="btn wxgo" data-wx="recv">Add to stock</button></div>');whTot()}
-function whNew(){var W=whNow();state.wx={k:"new"};
- drawer("New order",'<label class="wxl">Store<select id="wxstore">'+XP.whole.A.map(function(a){return a.n}).sort().map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</select></label>'+W.it.map(function(t,i){return whRow(t.n,usd(t.p)+" a case, "+Math.max(0,t.on-whHeld(W,i))+" free",i,0)}).join("")+'<div class="wxf"><div class="wxt" id="wxt"></div><button class="btn wxgo" data-wx="new">Save the order</button></div>');whTot()}
+function whNew(id){var W=whNow(),o=id!=null?W.o[id]:null,q={};if(o)o.l.forEach(function(x){q[x[0]]=x[1]});state.wx={k:"new",id:id};
+ var fr=function(i){return Math.max(0,W.it[i].on-whHeld(W,i)+(q[i]||0))},ix=W.it.map(function(t,i){return i}).sort(function(a,b){return (q[b]?1:0)-(q[a]?1:0)||a-b});state.wx.ix=ix;state.wx.fr=fr;
+ drawer(o?o.s:"New order",(o?"":'<label class="wxl">Store<select id="wxstore">'+XP.whole.A.map(function(a){return a.n}).sort().map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</select></label>')+ix.map(function(i){var t=W.it[i];return whRow(t.n,usd(t.p)+", "+fr(i)+" free",i,q[i]||0)}).join("")+'<div class="wxf"><div class="wxt" id="wxt"></div><button class="btn wxgo" data-wx="new">'+(o?"Save the change":"Save the order")+'</button></div>');whTot()}
 function whTot(){var W=whNow(),x=state.wx,v=whVals(),e=$("wxt"),L=function(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>'};if(!e||!x)return;
  if(x.k==="pack"){var o=W.o[x.id],sh=o.l.reduce(function(t,l,i){return t+l[1]-v[i]},0);e.innerHTML=(sh?L("Short, stays on the list",whCs(sh)):"")+L("Invoice",usd(whAmt(W,o,v)))}
  if(x.k==="recv"){var D=W.del[x.id],ms=0,cr=0;D.l.forEach(function(l,i){ms+=l[1]-v[i];cr+=(l[1]-v[i])*W.it[l[0]].c});e.innerHTML=ms?L("Missing",whCs(ms))+L("Comes off the supplier bill",usd(cr)):L("Matches the bill",whCs(v.reduce(function(a,b){return a+b},0)))}
- if(x.k==="new"){var am=0,sho=0;v.forEach(function(q,i){am+=q*W.it[i].p;sho+=Math.max(0,q-Math.max(0,W.it[i].on-whHeld(W,i)))});e.innerHTML=(sho?L("Not in stock yet",whCs(sho)):"")+L("Order total",usd(am))}
+ if(x.k==="new"){var am=0,sho=0;v.forEach(function(q,n){var i=x.ix[n];am+=q*W.it[i].p;sho+=Math.max(0,q-x.fr(i))});e.innerHTML=(sho?L("Not in stock yet",whCs(sho)):"")+L("Order total",usd(am))}
  var g=$("dbody").querySelector(".wxgo");if(g)g.disabled=x.k!=="recv"&&!v.some(function(q){return q>0})}
 function whDone(msg){state.wx=null;closeOverlays();whSync();rerender();try{navCounts()}catch(e){}toast(msg);bump()}
-/* The cards on the opening screen are rebuilt from the orders, so a delivery that comes in clears the short. */
-function whSync(){var Q=qdata(),W=Q.c.wh;Q.c.w=Q.c.w.map(function(x,i){if(x.oid==null)return x;var o=W.o[x.oid];return o.st==="check"?whCard(W,o):x})}
+function whSync(){var Q=qdata(),W=Q.c.wh;Q.c.w=W.o.filter(function(o){return o.st==="check"||o.st==="pack"}).slice(0,3).map(function(o){return whCard(W,o)})}
 function whShip(){var W=whNow(),o=W.o[state.wx.id],v=whVals(),am=whAmt(W,o,v),left=[],a=XP.whole.A.filter(function(z){return z.n===o.s})[0],no=W.inv++;
  o.l.forEach(function(x,i){var t=W.it[x[0]];if(v[i]){t.on-=v[i];t.log.push(["Shipped to "+o.s,-v[i],0])}if(v[i]<x[1])left.push([x[0],x[1]-v[i]])});
  o.q=v;o.st="ship";o.inv=no;o.amt=am;if(left.length)W.o.push({id:W.o.length,s:o.s,src:"Still to come from invoice "+no,st:"pack",l:left});
  if(a){a.o+=am;a.nw=(a.nw||0)+am;XP.whole.draw()}
- whDone("Invoice "+no+" for "+usd(am)+" is on "+o.s+"'s balance. Sample only.")}
-function whIn(){var W=whNow(),D=W.del[state.wx.id],v=whVals(),cr=0,got=0,bl=0,Q=qdata(),c=state.d.cash;
- D.l.forEach(function(l,i){var t=W.it[l[0]];t.on+=v[i];got+=v[i];bl+=l[1];if(v[i])t.log.push(["Delivery, "+D.sup.toLowerCase(),v[i],0]);cr+=(l[1]-v[i])*t.c});
+ whDone("Invoice "+no+" for "+usd(am)+" is on "+o.s+"'s balance.")}
+function whIn(){var W=whNow(),D=W.del[state.wx.id],v=whVals(),cr=0,got=0,c=state.d.cash;
+ D.l.forEach(function(l,i){var t=W.it[l[0]];t.on+=v[i];got+=v[i];if(v[i])t.log.push(["Delivery, "+D.sup.toLowerCase(),v[i],0]);cr+=(l[1]-v[i])*t.c});
  D.in=v;D.cr=cr;if(cr){var pay=c.ahead.filter(function(b){return b[0]===D.sup})[0];if(pay)pay[2]-=cr;c.bills=c.ahead.filter(function(b){return b[3]<=14}).map(function(b){return b.slice(0,3)})}
- Q.c.w.forEach(function(x,i){if(x.did===D.id){x[1]=got+" of the "+bl+" cases came in";x[2]=cr;x.cap=cr?"off the bill":"";Q.g[i]="ok"}});
- whDone(whCs(got)+" added to stock."+(cr?" "+usd(cr)+" comes off the supplier's next bill.":"")+" Sample only.")}
-function whAdd(){var W=whNow(),l=[],n=$("wxstore").value;whVals().forEach(function(q,i){if(q)l.push([i,q])});if(!l.length)return;var o={id:W.o.length,s:n,src:"Entered just now",st:"pack",l:l};W.o.push(o);whDone("Order saved for "+n+", ready to pack. Sample only.")}
-function whLine(W,o){var sh=o.st==="ship"?0:whShort(W,o),none=o.st!=="ship"&&!whFit(W,o).some(function(q){return q>0}),bt=o.st==="check"?'<button data-wxok="'+o.id+'">Looks right</button>':o.st==="ship"?'<em>Invoice '+o.inv+'</em>':none?'<em>Waiting on delivery</em>':'<button data-wxp="'+o.id+'">'+(o.st==="hold"?"Release":"Pack")+'</button>';
- return '<div class="wxo'+(o.st==="ship"?" dn":"")+'"><div><b>'+esc(o.s)+'</b><p>'+esc(whSum(W,o))+'</p><small>'+esc(o.st==="ship"?"Shipped today":o.src+(sh&&!none?", "+whCs(sh)+" short":""))+'</small></div><strong>'+usd(o.st==="ship"?o.amt:whAmt(W,o))+'</strong><span>'+bt+'</span></div>'}
-PAGE[20]=function(){var W=whNow(),G=[["To check","check"],["To pack","pack"],["On hold","hold"],["Shipped today","ship"]];
- return head("Orders","Every order, from the email or the phone call to the invoice.",'<button class="btn wxnew" data-wx="open">New order</button>')+G.map(function(g){var L=W.o.filter(function(o){return o.st===g[1]});return L.length?'<div class="cardw pn wxp"><div class="hrow"><h3 class="hd">'+g[0]+'</h3><span class="lab">'+usd(L.reduce(function(t,o){return t+(o.st==="ship"?o.amt:whAmt(W,o))},0))+'</span></div>'+L.map(function(o){return whLine(W,o)}).join("")+'</div>':""}).join("")};
-PAGE[21]=function(){var W=whNow(),t0=new Date(),day=function(n){return n?fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n)):"This morning"};
- return head("Stock","What is on the shelf, what is spoken for, and what is on the way.")+'<div class="cardw pn wxp"><div class="hrow"><h3 class="hd">Deliveries</h3></div>'+W.del.map(function(D){return '<div class="wxo'+(D.in?" dn":"")+'"><div><b>'+esc(D.sup)+'</b><p>'+D.l.map(function(x,i){return (D.in&&D.in[i]<x[1]?D.in[i]+" of ":"")+whCs(x[1])+" "+W.it[x[0]].n.toLowerCase()}).join(", ")+'</p><small>'+(D.in?"In stock"+(D.cr?", "+usd(D.cr)+" off the bill":""):day(D.w))+'</small></div><strong>'+usd(D.l.reduce(function(t,x,i){return t+(D.in?D.in[i]:x[1])*W.it[x[0]].c},0))+'</strong><span>'+(D.in?'<em>Checked in</em>':'<button data-wxr="'+D.id+'">Check it in</button>')+'</span></div>'}).join("")+'</div>'+
- '<div class="cardw pn wxp"><div class="hrow"><h3 class="hd">On the shelf</h3><span class="lab">'+usd(W.it.reduce(function(t,x){return t+x.on*x.c},0))+' at cost</span></div><div class="wxi hdr"><b>Item</b><span>In stock</span><span>On orders</span><span>Free to sell</span><span>On the way</span></div>'+
- W.it.map(function(x,i){var h=whHeld(W,i),f=x.on-h,w=whDue(W,i);return '<button type="button" class="wxi" data-wxi="'+i+'"><b>'+esc(x.n)+'</b><span data-l="In stock">'+x.on+'</span><span data-l="On orders">'+h+'</span><span data-l="Free" class="'+(f<=0?"lo":"")+'">'+(f<0?"Short "+(-f):f)+'</span><span data-l="On the way">'+(w||"")+'</span></button>'}).join("")+'</div>'};
+ whDone(whCs(got)+" added to stock."+(cr?" "+usd(cr)+" comes off the supplier's next bill.":""))}
+function whAdd(){var W=whNow(),l=[],x=state.wx,n;whVals().forEach(function(q,i){if(q)l.push([x.ix[i],q])});if(!l.length)return;
+ if(x.id!=null){W.o[x.id].l=l;whDone(W.o[x.id].s+"'s order is changed.");return}
+ n=$("wxstore").value;W.o.push({id:W.o.length,s:n,src:"Taken just now",st:"pack",l:l});whDone(n+" is ready to pack.")}
+function whLine(W,o){var sh=o.st==="ship"?0:whShort(W,o),none=o.st!=="ship"&&!whFit(W,o).some(function(q){return q>0}),bt=o.st==="check"?'<button data-wxok="'+o.id+'">OK to pack</button>':o.st==="ship"||none?"":'<button data-wxp="'+o.id+'">'+(o.st==="hold"?"Pack anyway":"Pack")+'</button>';
+ return '<div class="wxo'+(o.st==="ship"?" dn":"")+'"><div><b>'+esc(o.s)+'</b><p>'+esc(whSum(W,o))+'</p><small>'+esc(o.st==="ship"?"Invoice "+o.inv:none?"Waiting on the delivery":o.src+(sh?", "+sh+" short":""))+'</small></div><strong>'+usd(o.st==="ship"?o.amt:whAmt(W,o,none?null:whFit(W,o)))+'</strong><span>'+bt+'</span></div>'}
+PAGE[20]=function(){var W=whNow();
+ return '<div class="wxh"><h2 class="pt">Orders</h2><button class="btn wxnew" data-wx="open">New order</button></div><div class="wxc">'+[["New","check"],["To pack","pack"],["On hold","hold"],["Shipped today","ship"]].map(function(g){var L=W.o.filter(function(o){return o.st===g[1]});return L.length?'<h3 class="wth">'+g[0]+'</h3>'+L.map(function(o){return whLine(W,o)}).join(""):""}).join("")+'</div>'};
+/* Each bar is the cases on the shelf: the pale part is already on somebody's order, the bright part can still be sold. */
+PAGE[21]=function(){var W=whNow(),mx=Math.max.apply(null,W.it.map(function(x){return x.on}));
+ return '<div class="wxh"><h2 class="pt">Stock</h2></div><div class="wxc"><h3 class="wth">Deliveries</h3>'+W.del.map(whDLine).join("")+'<h3 class="wth">On the shelf</h3>'+
+ W.it.map(function(x,i){var h=whHeld(W,i),f=x.on-h,w=whDue(W,i),hs=Math.min(h,x.on);return '<button type="button" class="wxi" data-wxi="'+i+'"><b>'+esc(x.n)+'</b><span class="wbar"><i style="width:'+(f>0?f/mx*100:0).toFixed(1)+'%"></i><u style="width:'+(hs/mx*100).toFixed(1)+'%"></u></span><strong>'+(f<0?(-f)+" short":f+" free")+'</strong><small>'+[h?h+" on orders":"",w?w+" coming in":""].filter(Boolean).join(", ")+'</small></button>'}).join("")+'</div>'};
 document.addEventListener("click",function(e){var t=e.target,x;if(!t.closest||state.ind!=="whole")return;
  if((x=t.closest("[data-wxd]"))){var n=x.parentElement.querySelector("input"),v=(parseInt(n.value,10)||0)+ +x.getAttribute("data-wxd");n.value=Math.max(0,n.max===""?v:Math.min(v,+n.max));whTot();return}
  if((x=t.closest("[data-wxp]"))){e.stopImmediatePropagation();whPack(+x.getAttribute("data-wxp"));return}
  if((x=t.closest("[data-wxr]"))){e.stopImmediatePropagation();whRecv(+x.getAttribute("data-wxr"));return}
- if((x=t.closest("[data-wxok]"))){var Q=qdata(),id=+x.getAttribute("data-wxok");Q.c.w.forEach(function(w,i){if(w.oid===id)Q.g[i]="ok"});Q.c.wh.o[id].st="pack";whDone("Order checked. It is ready to pack.");return}
+ if((x=t.closest("[data-wxok]"))){var oo=whNow().o[+x.getAttribute("data-wxok")];oo.st="pack";whDone(oo.s+" is ready to pack.");return}
+ if((x=t.closest("[data-wxe]"))){whNew(+x.getAttribute("data-wxe"));return}
+ if((x=t.closest("[data-wxf]"))){var Qx=qdata(),fk=x.getAttribute("data-wxf"),on=!Qx.ex[fk];Qx.ex[fk]=on;x.setAttribute("aria-expanded",on);x.parentElement.classList.toggle("op",on);bump();return}
  if((x=t.closest("[data-wxi]"))){var W=whNow(),it=W.it[+x.getAttribute("data-wxi")],t0=new Date();drawer(it.n,'<table class="tb"><tbody>'+it.log.slice().reverse().map(function(l){return '<tr><td>'+esc(l[0])+'<br><small>'+(l[2]?fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+l[2])):"Today")+'</small></td><td>'+(l[2]?l[1]:(l[1]>0?"+":"−")+Math.abs(l[1]))+'</td></tr>'}).join("")+'<tr><td><b>In stock now</b></td><td><b>'+it.on+'</b></td></tr></tbody></table><p class="note2" style="margin-top:1.4vh">Sells at '+usd(it.p)+' a case, costs '+usd(it.c)+'.</p>');bump();return}
- if((x=t.closest("[data-wx]"))){var k=x.getAttribute("data-wx");if(x.disabled)return;if(k==="open")whNew();if(k==="ship")whShip();if(k==="recv")whIn();if(k==="new")whAdd()}
+ if((x=t.closest("[data-wx]"))){var k=x.getAttribute("data-wx");if(x.disabled)return;if(k==="open")whNew();if(k==="ship")whShip();if(k==="recv")whIn();if(k==="new")whAdd();if(k==="sp"){var sp=whNow().sp;drawer("To "+sp.s,'<div class="thread"><div class="bub out" style="max-width:100%">Thanks for the payment. It came in '+usd(sp.a)+' under the invoice. Was something missing from the order?</div></div><div class="wxf"><button class="btn wxgo" data-wx="spgo">Send</button></div>')}if(k==="spgo"){whNow().sp.done=1;whDone("Sent to "+whNow().sp.s+".")}}
 },true);
 document.addEventListener("input",function(e){if(state.ind==="whole"&&e.target.hasAttribute&&e.target.hasAttribute("data-wxq"))whTot()});
-/* Wholesale only: what is in the bank, what has to go out and when, what is coming in, what that leaves. */
-function cashAhead(d,Q){var c=d.cash,out=c.ahead.reduce(function(s,b){return s+b[2]},0),wk=[[],[],[],[]],t0=new Date();
+/* The day on one screen: what needs doing on the left, the money on the right. No boxes except the order being looked at. */
+function whToday(d){var Q=qdata(),W=Q.c.wh,ex=Q.ex||(Q.ex={}),c=d.cash,t0=new Date(),day=function(n){return fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n))},
+ out=c.ahead.reduce(function(s,b){return s+b[2]},0),wk=[[],[],[],[]],sum=function(w){return usd(w.reduce(function(s,b){return s+b[2]},0))},of=function(k){return W.o.filter(function(o){return o.st===k})},
+ sec=function(t,rows){return rows?'<h3 class="wth">'+t+'</h3>'+rows:""},pr=function(a,b,cl){return '<div class="wtp'+(cl||"")+'"><span>'+a+'</span><b>'+b+'</b></div>'},nw=of("check"),dl=W.del.filter(function(D){return !D.in&&!D.w});
  c.ahead.forEach(function(b){wk[Math.min(3,Math.floor(b[3]/7))].push(b)});
- var day=function(n){return fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n))},inn=c.arTotal,ln=function(cl,a,b,v,x){return '<div class="cal'+cl+'"><span>'+a+(b?'<small'+(x?' class="x"':'')+'>'+b+'</small>':'')+'</span><b>'+v+'</b></div>'};
- return ['<div class="qc cash1"><h4>Your cash, next 4 weeks</h4><div class="cardw pn">'+ln(" big","In the bank today","",usd(c.bal))+ln("","Coming in","From open invoices","+ "+usd(inn))+ln("","Going out","Suppliers, payroll and other bills","− "+usd(out),1)+ln(" end","Left on "+day(27),"With those invoices in, before new orders",usd(c.bal+inn-out))+'</div></div>',
-  '<div class="qc cash2'+(Q.ex.pay?" op":"")+'"><button type="button" class="fb" data-fold="pay" aria-expanded="'+!!Q.ex.pay+'" aria-label="Payments due"></button><h4>Payments due<span class="phs">'+usd(wk[0].reduce(function(s,b){return s+b[2]},0))+' this week</span></h4><div class="cardw pn">'+wk.map(function(w,i){if(!w.length)return "";return '<div class="cawk"><span>'+(i?day(i*7)+" to "+day(i*7+6):"Next 7 days")+'</span><b>'+usd(w.reduce(function(s,b){return s+b[2]},0))+'</b></div>'+w.map(function(b){return '<div class="capay"><i>'+b[1]+'</i><span>'+esc(b[0])+'</span><b>'+usd(b[2])+'</b></div>'}).join("")}).join("")+'</div></div>']}
-PAGE[15]=function(d){var Q=qdata(),c=Q.c,ex=Q.ex||(Q.ex={}),fb=function(k,n){return oc?'<button type="button" class="fb" data-fold="'+k+'" aria-expanded="'+!!ex[k]+'" aria-label="'+esc(n)+'"></button>':''},src=QSRC[state.ind]||QSRC.other,
+ return '<h2 class="pt wtd">'+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][t0.getDay()]+", "+FULLM[t0.getMonth()]+" "+t0.getDate()+'</h2><div class="wt"><section class="wtm"><h3 class="sr">Cash</h3><div class="wtb"><b>'+usd(c.bal)+'</b><span>in the bank</span></div>'+pr("Open invoices, coming in",usd(c.arTotal))+pr("Bills to pay by "+day(27),usd(out))+pr("Leaves you",usd(c.bal+c.arTotal-out)," end")+
+  '<div class="wtf'+(ex.pay?" op":"")+'"><button type="button" class="fb" data-wxf="pay" aria-expanded="'+!!ex.pay+'" aria-label="Bills to pay"></button><h3 class="wth">Bills to pay<i>'+sum(wk[0])+' this week</i></h3><div class="wtl">'+wk.map(function(w,i){return w.length?'<p><span>'+(i?day(i*7)+" to "+day(i*7+6):"This week")+'</span><span>'+sum(w)+'</span></p>'+w.map(function(b){return '<div><i>'+b[1]+'</i><span>'+esc(b[0])+'</span><b>'+usd(b[2])+'</b></div>'}).join(""):""}).join("")+'</div></div></section><section class="wtw">'+
+  sec(nw.length?nw.length+(nw.length===1?" new order":" new orders"):"",nw.map(function(o){return whOpen(W,o,ex)}).join(""))+
+  sec("To pack",of("pack").map(function(o){return whLine(W,o)}).join(""))+sec("Delivery to count in",dl.map(whDLine).join(""))+
+  sec("On hold",of("hold").map(function(o){return whLine(W,o)}).join(""))+sec("Paid short",W.sp.done?"":'<div class="wxo"><div><b>'+esc(W.sp.s)+'</b><p>'+usd(W.sp.a)+' under the last invoice</p></div><strong></strong><span><button data-wx="sp">Write to them</button></span></div>')+
+  sec("Shipped today",of("ship").map(function(o){return whLine(W,o)}).join(""))+'</section></div>'}
+function whOpen(W,o,ex){var f=whFit(W,o),sh=whShort(W,o),k="o"+o.id;return '<div class="qw wo'+(ex[k]?" op":"")+'"><button type="button" class="fb" data-wxf="'+k+'" aria-expanded="'+!!ex[k]+'" aria-label="'+esc(o.s)+'"></button><div class="qt"><b>'+esc(o.s)+'</b><strong>'+usd(whAmt(W,o,f))+'</strong></div><p>'+esc(o.src)+(sh?", "+sh+" short":"")+'</p><div class="qln">'+o.l.map(function(x,i){var t=W.it[x[0]];return '<span>'+whCs(x[1])+'</span><b>'+esc(t.n)+(f[i]<x[1]?'<small>only '+f[i]+' in stock</small>':'')+'</b><em>'+usd(f[i]*t.p)+'</em>'}).join("")+'</div><div class="wob"><button class="pri" data-wxok="'+o.id+'">OK to pack</button><button data-wxe="'+o.id+'">Change it</button></div></div>'}
+function whDLine(D){var W=whNow(),t0=new Date();return '<div class="wxo'+(D.in?" dn":"")+'"><div><b>'+esc(D.l.map(function(x,i){return whCs(D.in?D.in[i]:x[1])+" "+W.it[x[0]].n.toLowerCase()}).join(", "))+'</b><p>'+esc(D.sup)+", "+(D.in?"counted in"+(D.cr?", "+usd(D.cr)+" off the bill":""):D.w?"tomorrow":"here since this morning")+'</p></div><strong>'+usd(D.l.reduce(function(t,x,i){return t+(D.in?D.in[i]:x[1])*W.it[x[0]].c},0))+'</strong><span>'+(D.in?"":'<button data-wxr="'+D.id+'">Count it in</button>')+'</span></div>'}
+PAGE[15]=function(d){if(state.ind==="whole")return whToday(d);var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
  tot=c.w.reduce(function(s,x){return s+(x.cash?x[2]:0)},0),onw=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?msgAmt(c,m):0)},0),srt=Object.keys(Q.g).length,snt=Object.keys(Q.sent).length,moved=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?c.w[i]?c.w[i][2]:0:0)},0);
- var oc=state.ind==="whole"&&d.cash&&d.cash.ahead?cashAhead(d,Q):null;
- var qs='<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>';
- var h='<div class="qh"><div><h2 class="pt">'+esc(oc?"Today's orders and cash":c.t)+'</h2><div class="psub">'+esc(c.s)+'</div></div>'+
-  (oc?'':'<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div>')+'</div>'+
-  (oc?'':qs)+
-  '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+(oc?" ocash":"")+'">'+(oc?oc[0]+oc[1]:"")+'<div class="qc'+(oc?" ord":"")+'"><h4>'+esc(c.wL)+'<small>'+(oc?c.w.filter(function(x,i){return !Q.g[i]}).length:c.w.length)+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
- c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+(ex[i]?" op":"")+'" data-qw="'+i+'">'+fb(i,x[0])+'<div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+(oc&&g?'<span class="phs">'+(g==="ok"?" ✓":", flagged")+'</span>':'')+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+(typeof l[2]==="number"?usd(l[2]):esc(l[2]))+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span>'+(x.did!=null?(Q.c.wh.del[x.did].in?'<em class="wxin">In stock ✓</em>':'<button data-wxr="'+x.did+'">Check it in</button>'):'<button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button>')+'</span></div></div>'});
- h+='</div><div class="qc'+(oc?" shp"+(ex.shp?" op":""):"")+'">'+fb("shp",c.fL)+'<h4>'+esc(c.fL)+'<small>'+(oc?Q.c.wh.o.filter(function(o){return o.st==="pack"&&whFit(Q.c.wh,o).some(function(q){return q>0})}).length:c.f.length)+'</small></h4>';
- if(oc)h+='<div class="cardw pn wxp">'+(Q.c.wh.o.filter(function(o){return o.st!=="check"}).map(function(o){return whLine(Q.c.wh,o)}).join(""))+'</div>';else c.f.forEach(function(x,i){h+='<div class="qo" data-qo="'+i+'"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><i>'+esc(x[2])+'</i></div>'});
- h+='</div><div class="qc'+(oc?" snd"+(ex.snd?" op":""):"")+'">'+fb("snd",c.mL)+'<h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
+ var h='<div class="qh"><div><h2 class="pt">'+esc(c.t)+'</h2><div class="psub">'+esc(c.s)+'</div></div>'+
+  '<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div></div>'+
+  '<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>'+
+  '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+'"><div class="qc"><h4>'+esc(c.wL)+'<small>'+c.w.length+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
+ c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+'" data-qw="'+i+'"><div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+(typeof l[2]==="number"?usd(l[2]):esc(l[2]))+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
+ h+='</div><div class="qc"><h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
+ c.f.forEach(function(x,i){h+='<div class="qo" data-qo="'+i+'"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><i>'+esc(x[2])+'</i></div>'});
+ h+='</div><div class="qc"><h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
  c.m.forEach(function(x,i){var s=Q.sent[i];h+='<div class="qm'+(s?" sent":"")+'"><div class="qt"><b>To: '+esc(x[0])+'</b><i>'+esc(x[3])+'</i></div><p>'+esc(x[1])+'</p><div class="qb">'+(s?'<span>Sent ✓</span>':'<button data-qcopy="'+i+'">Copy</button><button class="go" data-qsend="'+i+'">Send</button>')+'</div></div>'});
- return h+'</div></div>'+(oc?qs:'')+'<p class="note2 qnote">Sample data. In your portal these come from your own tools, and nothing goes out until you tap Send.</p>'};
+ return h+'</div></div><p class="note2 qnote">Sample data. In your portal these come from your own tools, and nothing goes out until you tap Send.</p>'};
 /* The phone menu (wholesale): opens under the top line, closes once a screen or a button in it is picked. */
 document.addEventListener("click",function(e){var t=e.target,d=$("s-dash");if(!t.closest||!d)return;var b=t.closest("#phm"),on=b?!d.classList.contains("mo"):d.classList.contains("mo")&&!t.closest("#nav button,.topbar button,.topbar a,#page");d.classList.toggle("mo",on);$("phm").setAttribute("aria-expanded",on);$("phm").textContent=on?"Close":"Menu";if(t.closest("#nav button")&&innerWidth<=760){d.scrollTop=0;scrollTo(0,0);document.querySelector(".main").scrollTop=0}});
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||state.page!==15)return;var x,Q=state.qd;if(!Q)return;
  if((x=t.closest("[data-fold]"))){var fk=x.getAttribute("data-fold"),on=!Q.ex[fk];Q.ex[fk]=on;x.setAttribute("aria-expanded",on);x.parentElement.classList.toggle("op",on);bump();return}
  if(t.closest("[data-qchg]")){openChange();return}
  if(t.closest("[data-qreq]")){reqDrawer();bump();return}
- if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];else if(Q.ex)Q.ex[p[0]]=false;var wo=Q.c.w[p[0]].oid;if(wo!=null){var oo=Q.c.wh.o[wo];if(oo.st!=="ship")oo.st=Q.g[p[0]]==="ok"?"pack":Q.g[p[0]]==="no"?"check":"check";else Q.g[p[0]]="ok"}rerender();try{navCounts()}catch(er){};if(Q.g[p[0]]==="ok"&&Q.c.w[p[0]].done)toast(Q.c.w[p[0]].done+" Sample only.");bump();return}
+ if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];rerender();if(Q.g[p[0]]==="ok"&&Q.c.w[p[0]].done)toast(Q.c.w[p[0]].done+" Sample only.");bump();return}
  if((x=t.closest("[data-qsend]"))){var i=+x.getAttribute("data-qsend"),m=Q.c.m[i];Q.sent[i]=1;rerender();bump();var am=m[2]?msgAmt(Q.c,m):0;
   try{toast(am?usd(am)+" marked as asked for. Demo only, nothing went out.":"Marked as sent. Demo only, nothing went out.")}catch(er){}return}
  if((x=t.closest("[data-qcopy]"))){var mm=Q.c.m[+x.getAttribute("data-qcopy")];try{var _cp=navigator.clipboard.writeText(mm[1]);if(_cp&&_cp.catch)_cp.catch(function(){})}catch(er){}x.textContent="Copied";bump();return}
@@ -3289,7 +3295,7 @@ function booksCheck(){var L=(BCHK[state.ind]||BCHK.other).slice(0,1),now=new Dat
  return '<div class="cardw pn bchk"><div class="hrow"><h3 class="hd">What we caught</h3><span class="lab">Flagged for you</span></div>'+
  '<div class="bcr ok"><span><i>✓</i>Books matched to the bank through '+d+'</span><b></b></div>'+
  L.map(function(x,i){var k=state.ind+'|'+i,ok=(state.appr||{})[k];return '<div class="bcr'+(ok?' done':'')+'"><span><i>•</i>'+esc(x[0])+'</span><b>'+(x[1]?usd(x[1]):"")+'</b><button class="appr" data-appr="'+k+'">'+(ok?'Approved ✓':'Approve fix')+'</button>'+(ok?'<em class="cstamp">Caught. Fixed.</em>':'')+'</div>'}).join("")+'</div>'}
-function navCounts(){var c={};try{c[15]=qdata().c.w.length;if(state.ind==="whole"){c[15]=qdata().c.w.filter(function(x,i){return !qdata().g[i]}).length;c[20]=qdata().c.wh.o.filter(function(o){return o.st==="check"||o.st==="pack"}).length}}catch(e){}try{var st=crmStats();c[7]=st.due;c[10]=st.unread;c[8]=state.crm.deals.filter(function(d){return d.st<4}).length}catch(e){}
+function navCounts(){var c={};try{c[15]=qdata().c.w.length;if(state.ind==="whole")c={};}catch(e){}try{var st=crmStats();c[7]=st.due;c[10]=st.unread;c[8]=state.crm.deals.filter(function(d){return d.st<4}).length}catch(e){}
  [].forEach.call($("nav").children,function(b){var p=parseInt(b.getAttribute("data-p"),10),n=c[p],e=b.querySelector(".nct");if(!n){if(e)e.remove();return}if(!e){e=document.createElement("span");e.className="nct";b.appendChild(e)}if(e.textContent!==String(n))e.textContent=n})}
 document.addEventListener("click",function(){setTimeout(function(){try{if($("s-dash").classList.contains("on"))navCounts()}catch(e){}},60)});
 document.addEventListener("dragstart",function(e){e.preventDefault()});document.addEventListener("gesturestart",function(e){e.preventDefault()});
@@ -3635,15 +3641,15 @@ PAGE[14]=function(d){
   var sigN='<div class="cardw pn ovsig lead" data-pgo="6"><div class="hrow"><h3 class="hd">'+esc(sp.name)+'</h3><span class="sgo">Open '+esc(sp.name.toLowerCase())+'</span></div>',ovT=usd(F.p5.net)+(np?" surplus in ":" profit in ")+mo,
    ovS=(state.ind==="mca"?"On "+usd(F.p5.rev)+" of income from deals. ":"On "+usd(F.p5.rev)+" of "+RW+". ")+usd(d.cash.bal)+" in the bank, "+owed+(state.ind==="mca"?" in missed payments to make up.":np?" in pledges still to come in.":" still to come in.");
   sig=sig.replace(/^<div class="cardw pn ovsig[^>]*><div class="hrow">.*?<\/span><\/div>(?=<div class="ovsv">)/,sigN);
-  return head(ovT,ovS)+sig+
-   '<div class="row2 ovr">'+booksCheck()+'<div class="cardw pn"><div class="hrow"><h3 class="hd">'+esc(qc.t)+'</h3><span class="lab">'+qc.w.length+' to look at, '+qc.m.length+' messages ready</span></div>'+work+'</div></div>'+
-   '<button class="crmstrip" data-sw2="crm"><span class="cs1">'+esc(crmNoun(0))+'</span><span class="cs2"><b>'+usd(s.open)+'</b> in open work, <b>'+s.due+'</b> follow-ups due, <b>'+s.unread+'</b> unread texts</span><span class="cs3">Open '+esc(crmNoun(0).toLowerCase())+'</span></button>'+askCard(owed)+sysCard();
+  return head(ovT,ovS)+(state.ind==="whole"?'':sig)+
+   '<div class="row2 ovr">'+booksCheck()+'<div class="cardw pn"><div class="hrow"><h3 class="hd">'+esc(qc.t)+'</h3><span class="lab">'+(state.ind==="whole"?"":qc.w.length+' to look at, '+qc.m.length+' messages ready')+'</span></div>'+(work||'<p class="note2">Everything is packed.</p>')+'</div></div>'+
+   (state.ind==="whole"?'':'<button class="crmstrip" data-sw2="crm"><span class="cs1">'+esc(crmNoun(0))+'</span><span class="cs2"><b>'+usd(s.open)+'</b> in open work, <b>'+s.due+'</b> follow-ups due, <b>'+s.unread+'</b> unread texts</span><span class="cs3">Open '+esc(crmNoun(0).toLowerCase())+'</span></button>')+askCard(owed)+(state.ind==="whole"?'':sysCard());
 };
 
 var CRMN={med:["Patients","Patient pipeline"],salon:["Clients","Booking pipeline"],nonprofit:["Donors","Giving pipeline"],prof:["Clients","Client pipeline"],re:["Prospects","Leasing pipeline"],truck:["Families","Enrollment pipeline"],mfg:["Customers","Deal pipeline"],whole:["Accounts","Order pipeline"],food:["Customers","Events pipeline"],auto:["Customers","Repair pipeline"],roof:["Customers","Job pipeline"],fence:["Customers","Call pipeline"],gc:["Customers","Job pipeline"],land:["Customers","Job pipeline"],agency:["Clients","Referral pipeline"],mca:["Merchants","Deal pipeline"],therapy:["Patients","Referral pipeline"],aba:["Families","Referral pipeline"],ecom:["Accounts","Wholesale pipeline"],retail:["Customers","Special orders"]};
 function crmNoun(i){var a=CRMN[state.ind]||["Contacts","Pipeline"];return a[i]}
 
-var MODEORD={portal:[14,6,15,4,1],crm:[15,7,8,9,10],all:[14,6,15,8,10,4,1]},MODEWH={portal:[15,20,21,6,14,4,1],all:[15,20,21,6,14,8,10,4,1]},MODELBL={portal:"Financial portal",crm:"Customers and sales",all:"Everything in one place"};
+var MODEORD={portal:[14,6,15,4,1],crm:[15,7,8,9,10],all:[14,6,15,8,10,4,1]},MODEWH={portal:[15,20,21,6,14,4,1]},MODELBL={portal:"Financial portal",crm:"Customers and sales",all:"Everything in one place"};
 state.mode="portal";state.seen={};
 [].forEach.call(document.querySelectorAll("[data-mode]"),function(b){b.onclick=function(){state.mode=b.getAttribute("data-mode");go("industry");bump()}});
 var MSHORT={portal:"the financials",crm:"customers and sales",all:"everything together"},MDESC={portal:"Revenue, profit, cash and reports.",crm:"Follow-ups, pipeline and texts.",all:"Money, customers and work on one Home screen."};
@@ -3851,9 +3857,9 @@ function build(){
   $("sind").textContent=ind.n;
   $("tbl").textContent=state.company+" · "+ind.n;
   $("tbr").textContent="";
-  state.crm=makeCrm();state.th=0;NAMES[7]="Follow-ups";NAMES[8]=crmNoun(1);NAMES[9]=crmNoun(0);NAMES[10]="Messages";NAMES[14]="Overview";NAMES[15]="Today's work";NAMES[20]="Orders";NAMES[21]="Stock";
+  state.crm=makeCrm();state.th=0;NAMES[7]="Follow-ups";NAMES[8]=crmNoun(1);NAMES[9]=crmNoun(0);NAMES[10]="Messages";NAMES[14]="Overview";NAMES[15]="Today's work";if(state.ind==="whole")NAMES[15]="Today";NAMES[20]="Orders";NAMES[21]="Stock";
   var md=state.mode||"portal";$("tbr").textContent="";
-  var _d=new Date(),_y=new Date(_d.getTime()-864e5);$("synctx").textContent="Books matched through "+MONS[_y.getMonth()]+" "+_y.getDate();$("gbtx").textContent="";
+  var _d=new Date(),_y=new Date(_d.getTime()-864e5);if(state.ind==="whole")_y=new Date(_d.getTime()-1728e5);$("feed").innerHTML=state.ind==="whole"?"<b>Feeding this portal</b><span>QuickBooks</span><span>Order email</span>":"";$("synctx").textContent="Books matched through "+MONS[_y.getMonth()]+" "+_y.getDate();$("gbtx").textContent="";
   var nav=$("nav");nav.textContent="";
   var MO=state.ind==="whole"&&MODEWH[md]||MODEORD[md];MO.forEach(function(i){var n=NAMES[i],b=document.createElement("button");b.textContent=n||(i===2?DETAIL[state.ind]:d.spec.name);b.setAttribute("data-p",i);b.onclick=function(){showPage(i);bump()};nav.appendChild(b)});
   try{navCounts()}catch(er){}
@@ -3861,7 +3867,7 @@ function build(){
   state.seen[md]=1;updateSwitch();
   applyTheme(state.ind);go("dash");[].forEach.call(document.querySelectorAll("#vsw [data-sw2]"),function(b){b.classList.toggle("on",b.getAttribute("data-sw2")===state.mode)});
   showPage(MO[0]);
-  try{var MM=state.ind==="mca"&&state.mm;$("vsw").style.display=MM?"none":"";$("rq4").style.display=MM?"none":"";$("rq3").style.display=MM?"none":"";
+  try{var MM=state.ind==="mca"&&state.mm;var WH=state.ind==="whole";$("vsw").style.display=MM||WH?"none":"";$("rq4").style.display=MM||WH?"none":"";$("rq3").style.display=MM||WH?"none":"";
    if(MM){state.monShown=1;$("sind").textContent="MCA broker";var tgt=null;[].forEach.call(nav.querySelectorAll("button"),function(x){if(/Deals and daily/.test(x.textContent)){tgt=x;x.textContent="Your deals"}else x.style.display="none"});if(tgt)tgt.click()}}catch(er){}
 }
 
@@ -4041,65 +4047,56 @@ window.JK_OPEN=function(k,name,mm,mode){
 #s-dash .qln{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;margin:12px 0 4px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9}
 #s-dash .qln b{font-weight:500;color:#F3F6FB}#s-dash .qln em{font-style:normal;text-align:right}
 #s-dash .qw[data-lead] .qt strong{text-align:right}#s-dash .qw[data-lead] [data-qg$="|ok"]{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}
-#s-dash .fb,#s-dash .phs,#s-dash .phm{display:none}
-/* Orders and cash side by side (wholesale). On a phone: the cash in four lines, the orders, then the payments by date. */
-#s-dash .qg.ocash{display:grid;align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 28px;grid-template-areas:"o c" "o p" "o s" "m m";grid-template-rows:auto auto 1fr}
-#s-dash .ocash .ord{grid-area:o}#s-dash .ocash .cash1{grid-area:c}#s-dash .ocash .cash2{grid-area:p}#s-dash .ocash .shp{grid-area:s}#s-dash .ocash .snd{grid-area:m}
-#s-dash .ocash ~ .qsrc{margin-top:26px}#s-dash .ocash .qf{flex-wrap:wrap}#s-dash .ocash .qt strong{text-align:right}#s-dash .cal span{flex:1;min-width:0}
-#s-dash .ocash .cardw{margin:0;padding:6px 18px}
-#s-dash .cal,#s-dash .capay,#s-dash .cawk{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums}
-#s-dash .cal{padding:11px 0;border-top:1px solid var(--rule)}#s-dash .cal:first-child{border-top:0}
-#s-dash .cal small{display:block;font-size:14px;color:#A6B5CA}#s-dash .cal b{font-weight:600;font-size:18px;color:#F3F6FB;white-space:nowrap}
-#s-dash .cal.big b,#s-dash .cal.end b{font-size:24px;letter-spacing:-.01em}#s-dash .cal.big span,#s-dash .cal.end span{color:#F3F6FB;font-weight:500}#s-dash .cal small{font-weight:400}
-#s-dash .cawk{padding:14px 0 4px;color:#A6B5CA;font-size:14.5px}#s-dash .cawk b{font-weight:500}#s-dash .capay+.cawk{border-top:1px solid var(--rule);margin-top:8px}
-#s-dash .capay{padding:5px 0}#s-dash .capay:last-child{padding-bottom:12px}#s-dash .capay i{font-style:normal;color:#A6B5CA;flex:0 0 56px}#s-dash .capay span{flex:1;min-width:0}#s-dash .capay b{font-weight:500;color:#F3F6FB}
-@media(max-width:900px){#s-dash .cal small.x{display:none}html body #s-dash .qg.ocash{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "p" "o" "s" "m";grid-template-rows:none}}
-/* Wholesale: orders, stock and the forms behind them. */
-#s-dash .wxp{padding-top:14px;padding-bottom:6px;margin-bottom:16px}#s-dash .ocash .wxp{padding:2px 18px;margin:0}
-#s-dash .wxo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(112px,auto);gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--rule);font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9}
-#s-dash .ocash .wxo:first-child{border-top:0}#s-dash .wxo b{font-weight:600;color:#F3F6FB}#s-dash .wxo p{margin:2px 0 0;font-size:15px}#s-dash .wxo small{font-size:14px;color:#A6B5CA}#s-dash .wxo strong{font-weight:600;color:#F3F6FB;font-variant-numeric:tabular-nums}#s-dash .wxo span{text-align:right}
-#s-dash .wxo em,#s-dash .wxin{font-style:normal;font-size:14px;color:#A6B5CA}#s-dash .wxo.dn b,#s-dash .wxo.dn strong{color:#D3DCE9}
-#s-dash .wxo button,#s-dash .qf [data-wxr]{min-height:40px;padding:8px 16px;border:0;border-radius:5px;background:#F3F6FB;color:#07142A;font:500 14.5px/1.2 "Inter",sans-serif;white-space:nowrap;cursor:pointer}
-#s-dash .wxnew{padding:12px 20px!important;font-size:16px!important;flex:none}
-#s-dash .wxi{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:14px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--rule);background:none;text-align:right;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums;cursor:pointer}
-#s-dash .wxi b{text-align:left;font-weight:500;color:#F3F6FB}#s-dash .wxi.hdr{cursor:default;font-size:14px;color:#A6B5CA}#s-dash .wxi.hdr b{color:#A6B5CA;font-weight:400}#s-dash .wxi .lo{color:#E5B96A}
+#s-dash .fb,#s-dash .phm,#s-dash .feed{display:none}#s-dash .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#s-dash[data-ind=whole] :is(#rq3,#rq4,.foot,.ovr .lab){display:none!important}#s-dash[data-ind=whole] :is(.topbar .rq,#rq1){background:none!important;color:#D3DCE9!important;border:0!important;font-weight:500}
+/* Wholesale: Today, Orders and Stock. Space does the separating; the only outlined thing is an order waiting for a yes. */
+#s-dash[data-ind=whole] .topbar{justify-content:flex-end;background:none!important;border:0!important}
+#s-dash[data-ind=whole] .feed{display:block;margin-top:auto;padding:0 12px 18px;font:400 14px/1.4 "Inter",sans-serif;color:#D3DCE9}#s-dash .feed b{display:block;font-weight:400;color:#A6B5CA;margin-bottom:6px}#s-dash .feed span{display:block;padding:3px 0}#s-dash .feed span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5FD39A;margin-right:10px;vertical-align:1px}
+#s-dash[data-ind=whole] .sidefoot{margin-top:0!important}
+#s-dash .wtd{margin:0 0 26px!important}
+#s-dash .wt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 64px;align-items:start;font:400 16px/1.45 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums}
+#s-dash .wtw{grid-column:1;grid-row:1}#s-dash .wtm{grid-column:2;grid-row:1}
+#s-dash .wth{margin:34px 0 6px;font:590 18px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:#F3F6FB}#s-dash .wth:first-child{margin-top:0}#s-dash .wth i{display:none}
+#s-dash .wtb b{display:block;font-weight:590;font-size:46px;line-height:1.05;letter-spacing:-.03em;color:#F3F6FB}#s-dash .wtb span{display:block;margin:6px 0 20px;color:#A6B5CA}
+#s-dash .wtp{display:flex;justify-content:space-between;gap:16px;padding:5px 0}#s-dash .wtp b{font-weight:500;color:#F3F6FB}#s-dash .wtp.end{margin-top:8px;padding-top:13px;border-top:1px solid #2B4567;color:#F3F6FB}#s-dash .wtp.end b{font-weight:600}
+#s-dash .wtf{position:relative;margin-top:34px}#s-dash .wtl p{display:flex;justify-content:space-between;margin:14px 0 2px;font-size:14.5px;color:#A6B5CA}#s-dash .wtl p:first-child{margin-top:4px}
+#s-dash .wtl div{display:flex;gap:14px;padding:4px 0}#s-dash .wtl i{flex:0 0 58px;white-space:nowrap;font-style:normal;color:#A6B5CA}#s-dash .wtl div span{flex:1;min-width:0}#s-dash .wtl b{font-weight:500;color:#F3F6FB}
+#s-dash .wo{position:relative;margin:8px 0 12px;padding:18px 20px!important;border-color:#2B4567!important;cursor:default}#s-dash .wo .qt b{font-size:18px}#s-dash .wo .qt strong{font-size:18px}#s-dash .wo .qln small{color:#E5B96A;font-size:14.5px;margin-left:10px}
+#s-dash .wob{display:flex;gap:10px;margin-top:16px}
+#s-dash .wob button,#s-dash .wxo button{min-height:42px;padding:8px 18px;border:1px solid #2B4567;border-radius:5px;background:none;color:#F3F6FB;font:500 15px/1.2 "Inter",sans-serif;white-space:nowrap;cursor:pointer}#s-dash .wob .pri{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}#s-dash .wob button:not(.pri):hover,#s-dash .wxo button:hover{border-color:#8DB8FF}
+#s-dash .wxo{display:grid;grid-template-columns:minmax(0,1fr) auto 128px;gap:4px 20px;align-items:center;padding:10px 0;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums}
+#s-dash .wxo b{font-weight:500;color:#F3F6FB}#s-dash .wxo p{margin:1px 0 0;font-size:15px}#s-dash .wxo small{font-size:14.5px;color:#A6B5CA}#s-dash .wxo strong{font-weight:500;color:#F3F6FB}#s-dash .wxo span{text-align:right}
+#s-dash .wxh{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:920px;margin-bottom:26px}#s-dash .wxh .pt{margin:0!important}#s-dash .wxnew{padding:12px 20px!important;font-size:16px!important}#s-dash .wxc{max-width:920px}
+#s-dash .wxi{display:grid;grid-template-columns:150px minmax(0,1fr) 90px 190px;gap:18px;align-items:center;width:100%;padding:9px 0;border:0;background:none;text-align:left;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9;font-variant-numeric:tabular-nums;cursor:pointer}
+#s-dash .wxi b,#s-dash .wxi strong{font-weight:500;color:#F3F6FB}#s-dash .wxi strong{text-align:right}#s-dash .wxi small{font-size:14.5px;color:#A6B5CA}
+#s-dash .wbar{display:flex;gap:2px;height:14px}#s-dash .wbar i,#s-dash .wbar u{display:block;height:100%;background:#8DB8FF;border-radius:2px;min-width:0}#s-dash .wbar u{background:#2B4567}
 #drawer .wxr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--rule,#1D3350);font:400 16px/1.35 "Inter",sans-serif}#drawer .wxr b{display:block;font-weight:500}#drawer .wxr small{font-size:14px;color:#A6B5CA}
 #drawer .wxs{display:flex;flex:none}#drawer .wxs button{width:44px;height:44px;border:1px solid #2A4365;background:#0E2138;color:#F3F6FB;font-size:20px;cursor:pointer}#drawer .wxs button:first-child{border-radius:6px 0 0 6px}#drawer .wxs button:last-child{border-radius:0 6px 6px 0}
 #drawer .wxs input{width:58px;height:44px;box-sizing:border-box;border:solid #2A4365;border-width:1px 0;border-radius:0;background:#07142A;color:#F3F6FB;text-align:center;font:500 17px "Inter",sans-serif;-moz-appearance:textfield;appearance:textfield}#drawer .wxs input::-webkit-inner-spin-button{display:none}
 #drawer .wxl{display:block;font:400 15px "Inter",sans-serif;color:#A6B5CA;margin:4px 0 14px}#drawer .wxl select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #2A4365;border-radius:6px;background:#07142A;color:#F3F6FB;font:500 17px "Inter",sans-serif}
 #drawer:has(.wxf) h3{font-size:22px!important;line-height:1.3}#drawer:has(.wxf) #dclose{white-space:nowrap}#drawer .wxf{position:sticky;bottom:0;background:#07142A;padding-bottom:14px}#drawer .wxt{border-top:1px solid #2A4365;margin-top:6px;padding:12px 0}#drawer .wxt div{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font:400 16px/1.4 "Inter",sans-serif}#drawer .wxt b{font-weight:600}
 #drawer .wxgo{width:100%;min-height:50px;font-size:17px!important}#drawer .wxgo:disabled{opacity:.45}
-@media(max-width:760px){
- #s-dash .wxo{grid-template-columns:minmax(0,1fr) auto}#s-dash .wxo>span{grid-column:2;grid-row:2}#s-dash .wxo>div{grid-row:1/3}#s-dash .wxo>strong{text-align:right}
- #s-dash .wxi.hdr{display:none}#s-dash .wxi{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;text-align:left}#s-dash .wxi b{grid-column:1/-1;font-weight:600}#s-dash .wxi span:before{content:attr(data-l);display:block;font-size:13.5px;color:#A6B5CA}
- #s-dash[data-ind=whole]~#toast,body:has(#s-dash[data-ind=whole]) #toast{width:calc(100vw - 32px);max-width:none;box-sizing:border-box;bottom:76px}
- #s-dash .wxi span:empty:after{content:"0"}
- #s-dash .ptr:has(.wxnew){display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-}
-/* The wholesale sample on a phone: one line on top with a menu, then the morning in one look. A tap opens the details in place. */
+@media(max-width:1100px){#s-dash .wt{gap:0 36px}#s-dash .wxo{grid-template-columns:minmax(0,1fr) auto}#s-dash .wxo>span{grid-column:2;grid-row:2}#s-dash .wxo>div{grid-row:1/3}#s-dash .wxo>strong{text-align:right;align-self:start}#s-dash .wxi{grid-template-columns:120px minmax(0,1fr) 80px 150px}}
+/* On a phone: one line on top with a menu, the money first, then the work. Bills and orders open on a tap. */
 @media(max-width:760px){
  html body #s-dash[data-ind=whole] .side{position:sticky;top:0;z-index:30;padding:8px 16px!important}
  html body #s-dash[data-ind=whole] .brandrow{padding:0!important;justify-content:space-between;align-items:center}
- #s-dash[data-ind=whole] #sind,#s-dash[data-ind=whole]:not(.mo) .topbar{display:none!important}html body #s-dash[data-ind=whole]:not(.mo) #nav{display:none!important}
- #s-dash[data-ind=whole] .phm{display:block;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px;background:#0E2138;color:#F3F6FB;font:500 15.5px/1 "Inter",sans-serif}
+ #s-dash[data-ind=whole] #sind,#s-dash[data-ind=whole] .feed,#s-dash[data-ind=whole]:not(.mo) .topbar{display:none!important}html body #s-dash[data-ind=whole]:not(.mo) #nav{display:none!important}
+ #s-dash[data-ind=whole] .phm{display:block;min-height:44px;padding:0 16px;border:1px solid #2B4567;border-radius:6px;background:none;color:#F3F6FB;font:500 15.5px/1 "Inter",sans-serif}
  html body #s-dash[data-ind=whole].mo #nav{display:block!important;position:fixed;top:60px;left:0;right:0;bottom:0;z-index:40;background:#050E1D;padding:10px 16px 150px!important;overflow-y:auto}
- #s-dash[data-ind=whole].mo .topbar{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:41;flex-direction:row;flex-wrap:wrap;gap:10px;background:#050E1D!important}
- html body #s-dash[data-ind=whole].mo #nav button{display:flex!important;width:100%;min-height:48px;align-items:center;font-size:17px!important;text-align:left;justify-content:space-between}
- #s-dash[data-ind=whole] #page{padding-top:16px!important}
- #s-dash[data-ind=whole] .pt{font-size:23px!important;line-height:1.25!important}
- #s-dash .qh:has(~ .ocash){margin-bottom:10px}#s-dash .qh:has(~ .ocash) .psub,#s-dash .cash1 h4,#s-dash .ord>.qhint{display:none}
- html body #s-dash .qg.ocash{gap:10px!important}
- #s-dash .ocash .qc{position:relative}#s-dash .ocash .ord{margin-top:10px;gap:0!important}#s-dash .ocash .ord h4{margin-bottom:8px}
- #s-dash .cal{padding:7px 0}#s-dash .cal.big b,#s-dash .cal.end b{font-size:22px}#s-dash .cal:not(.end) small{display:none}
- #s-dash .phs{display:inline}
- #s-dash .fb{display:block;position:absolute;left:0;right:0;top:0;height:48px;width:100%;margin:0;padding:0;background:none;border:0;border-radius:6px;z-index:2}
- #s-dash .fb:after{content:"";position:absolute;right:18px;top:18px;width:8px;height:8px;border:solid #A6B5CA;border-width:0 2px 2px 0;transform:rotate(45deg)}#s-dash .op>.fb:after{transform:rotate(-135deg);top:22px}
- #s-dash .cash2 h4,#s-dash .shp h4,#s-dash .snd h4{min-height:48px;margin:0!important;padding:0 42px 0 16px;background:var(--white);border:1px solid var(--rule);border-radius:6px;font-size:16px!important;font-weight:500!important}
- #s-dash .cash2 h4{font-size:15.5px!important}#s-dash .cash2 h4 .phs{white-space:nowrap;color:#A6B5CA;font-weight:400;font-size:15px}
- #s-dash .cash2:not(.op)>.cardw,#s-dash .shp:not(.op)>.cardw,#s-dash .snd:not(.op)>.qm,#s-dash .snd:not(.op)>.qhint{display:none}
- #s-dash .ord .qw{position:relative;padding:9px 42px 9px 16px!important;border-radius:0!important;margin-top:-1px}#s-dash .ord .qw p{margin:1px 0 0}#s-dash .ord .qt b{font-size:16.5px}#s-dash .ord .qt strong{font-size:16.5px}
- #s-dash .ord .qw:not(.op) .fb{height:100%}#s-dash .ord .qw:not(.op) :is(.qln,.qf,strong em){display:none}#s-dash .ord .qw.op{padding-bottom:14px!important}
- #s-dash .ord .qw[data-lead],#s-dash .ord .qw.ok{z-index:1}#s-dash .ord .qw.op .qf{margin-top:12px}
+ #s-dash[data-ind=whole].mo .topbar{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:41;background:#050E1D!important;justify-content:flex-start}
+ html body #s-dash[data-ind=whole].mo #nav button{display:flex!important;width:100%;min-height:48px;align-items:center;font-size:17px!important;text-align:left}
+ #s-dash[data-ind=whole] #page{padding-top:18px!important}
+ #s-dash .wtd{font-size:19px!important;line-height:1.3!important;margin-bottom:14px!important}
+ #s-dash .wt{display:block}#s-dash .wtb b{font-size:40px}#s-dash .wtb span{margin:3px 0 10px}#s-dash .wtp{padding:3px 0}#s-dash .wtp.end{margin-top:7px;padding-top:9px}
+ #s-dash .fb{display:block;position:absolute;left:0;right:0;top:0;height:52px;width:100%;margin:0;padding:0;background:none;border:0;z-index:2}
+ #s-dash .fb:after{content:"";position:absolute;right:4px;top:17px;width:8px;height:8px;border:solid #A6B5CA;border-width:0 2px 2px 0;transform:rotate(45deg)}#s-dash .op>.fb:after{transform:rotate(-135deg);top:21px}#s-dash .wo .fb:after{right:16px}
+ #s-dash .wtf{margin:14px 0 26px;border:solid #1D3350;border-width:1px 0}#s-dash .wtf .wth{display:flex;justify-content:space-between;margin:0;padding:12px 28px 12px 0;font-size:16px;font-weight:500}#s-dash .wtf .wth i{display:block;font-style:normal;font-weight:400;color:#A6B5CA}#s-dash .wtf:not(.op) .wtl{display:none}#s-dash .wtl{padding-bottom:14px}
+ #s-dash .wth{margin-top:26px}#s-dash .wo{margin:6px 0 8px;padding:11px 42px 11px 16px!important}#s-dash .wo .qt b,#s-dash .wo .qt strong{font-size:16.5px}#s-dash .wo p{margin:1px 0 0}#s-dash .wo:not(.op) .fb{height:100%}#s-dash .wo:not(.op) :is(.qln,.wob){display:none}#s-dash .wo.op{padding-right:16px!important;padding-bottom:16px!important}#s-dash .wo.op .qt{padding-right:26px}#s-dash .wo .qln small{display:block;margin:0}
+ #s-dash .wob button{flex:1;min-height:46px}
+ #s-dash .wxh{margin-bottom:18px}
+ #s-dash .wxi{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:11px 0}#s-dash .wxi .wbar{grid-column:1/-1;grid-row:2;height:10px}#s-dash .wxi small{grid-column:1/-1}#s-dash .wxi small:empty{display:none}
+ body:has(#s-dash[data-ind=whole]) #toast{width:calc(100vw - 32px);max-width:none;box-sizing:border-box;bottom:76px}
 }
 #s-dash .qw[data-lead]{border-color:#8DB8FF!important}
 </style>
