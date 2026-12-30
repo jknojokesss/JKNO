@@ -754,7 +754,7 @@ export default function HomeRepair() {
   const count = answer.filter((j) => j.isNew).length
   return (
     <>
-      <SampleHead title="Wickham Home Repair | Home repair sample" description="Sample for a home repair business: run the day from WhatsApp, and the portal keeps every job, bill and payment in one place. Made-up business." path="/wickham-home-repair" />
+      <SampleHead title="Wickham Home Repair | Home repair sample" description="Sample for a home repair business: run the day from WhatsApp, and the portal keeps every job, bill and payment in one place. Made-up business." path="/wickham" />
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />

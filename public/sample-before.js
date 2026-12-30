@@ -208,7 +208,7 @@
       form: ['Which job was it?', ['=Capacitors', 'Oakwood'], ['=Contactor', 'Oakwood'], ['=Igniter', '~Tony’s Diner']],
       to: 'Jobs', find: ['tr', 'Oakwood Apartments'], tap: 'td',
     },
-    'wickham-home-repair': {
+    'wickham': {
       now: 'Right now, the address is in a text, the price is in your head and the parts receipt is in the truck.',
       then: 'In your portal, it’s all on the job, because you said it once on WhatsApp.',
       paper: ['The kitchen light job', 'Address: in a text<br>Price: you said it on the phone<br>Light: receipt in the truck'],

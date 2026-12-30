@@ -32,7 +32,7 @@ const SAMPLES = {
   '/odell-imports': RAIL,
   '/gowns-on-third': RAIL,
   '/appliance-repair': RAIL,
-  '/wickham-home-repair': RAIL,
+  '/wickham': RAIL,
   '/kittredge-fence': '.qbnav button',
   '/sba-lending': RAIL,
   '/ar-desk': null,
