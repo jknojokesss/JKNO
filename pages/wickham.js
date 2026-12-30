@@ -357,7 +357,10 @@ export default function HomeRepair() {
   const toBook = jobs.filter((j) => ['priced', 'ok'].includes(j.stage))
   const toBill = jobs.filter((j) => j.stage === 'done')
   const waiting = jobs.filter((j) => j.stage === 'billed').sort((a, b) => (a.billed < b.billed ? -1 : 1))
-  const coming = waiting.reduce((n, j) => n + j.price, 0)
+  // A deposit that fits a bill is already in the bank balance, so that bill is not still coming in.
+  const landed = waiting.filter((j) => j.match)
+  const owed = waiting.filter((j) => !j.match)
+  const coming = owed.reduce((n, j) => n + j.price, 0)
   const out = GOING_OUT.reduce((n, g) => n + g.a, 0)
   const M = month(jobs)
   const said = jobs.find((j) => j.id === 'adler')
@@ -463,8 +466,9 @@ export default function HomeRepair() {
         <KV k="Left after that" v={usd(db.cash + coming - out)} sum />
       </div>
       {toBill.length > 0 && <><h2>Ready to bill</h2><div className="hr-list">{toBill.map((j) => <Row key={j.id} j={j} right={usd(j.price)} sub={j.what} />)}</div></>}
+      {landed.length > 0 && <><h2>Looks paid, check it</h2><div className="hr-list">{landed.map((j) => <Row key={j.id} j={j} right={usd(j.price)} sub="A Zelle deposit from Dec 29 fits this bill. It’s already in your bank balance." />)}</div></>}
       <h2>Billed, not paid yet <span>{usd(coming)}</span></h2>
-      {waiting.length ? <div className="hr-list">{waiting.map((j) => <Row key={j.id} j={j} right={usd(j.price)} sub={j.match ? `A ${usd(j.price)} deposit in QuickBooks fits this bill` : `Billed ${j.billed === TODAY ? 'today' : short(j.billed)} by ${WAYS[j.via]}`} />)}</div> : <p>Everything you billed is paid.</p>}
+      {owed.length ? <div className="hr-list">{owed.map((j) => <Row key={j.id} j={j} right={usd(j.price)} sub={`Billed ${j.billed === TODAY ? 'today' : short(j.billed)} by ${WAYS[j.via]}`} />)}</div> : <p>Nothing. Every bill is paid.</p>}
       </div><div>
       <h2>December jobs <span>{M.list.length} done</span></h2>
       <div className="hr-list">
@@ -487,7 +491,7 @@ export default function HomeRepair() {
     const say2 = {
       lead: J.asked ? 'Asked for the address.' : 'New customer. Get the address first.', addr: 'Has an address. Needs a price.', priced: 'Price sent. Waiting for a yes.', ok: `Said yes to ${usd(J.price)}. Pick a time.`,
       booked: `Booked for ${J.day ? dayName(J.day) : ''} at ${J.time != null ? clock(J.time) : ''}.`, going: 'You’re on the way.', done: 'Done. Ready to bill.',
-      billed: `Billed ${J.billed === TODAY ? 'today' : J.billed ? short(J.billed) : ''} by ${WAYS[J.via]}. Not paid yet.`, paid: `Paid, ${J.how}.`,
+      billed: `Billed ${J.billed === TODAY ? 'today' : J.billed ? short(J.billed) : ''} by ${WAYS[J.via]}. ${J.match ? 'Looks paid.' : 'Not paid yet.'}`, paid: `Paid, ${J.how}.`,
     }[J.stage]
     const before = jobs.filter((x) => x.name === J.name && x.id !== J.id && x.stage === 'paid')
     const foot = {
@@ -601,7 +605,7 @@ function Reply({ name, onSend }) {
 
 function Sheet({ s, j, times, done, close }) {
   const [f, setF] = useState(() => ({
-    price: { price: j?.price || '' }, time: { day: j?.day || TODAY, time: null }, log: { parts: s.parts ?? '', hours: s.hours ?? '' }, bill: { price: j?.price, via: 'text' }, paid: { how: 'cash' }, cost: { what: '', amount: '' },
+    price: { price: j?.price || '' }, time: { day: j?.day || TODAY, time: null }, log: { parts: s.parts ?? '', hours: s.hours ?? '' }, bill: { price: j?.price, via: 'text' }, paid: { how: j?.match ? 'Zelle' : 'cash' }, cost: { what: '', amount: '' },
     job: { name: j && !j.missed ? j.name : '', what: j?.what || '', addr: j?.addr || '', phone: j?.phone || '', email: j?.email || '', note: j?.note || '', price: j?.price || '', parts: j?.parts || '', hours: j?.hours || '' },
   })[s.k])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
