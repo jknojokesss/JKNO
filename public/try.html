@@ -998,7 +998,7 @@ body:has(#drawer.mon.on) .scrim.on{background:#0004}
 
 <section class="screen" id="s-dash">
   <aside class="side">
-    <div class="brandrow"><div class="bmark" id="bmark"></div><div><b id="sname"></b><small id="sind"></small></div></div>
+    <div class="brandrow"><div class="bmark" id="bmark"></div><div><b id="sname"></b><small id="sind"></small></div><button type="button" class="phm" id="phm" aria-expanded="false" aria-controls="nav">Menu</button></div>
     <nav id="nav"></nav>
     <div class="sidefoot">
       <div class="who"><span class="badge">SAMPLE</span><span>Sample portal · not real data</span></div>
@@ -3117,7 +3117,7 @@ if(k==="whole"&&XP.whole){var o1=r.w[0],sp0=r.w[3],St=XP.whole.A,mo=o1[0],pe=St.
  /* 20 x $44 and 8 x $36 make the $1,168; 6 x $45 make the $270. */
  var o2=[pe,"Order came in by email, 4 cases short",1168,"Order email",[["Orange juice","20 cases, $880"],["Napkins","8 of 12 cases, $288"],["Still to come","4 cases of napkins, on the next delivery"]],"Posts to sales once it ships."];
  o2.cap="order value";o2.bt=o1.bt;o2.ord=1;o2.done="Order saved to your books. The 4 cases stay on the list.";o2.lines=[["20 cases","Orange juice",880],["8 cases","Napkins, 12 ordered",288]];
- var dl=["Paper towels, this morning's delivery","44 of the 50 cases came in",270,"QuickBooks",[["Ordered","50 cases"],["Came in","44 cases"],["Billed for","50 cases"]],"Comes off the supplier bill as a credit."];
+ var dl=["Paper towels delivery","44 of the 50 cases came in this morning",270,"QuickBooks",[["Ordered","50 cases"],["Came in","44 cases"],["Billed for","50 cases"]],"Comes off the supplier bill as a credit."];
  dl.cap="credit due";dl.bt="Bills to pay";dl.done="Credit saved against the supplier bill.";
  r.w=[o1,o2,dl,sp0];r.t="Today's orders";r.s="Orders to check, what ships today, and your cash for the next four weeks.";r.wL="Orders to check";r.fL="Shipping today";
  r.f=[[mo,"75 cases, all in stock","Ship today"],[pe,"28 cases, 4 more to follow","Ship today"]].concat(r.f.filter(function(x){return x[0]!==mo&&x[0]!==pe}).slice(0,2));
@@ -3132,9 +3132,9 @@ function cashAhead(d,Q){var c=d.cash,out=c.ahead.reduce(function(s,b){return s+b
  Q.c.w.forEach(function(x,i){if(x.ord&&Q.g[i]==="ok")ok+=x[2]});
  c.ahead.forEach(function(b){wk[Math.min(3,Math.floor(b[3]/7))].push(b)});
  var day=function(n){return fmtDay(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+n))},inn=c.arTotal+ok,ln=function(cl,a,b,v,x){return '<div class="cal'+cl+'"><span>'+a+(b?'<small'+(x?' class="x"':'')+'>'+b+'</small>':'')+'</span><b>'+v+'</b></div>'};
- return ['<div class="qc cash1"><h4>Your cash, next 4 weeks</h4><div class="cardw pn">'+ln(" big","In the bank today","",usd(c.bal))+ln("","Coming in",ok?"Open invoices, plus the orders you just checked":"From open invoices","+ "+usd(inn))+ln("","Going out","Suppliers, payroll and other bills","− "+usd(out),1)+ln(" end","Left on "+day(27),"Once those invoices are in, before new orders",usd(c.bal+inn-out))+'</div></div>',
-  '<div class="qc cash2"><h4>Payments coming up</h4><div class="cardw pn">'+wk.map(function(w,i){if(!w.length)return "";return '<div class="cawk"><span>'+(i?day(i*7)+" to "+day(i*7+6):"Next 7 days")+'</span><b>'+usd(w.reduce(function(s,b){return s+b[2]},0))+'</b></div>'+w.map(function(b){return '<div class="capay"><i>'+b[1]+'</i><span>'+esc(b[0])+'</span><b>'+usd(b[2])+'</b></div>'}).join("")}).join("")+'</div></div>']}
-PAGE[15]=function(d){var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
+ return ['<div class="qc cash1"><h4>Your cash, next 4 weeks</h4><div class="cardw pn">'+ln(" big","In the bank today","",usd(c.bal))+ln("","Coming in",ok?"Open invoices, plus the orders you just checked":"From open invoices","+ "+usd(inn))+ln("","Going out","Suppliers, payroll and other bills","− "+usd(out),1)+ln(" end","Left on "+day(27),"With those invoices in, before new orders",usd(c.bal+inn-out))+'</div></div>',
+  '<div class="qc cash2'+(Q.ex.pay?" op":"")+'"><button type="button" class="fb" data-fold="pay" aria-expanded="'+!!Q.ex.pay+'" aria-label="Payments due"></button><h4>Payments due<span class="phs">'+usd(wk[0].reduce(function(s,b){return s+b[2]},0))+' this week</span></h4><div class="cardw pn">'+wk.map(function(w,i){if(!w.length)return "";return '<div class="cawk"><span>'+(i?day(i*7)+" to "+day(i*7+6):"Next 7 days")+'</span><b>'+usd(w.reduce(function(s,b){return s+b[2]},0))+'</b></div>'+w.map(function(b){return '<div class="capay"><i>'+b[1]+'</i><span>'+esc(b[0])+'</span><b>'+usd(b[2])+'</b></div>'}).join("")}).join("")+'</div></div>']}
+PAGE[15]=function(d){var Q=qdata(),c=Q.c,ex=Q.ex||(Q.ex={}),fb=function(k,n){return oc?'<button type="button" class="fb" data-fold="'+k+'" aria-expanded="'+!!ex[k]+'" aria-label="'+esc(n)+'"></button>':''},src=QSRC[state.ind]||QSRC.other,
  tot=c.w.reduce(function(s,x){return s+(x.cash?x[2]:0)},0),onw=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?msgAmt(c,m):0)},0),srt=Object.keys(Q.g).length,snt=Object.keys(Q.sent).length,moved=c.m.reduce(function(s,m,i){return s+(Q.sent[i]&&m[2]?c.w[i]?c.w[i][2]:0:0)},0);
  var oc=state.ind==="whole"&&d.cash&&d.cash.ahead?cashAhead(d,Q):null;
  var qs='<div class="qsrc"><span>Connected</span>'+src.filter(function(s){return QLIVE[s]}).map(function(s){return '<i data-qsrc="'+esc(s)+'"><u></u>'+esc(s)+'</i>'}).join("")+'<span class="q2">Can connect</span>'+src.filter(function(s){return !QLIVE[s]}).map(function(s){return '<i class="cc" data-qsrc="'+esc(s)+'">'+esc(s)+'</i>'}).join("")+'<em>Books matched to the bank through '+MONS[new Date().getMonth()]+' '+Math.max(1,new Date().getDate()-2)+' </em></div>';
@@ -3142,16 +3142,19 @@ PAGE[15]=function(d){var Q=qdata(),c=Q.c,src=QSRC[state.ind]||QSRC.other,
   (oc?'':'<div class="qsum"><div><span>Cash to bring in</span><b>'+usd(tot-onw)+'</b></div><div class="onw"><span>Asked for, not in yet</span><b>'+usd(onw)+'</b></div></div>')+'</div>'+
   (oc?'':qs)+
   '<div class="qg'+(QSTRIP[state.ind]?" strip":"")+(oc?" ocash":"")+'">'+(oc?oc[0]+oc[1]:"")+'<div class="qc'+(oc?" ord":"")+'"><h4>'+esc(c.wL)+'<small>'+c.w.length+'</small></h4><p class="qhint">Pulled in from your apps. Tap Looks right and it is saved to your books where shown. Tap Flag it and JK takes a look.</p>';
- c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+'" data-qw="'+i+'"><div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+(typeof l[2]==="number"?usd(l[2]):esc(l[2]))+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
- h+='</div><div class="qc'+(oc?" shp":"")+'"><h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
+ c.w.forEach(function(x,i){var g=Q.g[i];h+='<div class="qw'+(g?" "+g:"")+(ex[i]?" op":"")+'" data-qw="'+i+'">'+fb(i,x[0])+'<div class="qt"><b>'+esc(x[0])+'</b>'+(x[2]?'<strong>'+usd(x[2])+(x.cap?'<em>'+esc(x.cap)+'</em>':'')+'</strong>':'')+'</div><p>'+esc(x[1])+(oc&&g?'<span class="phs">'+(g==="ok"?", checked ✓":", flagged")+'</span>':'')+'</p>'+(x.lines?'<div class="qln">'+x.lines.map(function(l){return '<span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b><em>'+(typeof l[2]==="number"?usd(l[2]):esc(l[2]))+'</em>'}).join("")+'</div>':'')+'<div class="qf"><i>'+esc(x[3])+'</i><i class="bk">Saves to: '+esc(x.bt||bookTag(x[5]).slice(2))+'</i><span><button data-qg="'+i+'|ok">'+(g==="ok"?"✓ Looks right":"Looks right")+'</button><button data-qg="'+i+'|no">'+(g==="no"?"Flagged ✕":"Flag it")+'</button></span></div></div>'});
+ h+='</div><div class="qc'+(oc?" shp"+(ex.shp?" op":""):"")+'">'+fb("shp",c.fL)+'<h4>'+esc(c.fL)+'<small>'+c.f.length+'</small></h4>';
  c.f.forEach(function(x,i){h+='<div class="qo" data-qo="'+i+'"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p><i>'+esc(x[2])+'</i></div>'});
- h+='</div><div class="qc'+(oc?" snd":"")+'"><h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
+ h+='</div><div class="qc'+(oc?" snd"+(ex.snd?" op":""):"")+'">'+fb("snd",c.mL)+'<h4>'+esc(c.mL)+'<small>'+(c.m.length-snt)+'</small></h4><p class="qhint">Written for you. Nothing goes out until you tap Send.</p>';
  c.m.forEach(function(x,i){var s=Q.sent[i];h+='<div class="qm'+(s?" sent":"")+'"><div class="qt"><b>To: '+esc(x[0])+'</b><i>'+esc(x[3])+'</i></div><p>'+esc(x[1])+'</p><div class="qb">'+(s?'<span>Sent ✓</span>':'<button data-qcopy="'+i+'">Copy</button><button class="go" data-qsend="'+i+'">Send</button>')+'</div></div>'});
  return h+'</div></div>'+(oc?qs:'')+'<p class="note2 qnote">Sample data. In your portal these come from your own tools, and nothing goes out until you tap Send.</p>'};
+/* The phone menu (wholesale): opens under the top line, closes once a screen or a button in it is picked. */
+document.addEventListener("click",function(e){var t=e.target,d=$("s-dash");if(!t.closest||!d)return;var b=t.closest("#phm"),on=b?!d.classList.contains("mo"):d.classList.contains("mo")&&!t.closest("#nav button,.topbar button,.topbar a,#page");d.classList.toggle("mo",on);$("phm").setAttribute("aria-expanded",on);$("phm").textContent=on?"Close":"Menu";if(t.closest("#nav button")&&innerWidth<=760){d.scrollTop=0;scrollTo(0,0);document.querySelector(".main").scrollTop=0}});
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||state.page!==15)return;var x,Q=state.qd;if(!Q)return;
+ if((x=t.closest("[data-fold]"))){var fk=x.getAttribute("data-fold"),on=!Q.ex[fk];Q.ex[fk]=on;x.setAttribute("aria-expanded",on);x.parentElement.classList.toggle("op",on);bump();return}
  if(t.closest("[data-qchg]")){openChange();return}
  if(t.closest("[data-qreq]")){reqDrawer();bump();return}
- if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];rerender();if(Q.g[p[0]]==="ok"&&Q.c.w[p[0]].done)toast(Q.c.w[p[0]].done+" Sample only.");bump();return}
+ if((x=t.closest("[data-qg]"))){var p=x.getAttribute("data-qg").split("|");Q.g[p[0]]=Q.g[p[0]]===p[1]?undefined:p[1];if(!Q.g[p[0]])delete Q.g[p[0]];else if(Q.ex)Q.ex[p[0]]=false;rerender();if(Q.g[p[0]]==="ok"&&Q.c.w[p[0]].done)toast(Q.c.w[p[0]].done+" Sample only.");bump();return}
  if((x=t.closest("[data-qsend]"))){var i=+x.getAttribute("data-qsend"),m=Q.c.m[i];Q.sent[i]=1;rerender();bump();var am=m[2]?msgAmt(Q.c,m):0;
   try{toast(am?usd(am)+" marked as asked for. Demo only, nothing went out.":"Marked as sent. Demo only, nothing went out.")}catch(er){}return}
  if((x=t.closest("[data-qcopy]"))){var mm=Q.c.m[+x.getAttribute("data-qcopy")];try{var _cp=navigator.clipboard.writeText(mm[1]);if(_cp&&_cp.catch)_cp.catch(function(){})}catch(er){}x.textContent="Copied";bump();return}
@@ -3980,6 +3983,7 @@ window.JK_OPEN=function(k,name,mm,mode){
 #s-dash .qln{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;margin:12px 0 4px;font:400 16px/1.4 "Inter",sans-serif;color:#D3DCE9}
 #s-dash .qln b{font-weight:500;color:#F3F6FB}#s-dash .qln em{font-style:normal;text-align:right}
 #s-dash .qw[data-lead] .qt strong{text-align:right}#s-dash .qw[data-lead] [data-qg$="|ok"]{background:#F3F6FB;color:#07142A;border-color:#F3F6FB}
+#s-dash .fb,#s-dash .phs,#s-dash .phm{display:none}
 /* Orders and cash side by side (wholesale). On a phone: the cash in four lines, the orders, then the payments by date. */
 #s-dash .qg.ocash{display:grid;align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 28px;grid-template-areas:"o c" "o p" "o s" "m m";grid-template-rows:auto auto 1fr}
 #s-dash .ocash .ord{grid-area:o}#s-dash .ocash .cash1{grid-area:c}#s-dash .ocash .cash2{grid-area:p}#s-dash .ocash .shp{grid-area:s}#s-dash .ocash .snd{grid-area:m}
@@ -3991,7 +3995,32 @@ window.JK_OPEN=function(k,name,mm,mode){
 #s-dash .cal.big b,#s-dash .cal.end b{font-size:24px;letter-spacing:-.01em}#s-dash .cal.big span,#s-dash .cal.end span{color:#F3F6FB;font-weight:500}#s-dash .cal small{font-weight:400}
 #s-dash .cawk{padding:14px 0 4px;color:#A6B5CA;font-size:14.5px}#s-dash .cawk b{font-weight:500}#s-dash .capay+.cawk{border-top:1px solid var(--rule);margin-top:8px}
 #s-dash .capay{padding:5px 0}#s-dash .capay:last-child{padding-bottom:12px}#s-dash .capay i{font-style:normal;color:#A6B5CA;flex:0 0 56px}#s-dash .capay span{flex:1;min-width:0}#s-dash .capay b{font-weight:500;color:#F3F6FB}
-@media(max-width:900px){#s-dash .cal small.x{display:none}html body #s-dash .qg.ocash{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "o" "p" "s" "m";grid-template-rows:none}}
+@media(max-width:900px){#s-dash .cal small.x{display:none}html body #s-dash .qg.ocash{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "p" "o" "s" "m";grid-template-rows:none}}
+/* The wholesale sample on a phone: one line on top with a menu, then the morning in one look. A tap opens the details in place. */
+@media(max-width:760px){
+ html body #s-dash[data-ind=whole] .side{position:sticky;top:0;z-index:30;padding:8px 16px!important}
+ html body #s-dash[data-ind=whole] .brandrow{padding:0!important;justify-content:space-between;align-items:center}
+ #s-dash[data-ind=whole] #sind,#s-dash[data-ind=whole]:not(.mo) .topbar{display:none!important}html body #s-dash[data-ind=whole]:not(.mo) #nav{display:none!important}
+ #s-dash[data-ind=whole] .phm{display:block;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:6px;background:#0E2138;color:#F3F6FB;font:500 15.5px/1 "Inter",sans-serif}
+ html body #s-dash[data-ind=whole].mo #nav{display:block!important;position:fixed;top:60px;left:0;right:0;bottom:0;z-index:40;background:#050E1D;padding:10px 16px 150px!important;overflow-y:auto}
+ #s-dash[data-ind=whole].mo .topbar{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:41;flex-direction:row;flex-wrap:wrap;gap:10px;background:#050E1D!important}
+ html body #s-dash[data-ind=whole].mo #nav button{display:flex!important;width:100%;min-height:48px;align-items:center;font-size:17px!important;text-align:left;justify-content:space-between}
+ #s-dash[data-ind=whole] #page{padding-top:16px!important}
+ #s-dash[data-ind=whole] .pt{font-size:23px!important;line-height:1.25!important}
+ #s-dash .qh:has(~ .ocash){margin-bottom:10px}#s-dash .qh:has(~ .ocash) .psub,#s-dash .cash1 h4,#s-dash .ord>.qhint{display:none}
+ html body #s-dash .qg.ocash{gap:10px!important}
+ #s-dash .ocash .qc{position:relative}#s-dash .ocash .ord{margin-top:10px;gap:0!important}#s-dash .ocash .ord h4{margin-bottom:8px}
+ #s-dash .cal{padding:7px 0}#s-dash .cal.big b,#s-dash .cal.end b{font-size:22px}#s-dash .cal:not(.end) small{display:none}
+ #s-dash .phs{display:inline}
+ #s-dash .fb{display:block;position:absolute;left:0;right:0;top:0;height:48px;width:100%;margin:0;padding:0;background:none;border:0;border-radius:6px;z-index:2}
+ #s-dash .fb:after{content:"";position:absolute;right:18px;top:18px;width:8px;height:8px;border:solid #A6B5CA;border-width:0 2px 2px 0;transform:rotate(45deg)}#s-dash .op>.fb:after{transform:rotate(-135deg);top:22px}
+ #s-dash .cash2 h4,#s-dash .shp h4,#s-dash .snd h4{min-height:48px;margin:0!important;padding:0 42px 0 16px;background:var(--white);border:1px solid var(--rule);border-radius:6px;font-size:16px!important;font-weight:500!important}
+ #s-dash .cash2 h4{font-size:15.5px!important}#s-dash .cash2 h4 .phs{white-space:nowrap;color:#A6B5CA;font-weight:400;font-size:15px}
+ #s-dash .cash2:not(.op)>.cardw,#s-dash .shp:not(.op)>.qo,#s-dash .snd:not(.op)>.qm,#s-dash .snd:not(.op)>.qhint{display:none}
+ #s-dash .ord .qw{position:relative;padding:9px 42px 9px 16px!important;border-radius:0!important;margin-top:-1px}#s-dash .ord .qw p{margin:1px 0 0}#s-dash .ord .qt b{font-size:16.5px}#s-dash .ord .qt strong{font-size:16.5px}
+ #s-dash .ord .qw:not(.op) .fb{height:100%}#s-dash .ord .qw:not(.op) :is(.qln,.qf,strong em){display:none}#s-dash .ord .qw.op{padding-bottom:14px!important}
+ #s-dash .ord .qw[data-lead],#s-dash .ord .qw.ok{z-index:1}#s-dash .ord .qw.op .qf{margin-top:12px}
+}
 #s-dash .qw[data-lead]{border-color:#8DB8FF!important}
 </style>
 <script src="/sample-before.js"></script>
