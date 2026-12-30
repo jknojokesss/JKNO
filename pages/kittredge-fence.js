@@ -9,16 +9,22 @@ import DemoLobby from '../components/DemoLobby'
 
 /* ─── Kittredge Fence Co. job entry portal — demo scaffold ────────────────────
    Business name is invented; this is a sales demo, not a named prospect.
-   UI only. The QuickBooks pane on the right is a simulation of what the
-   push would produce; swap it for the live sandbox company at demo time.
+   UI only. The QuickBooks tab is a simulation of what the push would produce.
 
-   Two rules for the left side:
-   1. Every screen lives inside a job. There is no path to an entry that
-      does not begin with choosing a job.
-   2. No accounting words. Ever. "Estimate" is "the price we quoted",
-      "invoice" is "bill", "variance" is "over by $366". The accounting
-      vocabulary lives on the right side, in QuickBooks. That is the pitch:
-      plain English goes in, accounting comes out.
+   The owner and the crew can run the whole day in it: a request comes in, gets
+   measured, quoted, booked and put on the schedule; the crew logs hours and
+   material from their own login; the office bills it and records the payment.
+   Everything reads one list of jobs, one list of visits and one list of bills,
+   so the cash on Today and Money always agrees with the jobs.
+
+   Rules:
+   1. A cost is always logged on a job. Material for the yard is the exception,
+      and it sits in stock until a job takes it.
+   2. No accounting words outside the QuickBooks tab. "Estimate" is "quote",
+      "invoice" is "bill", "variance" is "$366 over".
+   3. The crew login never shows a dollar amount. Extra work from the crew goes
+      to the office for a price.
+   4. Pinned to Wednesday, December 30, 2026, like the other samples.
    ────────────────────────────────────────────────────────────────────── */
 
 const BIZ = 'Kittredge Fence Co.'
@@ -153,7 +159,7 @@ const stockOf = (list, name) => list.find((s) => s.name === name)
 
 const CREW = ['Miguel R.', 'Danny T.', 'Junior P.', 'Wes K.', 'Tomás A.']
 const VENDORS = ['Hadley Fence Supply', 'Cedar Supply Co.', 'Ready-Mix Supply', 'Colby Fasteners', 'Ridley Hardware', 'County Transfer Station']
-const CUSTOMERS = ['Ana Delgado', 'Northview Townhomes HOA', 'Robert Callahan', 'Peter Marchetti', 'Grace Oyelaran', 'Sunrise Property Mgmt.']
+const CUSTOMERS = ['Ana Delgado', 'Northview Townhomes HOA', 'Robert Callahan', 'Peter Marchetti', 'Grace Oyelaran', 'Sunrise Property Mgmt.', 'Judith Abrams']
 
 /* ─── Seed jobs. Smith residence is created live in the demo. ─────────── */
 
@@ -166,12 +172,12 @@ const SEED_JOBS = [
       { assemblyId: 'gate2', qty: 1, price: 1650 },
     ],
     labor: [
-      { id: 'l1', date: '2026-12-04', crew: ['Miguel R.', 'Danny T.'], hours: 8 },
-      { id: 'l2', date: '2026-12-05', crew: ['Miguel R.', 'Danny T.'], hours: 7 },
+      { id: 'l1', date: '2026-12-28', crew: ['Miguel R.', 'Danny T.'], hours: 8 },
+      { id: 'l2', date: '2026-12-29', crew: ['Miguel R.', 'Danny T.'], hours: 7 },
     ],
     pulls: [
       {
-        id: 'p1', date: '2026-11-30', lines: [
+        id: 'p1', date: '2026-12-22', lines: [
           { name: 'Vinyl line post, 5x5', qty: 12, cost: 42 },
           { name: "6'x8' vinyl panel kit", qty: 12, cost: 155 },
           { name: 'Vinyl post cap', qty: 12, cost: 9 },
@@ -180,28 +186,29 @@ const SEED_JOBS = [
       },
     ],
     deliveries: [
-      { id: 'd1', date: '2026-12-05', vendor: 'Cedar Supply Co.', desc: 'Drive gate frame, hardware and 6x6 posts', amount: 870, photo: null },
+      { id: 'd1', date: '2026-12-29', vendor: 'Cedar Supply Co.', desc: 'Drive gate frame, hardware and 6x6 posts', amount: 870, photo: null,
+        covers: ['Heavy gate frame kit', 'Cedar pickets, drive gate', 'Drop rod & cane bolt', 'Heavy hinges & latch', '6x6 gate post'] },
     ],
     changes: [],
-    invoices: [{ id: 'i1', date: '2026-11-30', amount: 3000, memo: 'Deposit' }],
-    payments: [{ id: 'y1', date: '2026-12-01', amount: 3000, method: 'Check 2214' }],
+    invoices: [{ id: 'i1', date: '2026-12-22', amount: 3000, memo: 'Deposit' }],
+    payments: [{ id: 'y1', date: '2026-12-23', amount: 3000, method: 'Check 2214' }],
   },
   {
-    id: 'j2', name: 'Northview Townhomes, phase 1', customer: 'Northview Townhomes HOA',
+    id: 'j2', name: 'Northview, phase 1', customer: 'Northview Townhomes HOA',
     address: '1900 Northview Dr', status: 'Working on it',
     assemblies: [
       { assemblyId: 'chain4', qty: 420, price: 28 },
       { assemblyId: 'tearout', qty: 420, price: 9 },
     ],
     labor: [
-      { id: 'l3', date: '2026-11-21', crew: ['Miguel R.', 'Danny T.', 'Wes K.'], hours: 9 },
-      { id: 'l4', date: '2026-11-22', crew: ['Danny T.', 'Wes K.'], hours: 8 },
-      { id: 'l5', date: '2026-11-28', crew: ['Miguel R.', 'Junior P.', 'Wes K.'], hours: 8 },
-      { id: 'l6', date: '2026-12-06', crew: ['Tomás A.', 'Junior P.'], hours: 6 },
+      { id: 'l3', date: '2026-12-14', crew: ['Miguel R.', 'Danny T.', 'Wes K.'], hours: 9 },
+      { id: 'l4', date: '2026-12-15', crew: ['Danny T.', 'Wes K.'], hours: 8 },
+      { id: 'l5', date: '2026-12-17', crew: ['Miguel R.', 'Junior P.', 'Wes K.'], hours: 8 },
+      { id: 'l6', date: '2026-12-29', crew: ['Tomás A.', 'Junior P.'], hours: 6 },
     ],
     pulls: [
       {
-        id: 'p2', date: '2026-11-21', lines: [
+        id: 'p2', date: '2026-12-14', lines: [
           { name: '1-3/8" line post', qty: 42, cost: 18 },
           { name: "Top rail, 10' stick", qty: 42, cost: 21 },
           { name: "4' galvanized mesh", qty: 420, cost: 4.60 },
@@ -211,14 +218,14 @@ const SEED_JOBS = [
       },
     ],
     deliveries: [
-      { id: 'd2', date: '2026-11-28', vendor: 'Hadley Fence Supply', desc: 'Extra mesh and posts for the east line', amount: 1120, photo: null },
-      { id: 'd3', date: '2026-12-06', vendor: 'County Transfer Station', desc: 'Dump fees, old fence haul away', amount: 582, photo: null },
+      { id: 'd2', date: '2026-12-17', vendor: 'Hadley Fence Supply', desc: 'Extra mesh and posts for the east line', amount: 1120, photo: null },
+      { id: 'd3', date: '2026-12-29', vendor: 'County Transfer Station', desc: 'Dump fees, old fence haul away', amount: 582, photo: null },
     ],
     changes: [
       { id: 'c1', desc: 'Add 60 more feet along the east property line', amount: 2240, approved: true, billed: false },
     ],
-    invoices: [{ id: 'i2', date: '2026-11-25', amount: 8000, memo: 'Progress billing' }],
-    payments: [{ id: 'y2', date: '2026-12-03', amount: 5000, method: 'ACH' }],
+    invoices: [{ id: 'i2', date: '2026-12-18', amount: 8000, memo: 'Progress billing' }],
+    payments: [{ id: 'y2', date: '2026-12-28', amount: 5000, method: 'ACH' }],
   },
   {
     id: 'j3', name: 'Callahan property', customer: 'Robert Callahan',
@@ -228,12 +235,12 @@ const SEED_JOBS = [
       { assemblyId: 'gate1', qty: 1, price: 625 },
     ],
     labor: [
-      { id: 'l7', date: '2026-11-08', crew: ['Miguel R.', 'Danny T.', 'Junior P.'], hours: 8 },
-      { id: 'l8', date: '2026-11-09', crew: ['Miguel R.', 'Danny T.'], hours: 9 },
+      { id: 'l7', date: '2026-12-03', crew: ['Miguel R.', 'Danny T.', 'Junior P.'], hours: 8 },
+      { id: 'l8', date: '2026-12-04', crew: ['Miguel R.', 'Danny T.'], hours: 9 },
     ],
     pulls: [
       {
-        id: 'p3', date: '2026-11-08', lines: [
+        id: 'p3', date: '2026-12-03', lines: [
           { name: '4x4x8 cedar post', qty: 27, cost: 26 },
           { name: "6'x8' cedar privacy panel", qty: 27, cost: 92 },
           { name: 'Cedar post cap', qty: 27, cost: 5 },
@@ -242,7 +249,7 @@ const SEED_JOBS = [
         ],
       },
       {
-        id: 'p4', date: '2026-11-09', lines: [
+        id: 'p4', date: '2026-12-04', lines: [
           { name: 'Gate frame kit', qty: 1, cost: 95 },
           { name: 'Cedar pickets, gate', qty: 1, cost: 70 },
           { name: 'Hinges & latch set', qty: 1, cost: 58 },
@@ -255,12 +262,12 @@ const SEED_JOBS = [
       { id: 'c2', desc: 'Move the gate to the south side after the walkthrough', amount: 340, approved: true, billed: true },
     ],
     invoices: [
-      { id: 'i3', date: '2026-11-06', amount: 4000, memo: 'Deposit' },
-      { id: 'i4', date: '2026-11-15', amount: 7045, memo: 'Final bill' },
+      { id: 'i3', date: '2026-12-01', amount: 4000, memo: 'Deposit' },
+      { id: 'i4', date: '2026-12-08', amount: 7045, memo: 'Final bill' },
     ],
     payments: [
-      { id: 'y3', date: '2026-11-07', amount: 4000, method: 'Check 1180' },
-      { id: 'y4', date: '2026-11-24', amount: 4045, method: 'Check 1206' },
+      { id: 'y3', date: '2026-12-02', amount: 4000, method: 'Check 1180' },
+      { id: 'y4', date: '2026-12-21', amount: 4045, method: 'Check 1206' },
     ],
   },
   {
@@ -274,7 +281,7 @@ const SEED_JOBS = [
     ],
     labor: [],
     pulls: [{
-      id: 'p5', date: '2026-12-10', lines: [
+      id: 'p5', date: '2026-12-24', lines: [
         { name: "6'x8' cedar privacy panel", qty: 6, cost: 92 },
         { name: '4x4x8 cedar post', qty: 12, cost: 26 },
         { name: 'Hinges & latch set', qty: 2, cost: 58 },
@@ -282,8 +289,39 @@ const SEED_JOBS = [
     }],
     deliveries: [],
     changes: [],
-    invoices: [{ id: 'i5', date: '2026-12-10', amount: 1360, memo: 'Counter sale' }],
+    invoices: [{ id: 'i5', date: '2026-12-24', amount: 1360, memo: 'Counter sale' }],
     payments: [],
+  },
+  {
+    id: 'j5', name: 'Oyelaran side yard', customer: 'Grace Oyelaran',
+    address: '58 Juniper Ct', status: 'Booked', quoted: '2026-12-11',
+    assemblies: [
+      { assemblyId: 'cedar6', qty: 140, price: 48 },
+      { assemblyId: 'gate1', qty: 1, price: 625 },
+    ],
+    labor: [], pulls: [], deliveries: [], changes: [],
+    invoices: [{ id: 'i6', date: '2026-12-16', amount: 2500, memo: 'Deposit' }],
+    payments: [{ id: 'y5', date: '2026-12-18', amount: 2500, method: 'Check 3307' }],
+  },
+  {
+    id: 'j6', name: 'Sunrise, building C', customer: 'Sunrise Property Mgmt.',
+    address: '240 Commerce Way', status: 'Booked', quoted: '2026-12-09',
+    assemblies: [{ assemblyId: 'alum4', qty: 180, price: 68 }],
+    labor: [], pulls: [], deliveries: [], changes: [],
+    invoices: [{ id: 'i7', date: '2026-12-15', amount: 4000, memo: 'Deposit' }],
+    payments: [{ id: 'y6', date: '2026-12-22', amount: 4000, method: 'ACH' }],
+  },
+  {
+    id: 'j8', name: 'Northview, phase 2', customer: 'Northview Townhomes HOA',
+    address: '1900 Northview Dr', status: 'Booked', quoted: '2026-12-17',
+    assemblies: [{ assemblyId: 'chain4', qty: 300, price: 28 }],
+    labor: [], pulls: [], deliveries: [], changes: [], invoices: [], payments: [],
+  },
+  {
+    id: 'j7', name: 'Abrams pool fence', customer: 'Judith Abrams',
+    address: '9 Larch Rd', status: 'Quote sent', quoted: '2026-12-22',
+    assemblies: [{ assemblyId: 'alum4', qty: 90, price: 68 }],
+    labor: [], pulls: [], deliveries: [], changes: [], invoices: [], payments: [],
   },
 ]
 
@@ -291,7 +329,7 @@ const SEED_JOBS = [
    a job pulls it or somebody buys it over the counter. */
 const SEED_RECEIPTS = [
   {
-    id: 'r1', date: '2026-11-14', vendor: 'Hadley Fence Supply', ref: 'PO-1841',
+    id: 'r1', due: '2026-12-31', date: '2026-12-01', vendor: 'Hadley Fence Supply', ref: 'PO-1841',
     lines: [
       { name: '1-3/8" line post', qty: 60, cost: 18 },
       { name: "4' galvanized mesh", qty: 500, cost: 4.60 },
@@ -299,7 +337,7 @@ const SEED_RECEIPTS = [
     ],
   },
   {
-    id: 'r2', date: '2026-11-27', vendor: 'Cedar Supply Co.', ref: 'PO-1858',
+    id: 'r2', due: '2027-01-13', date: '2026-12-14', vendor: 'Cedar Supply Co.', ref: 'PO-1858',
     lines: [
       { name: "6'x8' cedar privacy panel", qty: 40, cost: 92 },
       { name: '4x4x8 cedar post', qty: 80, cost: 26 },
@@ -307,6 +345,55 @@ const SEED_RECEIPTS = [
     ],
   },
 ]
+
+/* Somebody asked for a fence and has no price yet. */
+const SEED_LEADS = [
+  { id: 'n1', customer: 'Paul Whitcomb', address: '26 Alder Ln', phone: '(732) 555-0144', want: '150 feet of white vinyl along the back', when: 'Called at 8:05 this morning' },
+  { id: 'n2', customer: 'Renee Costa', address: '311 Third St', phone: '(732) 555-0190', want: 'New 4 foot chain link, the old one has to go', when: 'Website, last night' },
+]
+
+/* Who is where. A visit is one job on one day with the people going. */
+const SEED_VISITS = [
+  { id: 'v1', jobId: 'j1', date: '2026-12-28', crew: ['Miguel R.', 'Danny T.'] },
+  { id: 'v2', jobId: 'j1', date: '2026-12-29', crew: ['Miguel R.', 'Danny T.'] },
+  { id: 'v3', jobId: 'j2', date: '2026-12-29', crew: ['Tomás A.', 'Junior P.'] },
+  { id: 'v4', jobId: 'j1', date: '2026-12-30', crew: ['Miguel R.', 'Danny T.'] },
+  { id: 'v5', jobId: 'j2', date: '2026-12-30', crew: ['Wes K.', 'Junior P.', 'Tomás A.'] },
+  { id: 'v6', jobId: 'j2', date: '2026-12-31', crew: ['Wes K.', 'Junior P.', 'Tomás A.'] },
+  { id: 'v7', jobId: 'j5', date: '2027-01-04', crew: ['Miguel R.', 'Danny T.'] },
+  { id: 'v8', jobId: 'j5', date: '2027-01-05', crew: ['Miguel R.', 'Danny T.'] },
+  { id: 'v9', jobId: 'j6', date: '2027-01-05', crew: ['Wes K.', 'Junior P.', 'Tomás A.'] },
+  { id: 'v10', jobId: 'j6', date: '2027-01-06', crew: ['Wes K.', 'Junior P.', 'Tomás A.'] },
+  { id: 'v11', jobId: 'j6', date: '2027-01-07', crew: ['Wes K.', 'Junior P.', 'Tomás A.'] },
+]
+
+/* Bills that are not from the yard's suppliers. Suppliers' bills come from
+   SEED_RECEIPTS and the card bill adds up what was delivered to jobs, so a
+   new delivery or order moves the cash by itself. */
+const BANK = 38240
+const FIXED_BILLS = [
+  { id: 'b1', who: 'Payroll', due: '2026-12-31', amount: 6480 },
+  { id: 'b2', who: 'Shop and yard rent', due: '2027-01-04', amount: 3850 },
+  { id: 'b3', who: 'Truck payments', due: '2027-01-06', amount: 1740 },
+  { id: 'b4', who: 'Payroll', due: '2027-01-08', amount: 6480 },
+  { id: 'b5', who: 'Payroll', due: '2027-01-15', amount: 6480 },
+  { id: 'b6', who: 'Liability insurance', due: '2027-01-15', amount: 1290 },
+  { id: 'b7', who: 'Sales tax', due: '2027-01-20', amount: 410 },
+  { id: 'b8', who: 'Payroll', due: '2027-01-22', amount: 6480 },
+]
+const CARD_DUE = '2027-01-18'
+const TODAY = '2026-12-30'
+const HORIZON = '2027-01-26' // four weeks out
+const CLOSED = { '2027-01-01': "New Year's Day" }
+const at = (iso) => new Date(iso + 'T12:00:00Z')
+const iso = (d) => d.toISOString().slice(0, 10)
+const plus = (d, n) => { const x = at(d); x.setUTCDate(x.getUTCDate() + n); return iso(x) }
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const weekday = (d) => WD[at(d).getUTCDay()]
+const dayName = (d) => (d === TODAY ? 'Today' : d === plus(TODAY, 1) ? 'Tomorrow' : `${weekday(d)}, ${dshort(d)}`)
+const WEEKS = ['2026-12-28', '2027-01-04', '2027-01-11'].map((m) => [0, 1, 2, 3, 4].map((n) => plus(m, n)))
+const OPEN_DAYS = WEEKS.flat().filter((d) => d >= TODAY && !CLOSED[d])
+const built = (job) => job.assemblies.map((a) => `${a.qty === 1 && asmById(a.assemblyId).unit === 'EA' ? '' : asmById(a.assemblyId).unit === 'LF' ? a.qty + ' feet of ' : a.qty + ' '}${asmById(a.assemblyId).name}`)
 
 const receiptTotal = (r) => r.lines.reduce((s, l) => s + l.qty * l.cost, 0)
 
@@ -393,7 +480,7 @@ const FLAG_COLOR = { green: '#4F6C93', amber: '#4F6C93', red: RED }
 // "stock came in" prefill, so buying closes the loop the crew opened.
 function yardShortfall(jobs, stock) {
   const acc = {}
-  jobs.filter((j) => j.kind !== 'wholesale' && j.status !== 'Done').forEach((j) => {
+  jobs.filter((j) => j.kind !== 'wholesale' && !['Done', 'Quote sent'].includes(j.status)).forEach((j) => {
     stillNeeded(j, stock).forEach((n) => {
       if (n.short > 0) acc[n.name] = +((acc[n.name] || 0) + n.short).toFixed(1)
     })
@@ -406,9 +493,10 @@ function stillNeeded(job, stock) {
   const b = jobBudget(job, stock)
   const already = {}
   job.pulls.forEach((p) => p.lines.forEach((l) => { already[l.name] = (already[l.name] || 0) + l.qty }))
+  job.deliveries.forEach((d) => (d.covers || []).forEach((n) => { already[n] = Infinity }))
   return b.need.map((n) => {
     const want = n.whole ? Math.ceil(n.qty) : Math.round(n.qty * 10) / 10
-    const left = Math.max(0, +(want - (already[n.name] || 0)).toFixed(1))
+    const left = Math.max(0, +(want - (already[n.name] || 0)).toFixed(1) || 0)
     const s = stockOf(stock, n.name)
     const onHand = s ? s.onHand : 0
     return {
@@ -418,6 +506,17 @@ function stillNeeded(job, stock) {
       short: Math.max(0, +(left - onHand).toFixed(1)),
     }
   }).sort((x, y) => y.wanted - x.wanted)
+}
+
+// What is still open on one bill. Payments go to the oldest bill first.
+function openOn(job, ivId) {
+  let left = job.payments.reduce((t, p) => t + p.amount, 0)
+  for (const iv of job.invoices) {
+    const o = Math.max(0, iv.amount - left)
+    left = Math.max(0, left - iv.amount)
+    if (iv.id === ivId) return o
+  }
+  return 0
 }
 
 /* ─── QuickBooks mock ─────────────────────────────────────────────────── */
@@ -473,7 +572,7 @@ function seedQbo(jobs, stock) {
     }
     const eid = nextQid()
     out.push({
-      key: 'est-' + eid, type: 'Estimate', qid: eid, status: 'synced', date: '2026-11-01',
+      key: 'est-' + eid, type: 'Estimate', qid: eid, status: 'synced', date: job.quoted || '2026-11-24', pending: job.status === 'Quote sent',
       title: job.name, amount: b.baseContract,
       sub: job.assemblies.map((ja) => `${ja.qty} ${asmById(ja.assemblyId).unit} ${asmById(ja.assemblyId).name}`).join(' · '),
       payload: {
@@ -489,7 +588,7 @@ function seedQbo(jobs, stock) {
     job.changes.filter((c) => c.approved).forEach((c) => {
       const cid = nextQid()
       out.push({
-        key: 'est-' + cid, type: 'Estimate', qid: cid, status: 'synced', date: '2026-11-20',
+        key: 'est-' + cid, type: 'Estimate', qid: cid, status: 'synced', date: '2026-12-16',
         title: job.name + ', extra work', sub: c.desc, amount: c.amount,
         payload: {
           Estimate: {
@@ -543,7 +642,7 @@ function seedQbo(jobs, stock) {
 function billEntity(bid, r) {
   const total = receiptTotal(r)
   return {
-    key: 'bill-' + bid, type: 'Bill', qid: bid, date: r.date,
+    key: 'bill-' + bid, rid: r.id, type: 'Bill', qid: bid, date: r.date,
     title: r.vendor, sub: `${r.ref} · ${r.lines.length} items into the yard`, amount: total,
     payload: {
       Bill: {
@@ -619,7 +718,7 @@ function invoiceEntity(iid, iv, job, jid) {
     .reduce((s, x) => s + x.amount, 0))))
   return {
     key: 'inv-' + iid, type: 'Invoice', qid: iid, date: iv.date,
-    title: job.name, sub: iv.memo + (bal > 0 ? ` · ${fmt(bal)} open` : ' · paid in full'), amount: iv.amount,
+    title: job.name, ivId: iv.id, memo: iv.memo, sub: iv.memo + (bal > 0 ? ` · ${fmt(bal)} open` : ' · paid in full'), amount: iv.amount,
     payload: {
       Invoice: {
         Id: iid, SyncToken: '0', TxnDate: iv.date, CustomerRef: { value: jid, name: job.name },
@@ -638,7 +737,7 @@ function invoiceEntity(iid, iv, job, jid) {
 function wholesaleInvoiceEntity(iid, iv, sale, sid) {
   return {
     key: 'inv-' + iid, type: 'Invoice', qid: iid, date: iv.date,
-    title: sale.name, sub: `Counter sale · ${sale.saleLines.length} items · ${fmt(iv.amount)} open`, amount: iv.amount,
+    title: sale.name, ivId: iv.id, memo: `Counter sale · ${sale.saleLines.length} items`, sub: `Counter sale · ${sale.saleLines.length} items · ${fmt(iv.amount)} open`, amount: iv.amount,
     payload: {
       Invoice: {
         Id: iid, SyncToken: '0', TxnDate: iv.date,
@@ -701,9 +800,9 @@ const qbItem = (id) => QB_ITEMS.find((i) => i.id === id) || QB_ITEMS[0]
 function qbStatus(r) {
   if (r.type === 'Invoice') return r.sub && r.sub.includes('paid in full') ? { t: 'Paid', c: QB } : { t: 'Open', c: '#A6B5CA' }
   if (r.type === 'Payment') return { t: 'Deposited', c: QB }
-  if (r.type === 'Estimate') return { t: 'Accepted', c: QB }
+  if (r.type === 'Estimate') return r.pending ? { t: 'Pending', c: '#A6B5CA' } : { t: 'Accepted', c: QB }
   if (r.type === 'Purchase') return { t: 'Paid', c: QB }
-  if (r.type === 'Bill') return { t: 'Open', c: '#A6B5CA' }
+  if (r.type === 'Bill') return r.paid ? { t: 'Paid', c: QB } : { t: 'Open', c: '#A6B5CA' }
   if (r.type === 'TimeActivity') return { t: 'Billable', c: '#8DB8FF' }
   if (r.type === 'JournalEntry') return { t: 'Posted', c: QB }
   return { t: 'Active', c: QB }
@@ -741,7 +840,7 @@ const Ask = ({ children }) => (
 const Chip = ({ on, children, onClick }) => (
   <button onClick={onClick} style={{
     fontFamily: ui, fontSize: 16, fontWeight: on ? 600 : 500, padding: '15px 16px', borderRadius: 4, cursor: 'pointer',
-    border: `1.5px solid ${on ? INK : BORDER}`, background: on ? INK : '#0E2138', color: on ? '#fff' : INK, width: '100%',
+    border: `1.5px solid ${on ? INK : BORDER}`, background: on ? INK : '#0E2138', color: on ? '#07142A' : INK, width: '100%',
   }}>{children}</button>
 )
 
@@ -761,7 +860,7 @@ const Line = ({ label, value, color, bold, sub }) => (
 
 /* ─── Page ────────────────────────────────────────────────────────────── */
 
-export default function RiverbendFenceDemo() {
+export default function KittredgeFence() {
   const router = useRouter()
   const embedded = isDemoEmbedQuery(router.query)
   const [stock, setStock] = useState(STOCK_SEED)
@@ -790,14 +889,24 @@ export default function RiverbendFenceDemo() {
   const rememberCustomer = (name) =>
     setCustomers((prev) => (prev.includes(name) ? prev : [...prev, name]))
 
-  const [view, setView] = useState({ screen: 'list' })
+  const [tab, setTab] = useState('today')
+  const [jobId, setJobId] = useState(null)
+  const [form, setForm] = useState(null) // the panel on the side: { k, jobId, ... }
+  const [role, setRole] = useState('owner')
+  const [menu, setMenu] = useState(false)
+  const [leads, setLeads] = useState(SEED_LEADS)
+  const [visits, setVisits] = useState(SEED_VISITS)
+  const [receipts, setReceipts] = useState(SEED_RECEIPTS)
+  const [orders, setOrders] = useState([])
+  const [bank, setBank] = useState(BANK)
+  const [toDeposit, setToDeposit] = useState(0)
+  const [cardPaid, setCardPaid] = useState(0)
+  const [paid, setPaid] = useState([])
   const [qtab, setQtab] = useState('Customer')
-  const [pane, setPane] = useState('portal')
-  const [today, setToday] = useState('2026-12-13')
   const [openPayload, setOpenPayload] = useState(null)
   const [toast, setToast] = useState(null)
-  const [intro, setIntro] = useState(false)
   const [touched, setTouched] = useState([]) // stock rows that just moved, for the flash
+  const today = TODAY
 
   const markTouched = (names) => {
     setTouched(names)
@@ -805,19 +914,83 @@ export default function RiverbendFenceDemo() {
   }
 
   useEffect(() => {
-    const d = new Date()
-    setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
-  }, [])
-
-  useEffect(() => {
     if (!embedded) return
     document.documentElement.classList.add('demo-embed')
     return () => document.documentElement.classList.remove('demo-embed')
   }, [embedded])
 
-  const closeIntro = () => { setIntro(false); try { localStorage.setItem('qf_intro2', '1') } catch (e) {} }
-  const job = jobs.find((j) => j.id === view.jobId)
-  const flash = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2800) }
+  // The phone's back gesture and the Escape key both expect the panel to close.
+  useEffect(() => {
+    if (!form) return
+    const esc = (e) => { if (e.key === 'Escape') setForm(null) }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [form])
+
+  const job = jobs.find((j) => j.id === (form && form.jobId))
+  const page = jobs.find((j) => j.id === jobId)
+  const crew = role === 'crew'
+  const toastTimer = useRef(null)
+  const flash = (msg) => { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(null), 2800) }
+  const close = () => setForm(null)
+  const goTab = (t) => { setTab(t); setJobId(null); setMenu(false); setForm(null); window.scrollTo(0, 0) }
+  const openJob = (id) => { setTab('jobs'); setJobId(id); window.scrollTo(0, 0) }
+  const ask = (k, more) => setForm({ k, ...more })
+
+  /* ── the cash: one list of bills, whichever screen shows it ── */
+  const card = jobs.reduce((t, j) => t + j.deliveries.reduce((x, d) => x + d.amount, 0), 0) - cardPaid
+  const bills = [
+    ...FIXED_BILLS,
+    ...receipts.map((x) => ({ id: x.id, who: x.vendor, due: x.due, amount: receiptTotal(x) })),
+    ...orders.map((x) => ({ id: x.id, who: x.vendor, note: 'on the way', due: x.due, amount: receiptTotal(x) })),
+    ...(card > 0 ? [{ id: 'card', who: 'Credit card', due: CARD_DUE, amount: card }] : []),
+  ].filter((b) => !paid.includes(b.id) && b.due <= HORIZON).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))
+  const onDay = (id) => visits.some((v) => v.jobId === id && v.date >= TODAY)
+  const running = jobs.filter((j) => ['Working on it', 'Done'].includes(j.status) || (j.status === 'Booked' && onDay(j.id)))
+  const cash = {
+    bank, toDeposit, bills,
+    coming: jobs.reduce((t, j) => t + jobMoney(j, stock).owed, 0),
+    toBill: running.reduce((t, j) => t + jobMoney(j, stock).toBill, 0),
+    out: bills.reduce((t, b) => t + b.amount, 0),
+  }
+  const short = yardShortfall(jobs, stock)
+  orders.forEach((o) => o.lines.forEach((l) => { if (short[l.name]) { short[l.name] = +(short[l.name] - l.qty).toFixed(1); if (short[l.name] <= 0) delete short[l.name] } }))
+
+  const deposit = () => { setBank((b) => b + toDeposit); setToDeposit(0); flash(`${fmt(toDeposit)} is in the bank.`) }
+  const payBill = (b) => {
+    setBank((x) => x - b.amount)
+    if (b.id === 'card') setCardPaid((x) => x + b.amount)
+    else setPaid((x) => [...x, b.id])
+    setQbo((prev) => prev.map((e) => (e.rid === b.id ? { ...e, paid: true } : e)))
+    flash(`${b.who}, ${fmt(b.amount)}, is paid.`)
+  }
+  const sayYes = (j) => {
+    updateJob(j.id, (x) => ({ ...x, status: 'Booked' }))
+    setQbo((prev) => prev.map((e) => (e.type === 'Estimate' && e.title === j.name ? { ...e, pending: false } : e)))
+    ask('visit', { jobId: j.id })
+    flash(`${j.name} is booked.`)
+  }
+  const finish = (j) => {
+    updateJob(j.id, (x) => ({ ...x, status: 'Done' }))
+    setVisits((v) => v.filter((x) => !(x.jobId === j.id && x.date > TODAY)))
+    flash(`${j.name} is finished.`)
+  }
+  const saveVisits = ({ days, crew: who, time, editing, id, leadId }) => {
+    setVisits((prev) => [
+      ...prev.filter((v) => !(editing && v.id === editing) && !(leadId && v.leadId === leadId)),
+      ...days.map((date) => ({ id: uid('v'), jobId: id, leadId, date, crew: who, time })),
+    ])
+    close()
+    flash(leadId ? `Measuring ${dayName(days[0]).replace(/^To/, 'to')}, ${time}.` : `On the schedule for ${days.map((d) => weekday(d)).join(' and ')}.`)
+  }
+  const dropVisit = (id) => { setVisits((prev) => prev.filter((v) => v.id !== id)); close(); flash('Taken off the schedule.') }
+  const placeOrder = ({ vendor, lines }) => {
+    const more = ensureVendor(vendor)
+    if (more.length) push(more)
+    setOrders((prev) => [...prev, { id: uid('o'), vendor, date: today, due: plus(today, 15), lines }])
+    close()
+    flash(`${fmt(lines.reduce((t, l) => t + l.qty * l.cost, 0))} is on order.`)
+  }
 
   // Save locally first, then queue the push. Never block on Intuit.
   const push = (entities, landOn) => {
@@ -829,7 +1002,6 @@ export default function RiverbendFenceDemo() {
   }
 
   const updateJob = (id, fn) => setJobs((prev) => prev.map((j) => (j.id === id ? fn(j) : j)))
-  const go = (screen) => setView((v) => ({ ...v, screen }))
 
   /* ── actions ── */
 
@@ -837,7 +1009,7 @@ export default function RiverbendFenceDemo() {
     const id = uid('job')
     rememberCustomer(customer)
     setJobs((prev) => [{
-      id, name, customer, address, status: 'Working on it', assemblies: picked,
+      id, name, customer, address, status: 'Quote sent', quoted: today, assemblies: picked,
       labor: [], pulls: [], deliveries: [], changes: [], invoices: [], payments: [],
     }, ...prev])
 
@@ -867,7 +1039,7 @@ export default function RiverbendFenceDemo() {
     const contract = picked.reduce((s, p) => s + p.qty * p.price, 0)
     const eid = nextQid()
     out.push({
-      key: 'est-' + eid, type: 'Estimate', qid: eid, date: today, title: name, amount: contract,
+      key: 'est-' + eid, type: 'Estimate', qid: eid, date: today, title: name, amount: contract, pending: true,
       sub: picked.map((p) => `${p.qty} ${asmById(p.assemblyId).unit} ${asmById(p.assemblyId).name}`).join(' · '),
       payload: {
         Estimate: {
@@ -880,8 +1052,10 @@ export default function RiverbendFenceDemo() {
       },
     })
     push(out, 'Customer')
-    setView({ screen: 'job', jobId: id })
-    flash('Job started. It is in QuickBooks already.')
+    if (form.lead) { setLeads((l) => l.filter((x) => x.id !== form.lead.id)); setVisits((v) => v.filter((x) => x.leadId !== form.lead.id)) }
+    close()
+    openJob(id)
+    flash(`The quote for ${fmt(contract)} is saved.`)
   }
 
   const receiveStock = ({ vendor, ref, date, lines }) => {
@@ -890,9 +1064,12 @@ export default function RiverbendFenceDemo() {
       return l ? { ...s, onHand: +(s.onHand + l.qty).toFixed(1) } : s
     }))
     markTouched(lines.map((l) => l.name))
-    push([...ensureVendor(vendor), billEntity(nextQid(), { id: uid('r'), date, vendor, ref, lines })], 'Bill')
-    setView({ screen: 'list' })
-    flash(`${fmt(lines.reduce((s, l) => s + l.qty * l.cost, 0))} on the shelf`)
+    const got = { id: uid('r'), date, vendor, ref, lines, due: form.order ? form.order.due : plus(today, 15) }
+    setReceipts((prev) => [...prev, got])
+    if (form.order) setOrders((prev) => prev.filter((o) => o.id !== form.order.id))
+    push([...ensureVendor(vendor), billEntity(nextQid(), got)], 'Bill')
+    close()
+    flash(`${fmt(lines.reduce((s, l) => s + l.qty * l.cost, 0))} is on the shelf.`)
   }
 
   const sellFromYard = ({ customer, lines }) => {
@@ -939,12 +1116,13 @@ export default function RiverbendFenceDemo() {
     out.push(wholesaleInvoiceEntity(nextQid(), sale.invoices[0], sale, sid))
     markTouched(lines.map((l) => l.name))
     push(out, 'money')
-    setView({ screen: 'job', jobId: id })
-    flash(`${fmt(revenue)} rung up. Stock came down.`)
+    close()
+    openJob(id)
+    flash(`${fmt(revenue)} sale saved.`)
   }
 
   const saveLabor = (entry) => {
-    updateJob(job.id, (j) => ({ ...j, labor: [...j.labor, { ...entry, id: uid('l') }] }))
+    updateJob(job.id, (j) => ({ ...j, status: j.status === 'Booked' ? 'Working on it' : j.status, labor: [...j.labor, { ...entry, id: uid('l') }] }))
     const jid = parents.current[job.name]
     push(entry.crew.map((person) => {
       const tid = nextQid()
@@ -961,8 +1139,8 @@ export default function RiverbendFenceDemo() {
         },
       }
     }), 'TimeActivity')
-    flash(`${entry.crew.length * entry.hours} hours on ${job.name}`)
-    go('job')
+    flash(`${entry.crew.length * entry.hours} hours saved on ${job.name}.`)
+    close()
   }
 
   const savePull = (lines) => {
@@ -974,21 +1152,21 @@ export default function RiverbendFenceDemo() {
     }))
     markTouched(lines.map((l) => l.name))
     push([jeEntity(nextQid(), pull, job.name, parents.current[job.name])], 'JournalEntry')
-    flash(`${fmt(pullTotal(pull))} of stock moved onto this job`)
-    go('job')
+    flash(crew ? 'Taken off the shelf for this job.' : `${fmt(pullTotal(pull))} of material is on this job.`)
+    close()
   }
 
   const saveDelivery = (entry) => {
     const d = { ...entry, id: uid('d') }
     updateJob(job.id, (j) => ({ ...j, deliveries: [...j.deliveries, d] }))
     push([...ensureVendor(entry.vendor), purchaseEntity(nextQid(), d, job.name, parents.current[job.name])], 'Purchase')
-    flash('Delivery logged against this job')
-    go('job')
+    flash(`${fmt(d.amount)} is on this job.`)
+    close()
   }
 
   const saveChange = (entry) => {
-    const c = { ...entry, id: uid('c'), billed: false }
-    updateJob(job.id, (j) => ({ ...j, changes: [...j.changes, c] }))
+    const c = { ...entry, id: entry.id || uid('c'), billed: false }
+    updateJob(job.id, (j) => ({ ...j, changes: [...j.changes.filter((x) => x.id !== c.id), c] }))
     if (entry.approved) {
       const eid = nextQid()
       push([{
@@ -1003,31 +1181,37 @@ export default function RiverbendFenceDemo() {
         },
       }], 'Estimate')
     }
-    flash('Extra work saved. Now it cannot be forgotten.')
-    go('job')
+    flash(entry.needsPrice ? 'The office has it.' : 'Extra work is saved.')
+    close()
   }
 
   const saveInvoice = (amount, memo) => {
     const iv = { id: uid('i'), date: today, amount, memo }
     updateJob(job.id, (j) => ({
       ...j, invoices: [...j.invoices, iv],
-      changes: j.changes.map((c) => (c.approved && !c.billed ? { ...c, billed: true } : c)),
+      changes: j.changes.map((c) => (c.approved && !c.billed && (memo === 'Extra work' || amount >= jobMoney(j, stock).toBill) ? { ...c, billed: true } : c)),
     }))
     push([invoiceEntity(nextQid(), iv, job, parents.current[job.name])], 'money')
-    flash(`Bill sent for ${fmt(amount)}`)
-    go('job')
+    flash(`The bill for ${fmt(amount)} is out.`)
+    close()
   }
 
   const savePayment = (amount, method) => {
     const py = { id: uid('y'), date: today, amount, method }
     updateJob(job.id, (j) => ({ ...j, payments: [...j.payments, py] }))
     push([paymentEntity(nextQid(), py, job.name, parents.current[job.name], null)], 'money')
-    flash(`${fmt(amount)} recorded`)
-    go('job')
+    if (['Check', 'Cash'].includes(method)) setToDeposit((x) => x + amount)
+    else setBank((x) => x + amount)
+    flash(`${fmt(amount)} from ${job.customer} is saved.`)
+    close()
   }
 
-  const queued = qbo.filter((e) => e.status === 'queued').length
-  const moneyRows = qbo.filter((e) => e.type === 'Invoice' || e.type === 'Payment')
+  const moneyRows = qbo.filter((e) => e.type === 'Invoice' || e.type === 'Payment').map((e) => {
+    const j = e.ivId && jobs.find((x) => x.name === e.title)
+    if (!j) return e
+    const o = openOn(j, e.ivId)
+    return { ...e, sub: e.memo + (o > 0 ? ` · ${fmt(o)} open` : ' · paid in full') }
+  })
 
   return (
     <>
@@ -1040,110 +1224,43 @@ export default function RiverbendFenceDemo() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <DemoFontLinks />
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: `
-        *{box-sizing:border-box;margin:0;padding:0}
-        ${DEMO_RENDER_HINTS}
-        html body{background:${BG};color:${INK}}
-        input,select,textarea,button{font-family:${ui}}
-        input:focus,select:focus,textarea:focus{border-color:${INK}!important}
-        .num{font-variant-numeric:tabular-nums}
-        .split{display:flex;min-height:100vh}
-        .paneL{flex:0 0 520px;border-right:1px solid ${BORDER};background:${BG};display:flex;flex-direction:column}
-        .paneR{flex:1;background:#0E2138;display:flex;flex-direction:column;min-width:0}
-        .switcher{display:none}
-        .fresh{animation:pop 1.6s ease}
-        @keyframes pop{0%{background:rgba(95,211,154,.10)}70%{background:rgba(95,211,154,.10)}100%{background:transparent}}
-        .qbrow:hover{background:#0B1B2F}
-        @media (max-width:940px){
-          .split{display:block}
-          .paneL,.paneR{flex:none;width:100%;border-right:none}
-          .switcher{display:flex}
-          .split.show-portal .paneR{display:none}
-          .split.show-qbo .paneL{display:none}
-        }
-        @media (max-width:620px){
-          .qbbody{flex-direction:column}
-          .qbbody .qbnav{display:flex;width:100%!important;border-right:0!important;border-bottom:1px solid #1D3350;padding:8px 12px!important;overflow-x:auto;overflow-y:hidden!important;scrollbar-width:none}
-          .qbnav>div{display:flex;flex:none;margin:0!important}
-          .qbnav .qbhead,.qbhide{display:none!important}
-          .qbnav button{width:auto!important;white-space:nowrap;padding:9px 11px!important;font-size:15px!important;border-radius:5px}
-          .qbpad{padding:20px 16px 40px!important}
-          .qbgrid{grid-template-columns:minmax(0,1fr) auto auto!important;gap:12px!important}
-          .qbgrid>:nth-child(1),.qbgrid>:nth-child(2){display:none}
-        }
-        @media (max-width:940px){ .fx-tag{display:none} }
-      ` }} />
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       <DemoLobby />
 
-      <div className={`split show-${pane} ${DEMO_PORTAL_ROOT_CLASS}`}>
-        <div className="paneL">
-          <div style={{ padding: '14px 18px', borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#0E2138' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <div style={{ fontFamily: head, fontSize: 20, fontWeight: 700, letterSpacing: '-.01em' }}>{BIZ}</div>
-              {!embedded && <span className="fx-tag" style={{ color: MUTED, fontSize: 'var(--fs-s2,12.5px)', maxWidth: 220, lineHeight: 1.45 }}>Log the job here. It lands in QuickBooks, on the right.</span>}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 'var(--fs-s,12px)', color: queued ? AMBER : MUTED, fontWeight: 600 }}>{queued ? `${queued} sending…` : 'All sent'}</span>
-              <div className="switcher">
-                <button onClick={() => setPane('qbo')} style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, padding: '7px 11px', borderRadius: 4, border: `1px solid ${BORDER}`, background: '#0E2138', color: INK, cursor: 'pointer' }}>QuickBooks →</button>
-              </div>
-            </div>
+      <div className={`kf ${DEMO_PORTAL_ROOT_CLASS}${menu ? ' mo' : ''}`}>
+        <header className="kf-top">
+          <b>{BIZ}{crew && <small>Crew</small>}</b>
+          <button className="kf-b" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
+        </header>
+        <aside className="kf-side">
+          <b className="kf-biz">{BIZ}</b>
+          <nav className="kf-nav">
+            {(crew ? CREW_TABS : TABS).map(([k, t]) => (
+              <button key={k} className={(crew ? tab === 'crewyard' ? 'crewyard' : 'crew' : tab) === k ? 'on' : ''} onClick={() => goTab(k)}>{t}</button>
+            ))}
+          </nav>
+          <div className="kf-role">
+            <span>Signed in as</span>
+            <button aria-pressed={!crew} onClick={() => { setRole('owner'); goTab('today') }}>Owner</button>
+            <button aria-pressed={crew} onClick={() => { setRole('crew'); goTab('crew') }}>Crew</button>
           </div>
+        </aside>
 
-          <div style={{ flex: 1, overflowY: 'auto' }}>
-            <div style={{ maxWidth: 460, margin: '0 auto', padding: '20px 18px 70px' }}>
-              {view.screen === 'list' && (
-                <JobList jobs={jobs} stock={stock}
-                  onOpen={(id) => setView({ screen: 'job', jobId: id })}
-                  onNew={() => setView({ screen: 'new' })}
-                  onReceive={() => setView({ screen: 'receive' })} />
-              )}
-              {view.screen === 'receive' && (
-                <ReceiveStock stock={stock} vendors={vendors} shortfall={yardShortfall(jobs, stock)} today={today}
-                  onBack={() => setView({ screen: 'list' })} onSave={receiveStock} />
-              )}
-              {view.screen === 'new' && <NewJob stock={stock} customers={customers} onCancel={() => setView({ screen: 'list' })} onSave={createJob} onSell={sellFromYard} />}
-              {job && !['list', 'new', 'receive'].includes(view.screen) && (
-                <JobShell job={job} stock={stock} screen={view.screen} go={go} onBack={() => setView({ screen: 'list' })}>
-                  {view.screen === 'job' && <JobHome job={job} stock={stock} go={go} />}
-                  {view.screen === 'labor' && <LaborScreen job={job} today={today} onSave={saveLabor} />}
-                  {view.screen === 'materials' && <MaterialsScreen job={job} stock={stock} vendors={vendors} today={today} onPull={savePull} onDelivery={saveDelivery} />}
-                  {view.screen === 'extra' && <ExtraWork job={job} onSave={saveChange} />}
-                  {view.screen === 'billing' && <Billing job={job} stock={stock} onInvoice={saveInvoice} onPayment={savePayment} />}
-                </JobShell>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="paneR">
-          {/* QBO top bar */}
-          <div style={{ background: '#050F1C', color: '#fff', padding: '0 16px', height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-.01em' }}>
-                <span style={{ color: QB }}>quickbooks</span>
-              </span>
-              <span className="qbhide" style={{ width: 1, height: 20, background: 'rgba(255,255,255,.22)' }} />
-              <span className="qbhide" style={{ fontSize: 'var(--fs-m2,13.5px)' }}>Kittredge Fence Co.</span>
-              <span className="qbhide" style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', border: '1px solid rgba(255,255,255,.35)', borderRadius: 4, padding: '2px 6px', opacity: .85 }}>Sample company</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <span className="qbhide" style={{ fontSize: 15, opacity: .75 }}>⚙</span>
-              <span className="qbhide" style={{ fontSize: 15, opacity: .75 }}>?</span>
-              <div style={{ width: 26, height: 26, borderRadius: 4, background: QB, color: '#07142A', fontSize: 'var(--fs-s,12px)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>QF</div>
-              <div className="switcher">
-                <button onClick={() => setPane('portal')} style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, padding: '6px 10px', borderRadius: 4, border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#fff', cursor: 'pointer' }}>← Portal</button>
-              </div>
-            </div>
-          </div>
-
+        <main className="kf-main">
+          {crew && tab !== 'crewyard' && <CrewDay {...{ jobs, stock, visits, ask, finish }} />}
+          {crew && tab === 'crewyard' && <Yard {...{ jobs, stock, short, orders: [], touched, noMoney: true, ask }} />}
+          {!crew && tab === 'today' && <Today {...{ jobs, stock, visits, leads, short, cash, orders, ask, openJob, sayYes, deposit }} />}
+          {!crew && tab === 'schedule' && <Schedule {...{ jobs, leads, visits, ask }} />}
+          {!crew && tab === 'jobs' && !page && <Jobs {...{ jobs, stock, visits, openJob, ask }} />}
+          {!crew && tab === 'jobs' && page && <JobPage {...{ job: page, stock, visits, ask, sayYes, finish, back: () => { setJobId(null); window.scrollTo(0, 0) } }} />}
+          {!crew && tab === 'yard' && <Yard {...{ jobs, stock, short, orders, touched, ask }} />}
+          {!crew && tab === 'money' && <Money {...{ jobs, running, stock, cash, ask, openJob, deposit, payBill }} />}
+          {!crew && tab === 'qb' && (
+            <div className="kf-qb">
           <div className="qbbody" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
             {/* QBO left nav */}
             <nav className="qbnav" style={{ width: 176, flexShrink: 0, background: '#050F1C', borderRight: '1px solid #1D3350', padding: '14px 0 30px', overflowY: 'auto' }}>
-              <div className="qbhead" style={{ padding: '0 12px 14px' }}>
-                <div style={{ background: QB, color: '#07142A', fontWeight: 700, fontSize: 'var(--fs-m2,13.5px)', textAlign: 'center', padding: '9px 0', borderRadius: 4 }}>+ New</div>
-              </div>
               {QB_NAV.map((g) => (
                 <div key={g.group} style={{ marginBottom: 2 }}>
                   <div className="qbhead" style={{ color: 'rgba(255,255,255,.55)', fontSize: 'var(--fs-s2,12.5px)', padding: '9px 16px 5px', fontWeight: 500 }}>{g.group}</div>
@@ -1171,11 +1288,6 @@ export default function RiverbendFenceDemo() {
                     <h1 style={{ fontSize: 25, fontWeight: 400, color: QBINK, letterSpacing: '-.01em' }}>{qbItem(qtab).title}</h1>
                     {qbItem(qtab).sub && <div style={{ fontSize: 'var(--fs-m,13px)', color: '#A6B5CA', marginTop: 2 }}>{qbItem(qtab).sub}</div>}
                   </div>
-                  {qtab !== 'report' && (
-                    <div style={{ background: QB, color: '#07142A', fontWeight: 600, fontSize: 'var(--fs-m2,13.5px)', padding: '9px 16px', borderRadius: 4, whiteSpace: 'nowrap' }}>
-                      New {qtab === 'Customer' ? 'customer' : qtab === 'money' ? 'invoice' : 'transaction'}
-                    </div>
-                  )}
                 </div>
 
                 {qtab === 'report' ? <Profitability jobs={jobs} stock={stock} />
@@ -1184,142 +1296,561 @@ export default function RiverbendFenceDemo() {
               </div>
             </div>
           </div>
-        </div>
+            </div>
+          )}
+        </main>
       </div>
 
-
-      {toast && (
-        <div style={{
-          position: 'fixed', bottom: 22, left: '50%', transform: 'translateX(-50%)', zIndex: 60,
-          background: INK, color: '#07142A', padding: '13px 22px', borderRadius: 4, fontSize: 14.5, fontWeight: 500,
-          boxShadow: 'none', maxWidth: '92vw', textAlign: 'center',
-        }}>{toast}</div>
+      {form && (
+        <div className="kf-veil" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+          <section className="kf-panel" role="dialog" aria-modal="true" aria-label={FORM_TITLE[form.k]}>
+            <header><h2>{FORM_TITLE[form.k]}</h2><button onClick={close}>Close</button></header>
+            {job && <p className="kf-for">{job.name}</p>}
+            {form.k === 'quote' && <NewJob stock={stock} customers={customers} lead={form.lead} onSave={createJob} />}
+            {form.k === 'sale' && <CounterSale stock={stock} customers={customers} onSave={sellFromYard} />}
+            {form.k === 'receive' && <ReceiveStock stock={stock} vendors={vendors} shortfall={short} order={form.order} today={today} onSave={receiveStock} />}
+            {form.k === 'order' && <ReceiveStock stock={stock} vendors={vendors} shortfall={short} ordering today={today} onSave={placeOrder} />}
+            {form.k === 'labor' && <LaborScreen job={job} today={today} crewIs={form.crew} noMoney={crew} onSave={saveLabor} />}
+            {form.k === 'materials' && <MaterialsScreen job={job} stock={stock} vendors={vendors} today={today} noMoney={crew} onPull={savePull} onDelivery={saveDelivery} />}
+            {form.k === 'extra' && <ExtraWork job={job} change={form.change} noMoney={crew} onSave={saveChange} />}
+            {(form.k === 'bill' || form.k === 'pay') && <Billing job={job} stock={stock} start={form.extra ? 'extra' : form.k} onInvoice={saveInvoice} onPayment={savePayment} />}
+            {form.k === 'payer' && <Payer jobs={jobs} stock={stock} onPick={(id) => ask('pay', { jobId: id })} />}
+            {form.k === 'visit' && <Visit key={(form.visit || {}).id || form.jobId || form.lead.id} job={job} lead={form.lead} visit={form.visit} visits={visits} jobs={jobs} onSave={saveVisits} onDrop={dropVisit} />}
+          </section>
+        </div>
       )}
+
+      {toast && <div className="kf-toast" role="status">{toast}</div>}
     </>
   )
 }
 
-/* ─── Intro ───────────────────────────────────────────────────────────── */
+const TABS = [['today', 'Today'], ['schedule', 'Schedule'], ['jobs', 'Jobs'], ['yard', 'Yard'], ['money', 'Money'], ['qb', 'QuickBooks']]
+const CREW_TABS = [['crew', 'My day'], ['crewyard', 'Yard']]
+const FORM_TITLE = {
+  quote: 'New quote', sale: 'Sell from the yard', receive: 'Material came in', order: 'Order material', labor: 'Log hours', materials: 'Materials',
+  extra: 'Extra work', bill: 'Send a bill', pay: 'Record a payment', payer: 'Record a payment', visit: 'Schedule',
+}
 
-function Intro({ jobs, stock, onClose }) {
-  const owed = jobs.reduce((s, j) => s + jobMoney(j, stock).owed, 0)
-  const toBill = jobs.reduce((s, j) => s + jobMoney(j, stock).toBill, 0)
-  const unbilled = jobs.flatMap((j) => j.changes).filter((c) => c.approved && !c.billed).reduce((s, c) => s + c.amount, 0)
+const CSS = `
+*{box-sizing:border-box;margin:0;padding:0}
+${DEMO_RENDER_HINTS}
+html body{background:${BG};color:${INK}}
+input,select,textarea,button{font-family:${ui}}
+input:focus,select:focus,textarea:focus{border-color:${INK}!important}
+.num{font-variant-numeric:tabular-nums}
+.fresh{animation:pop 1.6s ease}
+@keyframes pop{0%,70%{background:rgba(95,211,154,.10)}100%{background:transparent}}
+.qbrow:hover{background:#0B1B2F}
+.kf{display:flex;min-height:calc(100vh - 44px);font:400 16px/1.45 ${ui};color:${INK};background:${BG}}
+.kf button,.kf-panel>header button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.kf button:focus-visible,.kf-panel button:focus-visible{outline:2px solid #8DB8FF;outline-offset:2px}
+.kf-top{display:none}
+.kf-side{width:212px;flex:none;background:#050F1C;border-right:1px solid ${BORDER};padding:24px 12px 20px;display:flex;flex-direction:column;position:sticky;top:44px;height:calc(100vh - 44px)}
+.kf-biz{font-size:20px;font-weight:600;letter-spacing:-.02em;padding:0 10px 18px}
+.kf-nav{display:grid;gap:2px}
+.kf-nav button{padding:11px 10px;border-radius:5px;color:#C6D1E2}
+.kf-nav button:hover{color:${INK}}
+.kf-nav button.on{background:rgba(190,215,255,.11);color:${INK};font-weight:600}
+.kf-role{margin-top:auto;padding:14px 10px 0;border-top:1px solid ${BORDER};color:${MUTED};font-size:15px}
+.kf-role span{display:block;margin-bottom:2px}
+.kf-role button{min-height:40px;margin-right:16px;color:${MUTED};border-bottom:2px solid transparent}
+.kf-role button[aria-pressed=true]{color:${INK};border-color:#8DB8FF}
+.kf-main{flex:1;min-width:0;padding:34px clamp(22px,3.4vw,52px) 60px}
+.kf h1{font-size:30px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.kf h2{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:34px 0 10px}
+.kf-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.kf-h div{display:flex;gap:8px;flex-wrap:wrap}
+.kf-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,350px);gap:clamp(34px,4.6vw,76px);align-items:start}
+.kf-two>*>h2:first-child{margin-top:0}
+.kf .kf-b,.kf-panel .kf-b{min-height:42px;padding:9px 15px;border:1px solid #34537C;border-radius:5px;font-weight:600;font-size:15px;line-height:1.3;text-align:center;white-space:nowrap}
+.kf .kf-b:hover{border-color:#8DB8FF}
+.kf .kf-b.w{background:${INK};border-color:${INK};color:#07142A}
+.kf-new{border:1px solid #34537C;border-radius:6px;background:${CARD};padding:16px 18px;margin-bottom:10px}
+.kf-new b,.kf-r b{font-weight:600}
+.kf-new p{margin:3px 0}
+.kf-new small,.kf-r small{display:block;font-size:15px;color:${MUTED}}
+.kf-new div{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.kf-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:13px 0;border-bottom:1px solid ${BORDER};width:100%}
+.kf-r>span:first-child{min-width:0}
+.kf-r.act{grid-template-columns:minmax(0,1fr) auto}
+.kf-r em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kf-r em small{font-weight:400}
+.kf button.kf-r{border-bottom:1px solid ${BORDER}}
+.kf button.kf-r:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#34537C}
+.kf .kf-l{display:inline;font-weight:600}
+.kf .kf-l:hover{text-decoration:underline;text-underline-offset:4px}
+.kf-none{color:${MUTED};padding:6px 0 10px}
+.kf-big{font-size:42px;font-weight:600;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kf-kv{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 0;font-variant-numeric:tabular-nums}
+.kf-kv span{color:#C6D1E2}
+.kf-kv b{font-weight:600;white-space:nowrap}
+.kf-kv.sum{border-top:1px solid ${BORDER};margin-top:7px;padding-top:12px}
+.kf-kv .kf-b{min-height:34px;padding:5px 11px;font-size:14px;margin-left:8px}
+.kf-due{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.kf-due.p{grid-template-columns:62px minmax(0,1fr) auto auto}
+.kf-due time{color:${MUTED};white-space:nowrap}
+.kf-due small{color:${MUTED};font-size:15px}
+.kf-due b{font-weight:600}
+.kf-fold{display:none}
+.kf-week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 14px;margin-bottom:30px}
+.kf-day{border-top:1px solid #34537C;padding:10px 0 0;min-height:120px;min-width:0}
+.kf-day.past{border-color:${BORDER}}.kf-day.past *{color:${FAINT}!important}
+.kf-day h3{font-size:15px;font-weight:400;color:${MUTED};margin-bottom:8px}
+.kf-day.now{border-color:${INK}}.kf-day.now h3{color:${INK};font-weight:600}
+.kf-day>button{display:block;width:100%;background:${CARD};border-radius:5px;padding:9px 11px;margin-bottom:7px;font-size:15px;line-height:1.35}
+.kf-day>button:hover{background:#14304F}
+.kf-day>button b{display:block;font-weight:600}
+.kf-day>button,.kf-day p{color:#C6D1E2}.kf-day>button b{color:${INK}}
+.kf-day p{font-size:14.5px;color:${MUTED}}
+.kf-acts{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 32px}
+.kf-back{color:#8DB8FF!important;padding:0 0 12px!important}
+.kf-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,5vw,80px);max-width:900px}
+.kf-cols h2{margin-top:0}
+.kf-stock{columns:2;column-gap:56px}
+.kf-stock .kf-r{break-inside:avoid;grid-template-columns:minmax(0,1fr) auto}
+.kf-veil{position:fixed;inset:0;z-index:40;background:rgba(3,9,18,.62);display:flex;justify-content:flex-end}
+.kf-panel{width:min(460px,100%);height:100%;overflow-y:auto;background:#0A1A30;border-left:1px solid #34537C;padding:0 24px 34px;font:400 16px/1.45 ${ui};color:${INK};overscroll-behavior:contain}
+.kf-panel>header{position:sticky;top:0;z-index:2;background:#0A1A30;display:flex;justify-content:space-between;align-items:center;padding:20px 0 12px}
+.kf-panel>header h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.kf-panel>header button{min-height:44px;color:#8DB8FF}
+.kf-for{color:${MUTED};margin:0 0 18px}
+.kf-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.kf-pick button{min-height:54px;border:1px solid ${BORDER};border-radius:5px;background:${CARD};color:${INK};font-size:15px;line-height:1.25;cursor:pointer}
+.kf-pick button.on,.kf-who button.on{background:${INK};color:#07142A;border-color:${INK}}
+.kf-pick button:disabled{opacity:.35;cursor:default}
+.kf-who{display:grid;gap:7px;margin-bottom:22px}
+.kf-who button{display:flex;justify-content:space-between;gap:10px;min-height:50px;padding:12px 14px;border:1px solid ${BORDER};border-radius:5px;background:${CARD};color:${INK};font-size:16px;cursor:pointer;text-align:left}
+.kf-who button small{font-size:15px;color:${MUTED}}
+.kf-who button:disabled{cursor:default;color:${MUTED}}
+.kf-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:60;background:${INK};color:#07142A;padding:13px 20px;border-radius:5px;font:500 16px/1.35 ${ui};width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.kf-crew{max-width:640px}
+.kf-crew .kf-new{padding:20px;margin-bottom:16px}
+.kf-crew .kf-new>b{display:block;font-size:21px;letter-spacing:-.015em}
+.kf-crew ul{list-style:none;margin:12px 0 0}
+.kf-crew li{padding:3px 0}
+.kf-qb{margin:-34px calc(-1*clamp(22px,3.4vw,52px)) -60px}
+.qbbody{min-height:calc(100vh - 44px)!important}
+@media(max-width:1100px){.kf-stock{columns:1}.kf-two{grid-template-columns:minmax(0,1fr) 290px;gap:32px}}
+@media(max-width:860px){
+ .kf{display:block;font-size:17px}
+ .kf-top{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid ${BORDER};background:#050F1C;position:relative;z-index:31}
+ .kf-top b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+ .kf-top b small{display:block;font-size:15px;font-weight:400;color:${MUTED};letter-spacing:0}
+ .kf-side{display:none}
+ .kf.mo .kf-side{display:flex;position:static;width:auto;height:auto;min-height:calc(100vh - 118px);border:0;padding:14px 8px 24px}
+ .kf.mo .kf-main,.kf-biz{display:none}
+ .kf-nav button{font-size:19px;padding:13px 10px}
+ .kf-role{margin-top:26px;font-size:16px}
+ .kf-main{padding:22px 16px 44px}
+ .kf h1{font-size:27px}
+ .kf-two,.kf-cols{display:flex;flex-direction:column;gap:30px;align-items:stretch}
+ .kf-two>.kf-cash{order:-1}
+ .kf-two>*>h2:first-child{margin-top:0}
+ .kf-fold{display:flex!important;justify-content:space-between;width:100%;padding:13px 0!important;border-top:1px solid ${BORDER}!important;border-bottom:1px solid ${BORDER}!important;margin-top:16px;min-height:50px}
+ .kf-fold span{color:${MUTED}}
+ .kf-bills.shut,.kf-bills>h2{display:none}
+ .kf-r{gap:4px 12px}
+ .kf-new div .kf-b{flex:1;min-height:48px}
+ .kf .kf-b{min-height:44px}
+ .kf-week{display:block;margin:0}
+ .kf-day{min-height:0;padding:10px 0 12px}
+ .kf-day.past{display:none}
+ .kf-day h3{font-size:16px}
+ .kf-day>button{font-size:16px;padding:12px 14px}
+ .kf-day p{font-size:16px}
+ .kf-acts .kf-b{flex:1 1 40%}
+ .kf-panel{border:0;padding:0 16px 34px}
+ .kf-qb{margin:-22px -16px -44px}
+}
+@media (max-width:760px){
+ .qbbody{flex-direction:column}
+ .qbbody .qbnav{display:flex;width:100%!important;border-right:0!important;border-bottom:1px solid #1D3350;padding:8px 12px!important;overflow-x:auto;overflow-y:hidden!important;scrollbar-width:none}
+ .qbnav>div{display:flex;flex:none;margin:0!important}
+ .qbnav .qbhead,.qbhide{display:none!important}
+ .qbnav button{width:auto!important;white-space:nowrap;padding:9px 11px!important;font-size:15px!important;border-radius:5px}
+ .qbpad{padding:20px 16px 40px!important}
+ .qbgrid{grid-template-columns:minmax(0,1fr) auto auto!important;gap:12px!important}
+ .qbgrid>:nth-child(1),.qbgrid>:nth-child(2){display:none}
+}`
 
-  const Q = ({ q, a }) => (
-    <div style={{ padding: '11px 0', borderTop: `1px solid ${BORDER}` }}>
-      <div style={{ fontFamily: head, fontSize: 16, fontWeight: 600, marginBottom: 3 }}>{q}</div>
-      <div className="num" style={{ fontSize: 14, color: MUTED }}>{a}</div>
-    </div>
+const KV = ({ k, v, sum, children }) => <div className={`kf-kv${sum ? ' sum' : ''}`}><span>{k}{children}</span><b>{v}</b></div>
+const names = (list) => (list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1])
+
+
+/* ─── The cash, the same five lines on Today and Money ────────────────── */
+
+function Cash({ cash, ask, deposit }) {
+  return (
+    <>
+      <div className="kf-big">{fmt(cash.bank)}</div>
+      <p style={{ color: MUTED, marginBottom: 12 }}>in the bank</p>
+      {cash.toDeposit > 0 && <KV k="To deposit" v={fmt(cash.toDeposit)}> <button className="kf-b" onClick={deposit}>Mark deposited</button></KV>}
+      <KV k="Open bills, coming in" v={fmt(cash.coming)} />
+      <KV k="Left to bill, scheduled jobs" v={fmt(cash.toBill)} />
+      <KV k={`Bills to pay by ${dshort(HORIZON)}`} v={fmt(cash.out)} />
+      <KV k="Leaves you" v={fmt(cash.bank + cash.toDeposit + cash.coming + cash.toBill - cash.out)} sum />
+      {cash.coming > 0 && <button className="kf-b" style={{ marginTop: 12 }} onClick={() => ask('payer')}>Record a payment</button>}
+    </>
   )
+}
+
+const Due = ({ b, onPay }) => (
+  <div className={onPay ? 'kf-due p' : 'kf-due'}>
+    <time>{dshort(b.due)}</time><span>{b.who}{b.note && <small>, {b.note}</small>}</span><b>{fmt(b.amount)}</b>
+    {onPay && (b.note ? <span /> : <button className="kf-b" onClick={() => onPay(b)}>Paid</button>)}
+  </div>
+)
+
+/* ─── Today: who is out, what needs a yes, and the cash ───────────────── */
+
+function Today({ jobs, stock, visits, leads, short, cash, ask, openJob, sayYes, deposit }) {
+  const [shut, setShut] = useState(true)
+  const by = (id) => jobs.find((j) => j.id === id)
+  const out = visits.filter((v) => v.jobId && v.date === TODAY && by(v.jobId))
+  const measure = visits.filter((v) => v.leadId && v.date === TODAY)
+  const shorts = Object.entries(short)
+  const week = cash.bills.filter((b) => b.due <= '2027-01-03').reduce((t, b) => t + b.amount, 0)
+  const needs = []
+  jobs.forEach((j) => {
+    j.changes.filter((c) => c.needsPrice).forEach((c) => needs.push({ k: c.id, t: c.desc, s: `Extra work on ${j.name}, from the crew`, b: 'Price it', go: () => ask('extra', { jobId: j.id, change: c }) }))
+    const extra = j.changes.filter((c) => c.approved && !c.billed)
+    if (extra.length) needs.push({ k: 'x' + j.id, t: extra.map((c) => c.desc).join(', '), s: `Extra work on ${j.name}, not billed`, v: extra.reduce((t, c) => t + c.amount, 0), b: 'Bill it', go: () => ask('bill', { jobId: j.id, extra: true }) })
+    if (j.status === 'Done' && jobMoney(j, stock).toBill > 0 && !extra.length) needs.push({ k: 'f' + j.id, t: j.name, s: 'Finished, last bill not sent', v: jobMoney(j, stock).toBill, b: 'Send the bill', go: () => ask('bill', { jobId: j.id }) })
+  })
+  if (shorts.length) needs.push({ k: 'short', t: `The yard is short for the next jobs`, s: shorts.map(([n, q]) => `${n} (${q})`).join(', '), b: 'Order it', go: () => ask('order') })
+  jobs.filter((j) => j.status === 'Booked' && !visits.some((v) => v.jobId === j.id)).forEach((j) => needs.push({ k: 's' + j.id, t: j.name, s: 'Booked, no day picked', b: 'Pick a day', go: () => ask('visit', { jobId: j.id }) }))
+  jobs.filter((j) => j.status === 'Quote sent').forEach((j) => needs.push({ k: 'q' + j.id, id: j.id, t: j.name, s: `Quote sent ${dshort(j.quoted)}`, v: jobMoney(j, stock).contract, b: 'They said yes', go: () => sayYes(j) }))
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(16,24,40,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, overflowY: 'auto' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: CARD, borderRadius: 4, maxWidth: 580, width: '100%', padding: 28, boxShadow: 'none' }}>
-        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>Kittredge Fence Co. · job entry portal</div>
-        <h2 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, lineHeight: 1.22, letterSpacing: '-.015em', marginBottom: 10 }}>
-          QuickBooks has always been able to do job costing. Nothing has ever fed it correctly.
-        </h2>
-        <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, marginBottom: 16 }}>
-          This is the funnel that makes correct data the only kind that gets in. There is no screen here
-          that exists outside a job, so a cost cannot land on the wrong one.
-        </p>
-        <Q q="What did we take out of the yard for this job?" a="Materials come off the shelf, not off a receipt. Stock drops and the job gets charged, same tap" />
-        <Q q="What have we billed, and what came back?" a={`${fmt(toBill)} of sold work to bill, ${fmt(owed)} billed and on its way`} />
-        <Q q="What did we do and never charge for?" a={`${fmt(unbilled)} in approved extra work sitting unbilled`} />
-        <p style={{ fontSize: 14.5, color: MUTED, lineHeight: 1.55, margin: '18px 0 16px', paddingTop: 16, borderTop: `1px solid ${BORDER}` }}>
-          The left side has no accounting words in it. It is built for the guy in the truck.
-          The right side is QuickBooks. Your reports, your CPA, your tax return, your bank feeds, unchanged.
-          I'm not replacing your QuickBooks reports. I'm making them finally work.
-        </p>
-        <Btn full onClick={onClose}>Open the portal</Btn>
-        <p style={{ fontSize: 'var(--fs-s,12px)', color: FAINT, lineHeight: 1.5, marginTop: 14 }}>
-          Sample jobs and numbers, built for this walkthrough. The QuickBooks panel is a simulation of the
-          sandbox company, so you can click through it without logging in anywhere.
-        </p>
+    <>
+      <div className="kf-h"><h1>{weekday(TODAY)}, December 30</h1></div>
+      <div className="kf-two">
+        <div>
+          <h2>Out today</h2>
+          {!out.length && <p className="kf-none">No crews out today.</p>}
+          {out.map((v) => {
+            const j = by(v.jobId), done = j.labor.filter((l) => l.date === TODAY).reduce((t, l) => t + l.crew.length * l.hours, 0)
+            return (
+              <div className="kf-r act" key={v.id}>
+                <span><button className="kf-l" onClick={() => openJob(j.id)}>{j.name}</button><small>{names(v.crew)}</small><small>{done ? `${done} hours logged` : j.address}</small></span>
+                {done ? <span /> : <button className="kf-b" onClick={() => ask('labor', { jobId: j.id, crew: v.crew })}>Log hours</button>}
+              </div>
+            )
+          })}
+          {measure.map((v) => { const l = leads.find((x) => x.id === v.leadId); return l && <div className="kf-r act" key={v.id}><span><b>Measure for {l.customer}</b><small>{v.time}, {l.address}</small></span></div> })}
+
+          <h2>New requests</h2>
+          {!leads.length && <p className="kf-none">Nobody is waiting on a price.</p>}
+          {leads.map((l) => {
+            const v = visits.find((x) => x.leadId === l.id)
+            return (
+              <article className="kf-new" key={l.id}>
+                <b>{l.customer}</b><p>{l.want}</p>
+                <small>{v ? `Measuring ${dayName(v.date).replace(/^To/, 'to')}, ${v.time}` : l.when}</small>
+                <div><button className="kf-b w" onClick={() => ask('quote', { lead: l })}>Write the quote</button><button className="kf-b" onClick={() => ask('visit', { lead: l, visit: v })}>{v ? 'Change the day' : 'Go measure'}</button></div>
+              </article>
+            )
+          })}
+
+          {needs.length > 0 && <h2>Waiting on you</h2>}
+          {needs.map((n) => (
+            <div className="kf-r act" key={n.k}>
+              <span><b>{n.t}</b><small>{n.s}{n.v ? `, ${fmt(n.v)}` : ''}</small></span>
+              <button className="kf-b" onClick={n.go}>{n.b}</button>
+            </div>
+          ))}
+        </div>
+        <div className="kf-cash">
+          <Cash cash={cash} ask={ask} deposit={deposit} />
+          <button className="kf-fold" aria-expanded={!shut} onClick={() => setShut(!shut)}>Bills to pay<span>{fmt(week)} this week {shut ? '⌄' : '⌃'}</span></button>
+          <div className={`kf-bills${shut ? ' shut' : ''}`}>
+            <h2>Bills to pay</h2>
+            {cash.bills.map((b) => <Due key={b.id} b={b} />)}
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* ─── Schedule ────────────────────────────────────────────────────────── */
+
+function Schedule({ jobs, leads, visits, ask }) {
+  const by = (id) => jobs.find((j) => j.id === id)
+  const loose = jobs.filter((j) => j.status === 'Booked' && !visits.some((v) => v.jobId === j.id))
+  return (
+    <>
+      <div className="kf-h"><h1>Schedule</h1></div>
+      {loose.map((j) => (
+        <div className="kf-r act" key={j.id} style={{ maxWidth: 620, marginBottom: 26, borderTop: `1px solid ${BORDER}` }}>
+          <span><b>{j.name}</b><small>Booked, no day picked</small></span>
+          <button className="kf-b w" onClick={() => ask('visit', { jobId: j.id })}>Pick a day</button>
+        </div>
+      ))}
+      {WEEKS.map((w) => (
+        <div className="kf-week" key={w[0]}>
+          {w.map((d) => {
+            const on = visits.filter((v) => v.date === d && (v.leadId ? leads.some((l) => l.id === v.leadId) : by(v.jobId)))
+            const free = CREW.filter((c) => !on.some((v) => (v.crew || []).includes(c)))
+            const past = d < TODAY
+            return (
+              <div key={d} className={`kf-day${past ? ' past' : ''}${d === TODAY ? ' now' : ''}`}>
+                <h3>{d === TODAY ? 'Today' : `${weekday(d).slice(0, 3)} ${dshort(d)}`}</h3>
+                {CLOSED[d] && <p>{CLOSED[d]}</p>}
+                {on.map((v) => (v.leadId
+                  ? <button key={v.id} onClick={() => ask('visit', { lead: leads.find((l) => l.id === v.leadId), visit: v })}><b>Measure, {leads.find((l) => l.id === v.leadId).customer}</b>{v.time}</button>
+                  : <button key={v.id} disabled={past} onClick={() => ask('visit', { jobId: v.jobId, visit: v })}><b>{by(v.jobId).name}</b>{v.crew.map((c) => c.split(' ')[0]).join(', ')}</button>))}
+                {!past && !CLOSED[d] && free.length > 0 && <p>{free.length === CREW.length ? 'Everybody is free' : `Free: ${free.map((c) => c.split(' ')[0]).join(', ')}`}</p>}
+              </div>
+            )
+          })}
+        </div>
+      ))}
+    </>
+  )
+}
+
+function Visit({ job, lead, visit, visits, jobs, onSave, onDrop }) {
+  const [days, setDays] = useState(visit ? [visit.date] : [])
+  const [who, setWho] = useState(visit && visit.crew ? visit.crew : [])
+  const [time, setTime] = useState((visit && visit.time) || '10:00 AM')
+  // Nobody can be on two jobs the same day.
+  const busy = (c) => { const v = visits.find((x) => x.jobId && days.includes(x.date) && x.crew.includes(c) && !(visit && x.id === visit.id)); return v && (jobs.find((j) => j.id === v.jobId) || {}).name }
+  const going = who.filter((c) => !busy(c))
+  const tap = (d) => setDays((x) => (visit || lead ? [d] : x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()))
+  const ready = days.length && (lead || going.length)
+  return (
+    <div>
+      {lead && <p className="kf-for">Measure for {lead.customer}, {lead.address}, {lead.phone}</p>}
+      <Ask>{visit || lead ? 'Which day?' : 'Which days?'}</Ask>
+      {WEEKS.map((w) => (
+        <div className="kf-pick" key={w[0]}>
+          {w.map((d) => <button key={d} disabled={!OPEN_DAYS.includes(d)} className={days.includes(d) ? 'on' : ''} aria-pressed={days.includes(d)} onClick={() => tap(d)}>{weekday(d).slice(0, 3)}<br />{dshort(d)}</button>)}
+        </div>
+      ))}
+      <div style={{ height: 18 }} />
+      {lead ? (
+        <>
+          <Ask>What time?</Ask>
+          <select style={{ ...inputStyle, marginBottom: 22 }} value={time} onChange={(e) => setTime(e.target.value)}>
+            {['8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM'].map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </>
+      ) : (
+        <>
+          <Ask>Who's going?</Ask>
+          <div className="kf-who">
+            {CREW.map((c) => {
+              const b = busy(c)
+              return <button key={c} disabled={!!b} aria-pressed={going.includes(c)} className={going.includes(c) ? 'on' : ''} onClick={() => setWho((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]))}>{c}{b && <small>{b}</small>}</button>
+            })}
+          </div>
+        </>
+      )}
+      <Btn full disabled={!ready} onClick={() => onSave({ days, crew: going, time, editing: visit && visit.id, id: job && job.id, leadId: lead && lead.id })}>Save</Btn>
+      {visit && <div style={{ marginTop: 10 }}><Btn full kind="ghost" onClick={() => onDrop(visit.id)}>Take it off the schedule</Btn></div>}
+    </div>
+  )
+}
+
+/* ─── Jobs ────────────────────────────────────────────────────────────── */
+
+function Jobs({ jobs, stock, visits, openJob, ask }) {
+  const groups = [['Working on it', 'Working on it'], ['Booked', 'Booked'], ['Quote sent', 'Quotes out'], ['Done', 'Finished'], ['Picked up', 'Sold from the yard']]
+  return (
+    <>
+      <div className="kf-h"><h1>Jobs</h1><div><button className="kf-b" onClick={() => ask('sale')}>Sell from the yard</button><button className="kf-b w" onClick={() => ask('quote')}>New quote</button></div></div>
+      <div style={{ maxWidth: 900 }}>
+        {groups.map(([st, t]) => {
+          const list = jobs.filter((j) => j.status === st)
+          return list.length > 0 && (
+            <section key={st} style={{ marginBottom: 30 }}>
+              <h2 style={{ marginTop: 0 }}>{t}</h2>
+              {list.map((j) => {
+                const b = jobBudget(j, stock), a = jobActual(j), m = jobMoney(j, stock), next = visits.filter((v) => v.jobId === j.id && v.date >= TODAY).map((v) => v.date).sort()[0]
+                return (
+                  <button key={j.id} className="kf-r" onClick={() => openJob(j.id)} style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+                    <span>
+                      <b>{j.name}</b>
+                      <small>{j.kind === 'wholesale' ? j.customer : a.total > 0 ? `${fmt(a.total)} spent, ${a.total > b.total ? fmt(a.total - b.total) + ' over' : fmt(b.total - a.total) + ' under'}` : st === 'Quote sent' ? `Sent ${dshort(j.quoted)}` : next ? `Starts ${dayName(next)}` : 'No day picked'}</small>
+                    </span>
+                    <em>{fmt(m.contract)}<small>{st === 'Done' ? `you keep ${fmt(m.contract - a.total)}` : m.owed > 0 ? `${fmt(m.owed)} open` : m.billed > 0 ? `${fmt(m.toBill)} left to bill` : ''}</small></em>
+                  </button>
+                )
+              })}
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+function JobPage({ job, stock, visits, ask, sayYes, finish, back }) {
+  const b = jobBudget(job, stock), a = jobActual(job), m = jobMoney(job, stock)
+  const sale = job.kind === 'wholesale', id = { jobId: job.id }, over = Math.round(a.total - b.total)
+  const live = ['Working on it', 'Booked'].includes(job.status)
+  const next = visits.filter((v) => v.jobId === job.id && v.date >= TODAY).sort((x, y) => (x.date < y.date ? -1 : 1))
+  const log = [
+    ...job.labor.map((l) => ({ d: l.date, t: `${names(l.crew)}, ${l.hours} hours each`, v: fmt(l.crew.length * l.hours * LABOR_RATE) })),
+    ...(sale ? [] : job.pulls).map((p) => ({ d: p.date, t: `From the yard: ${p.lines.map((l) => `${l.name} (${l.qty})`).join(', ')}`, v: fmt(pullTotal(p)) })),
+    ...job.deliveries.map((d) => ({ d: d.date, t: `${d.vendor}: ${d.desc}`, v: fmt(d.amount) })),
+    ...job.changes.map((c) => ({ d: '', t: `Extra work: ${c.desc}${c.needsPrice ? ', needs a price' : c.billed ? ', billed' : c.approved ? ', not billed' : ', waiting on them'}`, v: c.needsPrice ? '' : fmt(c.amount), c })),
+    ...job.invoices.map((i) => ({ d: i.date, t: `Bill sent, ${i.memo.toLowerCase()}`, v: fmt(i.amount) })),
+    ...job.payments.map((p) => ({ d: p.date, t: `Paid, ${p.method.toLowerCase().replace('ach', 'bank transfer')}`, v: fmt(p.amount) })),
+  ].sort((x, y) => (x.d === y.d ? 0 : !x.d ? -1 : !y.d ? 1 : x.d < y.d ? 1 : -1))
+  return (
+    <>
+      <button className="kf-back" onClick={back}>← All jobs</button>
+      <h1>{job.name}</h1>
+      <p style={{ color: MUTED, marginTop: 5 }}>{sale ? 'Picked up at the yard' : `${job.customer}, ${job.address}`}</p>
+      {!sale && <p style={{ marginTop: 5 }}>{built(job).map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</p>}
+      <div className="kf-acts">
+        {job.status === 'Quote sent' && <button className="kf-b w" onClick={() => sayYes(job)}>They said yes</button>}
+        {live && <>
+          <button className="kf-b" onClick={() => ask('labor', id)}>Log hours</button>
+          <button className="kf-b" onClick={() => ask('materials', id)}>Add material</button>
+          <button className="kf-b" onClick={() => ask('extra', id)}>Extra work</button>
+        </>}
+        {job.status !== 'Quote sent' && m.toBill > 0 && <button className="kf-b" onClick={() => ask('bill', id)}>Send a bill</button>}
+        {m.owed > 0 && <button className="kf-b" onClick={() => ask('pay', id)}>Record a payment</button>}
+        {live && <button className="kf-b" onClick={() => ask('visit', id)}>Add a day</button>}
+        {job.status === 'Working on it' && <button className="kf-b" onClick={() => finish(job)}>Job is finished</button>}
+      </div>
+      <div className="kf-cols">
+        <div>
+          <h2>The price</h2>
+          <KV k="Job price" v={fmt(m.contract)} />
+          <KV k="Billed" v={fmt(m.billed)} />
+          <KV k="Paid" v={fmt(m.paid)} />
+          <KV k="Open" v={fmt(m.owed)} />
+          <KV k="Left to bill" v={fmt(m.toBill)} sum />
+        </div>
+        <div>
+          <h2>The cost</h2>
+          <KV k="From the yard" v={fmt(a.fromStock)} />
+          {!sale && <><KV k="Delivered to the job" v={fmt(a.delivered)} /><KV k={`Crew time, ${a.laborHours} hours`} v={fmt(a.labor)} /><KV k="Spent so far" v={fmt(a.total)} sum />
+            <KV k={`Should cost ${fmt(b.total)}`} v={over > 0 ? `${fmt(over)} over` : a.total ? `${fmt(-over)} left` : ''} /></>}
+          <KV k={job.status === 'Done' || sale ? 'You keep' : 'You keep, if it lands on cost'} v={fmt(m.contract - (job.status === 'Done' || sale ? a.total : Math.max(a.total, b.total)))} sum />
+        </div>
+      </div>
+      <div style={{ maxWidth: 900 }}>
+        {next.length > 0 && <><h2>On the schedule</h2>{next.map((v) => <button className="kf-r" key={v.id} onClick={() => ask('visit', { ...id, visit: v })}><span><b>{dayName(v.date)}</b><small>{names(v.crew)}</small></span></button>)}</>}
+        {sale && <><h2>What they took</h2>{job.saleLines.map((l) => <KV key={l.name} k={`${l.qty} ${l.name}`} v={fmt(l.qty * l.price)} />)}</>}
+        {log.length > 0 && <><h2>Everything on this job</h2>{log.map((l, i) => (
+          <div className={l.c ? 'kf-due p' : 'kf-due'} key={i}><time>{dshort(l.d)}</time><span>{l.t}</span><b>{l.v}</b>{l.c && (l.c.needsPrice || (!l.c.approved && !l.c.billed)) ? <button className="kf-b" onClick={() => ask('extra', { ...id, change: l.c })}>{l.c.needsPrice ? 'Price it' : 'They said yes'}</button> : null}</div>
+        ))}</>}
+      </div>
+    </>
+  )
+}
+
+/* ─── Yard ────────────────────────────────────────────────────────────── */
+
+function Yard({ jobs, stock, short, orders, touched, noMoney, ask }) {
+  const n = Object.keys(short).length, want = {}
+  jobs.filter((j) => ['Booked', 'Working on it'].includes(j.status)).forEach((j) => stillNeeded(j, stock).forEach((x) => { if (x.wanted > 0) want[x.name] = (want[x.name] || 0) + x.wanted }))
+  const rank = (s) => (short[s.name] ? 2 : want[s.name] ? 1 : 0)
+  const rows = [...stock].sort((a, b) => rank(b) - rank(a))
+  return (
+    <>
+      <div className="kf-h"><h1>Yard</h1>{!noMoney && <div><button className="kf-b" onClick={() => ask('sale')}>Sell from the yard</button><button className="kf-b" onClick={() => ask('receive')}>Material came in</button><button className={`kf-b${n ? ' w' : ''}`} onClick={() => ask('order')}>Order material</button></div>}</div>
+      {orders.length > 0 && <section style={{ maxWidth: 760, marginBottom: 30 }}><h2 style={{ marginTop: 0 }}>On the way</h2>{orders.map((o) => (
+        <div className="kf-r act" key={o.id}><span><b>{o.vendor}</b><small>{o.lines.map((l) => `${l.name} (${l.qty})`).join(', ')}</small></span><button className="kf-b w" onClick={() => ask('receive', { order: o })}>It came in</button></div>
+      ))}</section>}
+      <div className="kf-stock">
+        {rows.map((s) => (
+          <div key={s.name} className={`kf-r${touched.includes(s.name) ? ' fresh' : ''}`}>
+            <span>{s.name}{want[s.name] ? <small style={short[s.name] ? { color: AMBER } : undefined}>{want[s.name]} needed for booked jobs{short[s.name] ? `, ${short[s.name]} short` : ''}</small> : null}</span>
+            <em>{s.onHand}</em>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
+/* ─── Money ───────────────────────────────────────────────────────────── */
+
+function Money({ jobs, running, stock, cash, ask, openJob, deposit, payBill }) {
+  const open = jobs.filter((j) => jobMoney(j, stock).owed > 0)
+  const bill = running.filter((j) => jobMoney(j, stock).toBill > 0)
+  const row = (j, v, b, k) => <div className="kf-r" key={j.id}><span><button className="kf-l" onClick={() => openJob(j.id)}>{j.name}</button><small>{j.customer}</small></span><em>{fmt(v)}</em><button className="kf-b" onClick={() => ask(k, { jobId: j.id })}>{b}</button></div>
+  return (
+    <>
+      <div className="kf-h"><h1>Money</h1></div>
+      <div className="kf-two">
+        <div>
+          <h2>Coming in</h2>
+          {!open.length && <p className="kf-none">Every bill is paid.</p>}
+          {open.map((j) => row(j, jobMoney(j, stock).owed, 'They paid', 'pay'))}
+          <h2>Left to bill</h2>
+          {bill.map((j) => row(j, jobMoney(j, stock).toBill, 'Send a bill', 'bill'))}
+          <h2>Going out</h2>
+          {cash.bills.map((b) => <Due key={b.id} b={b} onPay={payBill} />)}
+        </div>
+        <div className="kf-cash"><Cash cash={cash} ask={ask} deposit={deposit} /></div>
+      </div>
+    </>
+  )
+}
+
+function Payer({ jobs, stock, onPick }) {
+  return (
+    <div>
+      <Ask>Who paid?</Ask>
+      <div className="kf-who">
+        {jobs.filter((j) => jobMoney(j, stock).owed > 0).map((j) => <button key={j.id} onClick={() => onPick(j.id)}>{j.name}<small>{fmt(jobMoney(j, stock).owed)} open</small></button>)}
       </div>
     </div>
   )
 }
 
-/* ─── Job list ────────────────────────────────────────────────────────── */
+/* ─── The crew's own login: today's jobs, no dollar amounts anywhere ──── */
 
-function JobList({ jobs, stock, onOpen, onNew, onReceive }) {
-  const shortCount = Object.keys(yardShortfall(jobs, stock)).length
+function CrewDay({ jobs, stock, visits, ask, finish }) {
+  const me = CREW[0], by = (id) => jobs.find((j) => j.id === id)
+  const mine = visits.filter((v) => v.jobId && v.crew.includes(me) && v.date >= TODAY && by(v.jobId)).sort((a, b) => (a.date < b.date ? -1 : 1))
+  const now = mine.filter((v) => v.date === TODAY), next = mine.filter((v) => v.date > TODAY)
   return (
-    <div>
-      <h1 style={{ fontFamily: head, fontSize: 27, fontWeight: 700, letterSpacing: '-.015em', marginBottom: 4 }}>Your jobs</h1>
-      <p style={{ color: MUTED, fontSize: 14.5, marginBottom: 20 }}>Tap the one you were working on.</p>
-
-      <div style={{ display: 'grid', gap: 10, marginBottom: 20 }}>
-        {jobs.map((j) => {
-          const b = jobBudget(j, stock), a = jobActual(j), m = jobMoney(j, stock)
-          const flag = jobFlag(j, stock)
-          const used = b.total ? Math.min((a.total / b.total) * 100, 100) : 0
-          const unbilled = j.changes.some((c) => c.approved && !c.billed)
-          return (
-            <button key={j.id} onClick={() => onOpen(j.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: 16, cursor: 'pointer', width: '100%' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 16.5, fontWeight: 600, marginBottom: 2 }}>
-                    {j.name}
-                    {j.kind === 'wholesale' && (
-                      <span style={{ marginLeft: 8, fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '2px 6px', verticalAlign: 'middle' }}>
-                        Off the shelf
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>{j.customer} · {j.status}</div>
-                </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <div className="num" style={{ fontSize: 15.5, fontWeight: 700 }}>{fmt(m.contract)}</div>
-                  <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{j.kind === 'wholesale' ? 'sale' : 'job price'}</div>
-                </div>
+    <div className="kf-crew">
+      <h1>{weekday(TODAY)}, December 30</h1>
+      <p style={{ color: MUTED, margin: '4px 0 22px' }}>{me}</p>
+      {!now.length && <p className="kf-none">Nothing on your schedule today.</p>}
+      {now.map((v) => {
+        const j = by(v.jobId), load = stillNeeded(j, stock).filter((n) => n.wanted > 0), hours = j.labor.filter((l) => l.date === TODAY).reduce((t, l) => t + l.crew.length * l.hours, 0), rest = v.crew.filter((c) => c !== me), done = j.status === 'Done'
+        return (
+          <article className="kf-new" key={v.id}>
+            <b>{j.name}</b><p>{j.address}</p>
+            {rest.length > 0 && <small>With {names(rest)}</small>}
+            <ul>{built(j).map((t) => <li key={t}>{t}</li>)}{j.changes.filter((c) => c.approved).map((c) => <li key={c.id}>Extra: {c.desc}</li>)}</ul>
+            {load.length > 0 && <><h2 style={{ margin: '16px 0 4px' }}>Load up</h2><ul style={{ margin: 0 }}>{load.map((n) => <li key={n.name}>{n.name} <b>({n.wanted})</b></li>)}</ul></>}
+            {done ? <small style={{ marginTop: 12 }}>Finished</small> : <>
+              {hours > 0 && <small style={{ marginTop: 12 }}>{hours} hours logged today</small>}
+              <div>
+                {!hours && <button className="kf-b w" onClick={() => ask('labor', { jobId: j.id, crew: v.crew })}>Log hours</button>}
+                {load.length > 0 && <button className="kf-b" onClick={() => ask('materials', { jobId: j.id })}>Take material</button>}
+                <button className="kf-b" onClick={() => ask('extra', { jobId: j.id })}>They asked for more</button>
+                <button className={`kf-b${hours ? ' w' : ''}`} onClick={() => finish(j)}>Job is finished</button>
               </div>
-              <div style={{ marginTop: 13, height: 5, background: '#0B1B2F', borderRadius: 3, overflow: 'hidden' }}>
-                <div style={{ width: used + '%', height: '100%', background: FLAG_COLOR[flag] }} />
-              </div>
-              <div className="num" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 'var(--fs-s2,12.5px)', color: MUTED }}>
-                <span>{fmt(a.total)} spent of {fmt(b.total)}</span>
-                {m.owed > 0 && <span style={{ color: INK, fontWeight: 600 }}>{fmt(m.owed)} to collect</span>}
-                {unbilled && <span style={{ color: INK, fontWeight: 600 }}>extra work to bill</span>}
-              </div>
-            </button>
-          )
-        })}
-      </div>
-      <Btn full onClick={onNew}>Start something new</Btn>
-
-      <div style={{ marginTop: 10 }}>
-        <button onClick={onReceive} style={{
-          width: '100%', textAlign: 'left', background: shortCount > 0 ? '#0B1B2F' : CARD,
-          border: `1px solid ${shortCount > 0 ? '#1D3350' : BORDER}`, borderRadius: 4,
-          padding: '15px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12,
-        }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 2, color: shortCount > 0 ? RED : INK }}>Stock came in</div>
-            <div style={{ fontSize: 'var(--fs-m,13px)', color: shortCount > 0 ? '#F0A08C' : MUTED }}>
-              {shortCount > 0
-                ? `Jobs are waiting on ${shortCount} ${shortCount === 1 ? 'thing' : 'things'} you don't have`
-                : 'Material you bought for the yard'}
-            </div>
-          </div>
-          <span style={{ color: FAINT, fontSize: 20, lineHeight: 1 }}>›</span>
-        </button>
-      </div>
+            </>}
+          </article>
+        )
+      })}
+      {next.length > 0 && <><h2>Next</h2>{next.map((v) => <div className="kf-r" key={v.id}><span><b>{by(v.jobId).name}</b><small>{dayName(v.date)}, {by(v.jobId).address}</small></span></div>)}</>}
     </div>
   )
 }
 
 /* ─── New job ─────────────────────────────────────────────────────────── */
 
-function NewJob({ stock, customers, onCancel, onSave, onSell }) {
-  const [kind, setKind] = useState(null)
+function NewJob({ stock, customers, lead, onSave }) {
   const [step, setStep] = useState(1)
-  const [customer, setCustomer] = useState('')
-  const [newCustomer, setNewCustomer] = useState('')
-  const [name, setName] = useState('')
-  const [address, setAddress] = useState('')
+  const [customer, setCustomer] = useState(lead ? '__new' : '')
+  const [newCustomer, setNewCustomer] = useState(lead ? lead.customer : '')
+  const [name, setName] = useState(lead ? `${lead.customer.split(' ').pop()} fence` : '')
+  const [address, setAddress] = useState(lead ? lead.address : '')
   const [asmId, setAsmId] = useState(null)
   const [qty, setQty] = useState('')
   const [price, setPrice] = useState('')
@@ -1341,34 +1872,10 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
     setAsmId(null); setQty(''); setPrice('')
   }
 
-  if (kind === null) {
-    return (
-      <div>
-        <Btn kind="quiet" small onClick={onCancel}>← Back</Btn>
-        <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', margin: '10px 0 4px' }}>What is this?</h1>
-        <p style={{ color: MUTED, fontSize: 14.5, marginBottom: 18 }}>Two different things, two different screens.</p>
-        <div style={{ display: 'grid', gap: 10 }}>
-          <button onClick={() => setKind('install')} style={bigChoice}>
-            <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>We're building a fence</div>
-            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Crew goes out, materials get used, you bill the homeowner.</div>
-          </button>
-          <button onClick={() => setKind('wholesale')} style={bigChoice}>
-            <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>Somebody's buying material from us</div>
-            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED }}>Another contractor picks it up at the yard. No crew, no install.</div>
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  if (kind === 'wholesale') {
-    return <CounterSale stock={stock} customers={customers} onBack={() => setKind(null)} onSave={onSell} />
-  }
-
   return (
     <div>
-      <Btn kind="quiet" small onClick={step === 1 ? () => setKind(null) : () => setStep(step - 1)}>← Back</Btn>
-      <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: FAINT, margin: '10px 0 6px' }}>Step {step} of 2</div>
+      {step > 1 && <Btn kind="quiet" small onClick={() => setStep(step - 1)}>← Back</Btn>}
+      {lead && <p style={{ color: MUTED, fontSize: 16, marginBottom: 14 }}>They want: {lead.want}</p>}
 
       {step === 1 && (
         <div>
@@ -1396,14 +1903,14 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
       {step === 2 && (
         <div>
           <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', marginBottom: 4 }}>What are you building?</h1>
-          <p style={{ color: MUTED, fontSize: 14, marginBottom: 16 }}>Pick the fence. We know what goes into it.</p>
+          <div style={{ height: 12 }} />
 
           {!asm && (
             <div style={{ display: 'grid', gap: 8, marginBottom: 16 }}>
               {ASSEMBLIES.map((a) => (
                 <button key={a.id} onClick={() => pickAsm(a.id)} style={{ textAlign: 'left', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '15px 16px', cursor: 'pointer', width: '100%' }}>
                   <div style={{ fontSize: 15.5, fontWeight: 600 }}>{a.name}</div>
-                  <div className="num" style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{fmt(a.price)} per {a.unit === 'LF' ? 'foot' : 'one'}</div>
+                  <div className="num" style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{fmt(a.price)} {a.unit === 'LF' ? 'a foot' : 'each'}</div>
                 </button>
               ))}
             </div>
@@ -1468,7 +1975,7 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
           )}
 
           <Btn full disabled={!picked.length} onClick={() => onSave({ customer: cust, name: name.trim(), address: address.trim(), picked })}>
-            Start the job
+            Save the quote
           </Btn>
         </div>
       )}
@@ -1478,12 +1985,12 @@ function NewJob({ stock, customers, onCancel, onSave, onSell }) {
 
 /* ─── Stock coming in from the supplier ───────────────────────────────── */
 
-function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
-  const [vendor, setVendor] = useState('')
+function ReceiveStock({ stock, vendors, shortfall, order, ordering, today, onSave }) {
+  const [vendor, setVendor] = useState(order ? order.vendor : '')
   const [newVendor, setNewVendor] = useState('')
   const [ref, setRef] = useState('')
   const vend = vendor === '__new' ? newVendor.trim() : vendor
-  const [qtys, setQtys] = useState(() => ({ ...shortfall }))
+  const [qtys, setQtys] = useState(() => (order ? Object.fromEntries(order.lines.map((l) => [l.name, l.qty])) : { ...shortfall }))
   const [costs, setCosts] = useState(() => Object.fromEntries(stock.map((s) => [s.name, String(s.cost)])))
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -1503,23 +2010,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
 
   return (
     <div>
-      <Btn kind="quiet" small onClick={onBack}>← All jobs</Btn>
-      <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', margin: '10px 0 4px' }}>Stock came in</h1>
-      <p style={{ color: MUTED, fontSize: 14.5, marginBottom: 18 }}>
-        Material you bought for the yard. This isn't charged to any job. It sits on the shelf until
-        somebody uses it.
-      </p>
-
-      {shortCount > 0 && (
-        <div style={{ background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 14, marginBottom: 16 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 700, color: RED, marginBottom: 4 }}>
-            Jobs are waiting on {shortCount === 1 ? 'one thing' : `${shortCount} things`}
-          </div>
-          <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>Already filled in below. Change it if you bought more.</div>
-        </div>
-      )}
-
-      <Ask>Who did you buy it from?</Ask>
+      <Ask>{ordering ? 'Who are you ordering from?' : 'Who did you buy it from?'}</Ask>
       <select style={{ ...inputStyle, marginBottom: vendor === '__new' ? 9 : 16 }} value={vendor} onChange={(e) => setVendor(e.target.value)}>
         <option value="">Tap to choose…</option>
         {vendors.map((v) => <option key={v} value={v}>{v}</option>)}
@@ -1530,13 +2021,13 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
           onChange={(e) => setNewVendor(e.target.value)} />
       )}
 
-      <Ask>Order or invoice number</Ask>
-      <input style={{ ...inputStyle, marginBottom: 18 }} placeholder="PO-1862 (optional)" value={ref} onChange={(e) => setRef(e.target.value)} />
+      {!ordering && <><Ask>Order or invoice number</Ask>
+      <input style={{ ...inputStyle, marginBottom: 18 }} placeholder="PO-1862 (optional)" value={ref} onChange={(e) => setRef(e.target.value)} /></>}
 
-      <Ask>What came in?</Ask>
+      <Ask>{ordering ? 'What do you need?' : 'What came in?'}</Ask>
       <input style={{ ...inputStyle, marginBottom: 10 }} placeholder="Search the yard…" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-      <div style={{ display: 'grid', gap: 8, marginBottom: 12, maxHeight: 460, overflowY: 'auto' }}>
+      <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
         {visible.map((s) => {
           const q = qtys[s.name] || 0
           const wanted = shortfall[s.name] || 0
@@ -1546,7 +2037,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
                   <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: wanted > 0 ? RED : FAINT, fontWeight: wanted > 0 ? 600 : 400 }}>
-                    {wanted > 0 ? `${s.onHand} on the shelf, jobs need ${wanted} more` : `${s.onHand} ${s.unit} on the shelf`}
+                    {wanted > 0 ? `${s.onHand} on the shelf, jobs need ${wanted} more` : `${s.onHand} on the shelf`}
                   </div>
                 </div>
                 <button onClick={() => bump(s, -1)} style={miniBtn}>−</button>
@@ -1555,7 +2046,7 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
               </div>
               {q > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
-                  <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, flex: 1 }}>What you paid each</span>
+                  <span style={{ fontSize: 'var(--fs-m,13px)', color: MUTED, flex: 1 }}>{ordering ? 'Cost each' : 'What you paid each'}</span>
                   <input className="num" inputMode="decimal" value={costs[s.name]} onChange={(e) => setCosts((c) => ({ ...c, [s.name]: e.target.value }))}
                     style={{ ...inputStyle, width: 110, fontSize: 15, padding: '9px 10px', textAlign: 'right' }} />
                 </div>
@@ -1589,18 +2080,15 @@ function ReceiveStock({ stock, vendors, shortfall, today, onBack, onSave }) {
       )}
 
       <Btn full disabled={!vend || !lines.length} onClick={() => onSave({ vendor: vend, ref: ref.trim() || 'No ref', date: today, lines })}>
-        {lines.length ? `Put it on the shelf, ${fmt(total)}` : 'Pick what came in'}
+        {!lines.length ? (ordering ? 'Pick what you need' : 'Pick what came in') : ordering ? `Save the order, ${fmt(total)}` : `Put it on the shelf, ${fmt(total)}`}
       </Btn>
-      <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
-        Goes to QuickBooks as a bill from the supplier and lands in inventory, not on a job.
-      </p>
     </div>
   )
 }
 
 /* ─── Counter sale: sell off the shelf, only what's on the shelf ──────── */
 
-function CounterSale({ stock, customers, onBack, onSave }) {
+function CounterSale({ stock, customers, onSave }) {
   const [customer, setCustomer] = useState('')
   const [newCustomer, setNewCustomer] = useState('')
   const [qtys, setQtys] = useState({})
@@ -1625,9 +2113,6 @@ function CounterSale({ stock, customers, onBack, onSave }) {
 
   return (
     <div>
-      <Btn kind="quiet" small onClick={onBack}>← Back</Btn>
-      <h1 style={{ fontFamily: head, fontSize: 25, fontWeight: 700, letterSpacing: '-.015em', margin: '10px 0 18px' }}>Selling off the shelf</h1>
-
       <Ask>Who's buying?</Ask>
       <select style={{ ...inputStyle, marginBottom: 9 }} value={customer} onChange={(e) => setCustomer(e.target.value)}>
         <option value="">Tap to choose…</option>
@@ -1638,12 +2123,9 @@ function CounterSale({ stock, customers, onBack, onSave }) {
 
       <div style={{ height: 14 }} />
       <Ask>What are they taking?</Ask>
-      <p style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED, marginBottom: 10 }}>
-        Only what's on the shelf shows up here, and you can't go past what's there.
-      </p>
       <input style={{ ...inputStyle, marginBottom: 10 }} placeholder="Search the yard…" value={search} onChange={(e) => setSearch(e.target.value)} />
 
-      <div style={{ display: 'grid', gap: 8, marginBottom: 16, maxHeight: 420, overflowY: 'auto' }}>
+      <div style={{ display: 'grid', gap: 8, marginBottom: 16 }}>
         {shown.map((s) => {
           const q = qtys[s.name] || 0
           const maxed = q >= s.onHand
@@ -1653,7 +2135,7 @@ function CounterSale({ stock, customers, onBack, onSave }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>{s.name}</div>
                   <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT }}>
-                    {fmt2(s.price)} each · {s.onHand} {s.unit} on the shelf
+                    {fmt2(s.price)} each · {s.onHand} on the shelf
                   </div>
                 </div>
                 <button onClick={() => bump(s, -1)} style={miniBtn}>−</button>
@@ -1686,167 +2168,16 @@ function CounterSale({ stock, customers, onBack, onSave }) {
       <Btn full disabled={!cust || !lines.length} onClick={() => onSave({ customer: cust, lines })}>
         {lines.length ? `Ring it up, ${fmt(revenue)}` : 'Pick what they’re taking'}
       </Btn>
-      <p style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, textAlign: 'center', marginTop: 10 }}>
-        Stock comes down and the bill goes out, same tap.
-      </p>
-    </div>
-  )
-}
-
-/* ─── Job shell: the persistent header ────────────────────────────────── */
-
-const SCREEN_TITLE = {
-  labor: "Who worked today?", materials: 'Materials', extra: 'Extra work', billing: 'Billing',
-}
-
-function JobShell({ job, stock, screen, go, onBack, children }) {
-  const b = jobBudget(job, stock), a = jobActual(job), m = jobMoney(job, stock)
-  const flag = jobFlag(job, stock)
-  const used = b.total ? Math.min((a.total / b.total) * 100, 100) : 0
-
-  return (
-    <div>
-      <Btn kind="quiet" small onClick={screen === 'job' ? onBack : () => go('job')}>
-        {screen === 'job' ? '← All jobs' : '← ' + job.name}
-      </Btn>
-
-      <div style={{ position: 'sticky', top: 0, zIndex: 5, marginTop: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '14px 16px', boxShadow: 'none' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: head, fontSize: 19, fontWeight: 700, letterSpacing: '-.01em' }}>{job.name}</div>
-            <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{job.customer}{job.address ? ' · ' + job.address : ''}</div>
-          </div>
-          <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div className="num" style={{ fontSize: 15.5, fontWeight: 700 }}>{fmt(m.contract)}</div>
-            <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{job.kind === 'wholesale' ? 'sale' : 'job price'}</div>
-          </div>
-        </div>
-        <div style={{ marginTop: 11, height: 6, background: '#0B1B2F', borderRadius: 3, overflow: 'hidden' }}>
-          <div style={{ width: used + '%', height: '100%', background: FLAG_COLOR[flag], transition: 'width .4s' }} />
-        </div>
-        <div className="num" style={{ marginTop: 7, fontSize: 'var(--fs-s2,12.5px)', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ color: MUTED }}>
-            {job.kind === 'wholesale' ? `${fmt(a.total)} of stock went out` : `${fmt(a.total)} spent of ${fmt(b.total)}`}
-          </span>
-          <span style={{ color: m.owed > 0 ? RED : MUTED, fontWeight: m.owed > 0 ? 600 : 400 }}>
-            {m.owed > 0 ? `${fmt(m.owed)} to collect` : 'paid in full'}
-          </span>
-        </div>
-      </div>
-
-      {screen !== 'job' && (
-        <h2 style={{ fontFamily: head, fontSize: 22, fontWeight: 700, letterSpacing: '-.015em', margin: '18px 0 14px' }}>
-          {SCREEN_TITLE[screen]}
-        </h2>
-      )}
-      <div style={{ marginTop: screen === 'job' ? 14 : 0 }}>{children}</div>
-    </div>
-  )
-}
-
-/* ─── Job home: the money picture and four big buttons ────────────────── */
-
-function JobHome({ job, stock, go }) {
-  const b = jobBudget(job, stock), a = jobActual(job), m = jobMoney(job, stock)
-  const over = a.total - b.total
-  const unbilled = job.changes.filter((c) => c.approved && !c.billed)
-  const keeping = m.contract - a.total
-
-  const Action = ({ title, note, onClick }) => (
-    <button onClick={onClick} style={{ textAlign: 'left', width: '100%', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 4, padding: '17px 18px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 16.5, fontWeight: 600, marginBottom: 2 }}>{title}</div>
-        <div style={{ fontSize: 'var(--fs-m,13px)', color: MUTED }}>{note}</div>
-      </div>
-      <span style={{ color: FAINT, fontSize: 20, lineHeight: 1 }}>›</span>
-    </button>
-  )
-
-  if (job.kind === 'wholesale') {
-    return (
-      <div>
-        <Card style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 8 }}>What they took</div>
-          {job.saleLines.map((l) => (
-            <div key={l.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14.5, padding: '4px 0' }}>
-              <span><span className="num" style={{ fontWeight: 600 }}>{l.qty}</span> · {l.name}</span>
-              <span className="num" style={{ fontWeight: 600 }}>{fmt(l.qty * l.price)}</span>
-            </div>
-          ))}
-          <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 8, paddingTop: 4 }}>
-            <Line label="They pay" value={fmt(m.contract)} bold />
-            <Line label="Cost off the shelf" value={fmt(a.fromStock)} />
-            <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
-          </div>
-        </Card>
-
-        <Card style={{ marginBottom: 12 }}>
-          <Line label="Billed" value={fmt(m.billed)} />
-          <Line label="They've paid" value={fmt(m.paid)} color={INK} />
-          <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-            <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
-          </div>
-        </Card>
-
-        <Action title="Billing" note="Write down a payment when it comes in" onClick={() => go('billing')} />
-      </div>
-    )
-  }
-
-  return (
-    <div>
-      {unbilled.length > 0 && (
-        <button onClick={() => go('billing')} style={{ width: '100%', textAlign: 'left', background: '#0B1B2F', border: '1px solid #1D3350', borderRadius: 4, padding: 15, marginBottom: 12, cursor: 'pointer' }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: RED, marginBottom: 3 }}>You haven't charged for the extra work</div>
-          <div className="num" style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C' }}>
-            {fmt(unbilled.reduce((s, c) => s + c.amount, 0))} the customer approved and nobody billed. Tap to bill it.
-          </div>
-        </button>
-      )}
-
-      <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 6 }}>The customer</div>
-        <Line label="Job price" value={fmt(m.contract)} bold />
-        <Line label="Billed so far" value={fmt(m.billed)} />
-        <Line label="They've paid" value={fmt(m.paid)} color={INK} />
-        <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="Still to collect" value={fmt(m.owed)} bold color={INK} />
-          <Line label="Not billed yet" value={fmt(m.toBill)} sub={m.toBill > 0 ? 'work you sold and can still bill for' : 'everything sold has been billed'} />
-        </div>
-      </Card>
-
-      <Card style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 'var(--fs-s,12px)', fontWeight: 600, letterSpacing: '0', textTransform: 'none', color: MUTED, marginBottom: 6 }}>The job</div>
-        <Line label="Should cost" value={fmt(b.total)} />
-        <Line label="Spent so far" value={fmt(a.total)} bold
-          color={over > b.total * 0.10 ? RED : over > b.total * 0.02 ? AMBER : GREEN}
-          sub={over > 0 ? `over by ${fmt(over)}` : `under by ${fmt(-over)}`} />
-        <div style={{ marginTop: 4, paddingLeft: 0 }}>
-          <Line label="Materials off the shelf" value={fmt(a.fromStock)} />
-          <Line label="Delivered to the job" value={fmt(a.delivered)} />
-          <Line label={`Crew time · ${a.laborHours.toFixed(0)} hours`} value={fmt(a.labor)} />
-        </div>
-        <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 6, paddingTop: 6 }}>
-          <Line label="What you keep" value={fmt(keeping)} bold color={INK} />
-        </div>
-      </Card>
-
-      <div style={{ display: 'grid', gap: 9 }}>
-        <Action title="Log today's work" note="Who was out there and for how long" onClick={() => go('labor')} />
-        <Action title="Materials" note="Took it off the shelf, or it got delivered" onClick={() => go('materials')} />
-        <Action title="Extra work" note="Customer asked for something not in the price" onClick={() => go('extra')} />
-        <Action title="Billing" note="Send a bill, or write down a payment" onClick={() => go('billing')} />
-      </div>
     </div>
   )
 }
 
 /* ─── Labor ───────────────────────────────────────────────────────────── */
 
-function LaborScreen({ job, today, onSave }) {
+function LaborScreen({ job, today, crewIs, noMoney, onSave }) {
   const last = job.labor[job.labor.length - 1]
   const [date, setDate] = useState(today)
-  const [crew, setCrew] = useState(last ? last.crew : [])
+  const [crew, setCrew] = useState(crewIs || (last ? last.crew : []))
   const [hours, setHours] = useState(8)
 
   useEffect(() => { setDate(today) }, [today])
@@ -1854,11 +2185,8 @@ function LaborScreen({ job, today, onSave }) {
 
   return (
     <div>
-      {last && crew.length > 0 && (
-        <p style={{ fontSize: 'var(--fs-m2,13.5px)', color: MUTED, marginBottom: 14 }}>Same crew as last time is already picked. Change it if it's different.</p>
-      )}
-
-      <div style={{ display: 'grid', gap: 8, marginBottom: 20 }}>
+      <Ask>Who worked?</Ask>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
         {CREW.map((p) => <Chip key={p} on={crew.includes(p)} onClick={() => toggle(p)}>{p}</Chip>)}
       </div>
 
@@ -1886,7 +2214,7 @@ function LaborScreen({ job, today, onSave }) {
       </details>
 
       <Btn full disabled={!crew.length} onClick={() => onSave({ date, crew, hours })}>
-        {crew.length ? `Save, ${crew.length} ${crew.length === 1 ? 'guy' : 'guys'}, ${crew.length * hours} hours` : 'Pick who worked'}
+        {crew.length ? `Save ${crew.length * hours} hours` : 'Pick who worked'}
       </Btn>
 
       {job.labor.length > 0 && (
@@ -1900,7 +2228,7 @@ function LaborScreen({ job, today, onSave }) {
               </div>
               <div className="num" style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 14.5, fontWeight: 600 }}>{l.crew.length * l.hours} hr</div>
-                <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{fmt(l.crew.length * l.hours * LABOR_RATE)}</div>
+                {!noMoney && <div style={{ fontSize: 'var(--fs-s,12px)', color: FAINT }}>{fmt(l.crew.length * l.hours * LABOR_RATE)}</div>}
               </div>
             </div>
           ))}
@@ -1914,8 +2242,9 @@ const stepBtn = { width: 66, border: `1px solid ${BORDER}`, background: '#0E2138
 
 /* ─── Materials: off the shelf, or delivered ──────────────────────────── */
 
-function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
-  const [mode, setMode] = useState(null)
+function MaterialsScreen({ job, stock, vendors, today, noMoney, onPull, onDelivery }) {
+  const [mode, setMode] = useState(noMoney ? 'stock' : null)
+  const [came, setCame] = useState([])
   const needed = useMemo(() => stillNeeded(job, stock), [job, stock])
   const [qtys, setQtys] = useState(() => Object.fromEntries(needed.map((n) => [n.name, n.suggest])))
   const [showAll, setShowAll] = useState(false)
@@ -1943,7 +2272,6 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
   if (mode === null) {
     return (
       <div>
-        <p style={{ fontSize: 14.5, color: MUTED, marginBottom: 16 }}>Which one was it?</p>
         <div style={{ display: 'grid', gap: 10 }}>
           <button onClick={() => setMode('stock')} style={bigChoice}>
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 3 }}>We took it from the yard</div>
@@ -1993,10 +2321,9 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
   if (mode === 'stock') {
     return (
       <div>
-        <Btn kind="quiet" small onClick={() => setMode(null)}>← Not that</Btn>
-        <p style={{ fontSize: 14.5, color: MUTED, margin: '8px 0 16px' }}>
-          This is what the job still needs, already counted for you. Fix anything that's different.
-        </p>
+        {!noMoney && <Btn kind="quiet" small onClick={() => setMode(null)}>← Back</Btn>}
+        <div style={{ height: 10 }} />
+        {visible.length === 0 && <p style={{ fontSize: 16, color: MUTED, marginBottom: 16 }}>This job already has everything on its list.</p>}
 
         <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
           {visible.map((n) => {
@@ -2010,7 +2337,7 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
                     <div className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: n.short > 0 ? RED : FAINT, fontWeight: n.short > 0 ? 600 : 400 }}>
                       {n.short > 0
                         ? `job needs ${n.wanted}, only ${n.onHand} on the shelf`
-                        : `${n.onHand} ${n.unit} on the shelf`}
+                        : `${n.onHand} on the shelf`}
                     </div>
                   </div>
                   <button onClick={() => bump(n.name, -1, n.whole, n.onHand)} style={miniBtn}>−</button>
@@ -2037,26 +2364,23 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
                 {n.name}: {n.short} more {n.unit} needed
               </div>
             ))}
-            <div style={{ fontSize: 'var(--fs-m2,13.5px)', color: '#F0A08C', marginTop: 5 }}>
-              Take what's there. Log the rest as a delivery when it shows up.
-            </div>
           </div>
         )}
 
-        <Card style={{ marginBottom: 16 }}>
-          <Line label="Coming off the shelf" value={fmt(total)} bold />
-          <div style={{ fontSize: 'var(--fs-s2,12.5px)', color: FAINT, marginTop: 2 }}>Charged straight to this job.</div>
-        </Card>
+        {!noMoney && <Card style={{ marginBottom: 16 }}>
+          <Line label="Charged to this job" value={fmt(total)} bold />
+        </Card>}
 
         <Btn full disabled={!lines.length} onClick={() => onPull(lines)}>Take it out of stock</Btn>
       </div>
     )
   }
 
-  const ready = vend && desc.trim() && parseFloat(amount) > 0
+  const what = desc.trim() || came.join(', ')
+  const ready = vend && what && parseFloat(amount) > 0
   return (
     <div>
-      <Btn kind="quiet" small onClick={() => setMode(null)}>← Not that</Btn>
+      <Btn kind="quiet" small onClick={() => setMode(null)}>← Back</Btn>
       <div style={{ height: 14 }} />
 
       <Ask>Who delivered it?</Ask>
@@ -2072,6 +2396,16 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
 
       <Ask>What came in?</Ask>
       <input style={{ ...inputStyle, marginBottom: 18 }} placeholder="Cedar panels and posts" value={desc} onChange={(e) => setDesc(e.target.value)} />
+      {needed.some((n) => n.wanted > 0) && (
+        <>
+          <Ask>Was any of this on it?</Ask>
+          <div style={{ display: 'grid', gap: 8, marginBottom: 18 }}>
+            {needed.filter((n) => n.wanted > 0).map((n) => (
+              <Chip key={n.name} on={came.includes(n.name)} onClick={() => setCame((c) => (c.includes(n.name) ? c.filter((x) => x !== n.name) : [...c, n.name]))}>{n.wanted} {n.name}</Chip>
+            ))}
+          </div>
+        </>
+      )}
 
       <Ask>What's on the ticket?</Ask>
       <input className="num" style={{ ...inputStyle, fontSize: 26, fontWeight: 700, marginBottom: 18 }} inputMode="decimal" placeholder="$0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -2088,7 +2422,7 @@ function MaterialsScreen({ job, stock, vendors, today, onPull, onDelivery }) {
           : <span style={{ fontSize: 15, color: MUTED, fontWeight: 500 }}>Take a picture</span>}
       </label>
 
-      <Btn full disabled={!ready} onClick={() => onDelivery({ vendor: vend, date: today, desc: desc.trim(), amount: parseFloat(amount), photo })}>Save it</Btn>
+      <Btn full disabled={!ready} onClick={() => onDelivery({ vendor: vend, date: today, desc: what, covers: came, amount: parseFloat(amount), photo })}>Save it</Btn>
     </div>
   )
 }
@@ -2098,31 +2432,27 @@ const miniBtn = { width: 44, height: 44, flexShrink: 0, border: `1px solid ${BOR
 
 /* ─── Extra work ──────────────────────────────────────────────────────── */
 
-function ExtraWork({ job, onSave }) {
-  const [desc, setDesc] = useState('')
-  const [amount, setAmount] = useState('')
+function ExtraWork({ job, change, noMoney, onSave }) {
+  const [desc, setDesc] = useState(change ? change.desc : '')
+  const [amount, setAmount] = useState(change && change.amount ? String(change.amount) : '')
   const [approved, setApproved] = useState(true)
-  const ready = desc.trim() && parseFloat(amount) > 0
+  const ready = desc.trim() && (noMoney || parseFloat(amount) > 0)
 
   return (
     <div>
-      <p style={{ fontSize: 14.5, color: MUTED, marginBottom: 18 }}>
-        Anything the customer asked for that wasn't in the price. Write it here and it can't get forgotten.
-      </p>
-
       <Ask>What did they ask for?</Ask>
       <input style={{ ...inputStyle, marginBottom: 18 }} placeholder="Add 40 more feet along the driveway" value={desc} onChange={(e) => setDesc(e.target.value)} />
 
-      <Ask>What are you charging for it?</Ask>
+      {!noMoney && <><Ask>What are you charging for it?</Ask>
       <input className="num" style={{ ...inputStyle, fontSize: 26, fontWeight: 700, marginBottom: 18 }} inputMode="decimal" placeholder="$0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
 
       <Ask>Did they say yes?</Ask>
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         <Chip on={approved} onClick={() => setApproved(true)}>Yes, they agreed</Chip>
         <Chip on={!approved} onClick={() => setApproved(false)}>Not yet</Chip>
-      </div>
+      </div></>}
 
-      <Btn full disabled={!ready} onClick={() => onSave({ desc: desc.trim(), amount: parseFloat(amount), approved })}>Save it</Btn>
+      <Btn full disabled={!ready} onClick={() => onSave({ ...(change ? { id: change.id } : {}), desc: desc.trim(), amount: noMoney ? 0 : parseFloat(amount), approved: !noMoney && approved, needsPrice: !!noMoney })}>{noMoney ? 'Send it to the office' : 'Save it'}</Btn>
 
       {job.changes.length > 0 && (
         <div style={{ marginTop: 24 }}>
@@ -2132,10 +2462,10 @@ function ExtraWork({ job, onSave }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14.5 }}>{c.desc}</div>
                 <div style={{ fontSize: 'var(--fs-s2,12.5px)', fontWeight: 600, color: c.billed ? GREEN : c.approved ? RED : FAINT }}>
-                  {!c.approved ? 'Waiting on them' : c.billed ? 'Billed' : 'They said yes, ready to bill'}
+                  {c.needsPrice ? 'Needs a price' : !c.approved ? 'Waiting on them' : c.billed ? 'Billed' : 'They said yes, ready to bill'}
                 </div>
               </div>
-              <span className="num" style={{ fontWeight: 600, fontSize: 14.5 }}>{fmt(c.amount)}</span>
+              {!noMoney && !c.needsPrice && <span className="num" style={{ fontWeight: 600, fontSize: 14.5 }}>{fmt(c.amount)}</span>}
             </div>
           ))}
         </div>
@@ -2146,12 +2476,13 @@ function ExtraWork({ job, onSave }) {
 
 /* ─── Billing: what we charged, what came back ────────────────────────── */
 
-function Billing({ job, stock, onInvoice, onPayment }) {
+function Billing({ job, stock, start, onInvoice, onPayment }) {
   const m = jobMoney(job, stock)
   const unbilled = job.changes.filter((c) => c.approved && !c.billed)
-  const [mode, setMode] = useState(null)
-  const [amount, setAmount] = useState('')
-  const [memo, setMemo] = useState('Progress billing')
+  const extra = start === 'extra' ? unbilled.reduce((t, c) => t + c.amount, 0) : 0
+  const [mode, setMode] = useState(start === 'extra' ? 'bill' : start || null)
+  const [amount, setAmount] = useState(start ? String(Math.round(start === 'pay' ? m.owed : extra || m.toBill)) : '')
+  const [memo, setMemo] = useState(extra ? 'Extra work' : job.status === 'Done' ? 'Final bill' : m.billed ? 'Progress billing' : 'Deposit')
   const [method, setMethod] = useState('Check')
 
   const startBill = () => { setAmount(String(Math.round(m.toBill))); setMode('bill') }
@@ -2214,23 +2545,22 @@ function Billing({ job, stock, onInvoice, onPayment }) {
     )
   }
 
-  const val = parseFloat(amount)
-  const ready = val > 0
+  const val = +(parseFloat(amount) || 0).toFixed(2), most = mode === 'bill' ? m.toBill : m.owed
+  const ready = val > 0 && val <= most
   return (
     <div>
-      <Btn kind="quiet" small onClick={() => setMode(null)}>← Back</Btn>
-      <div style={{ height: 14 }} />
+      {!start && <><Btn kind="quiet" small onClick={() => setMode(null)}>← Back</Btn><div style={{ height: 14 }} /></>}
       <Ask>{mode === 'bill' ? 'How much are you billing them?' : 'How much did they pay?'}</Ask>
       <input className="num" style={{ ...inputStyle, fontSize: 30, fontWeight: 700, marginBottom: 8 }} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
       <p style={{ fontSize: 'var(--fs-m,13px)', color: FAINT, marginBottom: 18 }}>
-        {mode === 'bill' ? `Filled in with everything you can bill right now. Lower it for a partial bill.` : `Filled in with what's still open.`}
+        {mode === 'bill' ? `${fmt(most)} of this job is not billed yet` : `${fmt(most)} is open`}{val > most ? ', so this is too much' : ''}
       </p>
 
       {mode === 'bill' ? (
         <>
           <Ask>What's it for?</Ask>
           <select style={{ ...inputStyle, marginBottom: 20 }} value={memo} onChange={(e) => setMemo(e.target.value)}>
-            <option>Progress billing</option><option>Deposit</option><option>Final bill</option><option>Extra work</option>
+            <option>Deposit</option><option>Progress billing</option><option>Final bill</option><option>Extra work</option>
           </select>
           <Btn full disabled={!ready} onClick={() => onInvoice(val, memo)}>Send the bill for {fmt(val || 0)}</Btn>
         </>
@@ -2240,7 +2570,7 @@ function Billing({ job, stock, onInvoice, onPayment }) {
           <select style={{ ...inputStyle, marginBottom: 20 }} value={method} onChange={(e) => setMethod(e.target.value)}>
             <option>Check</option><option>ACH</option><option>Credit card</option><option>Cash</option>
           </select>
-          <Btn full disabled={!ready} onClick={() => onPayment(val, method)}>Write down {fmt(val || 0)}</Btn>
+          <Btn full disabled={!ready} onClick={() => onPayment(val, method)}>Save the payment</Btn>
         </>
       )}
     </div>
@@ -2270,11 +2600,6 @@ function QboList({ rows, type, open, setOpen }) {
 
   return (
     <div style={{ background: '#0E2138', border: `1px solid ${QBLINE}`, borderRadius: 3 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderBottom: `1px solid ${QBLINE}` }}>
-        <div style={{ flex: 1, border: `1px solid ${QBLINE}`, borderRadius: 3, padding: '6px 10px', fontSize: 'var(--fs-m,13px)', color: '#94A2B8', maxWidth: 240 }}>Search…</div>
-        <span className="num" style={{ fontSize: 'var(--fs-s2,12.5px)', color: '#A6B5CA' }}>{rows.length} of {rows.length}</span>
-      </div>
-
       <div className="qbgrid" style={{ display: 'grid', gridTemplateColumns: COLS, gap: 10, padding: '9px 16px', borderBottom: `1px solid ${QBLINE}`, background: '#0E2138' }}>
         <span style={th}>{idCol ? 'Id' : 'Date'}</span>
         <span style={th}>Type</span>
@@ -2369,7 +2694,8 @@ function QboInventory({ stock, touched }) {
 function Profitability({ jobs, stock }) {
   const cell = { padding: '10px 12px', fontSize: 'var(--fs-m,13px)', textAlign: 'right', color: QBINK }
   const th = { ...cell, fontSize: 'var(--fs-s,12px)', fontWeight: 700, letterSpacing: '0', textTransform: 'none', color: '#A6B5CA' }
-  const t = jobs.reduce((s, j) => {
+  const ran = jobs.filter((j) => jobActual(j).total > 0)
+  const t = ran.reduce((s, j) => {
     const a = jobActual(j), m = jobMoney(j, stock)
     s.contract += m.contract; s.billed += m.billed; s.paid += m.paid
     s.mat += a.materials; s.lab += a.labor
@@ -2393,7 +2719,7 @@ function Profitability({ jobs, stock }) {
             </tr>
           </thead>
           <tbody>
-            {jobs.map((j) => {
+            {ran.map((j) => {
               const a = jobActual(j), m = jobMoney(j, stock)
               const gp = m.contract - a.total
               const mg = m.contract ? (gp / m.contract) * 100 : 0
