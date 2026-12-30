@@ -1,4 +1,4 @@
-const { TRY_SAMPLE_PATHS, trySampleHref } = require('./lib/trySamples')
+const { TRY_SAMPLE_PATHS, SHARED_PATHS, trySampleHref } = require('./lib/trySamples')
 const { MOVED_SAMPLES } = require('./lib/movedSamples')
 
 /** @type {import('next').NextConfig} */
@@ -39,7 +39,7 @@ const nextConfig = {
         { source: '/try/other', destination: '/shared-sample/other' },
         { source: '/try/:ind', destination: '/try.html' },
         // Each industry sample under its own regular address (lib/trySamples.js), with its own title and text (lib/sampleText.js).
-        ...Object.values(TRY_SAMPLE_PATHS).map((source) => ({ source, destination: `/shared-sample${source}` })),
+        ...Object.values(SHARED_PATHS).map((source) => ({ source, destination: `/shared-sample${source}` })),
         { source: '/.well-known/oauth-protected-resource', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-protected-resource/:path*', destination: '/api/jerky/oauth/metadata?doc=resource' },
         { source: '/.well-known/oauth-authorization-server', destination: '/api/jerky/oauth/metadata?doc=server' },
