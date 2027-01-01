@@ -24,28 +24,27 @@
   if (typeof module === 'object' && module.exports) module.exports = api
   else root.JK_BEFORE = api
 })(typeof self !== 'undefined' ? self : this, function () {
-  var CARD = '#page .qw'
   var ENTRIES = {
     'drucker-wholesale': {
       now: 'Right now, a store emails an order and somebody in your office types it all in again.',
       then: 'In your portal, the order is already filled in. You look it over and tap once.',
       paper: ['Email from Morrow Mart', 'Hi, for Thursday please:', '40 cases spring water<br>25 cases potato chips<br>10 cases paper cups', '-Thanks!'],
       form: ['New order, Morrow Mart', ['40', 'Spring water'], ['25', 'Potato chips'], ['~10', '~Paper cups']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'Morrow Mart'],
     },
     'sal-and-ninas': {
       now: 'Right now, somebody holds this week’s meat bill next to last week’s to see what went up.',
       then: 'In your portal, the prices that went up are already marked, with the dishes that use them.',
       paper: ['Meat bill, this week', 'Ground beef, $5.55 a pound<br>Brisket, $8.88 a pound<br>Sausage, $4.80 a pound'],
       form: ['Last week’s prices', ['=Ground beef', '$5.00'], ['=Brisket', '$8.00'], ['=Sausage', '~$4.80']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'meat prices'],
     },
     'tobins-clothing': {
       now: 'Right now, somebody walks the floor with a clipboard to see what’s running low.',
       then: 'In your portal, what’s running low is already on the list, with the reorder written.',
       paper: ['On the clipboard', 'Leather belt, 12 left<br>Dress shirt, plenty<br>Leather gloves, plenty'],
       form: ['Email to the belt vendor', ['=Item', 'Leather belt'], ['=How many', '300'], ['=Terms', '~Same as last']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'Leather belts'],
     },
     'brannock-builders': {
       now: 'Right now, sending a draw means digging up the percent done, the last bill and the job photos.',
@@ -71,93 +70,93 @@
     'etta-home-goods': {
       now: 'Right now, an Amazon payout comes in short and somebody goes line by line to find out why.',
       then: 'In your portal, the difference is already found, with what each piece is for.',
-      paper: ['Amazon payout, Dec 3', '$1,850 less than the orders<br>Which fee was it?<br>Which order was it?'],
+      paper: ['Amazon payout', '$1,850 less than the orders<br>Which fee was it?<br>Which order was it?'],
       form: ['Going line by line', ['=Storage fee', '$1,240'], ['=Refund', '$610'], ['=Left to find', '~$0']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-match]', 'Amazon'],
     },
     'pasko-plumbing': {
       now: 'Right now, the tech writes up the call on a slip and the office types the bill from it.',
       then: 'In your portal, the bill is ready when the tech is done. You look it over and send it.',
       paper: ['Mike’s slip, no heat', 'Service call<br>2 hours labor<br>Ignitor, flame sensor'],
       form: ['Bill for Ortiz', ['=Service call', '$120'], ['=Labor', '$290'], ['=Parts', '~$140']],
-      to: 15, find: CARD,
+      to: 'Today', find: '[data-next]',
     },
     'burdick-landscaping': {
       now: 'Right now, a new customer calls and somebody pulls out the map to see which day you’re nearby.',
       then: 'In your portal, the new stop is already matched to the day your truck is in the area.',
       paper: ['On the map', 'Tuesday, near Ashford<br>Thursday, near Delgado<br>Friday, other side of town'],
       form: ['New customer, Delgado', ['=Service', 'Weekly'], ['=Best day', 'Thursday'], ['=Room', '~2 open stops']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'Delgado'],
     },
     'hatch-moyer-advisors': {
       now: 'Right now, at the end of the month everybody tries to remember what they worked on, so the bill can go out.',
       then: 'In your portal, the hours are already on the bill, client by client.',
       paper: ['Notes on the desk', 'Castellane, year-end, long<br>Castellane, payroll thing<br>Castellane, bank called'],
       form: ['Bill for Castellane', ['=Year-end', '3 hours'], ['=Payroll', '2 hours'], ['=Bank call', '~45 minutes']],
-      to: 15, find: CARD,
+      to: 'Today', find: '[data-next]',
     },
     'selby-family-dental': {
       now: 'Right now, a claim comes back and somebody digs through the chart to write the appeal.',
       then: 'In your portal, the appeal is already written, with the authorization and the visit notes attached.',
-      paper: ['Letter from the insurance', 'Visit on Nov 14<br>Not approved<br>Authorization missing'],
-      form: ['Appeal letter', ['=Visit', 'Nov 14'], ['=Authorization', '44718'], ['=Notes', '~Attached']],
-      to: 15, find: CARD,
+      paper: ['Letter from the insurance', 'Visit last month<br>Not approved<br>Authorization missing'],
+      form: ['Appeal letter', ['=Visit', 'Last month'], ['=Authorization', '44718'], ['=Notes', '~Attached']],
+      to: 'Claims', find: ['.tr-who', '44718'],
     },
     'arden-street-school': {
       now: 'Right now, a parent asks about a spot and somebody pulls the class lists to count heads.',
       then: 'In your portal, the open spots are already counted, class by class.',
-      paper: ['Class lists', 'Pre-1A, two pages<br>Kindergarten, two pages<br>Playgroup, one page'],
-      form: ['Pre-1A', ['=Seats', '22'], ['=On the list', '20'], ['=Open', '~2']],
-      to: 15, find: ['#page [data-qo]', 'Pre-1A'],
+      paper: ['Class lists', 'Pre-K, two pages<br>Kindergarten, two pages<br>Toddlers, one page'],
+      form: ['Pre-K', ['=Seats', '22'], ['=On the list', '20'], ['=Open', '~2']],
+      to: 'Classes', find: ['[data-seat]', 'Pre-K'],
     },
     'salon-214': {
       now: 'Right now, somebody flips back through the appointment book to see who’s due for color.',
       then: 'In your portal, who’s due is already on the list, with the text written.',
       paper: ['Appointment book', 'Marchetti, color<br>Barros, balayage<br>Osei, blowout'],
       form: ['Last time in', ['=Marchetti', '7 weeks ago'], ['=Barros', '5 weeks ago'], ['=Osei', '~3 weeks ago']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'Marchetti'],
     },
     'seventh-street-fund': {
       now: 'Right now, somebody adds up what each donor gave this year, one donor at a time, to write the receipts.',
       then: 'In your portal, every donor’s year is already added up and the receipts are written.',
-      paper: ['Rosner family, 2026', 'March, $180<br>June, $360<br>September, $500'],
+      paper: ['Rosner family, this year', 'First gift, $180<br>Second gift, $360<br>Third gift, $500'],
       form: ['Year-end receipt', ['=Donor', 'Rosner family'], ['=Total', '$1,040'], ['=Next donor', '~2 of 142']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', '142 donors'],
     },
     'averill-home-care': {
       now: 'Right now, an aide calls out at 6 in the morning and somebody starts down the phone list.',
       then: 'In your portal, who’s free for that shift is already found, with the text written.',
-      paper: ['Phone list', 'Maria, no answer<br>Ana, afternoons only<br>Rivka, not called yet'],
-      form: ['Cover for Mr. Adler', ['=Shift', '8 to 2'], ['=Tried', 'Maria, Ana'], ['=Found', '~Rivka']],
-      to: 15, find: CARD,
+      paper: ['Phone list', 'Maria, with Mrs. Castillo<br>Ana, afternoons only<br>Renee, not called yet'],
+      form: ['Cover for Mr. Adler', ['=Shift', '12 to 6'], ['=Tried', 'Maria, Ana'], ['=Found', '~Renee']],
+      to: 'Today', find: ['[data-alert]', 'Mr. Adler'],
     },
     'kaplow-aba': {
       now: 'Right now, somebody opens every session, one by one, to see if the BCBA signed the note.',
       then: 'In your portal, the ones still missing a signature are already listed, with the text to the BCBA.',
-      paper: ['This week’s sessions', 'Dovid K., Monday<br>Dovid K., Tuesday<br>Shira L., Tuesday'],
-      form: ['Is it signed?', ['=Dovid, Monday', 'No'], ['=Dovid, Tuesday', 'No'], ['=Shira, Tuesday', '~Yes']],
-      to: 15, find: CARD,
+      paper: ['Sessions to check', 'Daniel K., Monday<br>Daniel K., Tuesday<br>Sophie L., Tuesday'],
+      form: ['Is it signed?', ['=Daniel, Monday', 'No'], ['=Daniel, Tuesday', 'No'], ['=Sophie, Tuesday', '~Yes']],
+      to: 'Notes', find: ['.tr-who', 'Daniel K.'],
     },
     'suite-5-therapy': {
       now: 'Right now, somebody counts visits on a calendar to know when a plan of care runs out.',
       then: 'In your portal, the visits are already counted, and the note to the doctor is written.',
-      paper: ['Mr. Weiss, PT', 'October, 9 visits<br>November, 8 visits<br>December, 4 visits'],
+      paper: ['Mr. Weiss, PT', 'First month, 9 visits<br>Second month, 8 visits<br>This month, 4 visits'],
       form: ['Plan of care', ['=Approved', '24 visits'], ['=Used', '21'], ['=Left', '~3']],
-      to: 15, find: CARD,
+      to: 'Today', find: '[data-next]',
     },
     'calloway-funding': {
       now: 'Right now, a merchant asks for a payoff letter and somebody adds up every payment to get the number.',
       then: 'In your portal, the payoff number is already worked out and the letter is written.',
-      paper: ['Payments, Brindle Pizza', 'October, $15,000<br>November, $4,960<br>December, $2,320'],
+      paper: ['Payments, Brindle Pizza', 'First, $15,000<br>Then, $4,960<br>Last one, $2,320'],
       form: ['Payoff letter', ['=To pay back', '$33,750'], ['=Paid so far', '$22,280'], ['=Payoff', '~$11,470']],
-      to: 15, find: CARD,
+      to: 'Today', find: ['[data-alert]', 'Brindle'],
     },
     'sorrell-brokerage': {
       now: 'Right now, somebody goes back through every funded deal to work out what each broker gets.',
       then: 'In your portal, each broker’s deals and commission are already added up.',
-      paper: ['Funded this week', 'Monday, 2 deals<br>Tuesday, 3 deals<br>Thursday, 2 deals'],
-      form: ['Commission sheet', ['=Avi, 3 deals', '$2,400'], ['=Shloimy, 2 deals', '$1,900'], ['=Moshe, 1 deal', '~$800']],
-      to: 15, find: CARD,
+      paper: ['Funded this week', 'Monday, 2 deals<br>Tuesday, 3 deals<br>Thursday, 1 deal'],
+      form: ['Commission sheet', ['=Alex, 3 deals', '$2,400'], ['=Sam, 2 deals', '$1,900'], ['=Marcus, 1 deal', '~$800']],
+      to: 'Brokers', find: ['.tr-who', 'Alex'],
     },
     'hall-on-fulton': {
       now: 'Right now, somebody holds the kitchen’s plate count next to the booking sheet to see if extra plates went out.',
@@ -290,7 +289,9 @@
     }
     if (show && b.to) show(b.to)
     mark()
-    var tm2 = setTimeout(mark, 120)
+    /* A slow phone can still be drawing the screen it leads to, and a card marked on the old screen goes away with it.
+       So this checks again the whole time the popup is open. */
+    var tm2 = setInterval(mark, 120)
     behind.forEach(function (e) { e.inert = true })
 
     var f = [].slice.call(w.querySelectorAll('[data-t]')), car = document.createElement('s')
@@ -313,7 +314,7 @@
     function clean() {
       if (dead) return
       dead = true
-      clearTimeout(tm); clearTimeout(tm2)
+      clearTimeout(tm); clearInterval(tm2)
       behind.forEach(function (e) { e.inert = false })
       document.removeEventListener('keydown', key, true)
     }
@@ -325,7 +326,7 @@
     w.querySelector('.bfg').addEventListener('click', function () {
       if (filled || dead) return
       filled = true
-      clearTimeout(tm); car.remove();
+      clearTimeout(tm); clearInterval(tm2); car.remove();
       [].forEach.call(w.querySelectorAll('.bff u'), function (u) { u.className = ''; u.textContent = u.getAttribute('data-f') })
       var c = mark()
       if (c && b.tap) (b.tap === true ? c : c.querySelector(b.tap)).click()

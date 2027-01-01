@@ -11,14 +11,15 @@
 //   node scripts/save-sample-screens.mjs            save
 //   node scripts/save-sample-screens.mjs --check    only say which samples changed
 // Nearly all samples are pinned to a fixed date, so the result does not depend on today.
-// /tarrow follows the visitor's date, so it is saved as it looks on FIRST in pages/tarrow.js.
-import { readFileSync, writeFileSync } from 'node:fs'
+// /tarrow and the samples in lib/workbench/ follow the visitor's date, so they are saved as they look on FIRST in pages/tarrow.js.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const BASE = process.env.BASE_URL || 'http://localhost:3111'
-const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/sample-screens.json')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const OUT = path.join(ROOT, 'data/sample-screens.json')
 const RAIL = '.jk-rail nav button'
 
 // page -> the buttons that switch its tabs
@@ -40,6 +41,7 @@ const SAMPLES = {
   '/sba-lending': RAIL,
   '/ar-desk': null,
   '/operations-portal': null,
+  ...Object.fromEntries(readdirSync(path.join(ROOT, 'lib/workbench')).map((f) => [`/${f.replace(/\.js$/, '')}`, RAIL])),
 }
 
 // Runs in the page: what is on screen now, as headings, paragraphs and tables.
@@ -96,7 +98,7 @@ async function closePopup(page) {
 
 async function readSample(address, tabs) {
   const page = await context.newPage()
-  if (address === '/tarrow') await page.clock.setFixedTime(new Date('2026-12-30T12:00:00'))
+  if (address === '/tarrow' || existsSync(path.join(ROOT, 'lib/workbench', `${address}.js`))) await page.clock.setFixedTime(new Date('2026-12-30T12:00:00'))
   const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500); await closePopup(page) }
   await open(address)
   const screens = []
