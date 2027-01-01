@@ -63,6 +63,11 @@ const priceFor = (db, c, id) => (c && c.svc === id ? c.rate : service(db, id).pr
 // A pack only covers the kind of session it was sold for.
 const covered = (c, x, s) => x.left > 0 && s.svc === c.svc
 const late = (db, s) => db.late > 0 && (at(s.day) - at(TODAY)) / 6e4 + s.t - NOW < db.late * 60
+const openDays = (db) => {
+  const on = [0, 1, 2, 3, 4, 5, 6].filter((n) => db.hours[n])
+  const run = on.length > 2 && on[on.length - 1] - on[0] === on.length - 1
+  return on.length === 7 ? 'Every day' : run ? `${WD[on[0]]} to ${WD[on[on.length - 1]]}` : on.map((n) => WD[n].slice(0, 3)).join(', ') || 'Closed all week'
+}
 const lateRule = (db) => (!db.late ? 'Never charged' : db.lateDo === 'ask' ? `Less than ${db.late} hours ahead, you decide` : `Less than ${db.late} hours ahead is charged`)
 // A reminder is only "sent" once its time has passed, and never for a session booked after that.
 const reminder = (db, s) => {
@@ -131,6 +136,35 @@ const COSTS = [
   ['2026-12-28', 'SP ACTIVE GEAR 8841', 64.18, null], ['2026-12-29', 'CORNER MKT 0217', 41.75, null],
 ].map(([day, what, amt, cat], i) => ({ id: `e${i}`, day, what, amt, cat, by: 'card' }))
 
+// The months before December, one line per month: what came in by Zelle, card and cash, then what went out.
+const EARLIER = [
+  ['2026-01', 1275, 890, 510, { Studio: 600, Gas: 88.4, Apps: 41, Insurance: 34, Equipment: 212 }],
+  ['2026-02', 1360, 975, 425, { Studio: 600, Gas: 79.15, Apps: 41, Insurance: 34 }],
+  ['2026-03', 1615, 1060, 595, { Studio: 600, Gas: 94.6, Apps: 41, Insurance: 34, Supplies: 48.2 }],
+  ['2026-04', 1445, 1145, 510, { Studio: 600, Gas: 91.25, Apps: 41, Insurance: 34 }],
+  ['2026-05', 1870, 1230, 680, { Studio: 600, Gas: 102.7, Apps: 41, Insurance: 34, Equipment: 96.5 }],
+  ['2026-06', 1785, 1315, 595, { Studio: 600, Gas: 98.35, Apps: 41, Insurance: 34, Supplies: 31.8 }],
+  ['2026-07', 1530, 1060, 510, { Studio: 650, Gas: 86.9, Apps: 41, Insurance: 34 }],
+  ['2026-08', 1360, 1145, 425, { Studio: 650, Gas: 81.45, Apps: 41, Insurance: 34 }],
+  ['2026-09', 2210, 1570, 765, { Studio: 650, Gas: 112.3, Apps: 41, Insurance: 34, Equipment: 164.99, Supplies: 27.6 }],
+  ['2026-10', 2295, 1740, 680, { Studio: 650, Gas: 118.75, Apps: 41, Insurance: 34 }],
+  ['2026-11', 2890, 1825, 850, { Studio: 650, Gas: 109.2, Apps: 41, Insurance: 34, Classes: 145 }],
+].map(([m, Zelle, Card, Cash, out]) => ({ m, in: { Zelle, Card, Cash }, out }))
+const NOWM = TODAY.slice(0, 7)
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const monthName = (m) => MONTHS[Number(m.slice(5)) - 1]
+const cents = (n) => Math.round(n * 100) / 100
+const sum = (o) => cents(Object.values(o).reduce((a, b) => a + b, 0))
+// Profit and loss for a month, or for the year when m is 'year'. This month is worked out from the payments and charges
+// themselves. Money counts on the day it moves; personal and unsorted charges stay out, here and in the download.
+const profit = (db, m) => {
+  const live = { m: NOWM, in: Object.fromEntries(HOW.map((h) => [h, add(db.pays.filter((p) => p.how === h), 'amt')])), out: Object.fromEntries(CATS.filter((k) => k !== 'Personal').map((k) => [k, add(db.costs.filter((e) => e.cat === k), 'amt')])) }
+  const rows = m === 'year' ? [...EARLIER, live] : [m === NOWM ? live : EARLIER.find((x) => x.m === m)]
+  const join = (k) => rows.reduce((o, x) => { Object.entries(x[k]).forEach(([a, n]) => { o[a] = cents((o[a] || 0) + n) }); return o }, {})
+  const inn = join('in'); const out = join('out')
+  return { in: inn, out, came: sum(inn), spent: sum(out), left: cents(sum(inn) - sum(out)) }
+}
+
 // Opens with one cancellation already in, so the alert and the freed time are there to see.
 const GONE = SESSIONS.find((s) => s.c === 'abby' && s.day === '2027-01-03')
 const START = { news: [{ id: 'n0', c: 'abby', what: 'cancelled', s: `${dayName(GONE.day)} at ${clock(GONE.t)} is open again. No charge.`, day: GONE.day, t: GONE.t }], clients: CLIENTS, packs: PACKS, sessions: SESSIONS.filter((s) => s !== GONE), pays: PAYMENTS, costs: COSTS, forms: FORMS, hours: HOURS, off: [], blocks: [], gap: 15, late: 24, lateDo: 'charge', services: SERVICES, ping: { when: 'The night before', by: 'WhatsApp' }, seq: 100 }
@@ -186,10 +220,10 @@ html body{background:#081627}
 .tr .mobilenav svg{width:24px;height:24px}
 .tr .mobilenav .on{color:var(--go);font-weight:590}
 .tr .mobilenav .on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--tap);border-radius:0 0 3px 3px}
-.tr .mobilenav i{position:absolute;top:4px;left:calc(50% + 8px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--or);color:#07142A;font:600 12.5px/19px ${DEMO_UI};text-align:center}
+.tr .mobilenav i{position:absolute;top:8px;left:calc(50% + 11px);width:9px;height:9px;border-radius:50%;background:var(--or);font-size:0}
 .tr .jk-rail nav button i{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--or);color:#07142A;font:600 12.5px/20px ${DEMO_UI};text-align:center}
 /* buttons */
-.tr .btn{min-height:48px;border-radius:24px;padding:11px 20px;font-weight:590;line-height:1.25;border:1.5px solid var(--edge);background:var(--soft);color:#CFE1FF;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tr .btn{min-height:48px;border-radius:6px;padding:11px 18px;font-weight:590;line-height:1.25;border:1px solid var(--line2);background:transparent;color:var(--ink);text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .tr .btn:hover{border-color:var(--go)}
 .tr .btn.w{background:var(--tap);border-color:var(--tap);color:#fff}.tr .btn.w:hover{background:#3B7BF0}
 .tr .btn[disabled]{opacity:.45;cursor:default}
@@ -205,7 +239,7 @@ html body{background:#081627}
 .tr-punch svg{width:20px;height:20px;color:#081627}
 .tr-punch i.new{animation:trpunch .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes trpunch{from{transform:scale(1.9) rotate(-18deg);opacity:0}}
-.tr-card{background:#12294A;border:1px solid var(--line2);border-radius:18px;padding:18px;margin-top:18px}
+.tr-card{background:#12294A;border:1px solid var(--line2);border-radius:8px;padding:18px;margin-top:20px}
 .tr-card p{color:#D3DCE9}
 .tr-nm{display:block;font-size:27px;font-weight:590;letter-spacing:-.02em;line-height:1.15;margin:2px 0 6px}
 .tr button.tr-nm{font-size:27px;font-weight:590;line-height:1.15;width:100%;min-height:36px}.tr button.tr-nm::after{content:" ›";color:var(--go)}
@@ -214,7 +248,7 @@ html body{background:#081627}
 .tr-card .say{margin-top:8px}
 /* week */
 .tr-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:18px}
-.tr-week button{text-align:center;padding:8px 0 7px;border-radius:12px;font-size:14px;color:var(--mut);border:1.5px solid var(--line2);background:var(--panel);min-height:76px}
+.tr-week button{text-align:center;padding:8px 0 7px;border-radius:6px;font-size:14px;color:var(--mut);border:1.5px solid var(--line2);background:var(--panel);min-height:76px}
 .tr-week b{display:block;font-size:20px;font-weight:590;color:var(--ink);line-height:1.25}
 .tr-week small{font-size:13px;display:block;min-height:18px}
 .tr-week .on,.tr-week .on b{background:var(--tap);color:#fff}.tr-week .on{border-color:var(--tap)}
@@ -222,32 +256,33 @@ html body{background:#081627}
 .tr-weeknav b{font-weight:590;font-size:18px}.tr .tr-weeknav .btn{width:48px;padding:0;font-size:24px}
 .tr-grid{display:none}
 /* rows */
-.tr-list{background:var(--panel);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.tr-list{border-top:1px solid var(--line2)}.tr-list>:last-child{border-bottom:1px solid var(--line2)}
 .tr-list>*+:not(.tr-btns){border-top:1px solid var(--line)!important}
-.tr-row{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:1px 12px;width:100%;padding:13px 14px;align-items:baseline}
+.tr-row{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:1px 12px;width:100%;padding:13px 0;align-items:baseline}
 .tr-row.t{grid-template-columns:80px minmax(0,1fr) auto 12px}
 .tr-row.flat{grid-template-columns:minmax(0,1fr) auto}
-button.tr-row:hover{background:#132B49}
+button.tr-row:hover b{color:var(--go)}
 .tr-row b{font-weight:590;font-size:18px;overflow-wrap:anywhere}
 .tr-row time{white-space:nowrap}
 .tr-row em{font-style:normal;white-space:nowrap}
 .tr-row small{font-size:15.5px;color:var(--mut);grid-column:1/-2}.tr-row.t small{grid-column:2/-2}.tr-row.flat small{grid-column:1/-1}
-button.tr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-self:center;color:var(--go);font-size:26px;line-height:1;text-align:right}
+button.tr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-self:center;color:#5E7699;font-size:22px;line-height:1;text-align:right}
 .tr-row.past time,.tr-row.past b{color:var(--mut);font-weight:500}
 .tr .owe{color:var(--owe);font-weight:590}
-.tr-who .tr-btns{padding:0 14px 14px;margin:0}.tr-who .btn{flex:1;min-height:46px;padding:9px 12px}
-.tr-who .tr-row{padding-bottom:11px}
-.tr-kv{display:flex;justify-content:space-between;gap:16px;padding:11px 14px}
+.tr-who .tr-btns{padding:0 0 8px;margin:0;gap:4px 24px;align-items:center}.tr-who .btn:not(.w){border:0;background:none;color:var(--go);padding:9px 0;min-height:44px}.tr-who .btn.w{min-height:44px;padding:9px 16px}.tr-who .btn:not(.w):hover{text-decoration:underline;text-underline-offset:4px}
+.tr-who .tr-row{padding-bottom:4px}
+.tr-kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0}
 .tr-kv span{color:var(--mut)}.tr-kv b{font-weight:590;text-align:right}
-.tr-news .tr-who>:first-child{display:block;font-weight:590;font-size:18px;padding:13px 14px 0}.tr-news p{padding:2px 14px 11px}
+.tr-news .tr-who>:first-child{display:block;font-weight:590;font-size:18px;padding:13px 0 0}.tr-news p{padding:2px 0 8px}.tr h1+p+.tr-news{margin-top:20px}
 .tr-sum{font-size:22px;font-weight:590!important}
-/* bars */
-.tr-bar{padding:12px 14px}.tr-bar div{display:flex;justify-content:space-between;gap:12px}
-.tr-bar b{font-weight:590}
-.tr-bar u{display:block;height:10px;border-radius:5px;background:#C5D2E4;margin:7px 0 5px;min-width:4px}
-.tr-bar small{display:block;font-size:15.5px;color:var(--mut)}
+/* profit and loss */
+.tr .tr-when{width:auto;padding-right:38px}
+.tr-pl .tr-kv{padding:7px 0}.tr-pl h2{margin:22px 0 4px}.tr-head+.tr-cols .tr-pl>h2:first-child{margin-top:0}
+.tr-kv.tot{border-top:1px solid var(--line2);padding-top:10px}.tr-kv.tot span{color:var(--ink);font-weight:590}
+.tr-pl .net{border-top:3px double #7C93B5;margin-top:18px;padding:12px 0;align-items:baseline;font-size:24px}.tr-pl .net span{color:var(--ink);font-weight:590}
+.tr-tab{width:100%;border-collapse:collapse}.tr-tab :is(th,td){text-align:right;padding:10px 0;border-bottom:1px solid var(--line);font-weight:400}.tr-tab thead th{color:var(--mut);font-size:15px;padding:0 0 6px}.tr-tab th:first-child{text-align:left}.tr-tab td:last-child{font-weight:590}.tr .tr-tab button{color:var(--go);min-height:28px;padding-right:20px}
 /* whatsapp, closed off from the portal */
-.tr-wa{margin-top:34px;border:1.5px solid #008069;border-radius:14px;overflow:hidden}
+.tr-wa{margin-top:34px;border:1.5px solid #008069;border-radius:8px;overflow:hidden}
 .tr .tr-wa h2{margin:0;padding:12px 16px;background:#008069;color:#fff;font-size:18px}
 .wa-chat{padding:14px 16px 16px;background:#EFEAE2;color:#111B21;display:flex;flex-direction:column;gap:8px}
 .wa-b{position:relative;max-width:90%;width:fit-content;padding:9px 12px 25px;border-radius:9px;border-top-left-radius:0;background:#fff;box-shadow:0 1px 1px rgba(11,20,26,.16);line-height:1.4}
@@ -262,16 +297,16 @@ button.tr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-sel
 .tr-foot{position:sticky;bottom:-36px;margin:26px -18px -36px;padding:12px 18px 14px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:10px}.tr-foot .btn{flex:1}
 .tr .tr-do{display:none}
 .tr-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px}
-.tr .chip{border:1.5px solid var(--edge);border-radius:22px;padding:9px 16px;min-height:44px;color:var(--go);font-weight:550}
+.tr .chip{border:1px solid var(--line2);border-radius:6px;padding:9px 16px;min-height:44px;color:var(--go);font-weight:550}
 .tr .chip:hover{background:var(--soft)}.tr .chip.on{background:var(--tap);border-color:var(--tap);color:#fff}
-.tr :is(input,select,textarea){width:100%;min-height:50px;border-radius:12px;border:1.5px solid #5A6C86;background:var(--deep);padding:11px 14px;font-size:17px}
+.tr :is(input,select,textarea){width:100%;min-height:50px;border-radius:6px;border:1.5px solid #5A6C86;background:var(--deep);padding:11px 14px;font-size:17px}
 .tr textarea{display:block;min-height:128px;resize:vertical;line-height:1.45}
 .tr select{appearance:none;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238DB8FF' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 .tr ::placeholder{color:#94A2B8;opacity:1}
 .tr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 /* sheet and notice */
 .tr-veil{position:fixed;inset:0;z-index:40;background:rgba(3,9,18,.66);display:flex;align-items:flex-end}
-.tr-sheet{width:100%;max-height:92dvh;overflow-y:auto;background:#0A1A30;border:1px solid var(--line2);border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+.tr-sheet{width:100%;max-height:92dvh;overflow-y:auto;background:#0A1A30;border:1px solid var(--line2);border-radius:12px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
 .tr-sheet h3{font-size:23px;font-weight:590;letter-spacing:-.02em;line-height:1.2}
 .tr-sheet h3+p{margin-top:5px}
 .tr-sheet label,.tr-lab{display:block;margin-top:16px;color:var(--mut);font-size:16px}
@@ -283,12 +318,12 @@ button.tr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-sel
 .tr-part{margin-top:14px;color:var(--mut);font-size:16px}
 .tr-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.tr .tr-times .chip{padding:9px 4px;text-align:center}
 .tr-hours{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px 10px;align-items:center;margin-top:14px}
-.tr-sign{display:block;width:100%;height:130px;border:1.5px solid #5A6C86;border-radius:12px;touch-action:none;cursor:crosshair;background:var(--deep)}
+.tr-sign{display:block;width:100%;height:130px;border:1.5px solid #5A6C86;border-radius:6px;touch-action:none;cursor:crosshair;background:var(--deep)}
 .tr-signed{display:block;height:70px;max-width:100%}
 .tr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tr-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tr-pick .chip{flex:1 1 auto;text-align:center;min-height:48px}
 .tr-send{display:grid;gap:10px;margin-top:16px}
-.tr-note{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));background:#F3F6FB;color:#07142A;border-radius:14px;padding:13px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;justify-content:space-between;gap:14px;align-items:center;animation:trin .25s ease-out}
+.tr-note{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));background:#F3F6FB;color:#07142A;border-radius:8px;padding:13px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;justify-content:space-between;gap:14px;align-items:center;animation:trin .25s ease-out}
 @keyframes trin{from{transform:translateY(14px);opacity:0}}
 .tr-body:has(.tr-foot)~.tr-note{bottom:calc(146px + env(safe-area-inset-bottom))}
 .tr-note b{display:block;font-weight:590}.tr-note span{font-size:16px;color:#33455F}
@@ -297,15 +332,15 @@ button.tr-row::after{content:"›";grid-column:-2/-1;grid-row:1/span 2;align-sel
 .tr-tag{font-size:15.5px;margin-top:30px}
 @media(max-width:380px){.tr-punch{grid-template-columns:repeat(5,40px)}.tr-row.t{grid-template-columns:74px minmax(0,1fr) auto 12px}}
 @media(min-width:600px){.tr-main{padding:28px 32px 40px}.tr-foot{margin:26px -32px -40px;padding:12px 32px 14px;bottom:-40px}.tr-punch{grid-template-columns:repeat(10,minmax(0,44px))}
- .tr-veil{align-items:center;justify-content:center}.tr-sheet{width:480px;border-radius:20px;padding:26px}.tr-note{left:auto;right:20px;width:400px}}
+ .tr-veil{align-items:center;justify-content:center}.tr-sheet{width:480px;border-radius:12px;padding:26px}.tr-note{left:auto;right:20px;width:400px}}
 @media(min-width:861px){
- .tr-news .tr-who{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.tr-news p{padding-bottom:13px}.tr-news .tr-btns{grid-column:2;grid-row:1/span 2;padding:0 14px}.tr-news .btn{flex:none}
+ .tr-news .tr-who{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.tr-news p{padding-bottom:13px}.tr-news .tr-btns{grid-column:2;grid-row:1/span 2;padding:0}.tr-news .btn{flex:none}
  .tr{font-size:16px}.tr .mobilenav{display:none}
  .tr-side{display:flex;flex-direction:column;width:200px;flex:none;padding:20px 12px;overflow-y:auto}
  .tr-main{padding:30px clamp(24px,4vw,56px) 44px}.tr-main>*{max-width:1080px}
  .tr-foot{display:none}.tr .tr-do{display:inline-flex}
  .tr-week{display:none}.tr .tr-note{bottom:20px}
- .tr-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-top:12px}
+ .tr-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-top:12px}
  .tr-grid>div{min-height:250px;padding:0 6px 10px}.tr-grid>div+div{border-left:1px solid var(--line)}
  .tr .tr-grid .d{display:block;width:calc(100% + 12px);margin:0 -6px 8px;text-align:center;padding:8px 0;color:var(--go)}.tr .tr-grid .d:hover{background:var(--soft)}
  .tr-grid .d b{display:block;font-size:20px;font-weight:590;line-height:1.2}.tr-grid .d.on{background:var(--tap)!important;color:#fff!important}
@@ -323,7 +358,7 @@ const ICON = {
   money: 'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',
   costs: 'M5 3.500h14v17l-2.300-1.600-2.400 1.600-2.300-1.600-2.300 1.600-2.400-1.600L5 20.500zM8.500 8.500h7M8.500 12.500h7',
 }
-const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['money', 'Money'], ['costs', 'Expenses']]
+const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['money', 'Money'], ['costs', 'Financials']]
 const Svg = ({ d }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>
 const KV = ({ k, v, sum }) => <div className="tr-kv"><span>{k}</span><b className={sum ? 'tr-sum' : ''}>{v}</b></div>
 const Punch = ({ size, n, fresh }) => (
@@ -342,6 +377,7 @@ export default function Trainer() {
   const [week, setWeek] = useState(0)
   const [find, setFind] = useState('')
   const [all, setAll] = useState({})
+  const [when, setWhen] = useState(NOWM)
   const [fresh, setFresh] = useState(null)
   const main = useRef(null)
   const root = useRef(null)
@@ -383,11 +419,11 @@ export default function Trainer() {
     setFresh(pack ? c.id : null)
     const left = S[c.id].left - 1
     change({ ...db, seq: db.seq + 1, pays, sessions: db.sessions.map((x) => (x.id === sid ? { ...x, st: 'done', pack, text } : x)), clients: text ? db.clients.map((x) => (x.id === c.id ? { ...x, last: text } : x)) : db.clients },
-      `${first(c)} is done`, pack ? (left ? `${plural(left, 'session')} left on the card` : 'That was the last one on the card') : how === 'Not yet' ? `${usd(s.price)} added to what’s owed` : `${usd(s.price)} ${how === 'Zelle' ? how : how.toLowerCase()} saved`)
+      `${first(c)} is done`, pack ? (left ? `${plural(left, 'session')} left on the pack` : 'That was the last one on the pack') : how === 'Not yet' ? `${usd(s.price)} added to what’s owed` : `${usd(s.price)} ${how === 'Zelle' ? how : how.toLowerCase()} saved`)
   }
   const missed = (sid, charge) => {
     const s = db.sessions.find((x) => x.id === sid); const c = C(s.c); const pack = charge && covered(c, S[c.id], s)
-    change({ ...db, sessions: db.sessions.map((x) => (x.id === sid ? { ...x, st: 'missed', charge, pack } : x)) }, `${first(c)} didn’t come`, !charge ? 'No charge' : pack ? 'One session taken off the card' : `${usd(s.price)} added to what’s owed`)
+    change({ ...db, sessions: db.sessions.map((x) => (x.id === sid ? { ...x, st: 'missed', charge, pack } : x)) }, `${first(c)} didn’t come`, !charge ? 'No charge' : pack ? 'One session taken off the pack' : `${usd(s.price)} added to what’s owed`)
   }
   const gotPaid = (cid, { amt, how }) => change({ ...db, seq: db.seq + 1, pays: [...db.pays, { id: `p${db.seq}`, c: cid, day: TODAY, amt, how }] }, `${first(C(cid))} paid ${usd(amt)}`, how)
   const claim = (pid, cid) => { const p = db.pays.find((x) => x.id === pid); change({ ...db, pays: db.pays.map((x) => (x.id === pid ? { ...x, c: cid } : x)) }, `${usd(p.amt)} saved for ${first(C(cid))}`, p.from ? `Zelle from ${p.from}` : p.how) }
@@ -397,11 +433,11 @@ export default function Trainer() {
     setFresh(null)
     change({ ...db, seq: db.seq + 1, pays, packs: [...db.packs, { c: cid, size, price, day: TODAY }] }, `New ${size}-pack for ${first(C(cid))}`, how === 'Not yet' ? `${usd(price)} added to what’s owed` : `${usd(price)} paid, ${how}`)
   }
-  const sort = (eid, cat) => { const e = db.costs.find((x) => x.id === eid); if (!cat) change({ ...db, costs: db.costs.filter((x) => x.id !== eid) }, `${e.what} is deleted`, usd(e.amt)); else change({ ...db, costs: db.costs.map((x) => (x.id === eid ? { ...x, cat } : x)) }, `${usd(e.amt)} is ${cat.toLowerCase()}`, cat === 'Personal' ? 'Left out of the business' : 'Counted in December') }
+  const sort = (eid, cat) => { const e = db.costs.find((x) => x.id === eid); if (!cat) change({ ...db, costs: db.costs.filter((x) => x.id !== eid) }, `${e.what} is deleted`, usd(e.amt)); else change({ ...db, costs: db.costs.map((x) => (x.id === eid ? { ...x, cat } : x)) }, `${usd(e.amt)} is ${cat.toLowerCase()}`, cat === 'Personal' ? 'Left out of the business' : '') }
   const spend = ({ what, amt, cat }) => change({ ...db, seq: db.seq + 1, costs: [...db.costs, { id: `e${db.seq}`, day: TODAY, what, amt, cat, by: 'cash' }] }, `${what}, ${usd(amt)}`, `Saved under ${cat.toLowerCase()}`)
   const fixPay = (pid, { amt, how, drop, receipt }) => {
     const p = db.pays.find((x) => x.id === pid); const who = p.c ? first(C(p.c)) : p.from
-    if (drop) return change({ ...db, pays: db.pays.filter((x) => x.id !== pid) }, `${usd(p.amt)} from ${who} is deleted`, 'Every total is updated')
+    if (drop) return change({ ...db, pays: db.pays.filter((x) => x.id !== pid) }, `${usd(p.amt)} from ${who} is deleted`, '')
     return change({ ...db, pays: db.pays.map((x) => (x.id === pid ? { ...x, amt, how, receipt: receipt || x.receipt } : x)) }, receipt ? `Receipt sent to ${who}` : `${who}’s payment is saved`, `${usd(amt)}, ${how}`)
   }
   const show = (d) => { setDay(d); setWeek(Math.max(0, WEEKS.findIndex((w) => d >= w && d <= plus(w, 6)))) }
@@ -435,14 +471,14 @@ export default function Trainer() {
   const cancel = (sid, how, self) => {
     const s = db.sessions.find((x) => x.id === sid); const c = C(s.c); const pack = how === 'charge' && covered(c, S[c.id], s)
     const sessions = how === 'charge' || how === 'ask' ? db.sessions.map((x) => (x.id === sid ? { ...x, st: 'missed', cx: true, charge: how === 'charge', pack } : x)) : db.sessions.filter((x) => !(how === 'rest' ? same(s, x) : x.id === sid))
-    const cost = how === 'charge' ? (pack ? 'One session taken off their card.' : `Charged ${usd(s.price)}.`) : how === 'ask' ? 'Less than the notice you ask for.' : 'No charge.'
+    const cost = how === 'charge' ? (pack ? 'One session taken off their pack.' : `Charged ${usd(s.price)}.`) : how === 'ask' ? 'Less than the notice you ask for.' : 'No charge.'
     const news = self ? [{ id: `n${db.seq}`, c: c.id, what: how === 'free' ? 'cancelled' : 'cancelled late', s: `${dayName(s.day)} at ${clock(s.t)} is open again. ${cost}`, day: s.day, t: s.t, ask: how === 'ask' && s.id }, ...db.news] : db.news
     if (self) show(s.day)
-    change({ ...db, news, seq: db.seq + 1, sessions }, self ? `${first(c)} cancelled their session` : `${first(c)} is cancelled`, `${how === 'rest' ? `Every ${weekday(s.day)} from ${short(s.day)}` : `${dayName(s.day)} at ${clock(s.t)}`}${how === 'charge' ? (pack ? '. One session taken off the card' : `. ${usd(s.price)} added to what’s owed`) : self ? '' : '. They get a message'}`)
+    change({ ...db, news, seq: db.seq + 1, sessions }, self ? `${first(c)} cancelled their session` : `${first(c)} is cancelled`, `${how === 'rest' ? `Every ${weekday(s.day)} from ${short(s.day)}` : `${dayName(s.day)} at ${clock(s.t)}`}${how === 'charge' ? (pack ? '. One session taken off the pack' : `. ${usd(s.price)} added to what’s owed`) : self ? '' : '. They get a message'}`)
   }
   const settle = (n, yes) => {
     const s = db.sessions.find((x) => x.id === n.ask); const c = C(n.c); const pack = yes && covered(c, S[c.id], s)
-    change({ ...db, news: db.news.filter((x) => x !== n), sessions: db.sessions.map((x) => (x === s ? { ...x, charge: yes, pack } : x)) }, yes ? `${first(c)} is charged` : `${first(c)} isn’t charged`, yes ? (pack ? 'One session taken off the card' : `${usd(s.price)} added to what’s owed`) : 'You let it go')
+    change({ ...db, news: db.news.filter((x) => x !== n), sessions: db.sessions.map((x) => (x === s ? { ...x, charge: yes, pack } : x)) }, yes ? `${first(c)} is charged` : `${first(c)} isn’t charged`, yes ? (pack ? 'One session taken off the pack' : `${usd(s.price)} added to what’s owed`) : 'You let it go')
   }
   const dayOff = (d, { from, to, clear }) => (from != null
     ? change({ ...db, seq: db.seq + 1, blocks: [...db.blocks, { id: `k${db.seq}`, day: d, from, to }] }, `${dayName(d)}, ${clock(from)} to ${clock(to)} is blocked`, 'Nobody new can book it')
@@ -460,9 +496,7 @@ export default function Trainer() {
   const owed = chase.reduce((n, c) => n + S[c.id].owes, 0)
   const low = db.clients.filter((c) => S[c.id].card && S[c.id].left <= 1)
   const came = add(db.pays, 'amt')
-  const real = db.costs.filter((e) => e.cat && e.cat !== 'Personal')
   const unsorted = db.costs.filter((e) => !e.cat)
-  const spent = add(real, 'amt')
   const todays = db.sessions.filter((s) => s.day === TODAY)
   const left = todays.filter((s) => s.st === 'booked')
   const next = left[0]
@@ -480,12 +514,12 @@ export default function Trainer() {
     const unpaid = x.open.some((o) => o.id === s.id) && !landed.some((p) => p.fits === s.c)
     if (s.st === 'missed') return [s.cx ? 'Cancelled late' : 'Didn’t come', unpaid]
     if (s.st === 'done') return unpaid ? ['Not paid', true] : ['Done']
-    return [x.card && s.svc === c.svc ? (x.left > 0 ? `${x.left} left` : 'Card is full') : usd(s.price)]
+    return [x.card && s.svc === c.svc ? (x.left > 0 ? `${x.left} left` : 'Used up') : usd(s.price)]
   }
   const tapSession = (s) => (s.st === 'booked' || (s.st === 'missed' && s.charge) ? setSheet({ k: s.st === 'booked' ? 'session' : 'waive', s: s.id, c: s.c }) : setOpen(s.c))
   const SessionRow = ({ s }) => {
     const c = C(s.c); const [r, bad] = state(s)
-    return <button type="button" className={`tr-row t${s.st !== 'booked' ? ' past' : ''}`} onClick={() => tapSession(s)}><time>{clock(s.t)}</time><b>{c.name}</b><em className={bad ? 'owe' : ''}>{r}</em><small>{c.place}{s.svc !== 'one' ? `. ${service(db, s.svc).name}` : ''}{s.online ? '. Booked online' : ''}</small></button>
+    return <button type="button" className={`tr-row t${s.st !== 'booked' ? ' past' : ''}`} onClick={() => tapSession(s)}><time>{clock(s.t)}</time><b>{c.name}</b><em className={bad ? 'owe' : ''}>{r}</em>{(() => { const bits = [c.place === 'Studio' ? '' : c.place, s.svc !== 'one' ? service(db, s.svc).name : '', s.online ? 'Booked online' : ''].filter(Boolean); return bits.length > 0 && <small>{bits.join('. ')}</small> })()}</button>
   }
   const Owes = ({ c }) => (
     <div className="tr-who">
@@ -511,11 +545,11 @@ export default function Trainer() {
     <>
       <h1>{left.length ? `${plural(left.length, 'session')} left today` : 'You’re done for today'}</h1>
       <p>Wednesday, December 30</p>
-      {db.news.length > 0 && <><h2>Just in</h2><div className="tr-list tr-news">{db.news.map((n) => {
+      {db.news.length > 0 && <><div className="tr-list tr-news">{db.news.map((n) => {
         const spot = n.day && free(db, n.day).includes(n.t)
         const a = n.ask && db.sessions.find((x) => x.id === n.ask)
-        return <div key={n.id} className="tr-who"><b>{C(n.c).name} {n.what}</b><p>{n.s}</p><div className="tr-btns">{a && <><button type="button" className="btn" onClick={() => settle(n, true)}>{covered(C(n.c), S[n.c], a) ? 'Take one off the card' : `Charge ${usd(a.price)}`}</button><button type="button" className="btn" onClick={() => settle(n, false)}>Let it go</button></>}{!a && spot && <button type="button" className="btn w" onClick={() => setSheet({ k: 'book', day: n.day, t: n.t })}>Fill the spot</button>}{!a && <button type="button" className="btn" onClick={() => setDb({ ...db, news: db.news.filter((x) => x !== n) })}>Got it</button>}</div></div>
-      })}</div><p style={{ marginTop: 10 }}>You get these on WhatsApp too.</p></>}
+        return <div key={n.id} className="tr-who"><b>{C(n.c).name} {n.what}</b><p>{n.s}</p><div className="tr-btns">{a && <><button type="button" className="btn" onClick={() => settle(n, true)}>{covered(C(n.c), S[n.c], a) ? 'Take one off the pack' : `Charge ${usd(a.price)}`}</button><button type="button" className="btn" onClick={() => settle(n, false)}>Let it go</button></>}{!a && spot && <button type="button" className="btn w" onClick={() => setSheet({ k: 'book', day: n.day, t: n.t })}>Fill the spot</button>}{!a && <button type="button" className="btn" onClick={() => setDb({ ...db, news: db.news.filter((x) => x !== n) })}>OK</button>}</div></div>
+      })}</div></>}
       <div className="tr-cols"><div>
         {next && (
           <section className="tr-card">
@@ -524,7 +558,7 @@ export default function Trainer() {
             {N.note && <p>{N.note}.</p>}
             {N.last && <p>Last time: {N.last}.</p>}
             {S[N.id].card
-              ? <><div className="left"><span>{S[N.id].card.size}-pack</span><span>{S[N.id].left > 0 ? `${S[N.id].left} left` : 'Card is full'}</span></div><Punch size={S[N.id].card.size} n={S[N.id].punched} /></>
+              ? <><div className="left"><span>{S[N.id].card.size}-pack</span><span>{S[N.id].left > 0 ? `${S[N.id].left} left` : 'Used up'}</span></div><Punch size={S[N.id].card.size} n={S[N.id].punched} /></>
               : <div className="left"><span>{usd(next.price)} a session</span><span>{S[N.id].owes > 0 ? `Owes ${usd(S[N.id].owes)}` : 'All paid up'}</span></div>}
             <div className="tr-btns">
               <button type="button" className="btn w grow" onClick={() => setSheet({ k: 'done', s: next.id, c: N.id })}>Session done</button>
@@ -533,25 +567,24 @@ export default function Trainer() {
             </div>
           </section>
         )}
-        <h2>Today</h2>
-        {todays.length ? <div className="tr-list">{todays.map((s) => <SessionRow key={s.id} s={s} />)}</div> : <p>Nothing booked.</p>}
-        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'book' })}>Book a session</button><button type="button" className="btn" onClick={() => { setDay(DAYS[1]); setWeek(0); go('calendar') }}>See tomorrow</button></div>
+        {left.length > 1 && <><h2>Later today</h2><div className="tr-list">{left.slice(1).map((s) => <SessionRow key={s.id} s={s} />)}</div></>}
+        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'book' })}>Book a session</button><button type="button" className="btn" onClick={() => { setDay(DAYS[1]); setWeek(0); go('calendar') }}>Tomorrow</button></div>
       </div><div>
         {landed.length > 0 && <><h2>A Zelle came in</h2><Landed /></>}
-        <h2>Still owed <span className={owed ? 'owe' : ''}>{usd(owed)}</span></h2>
-        {chase.length ? <div className="tr-list">{chase.map((c) => <button type="button" key={c.id} className="tr-row" onClick={() => setSheet({ k: 'remind', c: c.id })}><b>{c.name}</b><em className="owe">{usd(S[c.id].owes)}</em><small>{c.told ? (c.told === 'call' ? 'Called today' : 'Reminded today') : 'Tap to remind'}</small></button>)}</div> : <p>Everybody paid.</p>}
+        <h2>Still owed</h2>
+        {chase.length ? <div className="tr-list"><button type="button" className="tr-row" onClick={() => go('money')}><b>{chase.length > 3 ? `${chase.length} people` : chase.map(first).join(', ')}</b><em className="owe">{usd(owed)}</em></button></div> : <p>Everybody paid.</p>}
         <section className="tr-wa">
-          <h2>Or just say it on WhatsApp</h2>
+          <h2>By WhatsApp</h2>
           <div className="wa-chat">
             <div className="wa-b me">Rina paid 85 cash<span className="wa-t">8:34 AM</span></div>
             <div className="wa-b">Saved. Rina is all paid up.<span className="wa-t">8:34 AM</span></div>
             <div className="wa-b me">Who still owes me?<span className="wa-t">8:35 AM</span></div>
             <div className="wa-b">{said}<span className="wa-t">8:35 AM</span></div>
           </div>
-          <button type="button" className="wa-save" onClick={() => setOpen('rina')}><small>What it saved in your portal</small><strong>{C('rina').name}{heard ? `, ${usd(heard.amt)} ${heard.how === 'Zelle' ? heard.how : heard.how.toLowerCase()}` : ''}<span aria-hidden="true">›</span></strong></button>
+          <button type="button" className="wa-save" onClick={() => setOpen('rina')}><small>Saved</small><strong>{C('rina').name}{heard ? `, ${usd(heard.amt)} ${heard.how === 'Zelle' ? heard.how : heard.how.toLowerCase()}` : ''}<span aria-hidden="true">›</span></strong></button>
         </section>
       </div></div>
-      <p className="tr-tag">Sample. The business, the people and every number are made up.</p>
+      <p className="tr-tag">A sample. Everything in it is made up.</p>
     </>
   )
 
@@ -573,14 +606,14 @@ export default function Trainer() {
       <div className="tr-cols"><div>
         <h2>{dayName(day)}</h2>
         {list.length || blocks.length ? <div className="tr-list">{[...list.map((s) => [s.t, <SessionRow key={s.id} s={s} />]), ...blocks.map((b) => [b.from, <button type="button" key={b.id} className="tr-row t past" onClick={() => change({ ...db, blocks: db.blocks.filter((x) => x.id !== b.id) }, `${clock(b.from)} to ${clock(b.to)} is open again`, dayName(b.day))}><time>{clock(b.from)}</time><b>Blocked</b><em>Open it</em><small>Until {clock(b.to)}</small></button>])].sort((a, b) => a[0] - b[0]).map((x) => x[1])}</div> : <p>{openDay(day) ? 'Nothing booked.' : 'You’re off.'}</p>}
-        {day >= TODAY && openDay(day) && <div className="tr-btns">{slots.length > 0 && <button type="button" className="btn" onClick={() => setSheet({ k: 'book', day })}>Book {day === TODAY ? 'today' : weekday(day)}</button>}<button type="button" className="btn" onClick={() => setSheet({ k: 'off', day, n: waiting })}>Take time off</button></div>}
+        {day >= TODAY && openDay(day) && <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'off', day, n: waiting })}>Take time off</button></div>}
         {db.off.includes(day) && <div className="tr-btns"><button type="button" className="btn" onClick={() => change({ ...db, off: db.off.filter((x) => x !== day) }, `${dayName(day)} is open again`, 'People can book it')}>Open this day again</button></div>}
       </div><div>
-        <h2>How people book</h2>
+        <h2>Booking settings</h2>
         <div className="tr-list">
-          <button type="button" className="tr-row" onClick={() => setSheet({ k: 'public' })}><b>Your booking page</b><em /><small>Clients book, move and cancel for themselves. Try it.</small></button>
+          <button type="button" className="tr-row" onClick={() => setSheet({ k: 'public' })}><b>Your booking page</b><em /><small>See it the way a client does</small></button>
           <button type="button" className="tr-row" onClick={() => setSheet({ k: 'services' })}><b>What you offer</b><em /><small>{db.services.filter((v) => !v.off).map((v) => `${v.name} ${usd(v.price)}`).join(', ')}</small></button>
-          <button type="button" className="tr-row" onClick={() => setSheet({ k: 'hours' })}><b>Your hours</b><em /><small>{[0, 1, 2, 3, 4, 5, 6].filter((n) => db.hours[n]).map((n) => WD[n].slice(0, 3)).join(', ') || 'Closed all week'}{db.gap ? `. ${db.gap} minutes between` : ''}</small></button>
+          <button type="button" className="tr-row" onClick={() => setSheet({ k: 'hours' })}><b>Your hours</b><em /><small>{openDays(db)}{db.gap ? `, ${db.gap} minutes between` : ''}</small></button>
           <button type="button" className="tr-row" onClick={() => setSheet({ k: 'ping' })}><b>Reminders</b><em /><small>{db.ping.when === 'Off' ? 'Off' : `${db.ping.when}, by ${db.ping.by}`}</small></button>
           <button type="button" className="tr-row" onClick={() => setSheet({ k: 'late' })}><b>Late cancels</b><em /><small>{lateRule(db)}</small></button>
         </div>
@@ -597,52 +630,54 @@ export default function Trainer() {
       <div style={{ marginTop: 16 }}>
         {shown.length ? <div className="tr-list">{shown.map((c) => {
           const s = S[c.id]; const wait = landed.some((p) => p.fits === c.id)
-          return <button type="button" key={c.id} className="tr-row" onClick={() => setOpen(c.id)}><b>{c.name}</b><em className={s.owes > 0 && !wait ? 'owe' : ''}>{wait && s.owes > 0 ? 'Zelle to check' : s.owes > 0 ? `Owes ${usd(s.owes)}` : s.owes < 0 ? `${usd(-s.owes)} ahead` : 'Paid up'}</em><small>{s.card ? (s.left > 0 ? `${s.left} of ${s.card.size} left on the card` : 'Card is full') : `${usd(c.rate)} a session`}{s.next ? `. Next ${s.next.day === TODAY ? 'today' : s.next.day === DAYS[1] ? 'tomorrow' : weekday(s.next.day)}` : ''}{db.forms[c.id] ? '' : '. Health form not signed'}</small></button>
+          return <button type="button" key={c.id} className="tr-row" onClick={() => setOpen(c.id)}><b>{c.name}</b><em className={s.owes > 0 && !wait ? 'owe' : ''}>{wait && s.owes > 0 ? 'Zelle to check' : s.owes > 0 ? `Owes ${usd(s.owes)}` : s.owes < 0 ? `${usd(-s.owes)} ahead` : ''}</em><small>{s.card ? (s.left > 0 ? `${s.left} of ${s.card.size} left. ` : 'Pack used up. ') : ''}{s.next ? `Next ${s.next.day === TODAY ? 'today' : s.next.day === DAYS[1] ? 'tomorrow' : weekday(s.next.day)}` : 'Nothing booked'}{db.forms[c.id] ? '' : '. No health form'}</small></button>
         })}</div> : <p>Nobody by that name. <button type="button" className="link" onClick={() => setSheet({ k: 'client', name: find })}>Add {find.trim()}</button></p>}
       </div>
     </>
   )
 
   const pays = [...db.pays].sort((a, b) => (a.day === b.day ? Number(b.id.slice(1)) - Number(a.id.slice(1)) : a.day < b.day ? 1 : -1))
-  const SAYS = { Zelle: 'Read from your bank’s emails', Card: 'Comes in with each card payment', Cash: 'You say it on WhatsApp, or tap Got paid' }
   const moneyScreen = (
     <>
       <h1>{owed ? `${usd(owed)} still owed` : 'Everybody paid'}</h1>
-      <p>{chase.length ? `${chase.length} ${chase.length === 1 ? 'person hasn’t' : 'people haven’t'} paid.` : 'Nothing to chase.'}</p>
       <div className="tr-cols"><div>
         {chase.length > 0 && <div className="tr-list" style={{ marginTop: 18 }}>{chase.map((c) => <Owes key={c.id} c={c} />)}</div>}
         {landed.length > 0 && <><h2>Whose Zelle is this?</h2><Landed /></>}
-        {low.length > 0 && <><h2>Card almost used up</h2><div className="tr-list">{low.map((c) => <div key={c.id} className="tr-who"><button type="button" className="tr-row" onClick={() => setOpen(c.id)}><b>{c.name}</b><em>{S[c.id].left > 0 ? `${S[c.id].left} left` : 'Full'}</em><small>{c.asked ? 'Asked today' : `${S[c.id].card.size}-pack from ${short(S[c.id].card.day)}`}</small></button><div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'remind', c: c.id, renew: true })}>Ask them</button><button type="button" className="btn" onClick={() => setSheet({ k: 'sell', c: c.id })}>New card</button></div></div>)}</div></>}
+        {low.length > 0 && <><h2>Almost out of sessions</h2><div className="tr-list">{low.map((c) => <div key={c.id} className="tr-who"><button type="button" className="tr-row" onClick={() => setOpen(c.id)}><b>{c.name}</b><em>{S[c.id].left > 0 ? `${S[c.id].left} left` : 'Full'}</em><small>{c.asked ? 'Asked today' : `${S[c.id].card.size}-pack from ${short(S[c.id].card.day)}`}</small></button><div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'remind', c: c.id, renew: true })}>Ask them</button><button type="button" className="btn" onClick={() => setSheet({ k: 'sell', c: c.id })}>New pack</button></div></div>)}</div></>}
       </div><div>
         <h2>Came in this December <span>{usd(came)}</span></h2>
-        <div className="tr-list">{HOW.map((h) => { const n = add(db.pays.filter((p) => p.how === h), 'amt'); return <div key={h} className="tr-bar"><div><b>{h}</b><b>{usd(n)}</b></div><u style={{ width: `${(n / came) * 100}%` }} /><small>{SAYS[h]}</small></div> })}</div>
-        <h2>Latest payments</h2>
         <div className="tr-list">{pays.slice(0, all.pays ? 999 : 5).map((p) => <PayRow key={p.id} p={p} />)}</div>
         {!all.pays && pays.length > 5 && <button type="button" className="link" onClick={() => setAll({ ...all, pays: 1 })}>Show all {pays.length}</button>}
       </div></div>
     </>
   )
 
-  const cats = CATS.map((k) => ({ k, n: add(real.filter((e) => e.cat === k), 'amt') })).filter((x) => x.n).sort((a, b) => b.n - a.n)
   const costs = db.costs.filter((e) => e.cat).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))
+  const pl = profit(db, when)
+  const byMonth = [...EARLIER.map((x) => x.m), NOWM].reverse()
   const costsScreen = (
     <>
-      <h1>You kept {usd(came - spent)}</h1>
-      <p>December so far.</p>
+      <div className="tr-head"><h1>Financials</h1><select className="tr-when" aria-label="Month" value={when} onChange={(e) => setWhen(e.target.value)}>{byMonth.map((m) => <option key={m} value={m}>{monthName(m)}{m === NOWM ? ' so far' : ''}</option>)}<option value="year">2026 so far</option></select></div>
       <div className="tr-cols"><div>
-        <div className="tr-list" style={{ marginTop: 18 }}><KV k="Came in" v={usd(came)} /><KV k="Spent on the business" v={`− ${usd(spent)}`} /><KV k="You kept" v={usd(came - spent)} sum /></div>
-        {unsorted.length > 0 && <><h2>What was this?</h2><div className="tr-list">{unsorted.map((e) => (
-          <div key={e.id}><div className="tr-row flat"><b>{e.what}</b><em>{usd(e.amt)}</em><small>Business card, {short(e.day)}. Not counted until you pick.</small></div>
-            <div className="tr-chips">{['Equipment', 'Supplies', 'Gas', 'Personal'].map((k) => <button type="button" key={k} className="chip" onClick={() => sort(e.id, k)}>{k}</button>)}<button type="button" className="chip" onClick={() => setSheet({ k: 'sort', e: e.id })}>More</button></div></div>
-        ))}</div></>}
-        <h2>Where it went</h2>
-        <div className="tr-list">{cats.map((x) => <div key={x.k} className="tr-bar"><div><b>{x.k}</b><b>{usd(x.n)}</b></div><u style={{ width: `${(x.n / cats[0].n) * 100}%` }} /></div>)}</div>
+        <section className="tr-pl">
+          <h2>Money in</h2>
+          {HOW.map((h) => <KV key={h} k={h} v={usd(pl.in[h])} />)}
+          <div className="tr-kv tot"><span>Total in</span><b>{usd(pl.came)}</b></div>
+          <h2>Expenses</h2>
+          {Object.entries(pl.out).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => <KV key={k} k={k} v={usd(n)} />)}
+          <div className="tr-kv tot"><span>Total expenses</span><b>{usd(pl.spent)}</b></div>
+          <div className="tr-kv net"><span>{pl.left < 0 ? 'Loss' : 'Profit'}</span><b>{usd(Math.abs(pl.left))}</b></div>
+          <p>Counted on the day the money moved.{unsorted.length > 0 && (when === NOWM || when === 'year') ? ` ${usd(add(unsorted, 'amt'))} isn’t in yet, see below.` : ''}</p>
+        </section>
+        {unsorted.length > 0 && <><h2>What were these?</h2><div className="tr-list">{unsorted.map((e) => <button type="button" key={e.id} className="tr-row" onClick={() => setSheet({ k: 'sort', e: e.id })}><b>{e.what}</b><em>{usd(e.amt)}</em><small>{short(e.day)}</small></button>)}</div></>}
       </div><div>
-        <h2>Every charge</h2>
-        <div className="tr-list">{costs.slice(0, all.costs ? 999 : 6).map((e) => <button type="button" key={e.id} className="tr-row" onClick={() => setSheet({ k: 'sort', e: e.id })}><b>{e.what}</b><em>{usd(e.amt)}</em><small>{e.cat}, {e.day === TODAY ? 'today' : short(e.day)}{e.by === 'cash' ? ', cash' : ''}</small></button>)}</div>
-        {!all.costs && costs.length > 6 && <button type="button" className="link" onClick={() => setAll({ ...all, costs: 1 })}>Show all {costs.length}</button>}
-        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'cost' })}>Add a cash cost</button><button type="button" className="btn" onClick={() => download(db)}>Download for your accountant</button></div>
-        {unsorted.length > 0 && <p style={{ marginTop: 12 }}>{plural(unsorted.length, 'charge')}, {usd(add(unsorted, 'amt'))}, {unsorted.length === 1 ? 'goes' : 'go'} in once you say what {unsorted.length === 1 ? 'it was' : 'they were'}.</p>}
+        <h2>By month</h2>
+        <table className="tr-tab"><thead><tr><th>Month</th><th>In</th><th>Out</th><th>Profit</th></tr></thead><tbody>{byMonth.slice(0, all.months ? 12 : 4).map((m) => { const x = profit(db, m); return <tr key={m}><th><button type="button" onClick={() => { setWhen(m); main.current.scrollTop = 0 }}>{monthName(m).slice(0, 3)}</button></th>{[x.came, x.spent, x.left].map((n, i) => <td key={i}>{usd(Math.round(n))}</td>)}</tr> })}</tbody></table>
+        {!all.months && <button type="button" className="link" onClick={() => setAll({ ...all, months: 1 })}>Show the year</button>}
+        <h2>December expenses</h2>
+        <div className="tr-list">{costs.slice(0, all.costs ? 999 : 5).map((e) => <button type="button" key={e.id} className="tr-row" onClick={() => setSheet({ k: 'sort', e: e.id })}><b>{e.what}</b><em>{usd(e.amt)}</em><small>{e.cat}, {e.day === TODAY ? 'today' : short(e.day)}{e.by === 'cash' ? ', cash' : ''}</small></button>)}</div>
+        {!all.costs && costs.length > 5 && <button type="button" className="link" onClick={() => setAll({ ...all, costs: 1 })}>Show all {costs.length}</button>}
+        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'cost' })}>Add a cash cost</button><button type="button" className="btn" onClick={() => download(db, when)}>Download for your accountant</button></div>
       </div></div>
     </>
   )
@@ -655,7 +690,7 @@ export default function Trainer() {
     const past = s.mine.filter((x) => x.st !== 'booked').reverse()
     const ahead = s.mine.filter((x) => x.st === 'booked')
     const paid = pays.filter((p) => p.c === P.id)
-    const main = now ? ['Session done', { k: 'done', s: now.id, c: P.id }] : s.card && s.left <= 0 ? ['Start a new card', { k: 'sell', c: P.id }] : ['Got paid', { k: 'paid', c: P.id }]
+    const main = now ? ['Session done', { k: 'done', s: now.id, c: P.id }] : s.card && s.left <= 0 ? ['Start a new pack', { k: 'sell', c: P.id }] : ['Got paid', { k: 'paid', c: P.id }]
     return (
       <>
         <button type="button" className="tr-back" onClick={() => setOpen(null)}>‹ {TABS.find((t) => t[0] === tab)[1]}</button>
@@ -670,7 +705,7 @@ export default function Trainer() {
         </div>
         <div className="tr-cols"><div>
           {s.card ? (
-            <section className="tr-card"><div className="left" style={{ marginTop: 0 }}><span>{s.card.size}-pack, from {short(s.card.day)}</span><span>{s.left > 0 ? `${s.left} left` : 'Card is full'}</span></div><Punch size={s.card.size} n={s.punched} fresh={fresh === P.id} /></section>
+            <section className="tr-card"><div className="left" style={{ marginTop: 0 }}><span>{s.card.size}-pack, from {short(s.card.day)}</span><span>{s.left > 0 ? `${s.left} left` : 'Used up'}</span></div><Punch size={s.card.size} n={s.punched} fresh={fresh === P.id} /></section>
           ) : <button type="button" className="link" onClick={() => setSheet({ k: 'sell', c: P.id })}>Sell {first(P)} a 10-pack</button>}
           <div className="tr-list" style={{ marginTop: 16 }}>
             <div className="tr-kv"><span>{s.owes < 0 ? 'Paid ahead' : 'Owes'}</span><b className={s.owes > 0 && !wait ? 'owe' : ''}>{s.owes === 0 ? 'Nothing' : usd(Math.abs(s.owes))}</b></div>
@@ -678,7 +713,7 @@ export default function Trainer() {
             <KV k="Phone" v={P.phone || 'None'} />
             {P.note && <KV k="Remember" v={P.note} />}
             {P.last && <KV k="Last time" v={P.last} />}
-            <button type="button" className="tr-row" onClick={() => setSheet({ k: 'form', c: P.id })}><b>Health form</b><em className={db.forms[P.id] ? '' : 'owe'}>{db.forms[P.id] ? 'Signed' : 'Not signed'}</em><small>{db.forms[P.id] ? (db.forms[P.id].day === TODAY ? 'Today' : short(db.forms[P.id].day)) : 'Open it to fill in and sign'}</small></button>
+            <button type="button" className="tr-row" onClick={() => setSheet({ k: 'form', c: P.id })}><b>Health form</b><em className={db.forms[P.id] ? '' : 'owe'}>{db.forms[P.id] ? 'Signed' : 'Not signed'}</em><small>{db.forms[P.id] ? (db.forms[P.id].day === TODAY ? 'Today' : short(db.forms[P.id].day)) : ''}</small></button>
           </div>
           {wait && s.owes > 0 && <><h2>A Zelle came in</h2><Landed /></>}
           <h2>Payments</h2>
@@ -715,7 +750,7 @@ export default function Trainer() {
           <main className="tr-main" ref={main}>{P ? clientScreen : tab === 'calendar' ? calendarScreen : tab === 'clients' ? clientsScreen : tab === 'money' ? moneyScreen : tab === 'costs' ? costsScreen : todayScreen}</main>
         </div>
         <nav className="mobilenav" aria-label="Screens">{nav.map((t) => <button type="button" key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}><Svg d={ICON[t.id]} />{t.l}{t.n > 0 && <i>{t.n}</i>}</button>)}</nav>
-        {note && !sheet && <div className="tr-note" role="status"><div><b>{note.t}</b><span>{note.s}</span></div><div><button type="button" onClick={() => { note.undo(); setNote(null) }}>Undo</button><button type="button" onClick={() => setNote(null)}>Close</button></div></div>}
+        {note && !sheet && <div className="tr-note" role="status"><div><b>{note.t}</b>{note.s && <span>{note.s}</span>}</div><div><button type="button" onClick={() => { note.undo(); setNote(null) }}>Undo</button><button type="button" onClick={() => setNote(null)}>Close</button></div></div>}
         {sheet && (
           <div className="tr-veil" onClick={(e) => { if (e.target === e.currentTarget) setSheet(null) }}>
             <div className={`tr-sheet${sheet.k === 'public' || (sheet.k === 'form' && !db.forms[sheet.c]) ? ' tr-pub' : ''}`} role="dialog" aria-modal="true">
@@ -733,16 +768,16 @@ export default function Trainer() {
                     else { const id = book({ ...v, online: true }); if (v.form && !db.forms[id]) setSheet({ k: 'form', c: id }) }
                   }
                   if (sheet.k === 'pay') fixPay(sheet.p, v)
-                  if (sheet.k === 'services') change({ ...db, services: v }, 'What you offer is saved', 'Your booking page shows it')
+                  if (sheet.k === 'services') change({ ...db, services: v }, 'What you offer is saved', '')
                   if (sheet.k === 'late') change({ ...db, ...v }, 'Late cancels are saved', lateRule({ ...db, ...v }))
-                  if (sheet.k === 'edit') change({ ...db, clients: db.clients.map((k) => (k.id === sheet.c ? { ...k, ...v } : k)), sessions: db.sessions.map((x) => (x.c === sheet.c && x.st === 'booked' && x.svc === C(sheet.c).svc ? { ...x, price: v.rate } : x)) }, `${v.name} is saved`, 'The change shows everywhere')
+                  if (sheet.k === 'edit') change({ ...db, clients: db.clients.map((k) => (k.id === sheet.c ? { ...k, ...v } : k)), sessions: db.sessions.map((x) => (x.c === sheet.c && x.st === 'booked' && x.svc === C(sheet.c).svc ? { ...x, price: v.rate } : x)) }, `${v.name} is saved`, '')
                   if (sheet.k === 'form') sign(sheet.c, v)
                   if (sheet.k === 'move') move(sheet.s, v)
                   if (sheet.k === 'cancel') cancel(sheet.s, v)
                   if (sheet.k === 'off') dayOff(sheet.day, v)
-                  if (sheet.k === 'hours') change({ ...db, hours: v.hours, gap: v.gap }, 'Your hours are saved', 'Your booking page shows the new times')
+                  if (sheet.k === 'hours') change({ ...db, hours: v.hours, gap: v.gap }, 'Your hours are saved', '')
                   if (sheet.k === 'ping') change({ ...db, ping: v }, 'Reminders are saved', v.when === 'Off' ? 'None go out' : `${v.when}, by ${v.by}`)
-                  if (sheet.k === 'waive') change({ ...db, sessions: db.sessions.map((x) => (x.id === sheet.s ? { ...x, charge: false, pack: false } : x)) }, `${first(C(sheet.c))} isn’t charged`, v ? 'The session goes back on the card' : 'Taken off what’s owed')
+                  if (sheet.k === 'waive') change({ ...db, sessions: db.sessions.map((x) => (x.id === sheet.s ? { ...x, charge: false, pack: false } : x)) }, `${first(C(sheet.c))} isn’t charged`, v ? 'The session goes back on the pack' : 'Taken off what’s owed')
                   if (sheet.k === 'missed') missed(sheet.s, v)
                   if (sheet.k === 'paid') gotPaid(sheet.c, v)
                   if (sheet.k === 'whose') claim(sheet.p, v)
@@ -761,18 +796,22 @@ export default function Trainer() {
   )
 }
 
-// What came in and what went out, as one file a bookkeeper can open. Adds up to the same "You kept" as the screen, so
-// charges she hasn't sorted stay out of both.
-function download(db) {
+// What came in and what went out, as one file a bookkeeper can open. Covers the month or year on the screen and adds up
+// to the same profit, so charges she hasn't sorted stay out of both. Months before this one go in as month totals.
+function download(db, when) {
   const cell = (v) => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`
+  const now = when === NOWM || when === 'year'
+  const before = EARLIER.filter((x) => when === 'year' || x.m === when)
+  const last = (m) => plus(`2026-${String(Number(m.slice(5)) + 1).padStart(2, '0')}-01`, -1)
   const rows = [
-    ...db.pays.map((p) => [p.day, 'Came in', p.c ? db.clients.find((c) => c.id === p.c).name : p.from, p.how, p.amt.toFixed(2)]),
-    ...db.costs.filter((e) => e.cat && e.cat !== 'Personal').map((e) => [e.day, 'Went out', e.what, e.cat, e.amt.toFixed(2)]),
+    ...before.flatMap((x) => [...Object.entries(x.in).map(([h, n]) => [last(x.m), 'Came in', `${monthName(x.m)} total`, h, n.toFixed(2)]), ...Object.entries(x.out).map(([k, n]) => [last(x.m), 'Went out', `${monthName(x.m)} total`, k, n.toFixed(2)])]),
+    ...(now ? db.pays : []).map((p) => [p.day, 'Came in', p.c ? db.clients.find((c) => c.id === p.c).name : p.from, p.how, p.amt.toFixed(2)]),
+    ...(now ? db.costs : []).filter((e) => e.cat && e.cat !== 'Personal').map((e) => [e.day, 'Went out', e.what, e.cat, e.amt.toFixed(2)]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   const csv = [['Date', 'In or out', 'Who or what', 'How or category', 'Amount'], ...rows].map((r) => r.map(cell).join(',')).join('\r\n')
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' }))
-  a.download = 'tarrow-december.csv'
+  a.download = `tarrow-${when === 'year' ? '2026' : monthName(when).toLowerCase()}.csv`
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
@@ -838,11 +877,11 @@ function Sheet({ s, db, ses, to, see, c, x, cost, pay, clients, done, close }) {
     const soon = ses.day === TODAY
     return <div><h3>{c.name}</h3><p>{dayName(ses.day)} at {clock(ses.t)}{ses.wk ? `, every ${weekday(ses.day)}` : ''}. {reminder(db, ses)}</p><div className="tr-send">{soon && <><button type="button" className="btn w" onClick={() => to('done')}>Session done</button><button type="button" className="btn" onClick={() => to('missed')}>Didn’t come</button></>}<button type="button" className={`btn${soon ? '' : ' w'}`} onClick={() => to('move')}>Move it</button><button type="button" className="btn" onClick={() => to('cancel')}>Cancel it</button><button type="button" className="btn" onClick={see}>See {first(c)}’s page</button>{c.phone && <button type="button" className="btn" onClick={() => to('gets')}>See what {first(c)} gets</button>}<button type="button" className="link" style={{ textAlign: 'center' }} onClick={close}>Close</button></div></div>
   }
-  if (s.k === 'gets') return <div><h3>What {first(c)} gets</h3><p>Each message has a private link. It only opens this session, and there’s nothing to sign in to. Tap one to try it.</p><div className="wa-chat" style={{ marginTop: 16, borderRadius: 12 }}><Text onTap={() => to('public')} at="When it’s booked">Hi {first(c)}, you’re booked with Tarrow Training for {weekday(ses.day)}, {short(ses.day)} at {clock(ses.t)}.</Text>{reminder(db, ses) && !reminder(db, ses).startsWith('Booked too late') && <Text onTap={() => to('public')} at={db.ping.when}>Hi {first(c)}, see you {db.ping.when === 'The night before' ? 'tomorrow' : 'today'} at {clock(ses.t)}.</Text>}</div><div className="tr-btns"><button type="button" className="btn grow" onClick={close}>Close</button></div></div>
+  if (s.k === 'gets') return <div><h3>What {first(c)} gets</h3><p>The link only opens this session. Tap it.</p><div className="wa-chat" style={{ marginTop: 16, borderRadius: 12 }}><Text onTap={() => to('public')} at="When it’s booked">Hi {first(c)}, you’re booked with Tarrow Training for {weekday(ses.day)}, {short(ses.day)} at {clock(ses.t)}.</Text>{reminder(db, ses) && !reminder(db, ses).startsWith('Booked too late') && <Text onTap={() => to('public')} at={db.ping.when}>Hi {first(c)}, see you {db.ping.when === 'The night before' ? 'tomorrow' : 'today'} at {clock(ses.t)}.</Text>}</div><div className="tr-btns"><button type="button" className="btn grow" onClick={close}>Close</button></div></div>
   if (s.k === 'move') return form(`Move ${first(c)}`, `Now ${dayName(ses.day).toLowerCase() === 'today' ? 'today' : dayName(ses.day)} at ${clock(ses.t)}.${ses.wk ? ' Only this one moves.' : ''}`, <>{DayPick({ label: 'New day' })}{times}</>, 'Move it', f.t != null, f)
   if (s.k === 'cancel') {
     const pricey = late(db, ses)
-    return <div><h3>Cancel {first(c)}?</h3><p>{dayName(ses.day)} at {clock(ses.t)}. {pricey ? `That’s less than ${db.late} hours away.` : 'No charge.'} They get a message.</p><div className="tr-send">{pricey && <button type="button" className="btn w" onClick={() => done('charge')}>{covered(c, x, ses) ? 'Cancel, take one off the card' : `Cancel, charge ${usd(ses.price)}`}</button>}<button type="button" className={`btn${pricey ? '' : ' w'}`} onClick={() => done('free')}>{pricey ? 'Cancel, no charge' : ses.wk ? 'Cancel just this one' : 'Cancel the session'}</button>{ses.wk && <button type="button" className="btn" onClick={() => done('rest')}>Cancel every {weekday(ses.day)} from now on</button>}<button type="button" className="btn" onClick={close}>Keep it</button></div></div>
+    return <div><h3>Cancel {first(c)}?</h3><p>{dayName(ses.day)} at {clock(ses.t)}. {pricey ? `That’s less than ${db.late} hours away.` : 'No charge.'} They get a message.</p><div className="tr-send">{pricey && <button type="button" className="btn w" onClick={() => done('charge')}>{covered(c, x, ses) ? 'Cancel, take one off the pack' : `Cancel, charge ${usd(ses.price)}`}</button>}<button type="button" className={`btn${pricey ? '' : ' w'}`} onClick={() => done('free')}>{pricey ? 'Cancel, no charge' : ses.wk ? 'Cancel just this one' : 'Cancel the session'}</button>{ses.wk && <button type="button" className="btn" onClick={() => done('rest')}>Cancel every {weekday(ses.day)} from now on</button>}<button type="button" className="btn" onClick={close}>Keep it</button></div></div>
   }
   if (s.k === 'off') {
     const h = db.hours[at(s.day).getUTCDay()]
@@ -897,16 +936,16 @@ function Sheet({ s, db, ses, to, see, c, x, cost, pay, clients, done, close }) {
     const marks = Array.from({ length: 35 }, (_, i) => 300 + i * 30)
     const setDayHours = (n, v) => setF({ ...f, hours: { ...f.hours, [n]: v } })
     const bad = Object.values(f.hours).some((h) => h && h[1] - h[0] < 60)
-    return form('Your hours', 'People can only book inside these.', <><div className="tr-hours">{WD.map((l, n) => <div key={l} style={{ display: 'contents' }}><span>{l.slice(0, 3)}</span><select aria-label={`${l}, from`} value={f.hours[n] ? f.hours[n][0] : ''} onChange={(e) => setDayHours(n, e.target.value ? [Number(e.target.value), f.hours[n] ? f.hours[n][1] : Math.min(1320, Number(e.target.value) + 240)] : null)}><option value="">Off</option>{marks.slice(0, -2).map((m) => <option key={m} value={m}>{clock(m)}</option>)}</select>{f.hours[n] ? <select aria-label={`${l}, until`} value={f.hours[n][1]} onChange={(e) => setDayHours(n, [f.hours[n][0], Number(e.target.value)])}>{marks.map((m) => <option key={m} value={m}>{clock(m)}</option>)}</select> : <span />}</div>)}{bad && <p style={{ gridColumn: '1/-1' }}>The end has to be at least an hour after the start.</p>}</div><div className="tr-lab">Time between sessions, to rest or drive</div>{Pick({ k: 'gap', list: [[0, 'None'], [15, '15 min'], [30, '30 min']] })}</>, 'Save it', !bad, f)
+    return form('Your hours', null, <><div className="tr-hours">{WD.map((l, n) => <div key={l} style={{ display: 'contents' }}><span>{l.slice(0, 3)}</span><select aria-label={`${l}, from`} value={f.hours[n] ? f.hours[n][0] : ''} onChange={(e) => setDayHours(n, e.target.value ? [Number(e.target.value), f.hours[n] ? f.hours[n][1] : Math.min(1320, Number(e.target.value) + 240)] : null)}><option value="">Off</option>{marks.slice(0, -2).map((m) => <option key={m} value={m}>{clock(m)}</option>)}</select>{f.hours[n] ? <select aria-label={`${l}, until`} value={f.hours[n][1]} onChange={(e) => setDayHours(n, [f.hours[n][0], Number(e.target.value)])}>{marks.map((m) => <option key={m} value={m}>{clock(m)}</option>)}</select> : <span />}</div>)}{bad && <p style={{ gridColumn: '1/-1' }}>The end has to be at least an hour after the start.</p>}</div><div className="tr-lab">Time between sessions</div>{Pick({ k: 'gap', list: [[0, 'None'], [15, '15 min'], [30, '30 min']] })}</>, 'Save it', !bad, f)
   }
   if (s.k === 'ping') return form('Reminders', 'Each client gets one before their session, with a link to move or cancel it.', <>{Pick({ k: 'when', list: ['The night before', 'Two hours before', 'Off'].map((v) => [v, v]) })}{f.when !== 'Off' && <><div className="tr-lab">How</div>{Pick({ k: 'by', list: [['WhatsApp', 'WhatsApp'], ['text', 'Text']] })}</>}</>, 'Save it', true, f)
 
   if (s.k === 'services') {
     const on = f.list.filter((v) => !v.off)
     const put = (id, more) => setF({ ...f, list: f.list.map((v) => (v.id === id ? { ...v, ...more } : v)) })
-    return form('What you offer', 'New prices are for new clients. Regulars keep theirs until you change it on their page.', <>{on.map((v) => <div key={v.id} className="tr-offer"><label>Name<input value={v.name} onChange={(e) => put(v.id, { name: e.target.value })} autoComplete="off" /></label><div className="tr-two"><label>Minutes<select value={v.len} onChange={(e) => put(v.id, { len: Number(e.target.value) })}>{[30, 45, 60, 75, 90].map((n) => <option key={n} value={n}>{n}</option>)}</select></label><label>Price<input type="number" inputMode="decimal" min="0" step="any" value={v.price} onChange={(e) => put(v.id, { price: e.target.value })} /></label></div>{on.length > 1 && <button type="button" className="link" onClick={() => put(v.id, { off: true })}>Stop offering it</button>}</div>)}<button type="button" className="btn" style={{ marginTop: 16 }} onClick={() => setF({ ...f, list: [...f.list, { id: `v${db.seq}-${f.list.length}`, name: '', len: 60, price: '' }] })}>Add another</button></>, 'Save it', on.every((v) => v.name.trim() && Number(v.price) > 0), f.list.map((v) => (v.off ? { ...db.services.find((o) => o.id === v.id), off: true } : { ...v, name: v.name.trim(), price: Number(v.price) })).filter((v) => v.id))
+    return form('What you offer', 'Regulars keep the price that’s on their page.', <>{on.map((v) => <div key={v.id} className="tr-offer"><label>Name<input value={v.name} onChange={(e) => put(v.id, { name: e.target.value })} autoComplete="off" /></label><div className="tr-two"><label>Minutes<select value={v.len} onChange={(e) => put(v.id, { len: Number(e.target.value) })}>{[30, 45, 60, 75, 90].map((n) => <option key={n} value={n}>{n}</option>)}</select></label><label>Price<input type="number" inputMode="decimal" min="0" step="any" value={v.price} onChange={(e) => put(v.id, { price: e.target.value })} /></label></div>{on.length > 1 && <button type="button" className="link" onClick={() => put(v.id, { off: true })}>Stop offering it</button>}</div>)}<button type="button" className="btn" style={{ marginTop: 16 }} onClick={() => setF({ ...f, list: [...f.list, { id: `v${db.seq}-${f.list.length}`, name: '', len: 60, price: '' }] })}>Add another</button></>, 'Save it', on.every((v) => v.name.trim() && Number(v.price) > 0), f.list.map((v) => (v.off ? { ...db.services.find((o) => o.id === v.id), off: true } : { ...v, name: v.name.trim(), price: Number(v.price) })).filter((v) => v.id))
   }
-  if (s.k === 'late') return form('Late cancels', 'A charge is the price of the session, or one session off their card. You can always let it go.', <>{Pick({ k: 'late', list: [[24, 'Under 24 hours'], [12, 'Under 12 hours'], [0, 'Never charge']] })}{f.late > 0 && <><div className="tr-lab">When someone is late</div>{Pick({ k: 'lateDo', list: [['charge', 'Charge them'], ['ask', 'Ask me each time']] })}</>}</>, 'Save it', true, f)
+  if (s.k === 'late') return form('Late cancels', 'They pay for the session, or lose one from their pack.', <>{Pick({ k: 'late', list: [[24, 'Under 24 hours'], [12, 'Under 12 hours'], [0, 'Never charge']] })}{f.late > 0 && <><div className="tr-lab">When someone is late</div>{Pick({ k: 'lateDo', list: [['charge', 'Charge them'], ['ask', 'Ask me each time']] })}</>}</>, 'Save it', true, f)
   if (s.k === 'pay') {
     const who = clients.find((k) => k.id === pay.c)
     const v = { amt: Number(f.amt), how: f.how }
@@ -914,20 +953,20 @@ function Sheet({ s, db, ses, to, see, c, x, cost, pay, clients, done, close }) {
   }
   if (s.k === 'done') {
     const pack = covered(c, x, ses)
-    return form(`${first(c)} is done`, pack ? `This punches number ${x.punched >= x.card.size ? 1 : x.punched + 1} of ${x.card.size}.` : x.card && x.left <= 0 ? `The card is full, so this one is ${usd(ses.price)}. Did you get paid?` : `${usd(ses.price)} for today. Did you get paid?`,
+    return form(`${first(c)} is done`, pack ? `This punches number ${x.punched >= x.card.size ? 1 : x.punched + 1} of ${x.card.size}.` : x.card && x.left <= 0 ? `The pack is used up, so this one is ${usd(ses.price)}. Did you get paid?` : `${usd(ses.price)} for today. Did you get paid?`,
       <>{!pack && Pick({ k: 'how', list: [...ways, ['Not yet', 'Not yet']] })}<label>Anything to remember for next time?<input value={f.text} onChange={set('text')} placeholder="Went up to 70 on squats" autoComplete="off" /></label></>, 'Save it', true, { how: f.how, text: f.text.trim() })
   }
-  if (s.k === 'waive') return <div><h3>{first(c)} {ses.cx ? 'cancelled late' : 'didn’t come'}</h3><p>{dayName(ses.day)} at {clock(ses.t)}. {ses.pack ? 'It used one session off the card.' : `${usd(ses.price)} was charged.`}</p><div className="tr-send"><button type="button" className="btn w" onClick={() => done(!!ses.pack)}>Let it go</button><button type="button" className="btn" onClick={see}>See {first(c)}’s page</button><button type="button" className="btn" onClick={close}>Close</button></div></div>
-  if (s.k === 'missed') return <div><h3>{first(c)} didn’t come</h3><p>{covered(c, x, ses) ? 'Does it still use up a session?' : `Do you charge the ${usd(ses.price)}?`}</p><div className="tr-send"><button type="button" className="btn w" onClick={() => done(true)}>{covered(c, x, ses) ? 'Yes, take one off the card' : `Yes, charge ${usd(ses.price)}`}</button><button type="button" className="btn" onClick={() => done(false)}>No, let it go</button><button type="button" className="btn" onClick={close}>Cancel</button></div></div>
+  if (s.k === 'waive') return <div><h3>{first(c)} {ses.cx ? 'cancelled late' : 'didn’t come'}</h3><p>{dayName(ses.day)} at {clock(ses.t)}. {ses.pack ? 'It used one session off the pack.' : `${usd(ses.price)} was charged.`}</p><div className="tr-send"><button type="button" className="btn w" onClick={() => done(!!ses.pack)}>Let it go</button><button type="button" className="btn" onClick={see}>See {first(c)}’s page</button><button type="button" className="btn" onClick={close}>Close</button></div></div>
+  if (s.k === 'missed') return <div><h3>{first(c)} didn’t come</h3><p>{covered(c, x, ses) ? 'Does it still use up a session?' : `Do you charge the ${usd(ses.price)}?`}</p><div className="tr-send"><button type="button" className="btn w" onClick={() => done(true)}>{covered(c, x, ses) ? 'Yes, take one off the pack' : `Yes, charge ${usd(ses.price)}`}</button><button type="button" className="btn" onClick={() => done(false)}>No, let it go</button><button type="button" className="btn" onClick={close}>Cancel</button></div></div>
   if (s.k === 'paid') return form(`${first(c)} paid you`, x.owes > 0 ? `Owes ${usd(x.owes)}.` : x.owes < 0 ? `Already ${usd(-x.owes)} ahead.` : 'Owes nothing right now, so this is paid ahead.', <>{amount('amt', 'How much')}<div className="tr-lab">How</div>{Pick({ k: 'how', list: ways })}</>, 'Save it', Number(f.amt) > 0, { amt: Number(f.amt), how: f.how })
-  if (s.k === 'sell') return form(`New card for ${first(c)}`, null, <>{Pick({ k: 'size', list: [[10, '10 sessions'], [5, '5 sessions']] })}{amount('price', 'Price')}<div className="tr-lab">Paid?</div>{Pick({ k: 'how', list: [...ways, ['Not yet', 'Not yet']] })}</>, 'Start the card', Number(f.price) > 0, { size: f.size, price: Number(f.price), how: f.how })
+  if (s.k === 'sell') return form(`New pack for ${first(c)}`, null, <>{Pick({ k: 'size', list: [[10, '10 sessions'], [5, '5 sessions']] })}{amount('price', 'Price')}<div className="tr-lab">Paid?</div>{Pick({ k: 'how', list: [...ways, ['Not yet', 'Not yet']] })}</>, 'Start the pack', Number(f.price) > 0, { size: f.size, price: Number(f.price), how: f.how })
   if (s.k === 'remind') {
     const ok = f.msg.trim().length > 0 && !!c.phone
     return <div><h3>{x.owes > 0 && !s.renew ? `Remind ${first(c)}` : `Message ${first(c)}`}</h3><p>{c.phone || 'No phone number yet. Add it with Edit on their page.'}</p><label>Your message<textarea value={f.msg} onChange={set('msg')} /></label><div className="tr-send"><button type="button" className="btn w" disabled={!ok} onClick={() => done('WhatsApp')}>Send on WhatsApp</button><button type="button" className="btn" disabled={!ok} onClick={() => done('text')}>Send as a text</button>{c.phone && <a className="btn" href={`tel:${c.phone.replace(/\D/g, '')}`} onClick={() => done('call')}>Call instead</a>}<button type="button" className="btn" onClick={close}>Cancel</button></div></div>
   }
   if (s.k === 'whose') return <div><h3>{usd(pay.amt)}{pay.from ? ` from ${pay.from}` : ` by ${pay.how === 'Zelle' ? pay.how : pay.how.toLowerCase()}`}</h3><p>Who is it for?</p><div className="tr-pick">{clients.map((k) => <button type="button" key={k.id} className="chip" onClick={() => done(k.id)}>{k.name}</button>)}</div><div className="tr-btns"><button type="button" className="btn grow" onClick={close}>Cancel</button></div></div>
-  if (s.k === 'sort') return <div><h3>{cost.what}, {usd(cost.amt)}</h3><p>What kind of cost is it?</p><div className="tr-pick">{CATS.map((k) => <button type="button" key={k} className={`chip${cost.cat === k ? ' on' : ''}`} aria-pressed={cost.cat === k} onClick={() => done(k)}>{k}</button>)}</div><div className="tr-btns">{cost.by === 'cash' && <button type="button" className="btn" onClick={() => done(null)}>Delete it</button>}<button type="button" className="btn grow" onClick={close}>Cancel</button></div></div>
-  if (s.k === 'cost') return form('Add a cash cost', 'Card charges come in on their own.', <><label>What was it<input value={f.what} onChange={set('what')} placeholder="Parking" autoComplete="off" /></label>{amount('amt', 'How much')}<div className="tr-lab">What kind</div>{Pick({ k: 'cat', list: CATS.filter((k) => k !== 'Personal').map((k) => [k, k]) })}</>, 'Save it', f.what.trim() && Number(f.amt) > 0, { what: f.what.trim(), amt: Number(f.amt), cat: f.cat })
+  if (s.k === 'sort') return <div><h3>{cost.what}, {usd(cost.amt)}</h3><p>{cost.by === 'cash' ? 'Cash' : 'Business card'}, {short(cost.day)}</p><div className="tr-pick">{CATS.map((k) => <button type="button" key={k} className={`chip${cost.cat === k ? ' on' : ''}`} aria-pressed={cost.cat === k} onClick={() => done(k)}>{k}</button>)}</div><div className="tr-btns">{cost.by === 'cash' && <button type="button" className="btn" onClick={() => done(null)}>Delete it</button>}<button type="button" className="btn grow" onClick={close}>Cancel</button></div></div>
+  if (s.k === 'cost') return form('Add a cash cost', null, <><label>What was it<input value={f.what} onChange={set('what')} placeholder="Parking" autoComplete="off" /></label>{amount('amt', 'How much')}<div className="tr-lab">What kind</div>{Pick({ k: 'cat', list: CATS.filter((k) => k !== 'Personal').map((k) => [k, k]) })}</>, 'Save it', f.what.trim() && Number(f.amt) > 0, { what: f.what.trim(), amt: Number(f.amt), cat: f.cat })
   if (s.k === 'edit') return form(`Edit ${first(c)}`, null, <><label>Name<input value={f.name} onChange={set('name')} autoComplete="off" /></label><label>Phone<input type="tel" value={f.phone} onChange={set('phone')} autoComplete="off" /></label>{amount('rate', 'Price for their usual session')}<label>Anything to remember<input value={f.note} onChange={set('note')} autoComplete="off" /></label></>, 'Save it', !!f.name.trim() && Number(f.rate) > 0, { rate: Number(f.rate), name: f.name.trim(), phone: f.phone.trim(), note: f.note.trim() })
   return form('Add a client', null, <><label>Name<input value={f.name} onChange={set('name')} autoComplete="off" /></label><label>Phone<input type="tel" value={f.phone} onChange={set('phone')} autoComplete="off" /></label><div className="tr-lab">How do they pay?</div>{Pick({ k: 'plan', list: [['each', 'Each time'], ['10', `10 for ${usd(PRICE[10])}`], ['5', `5 for ${usd(PRICE[5])}`]] })}{amount('rate', 'Price for one session')}<label>Anything to remember<input value={f.note} onChange={set('note')} placeholder="Bad shoulder" autoComplete="off" /></label></>, 'Add them', f.name.trim() && Number(f.rate) > 0, f)
 }
