@@ -10,7 +10,8 @@
 //   npx next dev -p 3111
 //   node scripts/save-sample-screens.mjs            save
 //   node scripts/save-sample-screens.mjs --check    only say which samples changed
-// The samples are pinned to a fixed date, so the result does not depend on today.
+// Nearly all samples are pinned to a fixed date, so the result does not depend on today.
+// /tarrow follows the visitor's date, so it is saved as it looks on FIRST in pages/tarrow.js.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -95,6 +96,7 @@ async function closePopup(page) {
 
 async function readSample(address, tabs) {
   const page = await context.newPage()
+  if (address === '/tarrow') await page.clock.setFixedTime(new Date('2026-12-30T12:00:00'))
   const open = async (url) => { await page.goto(BASE + url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500); await closePopup(page) }
   await open(address)
   const screens = []

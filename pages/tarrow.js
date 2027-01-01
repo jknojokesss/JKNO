@@ -16,7 +16,10 @@
 //
 // The WhatsApp section on Today is a picture of what it does, not a second place
 // to click around in (same as /wickham). Nothing here is connected to anything.
-// Pinned to Wednesday, December 30, 2026, 9:20 in the morning.
+// It opens on the visitor's own date, always at 9:20 in the morning. It used to be pinned to
+// one day, and the first question anyone asked was why it said December 30. Everything with a
+// date in it is built by setDate() from the day it is given: who trains on which weekday stays
+// put, and the story (who owes, whose pack is running out) is the same whatever the day.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Head from 'next/head'
 import SampleHead from '../components/SampleHead'
@@ -24,21 +27,19 @@ import DemoFontLinks from '../components/DemoFontLinks'
 import DemoLobby from '../components/DemoLobby'
 import { DEMO_PORTAL_ROOT_CLASS, DEMO_RENDER_HINTS, DEMO_UI } from '../lib/demoFonts'
 
-const TODAY = '2026-12-30'
+const FIRST = '2026-12-30' // what the server draws, hidden, until the visitor's date is known
 const NOW = 560
+let TODAY, DAYS, LAST, WEEKS, NEXT, MONTHS12, NOWM, START // all set by setDate()
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const at = (d) => new Date(`${d}T12:00:00Z`)
 const plus = (d, n) => new Date(at(d).getTime() + n * 864e5).toISOString().slice(0, 10)
-const DAYS = [0, 1, 2, 3, 4, 5, 6].map((n) => plus(TODAY, n))
 const weekday = (d) => WD[at(d).getUTCDay()]
 const short = (d) => `${MON[at(d).getUTCMonth()]} ${at(d).getUTCDate()}`
 const dayName = (d) => (d === TODAY ? 'Today' : d === DAYS[1] ? 'Tomorrow' : `${weekday(d)}, ${short(d)}`)
-const LAST = '2027-01-30' // the calendar opens five weeks, and weekly sessions are filled in up to here
-const WEEKS = [0, 1, 2, 3, 4].map((n) => plus('2026-12-27', n * 7))
 const digits = (x) => (x || '').replace(/\D/g, '').slice(-10)
 const clock = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`
-const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n || 0)) ? 0 : 2, maximumFractionDigits: 2 })
+const usd = (n) => (n < 0 ? '-$' : '$') + Math.abs(Number(n || 0)).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n || 0)) ? 0 : 2, maximumFractionDigits: 2 })
 const first = (c) => c.name.split(' ')[0]
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const add = (list, k) => Math.round(list.reduce((n, x) => n + Number(x[k] || 0), 0) * 100) / 100
@@ -79,105 +80,115 @@ const reminder = (db, s) => {
 }
 const PRICE = { 10: 750, 5: 400 }
 
-// when: [weekday, minutes]. packs: what was sold; old = paid for before December. used0 = punched before December.
+// when: [weekday, minutes]. since: how many months back they started. pays: how, and for how many sessions at a time.
+// Pack people: size, how many of the current one are used today, and what was paid on it if not all.
+// open: the last sessions they haven't paid for.
 const CLIENTS = [
-  { id: 'dana', name: 'Dana Whitlock', phone: '(732) 555-0112', rate: 85, when: [[1, 360], [3, 360]], place: 'Studio', note: 'Training for a 10K in March', last: 'Deadlift 3 sets of 8 at 95' },
-  { id: 'rina', name: 'Rina Castell', phone: '(732) 555-0127', rate: 85, when: [[1, 450], [3, 450]], place: 'Studio', note: 'Likes to start with a long warm-up', last: 'First full push-ups, 3 in a row' },
-  { id: 'molly', name: 'Molly Ferris', phone: '(732) 555-0139', rate: 85, when: [[1, 570], [3, 570]], place: 'Studio', note: 'Left knee. No jumping', last: 'Squats 3 sets of 8 at 65. Go up to 70' },
-  { id: 'shira', name: 'Shira Lang', phone: '(732) 555-0144', rate: 85, when: [[3, 660], [0, 630]], place: 'Her home', addr: '18 Alder Court', note: 'Bring the long bands', last: 'Rows felt easy. Use the heavy band' },
-  { id: 'josh', name: 'Josh Pruett', phone: '(732) 555-0158', rate: 85, when: [[1, 1050], [3, 1050]], place: 'Studio', note: 'Often runs 10 minutes late', last: 'Bench 3 sets of 10 at 115' },
-  { id: 'roth', name: 'Ben and Tali Hale', phone: '(732) 555-0163', rate: 120, when: [[3, 1125]], place: 'Studio', note: 'They train together, one price', last: 'Partner circuit, 4 rounds' },
-  { id: 'priya', name: 'Priya Desmond', phone: '(732) 555-0171', rate: 85, when: [[2, 480], [4, 480]], place: 'Studio', note: 'Back at it after a year off', last: 'Plank, one minute' },
-  { id: 'gail', name: 'Gail Brenner', phone: '(732) 555-0185', rate: 85, when: [[2, 600], [4, 600]], place: 'Studio', note: 'Her husband Dov sends the Zelle', last: 'Step-ups with two 10s' },
-  { id: 'nate', name: 'Nate Oakes', phone: '(732) 555-0190', rate: 85, when: [[2, 1080]], place: 'Studio', note: 'Text him the night before', last: 'Pull-ups, 5 then 4 then 3' },
-  { id: 'esther', name: 'Esther Vance', phone: '(732) 555-0106', rate: 85, when: [[5, 450]], place: 'Studio', note: 'Pays in cash', last: 'Hip work and a long stretch' },
-  { id: 'abby', name: 'Abby Lindqvist', phone: '(732) 555-0119', rate: 85, when: [[5, 540], [0, 540]], place: 'Studio', note: 'Wants to do a pull-up by summer', last: 'Hung from the bar for 40 seconds' },
+  { id: 'dana', since: 11, pays: 'Zelle', pack: [10, 3], name: 'Dana Whitlock', phone: '(732) 555-0112', rate: 85, when: [[1, 360], [3, 360]], place: 'Studio', note: 'Training for a 10K in March', last: 'Deadlift 3 sets of 8 at 95' },
+  { id: 'rina', since: 11, pays: 'Zelle', by: 2, name: 'Rina Castell', phone: '(732) 555-0127', rate: 85, when: [[1, 450], [3, 450]], place: 'Studio', note: 'Likes to start with a long warm-up', last: 'First full push-ups, 3 in a row' },
+  { id: 'molly', since: 9, pays: 'Zelle', pack: [10, 9], name: 'Molly Ferris', phone: '(732) 555-0139', rate: 85, when: [[1, 570], [3, 570]], place: 'Studio', note: 'Left knee. No jumping', last: 'Squats 3 sets of 8 at 65. Go up to 70' },
+  { id: 'shira', since: 7, pays: 'Card', pack: [10, 8], name: 'Shira Lang', phone: '(732) 555-0144', rate: 85, when: [[3, 660], [0, 630]], place: 'Her home', addr: '18 Alder Court', note: 'Bring the long bands', last: 'Rows felt easy. Use the heavy band' },
+  { id: 'josh', since: 10, pays: 'Card', by: 2, open: 3, name: 'Josh Pruett', phone: '(732) 555-0158', rate: 85, when: [[1, 1050], [3, 1050]], place: 'Studio', note: 'Often runs 10 minutes late', last: 'Bench 3 sets of 10 at 115' },
+  { id: 'roth', since: 11, pays: 'Card', by: 1, name: 'Ben and Tali Hale', phone: '(732) 555-0163', rate: 120, when: [[3, 1125], [5, 630]], place: 'Studio', note: 'They train together, one price', last: 'Partner circuit, 4 rounds' },
+  { id: 'priya', since: 2, pays: 'Card', pack: [10, 9, 400], name: 'Priya Desmond', phone: '(732) 555-0171', rate: 85, when: [[2, 480], [4, 480]], place: 'Studio', note: 'Back at it after a year off', last: 'Plank, one minute' },
+  { id: 'gail', since: 11, pays: 'Zelle', by: 2, open: 2, name: 'Gail Brenner', phone: '(732) 555-0185', rate: 85, when: [[2, 600], [4, 600]], place: 'Studio', note: 'Her husband Dov sends the Zelle', last: 'Step-ups with two 10s' },
+  { id: 'nate', since: 4, pays: 'Cash', by: 1, open: 1, name: 'Nate Oakes', phone: '(732) 555-0190', rate: 85, when: [[2, 1080], [4, 1080]], place: 'Studio', note: 'Text him the night before', last: 'Pull-ups, 5 then 4 then 3' },
+  { id: 'esther', since: 3, pays: 'Cash', pack: [5, 3], name: 'Esther Vance', phone: '(732) 555-0106', rate: 85, when: [[5, 450]], place: 'Studio', note: 'Pays in cash', last: 'Hip work and a long stretch' },
+  { id: 'abby', since: 8, pays: 'Zelle', by: 2, name: 'Abby Lindqvist', phone: '(732) 555-0119', rate: 85, when: [[5, 540], [0, 540]], place: 'Studio', note: 'Wants to do a pull-up by summer', last: 'Hung from the bar for 40 seconds' },
 ].map((c) => ({ svc: c.id === 'roth' ? 'pair' : 'one', ...c }))
-const PACKS = [
-  { c: 'dana', size: 10, price: 750, day: '2026-11-18', old: true }, { c: 'dana', size: 10, price: 750, day: '2026-12-21' },
-  { c: 'molly', size: 10, price: 750, day: '2026-11-30', old: true },
-  { c: 'shira', size: 10, price: 750, day: '2026-12-02' },
-  { c: 'priya', size: 10, price: 750, day: '2026-12-01' },
-  { c: 'esther', size: 5, price: 400, day: '2026-12-04' },
-]
-// The health form each client signs before the first session. Nate never sent his back.
-const FORMS = Object.fromEntries(CLIENTS.filter((c) => c.id !== 'nate').map((c) => [c.id, { day: c.id === 'esther' ? '2026-12-04' : c.id === 'priya' ? '2026-12-01' : '2026-09-08', hurt: { molly: 'Left knee, since last spring', priya: 'No, just out of shape' }[c.id] || 'No', heart: 'No' }]))
-const USED0 = { dana: 4, molly: 1 }
-
-const SESSIONS = (() => {
-  const out = []
-  for (let d = '2026-12-01'; d <= LAST; d = plus(d, 1)) {
-    if (d === '2026-12-25') continue
-    CLIENTS.forEach((c) => c.when.forEach(([w, t]) => {
-      if (w !== at(d).getUTCDay()) return
-      const over = d < TODAY || (d === TODAY && t + 60 <= NOW)
-      const missed = c.id === 'nate' && d === '2026-12-22'
-      out.push({ id: `${c.id}-${d}`, c: c.id, day: d, t, len: 60, svc: c.svc, price: c.rate, wk: true, st: over ? (missed ? 'missed' : 'done') : 'booked', charge: missed, pack: over && PACKS.some((p) => p.c === c.id) })
-    }))
-  }
-  return order(out)
-})()
-
-const PAYMENTS = [
-  ['dana', '2026-12-21', 750, 'Zelle'], ['shira', '2026-12-02', 750, 'Card'], ['priya', '2026-12-01', 400, 'Card'], ['esther', '2026-12-04', 400, 'Cash'],
-  ['rina', '2026-12-09', 255, 'Zelle'], ['rina', '2026-12-16', 170, 'Zelle'], ['rina', '2026-12-23', 170, 'Zelle'], ['rina', '2026-12-28', 85, 'Cash'], ['rina', TODAY, 85, 'Cash'],
-  ['josh', '2026-12-09', 255, 'Card'], ['josh', '2026-12-16', 170, 'Card'],
-  ['roth', '2026-12-02', 120, 'Card'], ['roth', '2026-12-09', 120, 'Card'], ['roth', '2026-12-16', 120, 'Card'], ['roth', '2026-12-23', 120, 'Card'],
-  ['gail', '2026-12-10', 340, 'Zelle'], ['gail', '2026-12-22', 255, 'Zelle'],
-  ['nate', '2026-12-08', 170, 'Cash'], ['nate', '2026-12-15', 85, 'Cash'], ['nate', '2026-12-29', 85, 'Cash'],
-  ['abby', '2026-12-11', 255, 'Zelle'], ['abby', '2026-12-20', 255, 'Zelle'], ['abby', '2026-12-27', 85, 'Zelle'],
-  [null, '2026-12-29', 170, 'Zelle', 'Dov Brenner', 'gail'],
-].map(([c, day, amt, how, from, fits], i) => ({ id: `p${i}`, c, day, amt, how, from, fits }))
-
-const COSTS = [
-  ['2026-12-01', 'Studio room, December', 650, 'Studio'], ['2026-12-02', 'Trainer insurance', 34, 'Insurance'], ['2026-12-03', 'Business phone line', 30, 'Apps'],
-  ['2026-12-06', 'Gas', 41.2, 'Gas'], ['2026-12-09', 'Two kettlebells', 128.5, 'Equipment'], ['2026-12-14', 'Music for sessions', 11, 'Apps'], ['2026-12-15', 'Gas', 38.75, 'Gas'],
-  ['2026-12-17', 'First aid class', 80, 'Classes'], ['2026-12-23', 'Gas', 43.1, 'Gas'], ['2026-12-27', 'Towels', 36.45, 'Supplies'],
-  ['2026-12-28', 'SP ACTIVE GEAR 8841', 64.18, null], ['2026-12-29', 'CORNER MKT 0217', 41.75, null],
-].map(([day, what, amt, cat], i) => ({ id: `e${i}`, day, what, amt, cat, by: 'card' }))
-
-// The months before December, one line per month: what came in by Zelle, card and cash, then what went out.
-const EARLIER = [
-  ['2026-01', 1275, 890, 510, { Studio: 600, Gas: 88.4, Apps: 41, Insurance: 34, Equipment: 212 }],
-  ['2026-02', 1360, 975, 425, { Studio: 600, Gas: 79.15, Apps: 41, Insurance: 34 }],
-  ['2026-03', 1615, 1060, 595, { Studio: 600, Gas: 94.6, Apps: 41, Insurance: 34, Supplies: 48.2 }],
-  ['2026-04', 1445, 1145, 510, { Studio: 600, Gas: 91.25, Apps: 41, Insurance: 34 }],
-  ['2026-05', 1870, 1230, 680, { Studio: 600, Gas: 102.7, Apps: 41, Insurance: 34, Equipment: 96.5 }],
-  ['2026-06', 1785, 1315, 595, { Studio: 600, Gas: 98.35, Apps: 41, Insurance: 34, Supplies: 31.8 }],
-  ['2026-07', 1530, 1060, 510, { Studio: 650, Gas: 86.9, Apps: 41, Insurance: 34 }],
-  ['2026-08', 1360, 1145, 425, { Studio: 650, Gas: 81.45, Apps: 41, Insurance: 34 }],
-  ['2026-09', 2210, 1570, 765, { Studio: 650, Gas: 112.3, Apps: 41, Insurance: 34, Equipment: 164.99, Supplies: 27.6 }],
-  ['2026-10', 2295, 1740, 680, { Studio: 650, Gas: 118.75, Apps: 41, Insurance: 34 }],
-  ['2026-11', 2890, 1825, 850, { Studio: 650, Gas: 109.2, Apps: 41, Insurance: 34, Classes: 145 }],
-].map(([m, Zelle, Card, Cash, out]) => ({ m, in: { Zelle, Card, Cash }, out }))
-const NOWM = TODAY.slice(0, 7)
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const monthName = (m) => MONTHS[Number(m.slice(5)) - 1]
+const monthYear = (m) => monthName(m) + (m.slice(0, 4) === TODAY.slice(0, 4) ? '' : ` ${m.slice(0, 4)}`)
+const back = (m, n) => { const i = Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 - n; return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}` }
+const inside = (d, when) => when === 'year' || d.slice(0, 7) === when
+const lump = (t) => [...t].reduce((h, x) => (h * 31 + x.charCodeAt(0)) % 9973, 7) // the same odd number for the same words, every time
+// The health form each client signs before the first session. Nate never sent his back.
+const HURT = { molly: 'Left knee, since last spring', priya: 'No, just out of shape' }
+
+// Twelve months of sessions, packs, payments and charges, ending on the day given.
+function setDate(today) {
+  TODAY = today
+  DAYS = [0, 1, 2, 3, 4, 5, 6].map((n) => plus(TODAY, n))
+  const sunday = plus(TODAY, -at(TODAY).getUTCDay())
+  WEEKS = [0, 1, 2, 3, 4].map((n) => plus(sunday, n * 7)) // the calendar opens five weeks, and weekly sessions are filled in up to the last
+  LAST = plus(WEEKS[4], 6)
+  NEXT = Array.from({ length: 31 }, (_, i) => plus(TODAY, i)).filter((d) => d <= LAST)
+  NOWM = TODAY.slice(0, 7)
+  MONTHS12 = Array.from({ length: 12 }, (_, i) => back(NOWM, i))
+
+  let sessions = []; const packs = []; const pays = []; const forms = {}
+  CLIENTS.forEach((c) => {
+    const mine = []
+    for (let d = `${back(NOWM, c.since)}-01`; d <= LAST; d = plus(d, 1)) {
+      c.when.forEach(([w, t]) => {
+        if (w !== at(d).getUTCDay()) return
+        if (d < plus(TODAY, -14) && lump(c.id + d) % 10 === 0) return // now and then somebody skips one
+        const over = d < TODAY || (d === TODAY && t + 60 <= NOW)
+        mine.push({ id: `${c.id}-${d}`, c: c.id, day: d, t, len: 60, svc: c.svc, price: c.rate, wk: true, st: over ? 'done' : 'booked', charge: false, pack: over && !!c.pack })
+      })
+    }
+    let over = mine.filter((s) => s.st === 'done')
+    if (c.pack) {
+      // Start a few sessions in, so the pack in use today is exactly as full as it should be.
+      const [size, used, paid] = c.pack
+      const skip = (((over.length - used) % size) + size) % size
+      over = over.slice(skip); mine.splice(0, skip)
+      for (let i = 0; i < over.length; i += size) {
+        const last = i + size >= over.length
+        packs.push({ c: c.id, size, price: PRICE[size], day: over[i].day })
+        pays.push({ c: c.id, day: over[i].day, amt: last && paid ? paid : PRICE[size], how: c.pays })
+      }
+    } else {
+      const done = over.slice(0, over.length - (c.open || (c.id === 'rina' ? 1 : 0)))
+      for (let i = done.length; i > 0; i -= c.by) { const some = done.slice(Math.max(0, i - c.by), i); pays.push({ c: c.id, day: some[some.length - 1].day, amt: some.length * c.rate, how: c.pays }) }
+    }
+    if (c.id === 'nate') Object.assign(over[over.length - 1], { st: 'missed', charge: true })
+    else forms[c.id] = { day: mine[0].day, hurt: HURT[c.id] || 'No', heart: 'No' }
+    sessions.push(...mine)
+  })
+  // Rina paid this morning, by a message to the bot. Dov's Zelle is his wife's two sessions, and waits for a yes.
+  pays.push({ c: 'rina', day: TODAY, amt: 85, how: 'Cash', wa: true }, { c: null, day: plus(TODAY, -1), amt: 170, how: 'Zelle', from: 'Dov Brenner', fits: 'gail' })
+
+  // Bills that come every month, then the odd ones by how many days ago they were.
+  const costs = []
+  MONTHS12.forEach((m, i) => [['01', `Studio room, ${monthName(m)}`, i > 5 ? 600 : 650, 'Studio'], ['02', 'Trainer insurance', 34, 'Insurance'], ['03', 'Business phone line', 30, 'Apps'], ['14', 'Music for sessions', 11, 'Apps'],
+    ...['06', '15', '23'].map((d) => [d, 'Gas', 31 + (lump(m + d) % 1400) / 100, 'Gas'])].forEach(([d, ...x]) => costs.push([`${m}-${d}`, ...x])))
+  ;[[3, 'Towels', 36.45, 'Supplies'], [13, 'First aid class', 80, 'Classes'], [21, 'Two kettlebells', 128.5, 'Equipment'], [66, 'Resistance bands', 48.2, 'Supplies'], [97, 'Cleaning supplies', 27.6, 'Supplies'], [128, 'Adjustable bench', 164.99, 'Equipment'], [181, 'Strength workshop', 145, 'Classes'], [214, 'Mats', 96.5, 'Equipment'], [290, 'Dumbbell set', 212, 'Equipment'],
+    [2, 'SP ACTIVE GEAR 8841', 64.18, null], [1, 'CORNER MKT 0217', 41.75, null]].forEach(([n, ...x]) => costs.push([plus(TODAY, -n), ...x]))
+
+  // Opens with one cancellation already in, so the alert and the freed time are there to see.
+  sessions = order(sessions)
+  const gone = sessions.find((s) => s.c === 'abby' && s.day >= plus(TODAY, 2))
+  const byDay = (a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)
+  START = {
+    news: [{ id: 'n0', c: 'abby', what: 'cancelled', s: `${dayName(gone.day)} at ${clock(gone.t)} is open again. No charge.`, day: gone.day, t: gone.t }],
+    clients: CLIENTS, packs, sessions: sessions.filter((s) => s !== gone), forms,
+    pays: pays.sort(byDay).map((p, i) => ({ id: `p${i}`, ...p })),
+    costs: costs.filter(([d]) => d <= TODAY && d.slice(0, 7) >= MONTHS12[11]).map(([day, what, amt, cat]) => ({ day, what, amt, cat, by: 'card' })).sort(byDay).map((e, i) => ({ id: `e${i}`, ...e })),
+    hours: HOURS, off: [], blocks: [], gap: 15, late: 24, lateDo: 'charge', services: SERVICES, ping: { when: 'The night before', by: 'WhatsApp' }, seq: 5000,
+  }
+}
 const cents = (n) => Math.round(n * 100) / 100
 const sum = (o) => cents(Object.values(o).reduce((a, b) => a + b, 0))
-// Profit and loss for a month, or for the year when m is 'year'. This month is worked out from the payments and charges
-// themselves. Money counts on the day it moves; personal and unsorted charges stay out, here and in the download.
-const profit = (db, m) => {
-  const live = { m: NOWM, in: Object.fromEntries(HOW.map((h) => [h, add(db.pays.filter((p) => p.how === h), 'amt')])), out: Object.fromEntries(CATS.filter((k) => k !== 'Personal').map((k) => [k, add(db.costs.filter((e) => e.cat === k), 'amt')])) }
-  const rows = m === 'year' ? [...EARLIER, live] : [m === NOWM ? live : EARLIER.find((x) => x.m === m)]
-  const join = (k) => rows.reduce((o, x) => { Object.entries(x[k]).forEach(([a, n]) => { o[a] = cents((o[a] || 0) + n) }); return o }, {})
-  const inn = join('in'); const out = join('out')
+// Profit and loss for a month, or for the last twelve when when is 'year', from the payments and charges themselves.
+// Money counts on the day it moves; personal and unsorted charges stay out, here and in the download.
+const profit = (db, when) => {
+  const pays = db.pays.filter((p) => inside(p.day, when)); const costs = db.costs.filter((e) => inside(e.day, when))
+  const inn = Object.fromEntries(HOW.map((h) => [h, add(pays.filter((p) => p.how === h), 'amt')]))
+  const out = Object.fromEntries(CATS.filter((k) => k !== 'Personal').map((k) => [k, add(costs.filter((e) => e.cat === k), 'amt')]))
   return { in: inn, out, came: sum(inn), spent: sum(out), left: cents(sum(inn) - sum(out)) }
 }
-
-// Opens with one cancellation already in, so the alert and the freed time are there to see.
-const GONE = SESSIONS.find((s) => s.c === 'abby' && s.day === '2027-01-03')
-const START = { news: [{ id: 'n0', c: 'abby', what: 'cancelled', s: `${dayName(GONE.day)} at ${clock(GONE.t)} is open again. No charge.`, day: GONE.day, t: GONE.t }], clients: CLIENTS, packs: PACKS, sessions: SESSIONS.filter((s) => s !== GONE), pays: PAYMENTS, costs: COSTS, forms: FORMS, hours: HOURS, off: [], blocks: [], gap: 15, late: 24, lateDo: 'charge', services: SERVICES, ping: { when: 'The night before', by: 'WhatsApp' }, seq: 100 }
+setDate(FIRST)
 
 // One client's standing. Sessions off a pack are paid for by the pack; the rest are charged one by one.
 function standing(db, c) {
   const mine = db.sessions.filter((s) => s.c === c.id)
   const counted = mine.filter((s) => s.st === 'done' || (s.st === 'missed' && s.charge))
   const packs = db.packs.filter((p) => p.c === c.id)
-  const used = (USED0[c.id] || 0) + counted.filter((s) => s.pack).length
+  const used = counted.filter((s) => s.pack).length
   const singles = counted.filter((s) => !s.pack)
   // Payments clear the oldest charge first, so what is left over says exactly which sessions or pack are unpaid.
-  const charges = order([...singles.map((s) => ({ day: s.day, t: s.t, amt: s.price, s })), ...packs.filter((p) => !p.old).map((p) => ({ day: p.day, t: p.day === TODAY ? 1440 : 0, amt: p.price, p }))])
+  const charges = order([...singles.map((s) => ({ day: s.day, t: s.t, amt: s.price, s })), ...packs.map((p) => ({ day: p.day, t: p.day === TODAY ? 1440 : 0, amt: p.price, p }))])
   let money = add(db.pays.filter((p) => p.c === c.id), 'amt')
   const owes = Math.round((add(charges, 'amt') - money) * 100) / 100
   const open = []
@@ -372,7 +383,18 @@ const Punch = ({ size, n, fresh }) => (
   </div>
 )
 
+// The server can't know what day it is for the visitor, so it draws the sample hidden and the browser fills in the date.
 export default function Trainer() {
+  const [day, setDay] = useState(null)
+  useEffect(() => {
+    const d = new Date()
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    setDate(today); setDay(today)
+  }, [])
+  return <Portal key={day || 'first'} ready={!!day} />
+}
+
+function Portal({ ready }) {
   const [db, setDb] = useState(START)
   const [tab, setTab] = useState('today')
   const [open, setOpen] = useState(null)
@@ -382,7 +404,7 @@ export default function Trainer() {
   const [week, setWeek] = useState(0)
   const [find, setFind] = useState('')
   const [all, setAll] = useState({})
-  const [when, setWhen] = useState(NOWM)
+  const [when, setWhen] = useState(Number(TODAY.slice(8)) > 7 ? NOWM : MONTHS12[1]) // the first week of a month has too little in it to open on
   const [fresh, setFresh] = useState(null)
   const main = useRef(null)
   const root = useRef(null)
@@ -439,7 +461,7 @@ export default function Trainer() {
     change({ ...db, seq: db.seq + 1, pays, packs: [...db.packs, { c: cid, size, price, day: TODAY }] }, `New ${size}-pack for ${first(C(cid))}`, how === 'Not yet' ? `${usd(price)} added to what’s owed` : `${usd(price)} paid, ${how}`)
   }
   const sort = (eid, cat) => { const e = db.costs.find((x) => x.id === eid); if (!cat) change({ ...db, costs: db.costs.filter((x) => x.id !== eid) }, `${e.what} is deleted`, usd(e.amt)); else change({ ...db, costs: db.costs.map((x) => (x.id === eid ? { ...x, cat } : x)) }, `${usd(e.amt)} is ${cat.toLowerCase()}`, cat === 'Personal' ? 'Left out of the business' : '') }
-  const spend = ({ what, amt, cat }) => change({ ...db, seq: db.seq + 1, costs: [...db.costs, { id: `e${db.seq}`, day: TODAY, what, amt, cat, by: 'cash' }] }, `${what}, ${usd(amt)}`, `Saved under ${cat.toLowerCase()}`)
+  const spend = ({ what, amt, cat }) => { if (when !== 'year') setWhen(NOWM); change({ ...db, seq: db.seq + 1, costs: [...db.costs, { id: `e${db.seq}`, day: TODAY, what, amt, cat, by: 'cash' }] }, `${what}, ${usd(amt)}`, `Saved under ${cat.toLowerCase()}`) }
   const fixPay = (pid, { amt, how, drop, receipt }) => {
     const p = db.pays.find((x) => x.id === pid); const who = p.c ? first(C(p.c)) : p.from
     if (drop) return change({ ...db, pays: db.pays.filter((x) => x.id !== pid) }, `${usd(p.amt)} from ${who} is deleted`, '')
@@ -500,14 +522,19 @@ export default function Trainer() {
   const chase = db.clients.filter((c) => S[c.id].owes > 0 && !landed.some((p) => p.fits === c.id)).sort((a, b) => S[b.id].owes - S[a.id].owes)
   const owed = chase.reduce((n, c) => n + S[c.id].owes, 0)
   const low = db.clients.filter((c) => S[c.id].card && S[c.id].left <= 1)
-  const came = add(db.pays, 'amt')
+  const lately = db.pays.filter((p) => p.day > plus(TODAY, -30))
   const unsorted = db.costs.filter((e) => !e.cat)
   const todays = db.sessions.filter((s) => s.day === TODAY)
   const left = todays.filter((s) => s.st === 'booked')
-  const next = left[0]
+  // Nothing more today (or a day off): show the next day she works instead of an empty screen.
+  const then = !left.length && db.sessions.find((s) => s.st === 'booked' && s.day > TODAY)
+  const coming = then ? db.sessions.filter((s) => s.day === then.day && s.st === 'booked') : left
+  const next = coming[0]
   const list = db.sessions.filter((s) => s.day === day)
   const wk = [0, 1, 2, 3, 4, 5, 6].map((n) => plus(WEEKS[week], n))
   const badge = { today: db.news.length, money: landed.length, costs: unsorted.length }
+
+  const openDay = (d) => db.hours[at(d).getUTCDay()] && !db.off.includes(d)
 
   const why = (c) => {
     const s = S[c.id]
@@ -545,11 +572,11 @@ export default function Trainer() {
   // The picture of the chat reads the same totals, so it can never disagree with the list above it.
   const names = chase.map((c) => `${first(c)} ${usd(S[c.id].owes)}`)
   const said = !names.length ? 'Nobody. Everyone is paid up.' : names.length === 1 ? `Only ${names[0]}. Want me to send a reminder?` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}. That’s ${usd(owed)}. Want me to remind them?`
-  const heard = db.pays.find((p) => p.id === 'p8' && p.c === 'rina')
+  const heard = db.pays.find((p) => p.wa && p.c === 'rina')
   const todayScreen = (
     <>
-      <h1>{left.length ? `${plural(left.length, 'session')} left today` : 'You’re done for today'}</h1>
-      <p>Wednesday, December 30</p>
+      <h1>{left.length ? `${plural(left.length, 'session')} left today` : todays.length ? 'You’re done for today' : openDay(TODAY) ? 'Nothing booked today' : 'You’re off today'}</h1>
+      <p>{weekday(TODAY)}, {monthName(NOWM)} {at(TODAY).getUTCDate()}</p>
       {db.news.length > 0 && <><div className="tr-list tr-news">{db.news.map((n) => {
         const spot = n.day && free(db, n.day).includes(n.t)
         const a = n.ask && db.sessions.find((x) => x.id === n.ask)
@@ -558,7 +585,7 @@ export default function Trainer() {
       <div className="tr-cols"><div>
         {next && (
           <section className="tr-card">
-            <p>Next, {clock(next.t)}{N.addr ? `, ${N.addr}` : `, ${N.place.toLowerCase()}`}</p>
+            <p>Next, {then ? `${then.day === DAYS[1] ? 'tomorrow' : dayName(then.day)}, ` : ''}{clock(next.t)}{N.addr ? `, ${N.addr}` : `, ${N.place.toLowerCase()}`}</p>
             <button type="button" className="tr-nm" onClick={() => setOpen(N.id)}>{N.name}</button>
             {N.note && <p>{N.note}.</p>}
             {N.last && <p>Last time: {N.last}.</p>}
@@ -566,14 +593,14 @@ export default function Trainer() {
               ? <><div className="left"><span>{S[N.id].card.size}-pack</span><span>{S[N.id].left > 0 ? `${S[N.id].left} left` : 'Used up'}</span></div><Punch size={S[N.id].card.size} n={S[N.id].punched} /></>
               : <div className="left"><span>{usd(next.price)} a session</span><span>{S[N.id].owes > 0 ? `Owes ${usd(S[N.id].owes)}` : 'All paid up'}</span></div>}
             <div className="tr-btns">
-              <button type="button" className="btn w grow" onClick={() => setSheet({ k: 'done', s: next.id, c: N.id })}>Session done</button>
-              <button type="button" className="btn" onClick={() => setSheet({ k: 'missed', s: next.id, c: N.id })}>Didn’t come</button>
+              {!then && <><button type="button" className="btn w grow" onClick={() => setSheet({ k: 'done', s: next.id, c: N.id })}>Session done</button>
+              <button type="button" className="btn" onClick={() => setSheet({ k: 'missed', s: next.id, c: N.id })}>Didn’t come</button></>}
               {N.addr && <a className="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(N.addr)}`} target="_blank" rel="noopener noreferrer">Directions</a>}
             </div>
           </section>
         )}
-        {left.length > 1 && <><h2>Later today</h2><div className="tr-list">{left.slice(1).map((s) => <SessionRow key={s.id} s={s} />)}</div></>}
-        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'book' })}>Book a session</button><button type="button" className="btn" onClick={() => { setDay(DAYS[1]); setWeek(0); go('calendar') }}>Tomorrow</button></div>
+        {coming.length > 1 && <><h2>{then ? `Later ${then.day === DAYS[1] ? 'tomorrow' : weekday(then.day)}` : 'Later today'}</h2><div className="tr-list">{coming.slice(1).map((s) => <SessionRow key={s.id} s={s} />)}</div></>}
+        <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'book' })}>Book a session</button><button type="button" className="btn" onClick={() => { show(DAYS[1]); go('calendar') }}>Tomorrow</button></div>
       </div><div>
         {landed.length > 0 && <><h2>A Zelle came in</h2><Landed /></>}
         <h2>Still owed</h2>
@@ -593,7 +620,6 @@ export default function Trainer() {
     </>
   )
 
-  const openDay = (d) => db.hours[at(d).getUTCDay()] && !db.off.includes(d)
   const turn = (n) => { const w = week + n; setWeek(w); setDay(w === 0 ? TODAY : plus(WEEKS[w], 1)) }
   const slots = free(db, day)
   const blocks = db.blocks.filter((b) => b.day === day)
@@ -642,6 +668,7 @@ export default function Trainer() {
   )
 
   const pays = [...db.pays].sort((a, b) => (a.day === b.day ? Number(b.id.slice(1)) - Number(a.id.slice(1)) : a.day < b.day ? 1 : -1))
+  const recent = pays.filter((p) => lately.includes(p))
   const moneyScreen = (
     <>
       <h1>{owed ? `${usd(owed)} still owed` : 'Everybody paid'}</h1>
@@ -650,19 +677,19 @@ export default function Trainer() {
         {landed.length > 0 && <><h2>Whose Zelle is this?</h2><Landed /></>}
         {low.length > 0 && <><h2>Almost out of sessions</h2><div className="tr-list">{low.map((c) => <div key={c.id} className="tr-who"><button type="button" className="tr-row" onClick={() => setOpen(c.id)}><b>{c.name}</b><em>{S[c.id].left > 0 ? `${S[c.id].left} left` : 'Full'}</em><small>{c.asked ? 'Asked today' : `${S[c.id].card.size}-pack from ${short(S[c.id].card.day)}`}</small></button><div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'remind', c: c.id, renew: true })}>Ask them</button><button type="button" className="btn" onClick={() => setSheet({ k: 'sell', c: c.id })}>New pack</button></div></div>)}</div></>}
       </div><div>
-        <h2>Came in this December <span>{usd(came)}</span></h2>
-        <div className="tr-list">{pays.slice(0, all.pays ? 999 : 5).map((p) => <PayRow key={p.id} p={p} />)}</div>
-        {!all.pays && pays.length > 5 && <button type="button" className="link" onClick={() => setAll({ ...all, pays: 1 })}>Show all {pays.length}</button>}
+        <h2>Came in, last 30 days <span>{usd(add(lately, 'amt'))}</span></h2>
+        <div className="tr-list">{recent.slice(0, all.pays ? 999 : 5).map((p) => <PayRow key={p.id} p={p} />)}</div>
+        {!all.pays && recent.length > 5 && <button type="button" className="link" onClick={() => setAll({ ...all, pays: 1 })}>Show all {recent.length}</button>}
       </div></div>
     </>
   )
 
-  const costs = db.costs.filter((e) => e.cat).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))
+  const costs = db.costs.filter((e) => e.cat && inside(e.day, when)).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))
   const pl = profit(db, when)
-  const byMonth = [...EARLIER.map((x) => x.m), NOWM].reverse()
+  const waits = add(unsorted.filter((e) => inside(e.day, when)), 'amt')
   const costsScreen = (
     <>
-      <div className="tr-head"><h1>Financials</h1><select className="tr-when" aria-label="Month" value={when} onChange={(e) => setWhen(e.target.value)}>{byMonth.map((m) => <option key={m} value={m}>{monthName(m)}{m === NOWM ? ' so far' : ''}</option>)}<option value="year">2026 so far</option></select></div>
+      <div className="tr-head"><h1>Financials</h1><select className="tr-when" aria-label="Month" value={when} onChange={(e) => setWhen(e.target.value)}>{MONTHS12.map((m) => <option key={m} value={m}>{monthYear(m)}{m === NOWM ? ' so far' : ''}</option>)}<option value="year">Last 12 months</option></select></div>
       <div className="tr-cols"><div>
         <section className="tr-pl">
           <h2>Money in</h2>
@@ -672,14 +699,14 @@ export default function Trainer() {
           {Object.entries(pl.out).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => <KV key={k} k={k} v={usd(n)} />)}
           <div className="tr-kv tot"><span>Total expenses</span><b>{usd(pl.spent)}</b></div>
           <div className="tr-kv net"><span>{pl.left < 0 ? 'Loss' : 'Profit'}</span><b>{usd(Math.abs(pl.left))}</b></div>
-          <p>Counted on the day the money moved.{unsorted.length > 0 && (when === NOWM || when === 'year') ? ` ${usd(add(unsorted, 'amt'))} isn’t in yet, see below.` : ''}</p>
+          <p>Counted on the day the money moved.{waits > 0 ? ` ${usd(waits)} isn’t in yet, see below.` : ''}</p>
         </section>
         {unsorted.length > 0 && <><h2>What were these?</h2><div className="tr-list">{unsorted.map((e) => <button type="button" key={e.id} className="tr-row" onClick={() => setSheet({ k: 'sort', e: e.id })}><b>{e.what}</b><em>{usd(e.amt)}</em><small>{short(e.day)}</small></button>)}</div></>}
       </div><div>
         <h2>By month</h2>
-        <table className="tr-tab"><thead><tr><th>Month</th><th>In</th><th>Out</th><th>Profit</th></tr></thead><tbody>{byMonth.slice(0, all.months ? 12 : 4).map((m) => { const x = profit(db, m); return <tr key={m}><th><button type="button" onClick={() => { setWhen(m); main.current.scrollTop = 0 }}>{monthName(m).slice(0, 3)}</button></th>{[x.came, x.spent, x.left].map((n, i) => <td key={i}>{usd(Math.round(n))}</td>)}</tr> })}</tbody></table>
-        {!all.months && <button type="button" className="link" onClick={() => setAll({ ...all, months: 1 })}>Show the year</button>}
-        <h2>December expenses</h2>
+        <table className="tr-tab"><thead><tr><th>Month</th><th>In</th><th>Out</th><th>Profit</th></tr></thead><tbody>{MONTHS12.slice(0, all.months ? 12 : 4).map((m) => { const x = profit(db, m); return <tr key={m}><th><button type="button" onClick={() => { setWhen(m); main.current.scrollTop = 0 }}>{monthName(m).slice(0, 3)}</button></th>{[x.came, x.spent, x.left].map((n, i) => <td key={i}>{usd(Math.round(n))}</td>)}</tr> })}</tbody></table>
+        {!all.months && <button type="button" className="link" onClick={() => setAll({ ...all, months: 1 })}>Show all 12</button>}
+        <h2>{when === 'year' ? 'Every expense' : `${monthName(when)} expenses`}</h2>
         <div className="tr-list">{costs.slice(0, all.costs ? 999 : 5).map((e) => <button type="button" key={e.id} className="tr-row" onClick={() => setSheet({ k: 'sort', e: e.id })}><b>{e.what}</b><em>{usd(e.amt)}</em><small>{e.cat}, {e.day === TODAY ? 'today' : short(e.day)}{e.by === 'cash' ? ', cash' : ''}</small></button>)}</div>
         {!all.costs && costs.length > 5 && <button type="button" className="link" onClick={() => setAll({ ...all, costs: 1 })}>Show all {costs.length}</button>}
         <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'cost' })}>Add a cash cost</button><button type="button" className="btn" onClick={() => download(db, when)}>Download for your accountant</button></div>
@@ -724,13 +751,13 @@ export default function Trainer() {
           </div>
           {wait && s.owes > 0 && <><h2>A Zelle came in</h2><Landed /></>}
           <h2>Payments</h2>
-          {paid.length ? <div className="tr-list">{paid.slice(0, all.paid ? 99 : 4).map((p) => <button type="button" key={p.id} className="tr-row" onClick={() => setSheet({ k: 'pay', p: p.id })}><b>{usd(p.amt)}</b><em>{p.day === TODAY ? 'Today' : short(p.day)}</em><small>{p.how}{p.from ? ` from ${p.from}` : ''}{p.receipt ? '. Receipt sent' : ''}</small></button>)}</div> : <p>None in December.</p>}
+          {paid.length ? <div className="tr-list">{paid.slice(0, all.paid ? 999 : 4).map((p) => <button type="button" key={p.id} className="tr-row" onClick={() => setSheet({ k: 'pay', p: p.id })}><b>{usd(p.amt)}</b><em>{p.day === TODAY ? 'Today' : short(p.day)}</em><small>{p.how}{p.from ? ` from ${p.from}` : ''}{p.receipt ? '. Receipt sent' : ''}</small></button>)}</div> : <p>None yet.</p>}
           {!all.paid && paid.length > 4 && <button type="button" className="link" onClick={() => setAll({ ...all, paid: 1 })}>Show all {paid.length}</button>}
         </div><div>
           <h2>Coming up</h2>
           {ahead.length ? <div className="tr-list">{ahead.slice(0, 3).map((x) => <button type="button" key={x.id} className="tr-row" onClick={() => tapSession(x)}><b>{dayName(x.day)}</b><em>{clock(x.t)}</em>{x.wk && <small>Every {weekday(x.day)}</small>}</button>)}</div> : <p>Nothing booked yet.</p>}
           <div className="tr-btns"><button type="button" className="btn" onClick={() => setSheet({ k: 'book', c: P.id })}>Book a session</button></div>
-          {past.length > 0 && <><h2>Sessions in December <span>{past.length}</span></h2><div className="tr-list">{past.slice(0, all.past ? 99 : 6).map((x) => { const [r, bad] = state(x); return <div key={x.id} className="tr-row flat"><b style={{ fontWeight: 500, fontSize: 17 }}>{x.day === TODAY ? 'Today' : `${weekday(x.day)}, ${short(x.day)}`}</b><em className={bad ? 'owe' : ''}>{r}{x.st === 'missed' && x.charge ? (bad ? ', not paid' : ', charged') : ''}</em>{x.text && <small>{x.text}</small>}</div> })}</div></>}
+          {past.length > 0 && <><h2>Past sessions <span>{past.length}</span></h2><div className="tr-list">{past.slice(0, all.past ? 999 : 6).map((x) => { const [r, bad] = state(x); return <div key={x.id} className="tr-row flat"><b style={{ fontWeight: 500, fontSize: 17 }}>{x.day === TODAY ? 'Today' : `${weekday(x.day)}, ${short(x.day)}`}</b><em className={bad ? 'owe' : ''}>{r}{x.st === 'missed' && x.charge ? (bad ? ', not paid' : ', charged') : ''}</em>{x.text && <small>{x.text}</small>}</div> })}</div></>}
           {!all.past && past.length > 6 && <button type="button" className="link" onClick={() => setAll({ ...all, past: 1 })}>Show all {past.length}</button>}
         </div></div>
         <div className="tr-foot"><button type="button" className="btn w" onClick={() => setSheet(main[1])}>{main[0]}</button></div>
@@ -748,7 +775,7 @@ export default function Trainer() {
         <style dangerouslySetInnerHTML={{ __html: CSS }} />
       </Head>
       <DemoLobby />
-      <div className={`tr ${DEMO_PORTAL_ROOT_CLASS}`} ref={root}>
+      <div className={`tr ${DEMO_PORTAL_ROOT_CLASS}`} ref={root} style={ready ? undefined : { visibility: 'hidden' }}>
         <div className="tr-body">
           <aside className="tr-side jk-rail">
             <div className="jk-rail-brand"><b>Tarrow Training</b><span>Personal training</span></div>
@@ -804,21 +831,17 @@ export default function Trainer() {
 }
 
 // What came in and what went out, as one file a bookkeeper can open. Covers the month or year on the screen and adds up
-// to the same profit, so charges she hasn't sorted stay out of both. Months before this one go in as month totals.
+// to the same profit, so charges she hasn't sorted stay out of both.
 function download(db, when) {
   const cell = (v) => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`
-  const now = when === NOWM || when === 'year'
-  const before = EARLIER.filter((x) => when === 'year' || x.m === when)
-  const last = (m) => plus(`2026-${String(Number(m.slice(5)) + 1).padStart(2, '0')}-01`, -1)
   const rows = [
-    ...before.flatMap((x) => [...Object.entries(x.in).map(([h, n]) => [last(x.m), 'Came in', `${monthName(x.m)} total`, h, n.toFixed(2)]), ...Object.entries(x.out).map(([k, n]) => [last(x.m), 'Went out', `${monthName(x.m)} total`, k, n.toFixed(2)])]),
-    ...(now ? db.pays : []).map((p) => [p.day, 'Came in', p.c ? db.clients.find((c) => c.id === p.c).name : p.from, p.how, p.amt.toFixed(2)]),
-    ...(now ? db.costs : []).filter((e) => e.cat && e.cat !== 'Personal').map((e) => [e.day, 'Went out', e.what, e.cat, e.amt.toFixed(2)]),
+    ...db.pays.filter((p) => inside(p.day, when)).map((p) => [p.day, 'Came in', p.c ? db.clients.find((c) => c.id === p.c).name : p.from, p.how, p.amt.toFixed(2)]),
+    ...db.costs.filter((e) => inside(e.day, when) && e.cat && e.cat !== 'Personal').map((e) => [e.day, 'Went out', e.what, e.cat, e.amt.toFixed(2)]),
   ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   const csv = [['Date', 'In or out', 'Who or what', 'How or category', 'Amount'], ...rows].map((r) => r.map(cell).join(',')).join('\r\n')
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' }))
-  a.download = `tarrow-${when === 'year' ? '2026' : monthName(when).toLowerCase()}.csv`
+  a.download = `tarrow-${when === 'year' ? 'last-12-months' : `${monthName(when).toLowerCase()}-${when.slice(0, 4)}`}.csv`
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
@@ -853,7 +876,6 @@ function Times({ db, day, len, t, skip, pick }) {
     return some.length > 0 && <div key={l}><div className="tr-part">{l}</div><div className="tr-times">{some.map((m) => <button type="button" key={m} className={`chip${t === m ? ' on' : ''}`} aria-pressed={t === m} onClick={() => pick(m)}>{clock(m)}</button>)}</div></div>
   })
 }
-const NEXT = Array.from({ length: 31 }, (_, i) => plus(TODAY, i))
 
 function Sheet({ s, db, ses, to, see, c, x, cost, pay, clients, done, close }) {
   const [f, setF] = useState(() => ({
