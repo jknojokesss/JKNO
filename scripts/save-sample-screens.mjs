@@ -33,6 +33,7 @@ const SAMPLES = {
   '/gowns-on-third': RAIL,
   '/appliance-repair': RAIL,
   '/wickham': RAIL,
+  '/tarrow': RAIL,
   '/kittredge-fence': '.kf-nav button',
   '/brannock-builders': '.kf-nav button',
   '/sba-lending': RAIL,
