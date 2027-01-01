@@ -28,8 +28,17 @@ function Popup({ slug }) {
   useEffect(() => {
     const el = box.current
     if (!el) return undefined
-    const behind = [...el.parentElement.children].filter((e) => e !== el && !/^(STYLE|SCRIPT)$/.test(e.tagName))
-    return BEFORE.start(el, slug, behind, openTab, () => { seen.add(slug); setOpen(false) })
+    let stop = null
+    let wait = 0
+    const begin = () => {
+      // The samples built by components/Workbench.js draw themselves again once the visitor's date is known. Starting
+      // before that outlined a card and opened a tab on the copy that was about to be thrown away.
+      if (document.querySelector('.tr:not([data-ready])')) { wait = requestAnimationFrame(begin); return }
+      const behind = [...el.parentElement.children].filter((e) => e !== el && !/^(STYLE|SCRIPT)$/.test(e.tagName))
+      stop = BEFORE.start(el, slug, behind, openTab, () => { seen.add(slug); setOpen(false) })
+    }
+    begin()
+    return () => { cancelAnimationFrame(wait); if (stop) stop() }
   }, [slug])
   if (!open) return <style dangerouslySetInnerHTML={{ __html: BEFORE.CSS }} />
   return (
